@@ -117,9 +117,9 @@ export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbac
 export function artPlacement(rect,bleed=2,width=1024,height=1536){return{x:(rect.x+bleed)/(63+2*bleed)*width,y:(rect.y+bleed)/(88+2*bleed)*height,w:rect.w/(63+2*bleed)*width,h:rect.h/(88+2*bleed)*height};}
 export function drawArt(g,art,x,y,s,bleed=2,crop=false){if(crop)g.drawImage(art,bleed/(63+2*bleed)*art.width,bleed/(88+2*bleed)*art.height,63/(63+2*bleed)*art.width,88/(88+2*bleed)*art.height,x,y,63*s,88*s);else g.drawImage(art,x-bleed*s,y-bleed*s,(63+bleed*2)*s,(88+bleed*2)*s);}
 // Position on the original card footprint so preview and PDF share the same baseline.
-export function drawArtWatermark(g,x,y,width,height,text='funypin.kr',footerCenterY=null){
+export function drawArtWatermark(g,x,y,width,height,text='funypin.kr',footerCenterY=null,rightInset=0){
  const scale=width/63;
- const right=x+width-3.5*scale;
+ const right=x+width-(3.5+rightInset)*scale;
  let baseline=y+height-1.25*height/88;
  g.save();
  g.font=`600 ${1.15*scale}px sans-serif`;
@@ -189,13 +189,20 @@ function drawCutoutCard(g, card, x, y, width, height, scale) {
  g.restore();
 }
 
-export function makePrintSheet(art,r,{shape='square',tolerance=0,bleed=2,sample=false,windowGuideInset=.07,trimMargin=0,watermark=false,watermarkText='funypin.kr',footerCenterY=null,cutoutCard=null,production=false,showRoundTrimGuide=true,preservePreparedWindow=false}={}){
+export function makePrintSheet(art,r,{shape='square',tolerance=0,bleed=2,sample=false,windowGuideInset=.07,trimMargin=0,watermark=false,watermarkText='funypin.kr',footerCenterY=null,cutoutCard=null,production=false,showRoundTrimGuide=true,preservePreparedWindow=false,trimInset=0,outputBleed=bleed-trimMargin}={}){
  const S=PRINT.scale,c=document.createElement('canvas');c.width=83*S;c.height=118*S;const g=c.getContext('2d'),x=CARD_ORIGIN*S,y=CARD_ORIGIN*S,t=Number(tolerance);if(!Number.isFinite(t)||t<0||t>.5)throw Error('창 여유는 0~0.5mm로 지정해 주세요.');if(r.x-t<0||r.y-t<0||r.x+r.w+t>63||r.y+r.h+t>88)throw Error('창 여유가 카드 외곽을 넘어요.');
  if(!Number.isFinite(trimMargin)||trimMargin<0||trimMargin>bleed)throw Error('재단선 확장 값이 올바르지 않습니다.');
- const left=x-(trimMargin+PRINT_SIDE_MARGIN)*S,top=y-(trimMargin+PRINT_TOP_MARGIN)*S;
- const trimWidth=PRINT.width+2*trimMargin,trimHeight=PRINT.height+2*trimMargin;
+ const left=x-(trimMargin+PRINT_SIDE_MARGIN-trimInset)*S,top=y-(trimMargin+PRINT_TOP_MARGIN-trimInset)*S;
+ const trimWidth=PRINT.width+2*(trimMargin-trimInset),trimHeight=PRINT.height+2*(trimMargin-trimInset);
  const right=left+trimWidth*S,bottom=top+trimHeight*S;
- g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(art,x-(bleed+PRINT_SIDE_MARGIN)*S,y-(bleed+PRINT_TOP_MARGIN)*S,(PRINT.width+2*bleed)*S,(PRINT.height+2*bleed)*S);
+ g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
+ if(trimInset){
+  // Crop, rather than scale, around the fixed card and window coordinates.
+  const crop=bleed-trimMargin+trimInset-outputBleed;
+  const w=trimWidth+2*outputBleed,h=trimHeight+2*outputBleed;
+  const sx=art.width/(PRINT.width+2*bleed),sy=art.height/(PRINT.height+2*bleed);
+  g.drawImage(art,crop*sx,crop*sy,w*sx,h*sy,left-outputBleed*S,top-outputBleed*S,w*S,h*S);
+ }else g.drawImage(art,x-(bleed+PRINT_SIDE_MARGIN)*S,y-(bleed+PRINT_TOP_MARGIN)*S,(PRINT.width+2*bleed)*S,(PRINT.height+2*bleed)*S);
  // Preserve event geometry and its printed dotted guide.
  const wx=x+(r.x-t)*S,wy=y+(r.y-t)*S,ww=(r.w+2*t)*S,wh=(r.h+2*t)*S,ib=PRINT.innerBleed*S;
  g.fillStyle='#777';g.textAlign='center';g.font=`${1.7*S}px sans-serif`;
@@ -215,24 +222,24 @@ export function makePrintSheet(art,r,{shape='square',tolerance=0,bleed=2,sample=
    else g.fillText('CUT OUT INSIDE',wx+ww/2,wy+wh/2);
   }
  }
- if(shape==='round'&&showRoundTrimGuide){const guideOffset=trimMargin?0:.06*S;g.strokeStyle='#777';g.lineWidth=.1*S;g.setLineDash([.65*S,.5*S]);g.beginPath();g.roundRect(left-guideOffset,top-guideOffset,trimWidth*S+2*guideOffset,trimHeight*S+2*guideOffset,PRINT.cornerRadius*S);g.stroke();g.setLineDash([]);}
+ if(shape==='round'&&showRoundTrimGuide){const guideOffset=trimMargin||trimInset?0:.06*S;g.strokeStyle='#777';g.lineWidth=.1*S;g.setLineDash([.65*S,.5*S]);g.beginPath();g.roundRect(left-guideOffset,top-guideOffset,trimWidth*S+2*guideOffset,trimHeight*S+2*guideOffset,PRINT.cornerRadius*S);g.stroke();g.setLineDash([]);}
  // With an enlarged bleed, move the marks and captions off the art while keeping
  // the trim origin and page dimensions unchanged.
- const largeBleed=!showRoundTrimGuide&&bleed-trimMargin>2;
- const markNear=largeBleed?bleed-trimMargin+.35:2.4,markFar=largeBleed?bleed-trimMargin+1.9:4;
+ const largeBleed=!showRoundTrimGuide&&outputBleed>2;
+ const markNear=largeBleed?outputBleed+.35:2.4,markFar=largeBleed?outputBleed+1.9:4;
  const headerY=largeBleed?3:5, specY=largeBleed?106:103;
  g.strokeStyle='#555';g.lineWidth=.12*S;for(const [px,py]of[[left,top],[right,top],[left,bottom],[right,bottom]]){const dx=px===left?-1:1,dy=py===top?-1:1;g.beginPath();g.moveTo(px+dx*markNear*S,py);g.lineTo(px+dx*markFar*S,py);g.moveTo(px,py+dy*markNear*S);g.lineTo(px,py+dy*markFar*S);g.stroke();}
- if(watermark)drawArtWatermark(g,x,y,63*S,88*S,watermarkText,footerCenterY);
- g.fillStyle='#666';g.font=`${1.7*S}px sans-serif`;g.fillText(sample?'FUNY PIN · PRINT TEST SAMPLE':'FUNY PIN · AI EXTENDED ART',c.width/2,headerY*S);g.fillText(`${trimWidth} x ${trimHeight} mm · ${shape==='round'?'ROUND R3':'SQUARE'} · BLEED ${bleed-trimMargin} mm`,c.width/2,specY*S);g.beginPath();g.moveTo(36.5*S,108*S);g.lineTo(46.5*S,108*S);g.moveTo(36.5*S,107*S);g.lineTo(36.5*S,109*S);g.moveTo(46.5*S,107*S);g.lineTo(46.5*S,109*S);g.stroke();g.fillText('10 mm · PRINT AT 100%',c.width/2,113*S);return c;
+ if(watermark)drawArtWatermark(g,x,y,63*S,88*S,watermarkText,footerCenterY,trimInset);
+ g.fillStyle='#666';g.font=`${1.7*S}px sans-serif`;g.fillText(sample?'FUNY PIN · PRINT TEST SAMPLE':'FUNY PIN · AI EXTENDED ART',c.width/2,headerY*S);g.fillText(`${trimWidth} x ${trimHeight} mm · ${shape==='round'?'ROUND R3':'SQUARE'} · BLEED ${outputBleed} mm`,c.width/2,specY*S);g.beginPath();g.moveTo(36.5*S,108*S);g.lineTo(46.5*S,108*S);g.moveTo(36.5*S,107*S);g.lineTo(36.5*S,109*S);g.moveTo(46.5*S,107*S);g.lineTo(46.5*S,109*S);g.stroke();g.fillText('10 mm · PRINT AT 100%',c.width/2,113*S);return c;
 }
 
 
-export function trimmedPrintPreview(art,canvas,watermark=false,watermarkText='funypin.kr',bleedMm=ADMIN_PRINT_BLEED,footerCenterY=null){
- const ppm=16, bleed=bleedMm*ppm;
- const preview=canvas(PRINT.width*ppm,PRINT.height*ppm);
+export function trimmedPrintPreview(art,canvas,watermark=false,watermarkText='funypin.kr',bleedMm=ADMIN_PRINT_BLEED,footerCenterY=null,trimInset=0,watermarkInset=trimInset){
+ const ppm=16, bleed=(bleedMm+trimInset)*ppm;
+ const preview=canvas((PRINT.width-2*trimInset)*ppm,(PRINT.height-2*trimInset)*ppm);
  const g=preview.getContext('2d');
  g.drawImage(art,bleed,bleed,preview.width,preview.height,0,0,preview.width,preview.height);
- if(watermark) drawArtWatermark(g,PRINT_SIDE_MARGIN*ppm,PRINT_TOP_MARGIN*ppm,63*ppm,88*ppm,watermarkText,footerCenterY);
+ if(watermark) drawArtWatermark(g,(PRINT_SIDE_MARGIN-trimInset)*ppm,(PRINT_TOP_MARGIN-trimInset)*ppm,63*ppm,88*ppm,watermarkText,footerCenterY,watermarkInset);
  return preview;
 }
 

@@ -17,9 +17,9 @@ function tilePosition(index) {
  return {x, y:PAGE.height-top-TILE.height};
 }
 
-function outerPath({x,y}, shape) {
- const offset = ADMIN_PRINT_BLEED-ADMIN_PRINT_TRIM_MARGIN;
- const l=pt(x+offset), b=pt(y+offset), w=pt(PRINT.width+2*ADMIN_PRINT_TRIM_MARGIN), h=pt(PRINT.height+2*ADMIN_PRINT_TRIM_MARGIN);
+function outerPath({x,y}, shape, inset) {
+ const offset = ADMIN_PRINT_BLEED-ADMIN_PRINT_TRIM_MARGIN+inset;
+ const l=pt(x+offset), b=pt(y+offset), w=pt(PRINT.width+2*(ADMIN_PRINT_TRIM_MARGIN-inset)), h=pt(PRINT.height+2*(ADMIN_PRINT_TRIM_MARGIN-inset));
  if (shape !== 'round') return `${l} ${b} ${w} ${h} re S`;
  const r=l+w, t=b+h, radius=pt(PRINT.cornerRadius), c=radius*(1-.5522847498);
  return [
@@ -42,11 +42,11 @@ export function makePikachuSheetPDF(tiles, {funyframe=false} = {}) {
  const images = tiles.map((_, i) => `/Card${i+1} ${i+8} 0 R`).join(' ');
  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(PAGE.width)} ${pt(PAGE.height)}] /Resources << /XObject << ${images} >> /Properties << /WindowCut 5 0 R /OuterCut 6 0 R${funyframe?` /CardArtwork ${artLayer} 0 R`:''} >> /ColorSpace << /CutContour 7 0 R >> >> /Contents 4 0 R >>`);
  const artwork = [], windows = [], borders = [];
- for (const [index,{cut,shape}] of tiles.entries()) {
+ for (const [index,{cut,shape,trimInset=0}] of tiles.entries()) {
   const {x,y} = tilePosition(index);
-  artwork.push(`q ${pt(TILE.width)} 0 0 ${pt(TILE.height)} ${pt(x)} ${pt(y)} cm /Card${index+1} Do Q`);
+  artwork.push(`q ${pt(TILE.width-2*trimInset)} 0 0 ${pt(TILE.height-2*trimInset)} ${pt(x+trimInset)} ${pt(y+trimInset)} cm /Card${index+1} Do Q`);
   windows.push(`${pt(x+ADMIN_PRINT_BLEED+PRINT_SIDE_MARGIN+cut.x)} ${pt(y+ADMIN_PRINT_BLEED+PRINT.height-PRINT_TOP_MARGIN-cut.y-cut.h)} ${pt(cut.w)} ${pt(cut.h)} re S`);
-  borders.push(outerPath({x,y}, shape));
+  borders.push(outerPath({x,y}, shape, trimInset));
  }
  const layer = (name, paths) => `/OC /${name} BDC\nq /CutContour CS 1 SCN 0.25 w\n${paths.join('\n')}\nQ\nEMC`;
  const imageOps=funyframe?['/OC /CardArtwork BDC',...artwork,'EMC']:artwork;
@@ -55,8 +55,8 @@ export function makePikachuSheetPDF(tiles, {funyframe=false} = {}) {
  obj(6, funyframe?'<< /Type /OCG /Name (Outer Trim Cut) >>':'<< /Type /OCG /Name (OuterCut) >>');
  if(funyframe)obj(artLayer,'<< /Type /OCG /Name (FUNYFRAME Artwork) >>');
  obj(7, CUT_CONTOUR_SPOT);
- for (const [i,{jpeg}] of tiles.entries()) {
-  stream(i+8, `/Type /XObject /Subtype /Image /Width ${TILE.width*PRINT.scale} /Height ${TILE.height*PRINT.scale} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, jpeg);
+ for (const [i,{jpeg,trimInset=0}] of tiles.entries()) {
+  stream(i+8, `/Type /XObject /Subtype /Image /Width ${(TILE.width-2*trimInset)*PRINT.scale} /Height ${(TILE.height-2*trimInset)*PRINT.scale} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, jpeg);
  }
  return finish();
 }

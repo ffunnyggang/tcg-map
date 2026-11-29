@@ -13,9 +13,9 @@ import { anniversarySymbolPlacement, findAnniversarySymbolCenter, PIKACHU_ANNIVE
 import { defaultArtWindow, windowPresetType } from './card-art-window-presets.mjs?v=20261108-presets1';
 import { drawCardOverlay, pixelWindow } from './card-art-geometry.mjs?v=20261107-flow3';
 import { cardFilename, LANGUAGES, validWindow } from './card-art-core.mjs?v=20261108-search1';
-import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261120-archive-plate1';
+import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-compact-trim1';
 import { makePDF } from './card-overlay-core.mjs?v=20261116-pikachu-a2';
-import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261120-funyframe-sheet';
+import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261130-compact-trim1';
 
 import { ARCHIVE_BLEED_MM, ARCHIVE_NATIVE_MATRIX, isArchivePlateId, decodeArchivePlate, composeArchiveProduction, renderArchiveAlignment, coversArchiveTrim } from './admin-pikachu-archive-plate.mjs?v=20261120-archive-align1';
 
@@ -34,10 +34,13 @@ function isRestoredPrintImage(card) {
 }
 const printBleed = card => isArchivePlateId(card?.illustration?.id, card?.id) ? ARCHIVE_BLEED_MM
   : isRestoredPrintImage(card) && card.illustration.wideImport !== true ? RESTORED_PRINT_BLEED : ADMIN_PRINT_BLEED;
+const compactInset = settings => settings?.trimSize === 'compact' ? 0.25 : 0;
+// The trim edge moves inward; the inside edge of the original border stays fixed.
+const footerCenter = settings => PRINT_FOOTER_CENTER_Y - compactInset(settings)*8;
 const labels = { ko: '한국어', ja: '일본어', en: '영어' };
 const corners = ['round', 'square'];
 const symbolLabels = { off: 'OFF', center: '중앙', right: '오른쪽', left: '왼쪽' };
-const controls = { language: 'printText', symbol: 'printSymbol', border: 'printBorder', shape: 'printCorner', mode: 'printMode', watermark: 'printWatermark' };
+const controls = { language: 'printText', symbol: 'printSymbol', border: 'printBorder', shape: 'printCorner', mode: 'printMode', watermark: 'printWatermark', trimSize: 'printTrimSize' };
 const borders = Array.from($('printBorder').options, option => option.value);
 let catalog = [], presets = [], selection = 0, session = null, busy = false, revision = 0, saved = {};
 let storageKey = '', archiveKey = '', archiveSaved = {}, jaAlternativeKey = '', jaAlternativeSaved = {}, authMode = 'web', adminRefresh = null;
@@ -236,6 +239,21 @@ function save({ confirmOnPage = false } = {}) {
   session.needsPageSelection=false;
   progress();
 }
+function updatePrintWindow({cut,card,settings,archivePlate}) {
+  const inset=compactInset(settings);
+  $('printWindow').textContent = cut ? `일러스트 창 ${cut.w.toFixed(1)} × ${cut.h.toFixed(1)} mm · 완성 ${PRINT.width-2*inset} × ${PRINT.height-2*inset} mm · 사방 블리드 ${inset?ADMIN_PRINT_BLEED:printBleed(card)} mm` : '원본 카드 이미지';
+  if (archivePlate?.submittedSpec?.aperture) $('printWindow').textContent += ' · 창 안 원본 카드 고정 · 흰 여백이 나오지 않는 범위에서 조절';
+  else if (archivePlate?.originalWindow) $('printWindow').textContent += ' · 창 안 원본 카드 고정 · 확대하면 바깥 일러스트 위치 조절 가능';
+  else if (archivePlate?.ja21Window) $('printWindow').textContent += ' · 흰 창·칼선 고정 · 일러스트 ±1 mm 범위 조절';
+  else if (archivePlate?.submittedTrim) $('printWindow').textContent += archivePlate.embeddedWatermark
+    ? ' · 첨부 워터마크 유지 · 확대하면 위치 조절 가능'
+    : ' · 워터마크 선택 가능 · 확대하면 위치 조절 가능';
+  else if (archivePlate?.ja14New) $('printWindow').textContent += ' · 첨부 일러스트 사용';
+  else if (archivePlate?.jaAlternative) $('printWindow').textContent += archivePlate.ja16Pinned ? ' · 흰 창·워터마크 고정 · 일러스트 ±2 mm 범위 조절' : ' · JA 확장 일러스트';
+  else if (archivePlate) $('printWindow').textContent += archivePlate.windowKnockout
+    ? ' · 창 칼선과 흰 창 위치는 고정' : ' · 보관 출력판 · 창 칼선 위치 고정';
+  if (inset && archivePlate?.embeddedWatermark) $('printWindow').textContent += ' · 이미지에 포함된 워터마크 위치는 그대로 유지';
+}
 function draw() {
   const view = $('printCanvas');
   const guide = $('printWindowGuide');
@@ -243,9 +261,12 @@ function draw() {
   const preview = session && !session.original && session.preview;
   // Both bitmaps use 8 physical pixels/mm and the same CSS pixels/mm. The
   // original is not enlarged to fill the 64×89 preview frame.
-  view.width = (preview ? PRINT.width : SOURCE_WIDTH_MM) * VIEW_PX_MM;
-  view.height = (preview ? PRINT.height : SOURCE_HEIGHT_MM) * VIEW_PX_MM;
-  view.style.width = `${(preview ? 1 : SOURCE_WIDTH_MM / PRINT.width) * 100}%`;
+  const inset=compactInset(session?.settings), width=PRINT.width-2*inset, height=PRINT.height-2*inset;
+  if(session)updatePrintWindow(session);
+  if(view.parentElement) view.parentElement.style.aspectRatio = `${width} / ${height}`;
+  view.width = (preview ? width : SOURCE_WIDTH_MM) * VIEW_PX_MM;
+  view.height = (preview ? height : SOURCE_HEIGHT_MM) * VIEW_PX_MM;
+  view.style.width = `${(preview ? 1 : SOURCE_WIDTH_MM / width) * 100}%`;
   view.style.marginInline = 'auto';
   const g = view.getContext('2d');
   if (!session) return;
@@ -275,7 +296,7 @@ function draw() {
       }
       guide.style.display = '';
     }
-    if (!preview && showWatermark(session)) drawArtWatermark(g, 0, 0, nativeWidth, nativeHeight, settings.watermark, PRINT_FOOTER_CENTER_Y-PRINT_TOP_MARGIN*16);
+    if (!preview && showWatermark(session)) drawArtWatermark(g, 0, 0, nativeWidth, nativeHeight, settings.watermark, footerCenter(settings)-PRINT_TOP_MARGIN*16,inset);
   }
   g.restore();
   g.restore();
@@ -342,7 +363,7 @@ async function renderCard(current, printing=false) {
   if (!background) throw new Error('일러스트 연결 위치가 올바르지 않아요. 다시 불러와 주세요.');
   return composeLayers(layerSource, background, cut, {
     printing,
-    kind: 'ai-text', text, showText: !!text, border: frame?.image, showBorder: !!frame && !printing, footerCenterY: printing ? PRINT_FOOTER_CENTER_Y : PRINT_FOOTER_CENTER_Y-PRINT_TOP_MARGIN*16,
+    kind: 'ai-text', text, showText: !!text, border: frame?.image, showBorder: !!frame && !printing, footerCenterY: footerCenter(current.settings)-(printing?0:PRINT_TOP_MARGIN*16),
     footerBoundsHint: current.card.id === 'm6a-ja-017' && language === 'ko' ? PIKACHU_017_KO_FOOTER : null,
     symbol: stamp?.image, showSymbol: !!stamp, symbolSide: symbol, placement, shape,
   }, canvas);
@@ -356,7 +377,7 @@ async function compose() {
   if(output){
    const printOutput=await renderCard(current,true);
    current.printOutput=printOutput;
-   preview=trimmedPrintPreview(productionArtwork({...current,printOutput}),canvas,showWatermark(current),current.settings.watermark,printBleed(current.card),PRINT_FOOTER_CENTER_Y);
+   preview=trimmedPrintPreview(productionArtwork({...current,printOutput}),canvas,showWatermark(current),current.settings.watermark,printBleed(current.card),footerCenter(current.settings),compactInset(current.settings));
   }
   if(current.previewToken!==revisionToken)return;
   current.preview=preview;
@@ -401,6 +422,7 @@ async function prepareCard(card, previous, {requireSavedAlignment = false, archi
     border: borders.includes(previous.border) ? previous.border : 'off',
     shape: corners.includes(previous.shape) ? previous.shape : 'round',
     mode: previous.mode === 'production' ? 'production' : 'event',
+     trimSize: previous.trimSize === 'compact' ? 'compact' : 'standard',
     watermark: archivePlate?.embeddedWatermarkText || (watermarkChoices.has(previous.watermark) ? previous.watermark : 'funypin.kr'),
   };
   const prepared = {
@@ -523,17 +545,6 @@ async function loadCard(index, imageId) {
     $('printSymbol').replaceChildren(...prepared.symbols.map(value => new Option(symbolLabels[value], value)));
     for (const language of languages) $('printText').add(new Option(labels[language] || LANGUAGES[language] || language.toUpperCase(), language));
     for (const [key, id] of Object.entries(controls)) $(id).value = settings[key];
-    $('printWindow').textContent = cut ? `일러스트 창 ${cut.w.toFixed(1)} × ${cut.h.toFixed(1)} mm · 완성 64 × 89 mm · 사방 블리드 ${printBleed(card)} mm` : '원본 카드 이미지';
-    if (archivePlate?.submittedSpec?.aperture) $('printWindow').textContent += ' · 창 안 원본 카드 고정 · 흰 여백이 나오지 않는 범위에서 조절';
-    else if (archivePlate?.originalWindow) $('printWindow').textContent += ' · 창 안 원본 카드 고정 · 확대하면 바깥 일러스트 위치 조절 가능';
-    else if (archivePlate?.ja21Window) $('printWindow').textContent += ' · 흰 창·칼선 고정 · 일러스트 ±1 mm 범위 조절';
-    else if (archivePlate?.submittedTrim) $('printWindow').textContent += archivePlate.embeddedWatermark
-      ? ' · 첨부 워터마크 유지 · 확대하면 위치 조절 가능'
-      : ' · 워터마크 선택 가능 · 확대하면 위치 조절 가능';
-    else if (archivePlate?.ja14New) $('printWindow').textContent += ' · 첨부 이미지 그대로 사용 · 사방 2 mm 블리드';
-    else if (archivePlate?.jaAlternative) $('printWindow').textContent += archivePlate.ja16Pinned ? ' · 흰 창·워터마크 고정 · 일러스트 ±2 mm 범위 조절' : ' · JA 확장 일러스트';
-    else if (archivePlate) $('printWindow').textContent += archivePlate.windowKnockout
-      ? ' · 창 칼선과 흰 창 위치는 고정' : ' · 보관 출력판 · 창 칼선 위치 고정';
     session = prepared;
     if (!illustration) {
       draw();
@@ -590,7 +601,7 @@ function reviewPreparedArtwork(matrix, compare=false) {
   const current = {...session, matrix};
   // The alignment dialog works in original-card coordinates; use the exact
   // corresponding area of the finished raster, not a second composition.
-  const preview = trimmedPrintPreview(productionArtwork(current,{comparisonPreview:compare}),canvas,showWatermark(current),current.settings.watermark,printBleed(current.card),PRINT_FOOTER_CENTER_Y);
+  const preview = trimmedPrintPreview(productionArtwork(current,{comparisonPreview:compare}),canvas,showWatermark(current),current.settings.watermark,printBleed(current.card),footerCenter(current.settings),0,compactInset(current.settings));
   const native = canvas(1008,1408);
   native.getContext('2d').drawImage(preview,PRINT_SIDE_MARGIN*16,PRINT_TOP_MARGIN*16,1008,1408,0,0,1008,1408);
   return native;
@@ -679,7 +690,7 @@ $('printPDF').onclick = () => withCardAction(async () => {
   const keys=Object.keys(controls);
   const viewedMatches=savedRecord&&viewed.confirmed&&viewed.card.illustration.id===record.imageId&&
     viewed.alignmentKey===record.alignmentKey&&record.matrix.every((value,i)=>value===viewed.matrix[i])&&
-    keys.every(key=>viewed.settings[key]===record[key]);
+    keys.every(key=>viewed.settings[key]===(key==='trimSize' ? record[key] ?? 'standard' : record[key]));
   const current=savedRecord&&!viewedMatches?await prepareConfirmedPrintCard(viewed.card.id,record):viewed;
   const {cut,name,settings}=current;
   const language=settings.language==='off'?name.source_language:settings.language;
@@ -691,12 +702,13 @@ $('printPDF').onclick = () => withCardAction(async () => {
   printing.printOutput=await renderCard(printing,true);
   const sheet=makePrintSheet(productionArtwork(printing),cut,{
     shape:settings.shape,tolerance:0,bleed:printBleed(current.card),
-    showRoundTrimGuide:!current.archivePlate&&!isRestoredPrintImage(current.card),preservePreparedWindow:!!current.archivePlate||current.filledWideWindow,windowGuideInset:0,trimMargin:ADMIN_PRINT_TRIM_MARGIN,watermark:showWatermark(current),watermarkText:settings.watermark,footerCenterY:PRINT_FOOTER_CENTER_Y,cutoutCard:card,production,
+    showRoundTrimGuide:!current.archivePlate&&!isRestoredPrintImage(current.card),preservePreparedWindow:!!current.archivePlate||current.filledWideWindow,windowGuideInset:0,trimMargin:ADMIN_PRINT_TRIM_MARGIN,watermark:showWatermark(current),watermarkText:settings.watermark,footerCenterY:footerCenter(settings),cutoutCard:card,production,
+    trimInset:compactInset(settings),...(compactInset(settings)?{outputBleed:ADMIN_PRINT_BLEED}:{}),
   });
   const pdf=makePDF(await encodePrintImage(sheet),sheet.width,sheet.height,83,118,
     production?{cutContour:printWindowRect(cut)}:undefined);
   const suffix=current.archivePlate?(production?'-2MM-PRINT.pdf':'-2MM.pdf'):(production?'-PRINT.pdf':'.pdf');
-  const fileName=cardFilename(card).replace(/\.pdf$/,suffix);
+  const fileName=cardFilename(card).replace(/\.pdf$/,(compactInset(settings)?'-63.5x88.5MM':'')+suffix);
   if(useConfirmed&&stamp!==browserPrintPlanStamp([readBrowserPrintPlan()[slot]],true))
     throw new Error('PDF를 만드는 동안 확정한 출력 설정이 바뀌었어요. 다시 다운로드해 주세요.');
   downloadPrintPDF(pdf,String(selection+1).padStart(2,'0')+' - '+fileName);
@@ -855,7 +867,7 @@ function readBrowserPrintPlan() {
   const current=read(pageConfirmedKey), legacy=read(storageKey);
   return PIKACHU_SHEET_IDS.map(id=>Object.hasOwn(current,id)?current[id]:legacy[id]?.confirmed===true?legacy[id]:undefined);
 }
-const browserPrintPlanStamp=(plan,withControls=false)=>JSON.stringify(plan.map(r=>[r?.confirmed===true,r?.imageId,r?.alignmentKey,r?.matrix,
+const browserPrintPlanStamp=(plan,withControls=false)=>JSON.stringify(plan.map(r=>[r?.confirmed===true,r?.imageId,r?.alignmentKey,r?.matrix,r?.trimSize,
   ...(withControls?[r?.signature,...Object.keys(controls).map(key=>r?.[key])]:[])]));
 function invalidateChangedFunyframeDownload(){
   if(!funyframeDownloadUrl)return false;
@@ -891,7 +903,7 @@ async function prepareConfirmedPrintCard(id, previous, funyframe=false){
   const current=await prepareCard(card,previous,{requireSavedAlignment:true,archivePlate});
   if(current.alignmentKey!==previous.alignmentKey||!previous.matrix.every((value,i)=>value===current.matrix[i]))
     throw new Error('확정한 일러스트 연결 위치를 그대로 적용할 수 없어요.');
-  if(funyframe)current.settings={...FUNYFRAME_SHEET_SETTINGS};
+  if(funyframe)current.settings={...FUNYFRAME_SHEET_SETTINGS,trimSize:current.settings.trimSize};
   else if(!current.confirmed||Object.keys(controls).some(key=>previous[key]!==undefined&&current.settings[key]!==previous[key]))
     throw new Error('확정한 출력 설정이 현재 옵션과 달라요. 해당 카드에서 확인하고 다시 확정해 주세요.');
   return current;
@@ -928,7 +940,7 @@ async function downloadPikachuSheet(funyframe = false) {
       current.printOutput = await renderCard(current,true);
       const tile = productionTile(current, {funyframe});
       try {
-        tiles.push({jpeg:await encodePrintImage(tile), cut:current.cut, shape:current.settings.shape});
+        tiles.push({jpeg:await encodePrintImage(tile), cut:current.cut, shape:current.settings.shape, trimInset:compactInset(current.settings)});
       } finally {
         tile.width = tile.height = 0;
         if (funyframe) {
@@ -1030,12 +1042,16 @@ function productionArtwork({output, printOutput, printFoil, illustration, matrix
 }
 function productionTile(current, {funyframe = false} = {}) {
   const {cut} = current;
-  const scale = PRINT.scale, bleed = ADMIN_PRINT_BLEED;
-  const tile = canvas((PRINT.width+2*bleed)*scale, (PRINT.height+2*bleed)*scale);
-  const g = tile.getContext('2d');
-  g.drawImage(productionArtwork(current),0,0,tile.width,tile.height);
-  if (!funyframe && !current.archivePlate && !current.filledWideWindow) drawProductionWindow(g, {x:(bleed+PRINT_SIDE_MARGIN+cut.x)*scale,y:(bleed+PRINT_TOP_MARGIN+cut.y)*scale,w:cut.w*scale,h:cut.h*scale}, scale);
-  if (showWatermark(current)) drawArtWatermark(g,(bleed+PRINT_SIDE_MARGIN)*scale,(bleed+PRINT_TOP_MARGIN)*scale,63*scale,88*scale,current.settings.watermark,PRINT_FOOTER_CENTER_Y);
+  const scale = PRINT.scale, bleed = ADMIN_PRINT_BLEED, inset=compactInset(current.settings);
+  const width=PRINT.width+2*(bleed-inset), height=PRINT.height+2*(bleed-inset);
+  const tile = canvas(width*scale,height*scale);
+  const g = tile.getContext('2d'), artwork=productionArtwork(current);
+  if(inset){
+    const ppm=16, crop=(printBleed(current.card)-bleed+inset)*ppm;
+    g.drawImage(artwork,crop,crop,width*ppm,height*ppm,0,0,tile.width,tile.height);
+  }else g.drawImage(artwork,0,0,tile.width,tile.height);
+  if (!funyframe && !current.archivePlate && !current.filledWideWindow) drawProductionWindow(g, {x:(bleed+PRINT_SIDE_MARGIN-inset+cut.x)*scale,y:(bleed+PRINT_TOP_MARGIN-inset+cut.y)*scale,w:cut.w*scale,h:cut.h*scale}, scale);
+  if (showWatermark(current)) drawArtWatermark(g,(bleed+PRINT_SIDE_MARGIN-inset)*scale,(bleed+PRINT_TOP_MARGIN-inset)*scale,63*scale,88*scale,current.settings.watermark,footerCenter(current.settings),inset);
   return tile;
 }
 async function connect() {

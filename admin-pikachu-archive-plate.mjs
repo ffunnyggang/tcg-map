@@ -1,5 +1,5 @@
 // The administrator's archived EN plates use a registered 2mm plate raster.
-import { withProductionCardBleed } from './card-overlay-print.mjs?v=20261120-archive-plate1';
+import { withProductionCardBleed } from './card-overlay-print.mjs?v=20261130-native-foil1';
 
 export const ARCHIVE_BLEED_MM = 2;
 export const ARCHIVE_NATIVE_MATRIX = Object.freeze([1,0,0,1,-40,-40]);
@@ -117,8 +117,8 @@ export function renderArchiveAlignment(plate, matrix, canvas) {
   return art;
 }
 
-export function composeArchiveProduction(plate, overlay, canvas, {matrix=ARCHIVE_NATIVE_MATRIX, foil, shape} = {}) {
-  const options = {foil, shape, bleed:ARCHIVE_BLEED_MM};
+export function composeArchiveProduction(plate, overlay, canvas, {matrix=ARCHIVE_NATIVE_MATRIX, foil, shape, nativeFoilBorder} = {}) {
+  const options = {foil, shape, nativeFoilBorder, bleed:ARCHIVE_BLEED_MM};
   if (!plate.windowKnockout || sameArchivePlacement(matrix)) {
     return withProductionCardBleed(overlay, canvas, {...options, matrix, artwork:plate.artwork});
   }

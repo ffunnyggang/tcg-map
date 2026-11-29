@@ -13,11 +13,11 @@ import { anniversarySymbolPlacement, findAnniversarySymbolCenter, PIKACHU_ANNIVE
 import { defaultArtWindow, windowPresetType } from './card-art-window-presets.mjs?v=20261108-presets1';
 import { drawCardOverlay, pixelWindow } from './card-art-geometry.mjs?v=20261107-flow3';
 import { cardFilename, LANGUAGES, validWindow } from './card-art-core.mjs?v=20261108-search1';
-import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-compact-trim1';
+import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-native-foil1';
 import { makePDF } from './card-overlay-core.mjs?v=20261116-pikachu-a2';
 import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261130-compact-trim1';
 
-import { ARCHIVE_BLEED_MM, ARCHIVE_NATIVE_MATRIX, isArchivePlateId, decodeArchivePlate, composeArchiveProduction, renderArchiveAlignment, coversArchiveTrim } from './admin-pikachu-archive-plate.mjs?v=20261120-archive-align1';
+import { ARCHIVE_BLEED_MM, ARCHIVE_NATIVE_MATRIX, isArchivePlateId, decodeArchivePlate, composeArchiveProduction, renderArchiveAlignment, coversArchiveTrim } from './admin-pikachu-archive-plate.mjs?v=20261130-native-foil1';
 
 import { makeRestoredOverscan } from './admin-pikachu-restored-overscan.mjs?v=20261119-restored5mm';
 
@@ -35,8 +35,8 @@ function isRestoredPrintImage(card) {
 const printBleed = card => isArchivePlateId(card?.illustration?.id, card?.id) ? ARCHIVE_BLEED_MM
   : isRestoredPrintImage(card) && card.illustration.wideImport !== true ? RESTORED_PRINT_BLEED : ADMIN_PRINT_BLEED;
 const compactInset = settings => settings?.trimSize === 'compact' ? 0.25 : 0;
-// The trim edge moves inward; the inside edge of the original border stays fixed.
-const footerCenter = settings => PRINT_FOOTER_CENTER_Y - compactInset(settings)*8;
+// Center both separately rendered footer marks inside the visible strip.
+const footerCenter = settings => PRINT_FOOTER_CENTER_Y - (compactInset(settings)+(settings.border==='off'?0:PRINT_TOP_MARGIN))*8;
 const labels = { ko: '한국어', ja: '일본어', en: '영어' };
 const corners = ['round', 'square'];
 const symbolLabels = { off: 'OFF', center: '중앙', right: '오른쪽', left: '왼쪽' };
@@ -991,10 +991,10 @@ function productionArtwork({output, printOutput, printFoil, illustration, matrix
       overlay=previewOverlay;
     }
     const full=(archivePlate.wideOriginalWindow || archivePlate.ja14New) ?
-      composeArchiveProduction(archivePlate,overlay,canvas,{matrix,foil:printFoil,shape:settings.shape}) :
+      composeArchiveProduction(archivePlate,overlay,canvas,{matrix,foil:printFoil,nativeFoilBorder:true,shape:settings.shape}) :
       withProductionCardBleed(overlay,canvas,{
         artwork:archivePlate.bleedArtwork,matrix:submittedBleedMatrix(matrix,archivePlate.submittedSpec||undefined),
-        bleed:ARCHIVE_BLEED_MM,foil:printFoil,shape:settings.shape,
+        bleed:ARCHIVE_BLEED_MM,foil:printFoil,nativeFoilBorder:true,shape:settings.shape,
       });
     // Comparison blends the fixed original over the moving underlying art in
     // the editor; do not pre-compose the same original under that blend.
@@ -1009,7 +1009,7 @@ function productionArtwork({output, printOutput, printFoil, illustration, matrix
   if (archivePlate?.ja21Window) {
     const artwork=renderJA21WindowPlate(archivePlate,matrix,canvas);
     const full=withProductionCardBleed(printOutput||output,canvas,{
-      artwork,matrix:ARCHIVE_NATIVE_MATRIX,bleed:ARCHIVE_BLEED_MM,foil:printFoil,shape:settings.shape,
+      artwork,matrix:ARCHIVE_NATIVE_MATRIX,bleed:ARCHIVE_BLEED_MM,foil:printFoil,nativeFoilBorder:true,shape:settings.shape,
     });
     // Text or symbols must not cover the physical white aperture.
     const {x,y,w,h}=archivePlate.cutRect, left=40+x*16, top=40+y*16;
@@ -1018,13 +1018,13 @@ function productionArtwork({output, printOutput, printFoil, illustration, matrix
     return full;
   }
   if (archivePlate?.ja16Pinned) return withProductionCardBleed(printOutput || output, canvas, {
-    artwork:renderJA16PinnedPlate(archivePlate,matrix,canvas), matrix:ARCHIVE_NATIVE_MATRIX, bleed:ARCHIVE_BLEED_MM, foil:printFoil, shape:settings.shape,
+    artwork:renderJA16PinnedPlate(archivePlate,matrix,canvas), matrix:ARCHIVE_NATIVE_MATRIX, bleed:ARCHIVE_BLEED_MM, foil:printFoil,nativeFoilBorder:true, shape:settings.shape,
   });
-  if (archivePlate) return composeArchiveProduction(archivePlate, printOutput || output, canvas, {matrix, foil:printFoil, shape:settings.shape});
+  if (archivePlate) return composeArchiveProduction(archivePlate, printOutput || output, canvas, {matrix, foil:printFoil,nativeFoilBorder:true, shape:settings.shape});
   if (isRestoredPrintImage(card)) {
     const bleed = printBleed(card);
     if (wideImport) return withProductionCardBleed(printOutput || output, canvas, {
-      artwork: illustration, matrix: wideImportMatrix(matrix), foil:printFoil, shape:settings.shape, bleed,
+      artwork: illustration, matrix: wideImportMatrix(matrix), foil:printFoil,nativeFoilBorder:true, shape:settings.shape, bleed,
     });
     // Legacy artwork is registered at 16 px/mm; the existing trim adds 0.5 mm
     // around its 63 × 88 mm footprint. The extended plate includes both margins.
@@ -1033,12 +1033,12 @@ function productionArtwork({output, printOutput, printFoil, illustration, matrix
     const native = renderManual(illustration, matrix, canvas);
     const artwork = makeRestoredOverscan(native, canvas, inset, top);
     return withProductionCardBleed(printOutput||output, canvas, {
-      artwork, matrix:[1,0,0,1,-inset,-top], foil:printFoil, shape:settings.shape, bleed,
+      artwork, matrix:[1,0,0,1,-inset,-top], foil:printFoil,nativeFoilBorder:true, shape:settings.shape, bleed,
     });
   }
   const artwork = hasWideArtwork && card?.illustration?.hasGeneratedOverscan === true ? illustration : null;
   const fallbackArtwork = artwork ? null : renderManual(illustration, matrix, canvas);
-  return withProductionCardBleed(printOutput||output, canvas, {artwork, matrix, fallbackArtwork, foil:printFoil,shape:settings.shape, bleed: ADMIN_PRINT_BLEED});
+  return withProductionCardBleed(printOutput||output, canvas, {artwork, matrix, fallbackArtwork, foil:printFoil,nativeFoilBorder:true,shape:settings.shape, bleed: ADMIN_PRINT_BLEED});
 }
 function productionTile(current, {funyframe = false} = {}) {
   const {cut} = current;

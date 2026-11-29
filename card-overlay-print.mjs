@@ -62,7 +62,7 @@ function fillUncoveredArtworkPixels(pixels,width,height,source,sw,sh,matrix) {
   for(let ch=0;ch<4;ch++)pixels[dest+ch]=source[src+ch];
  }
 }
-export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbackArtwork=image, foil=null, border=null, shape='square', bleed = ADMIN_PRINT_BLEED} = {}) {
+export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbackArtwork=image, foil=null, border=null, shape='square', bleed = ADMIN_PRINT_BLEED, nativeFoilBorder = false} = {}) {
  const ppm=16,b=bleed*ppm,w=PRINT.width*ppm,h=PRINT.height*ppm;
  const mx=PRINT_SIDE_MARGIN*ppm,my=PRINT_TOP_MARGIN*ppm;
  // Callers pass only provenance-verified overscan. Otherwise use native rendered
@@ -96,7 +96,10 @@ export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbac
   g.save();
   g.beginPath();
   g.rect(0,0,surface.width,surface.height);
-  g.roundRect(b+edge,b+edge,w-2*edge,h-2*edge,shape==='round'?8:0);
+  // The inner edge can be fixed relative to the original 63 × 88 card,
+  // while the foil still covers the trim and the full sacrificial bleed.
+  const ix=edge+(nativeFoilBorder?mx:0), iy=edge+(nativeFoilBorder?my:0);
+  g.roundRect(b+ix,b+iy,w-2*ix,h-2*iy,shape==='round'?8:0);
   g.clip('evenodd');
   const nativeWidth=63*ppm+2*b, side=PRINT_SIDE_MARGIN*ppm;
   const fx=(foil.index%2)*half, fy=Math.floor(foil.index/2)*half;

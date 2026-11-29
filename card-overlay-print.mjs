@@ -1,4 +1,4 @@
-import {fittedBorder,BORDER_EDGE_PX} from './card-overlay-shape.mjs?v=20261120-border-footer';
+import {fittedBorder,BORDER_EDGE_PX,NATIVE_BORDER_INNER_RADIUS_PX} from './card-overlay-shape.mjs?v=20261130-native-foil-round1';
 export const PRINT={scale:12,bleed:2,width:64,height:89,sheetWidth:83,sheetHeight:118,cornerRadius:3,innerBleed:.5};
 export const PRINT_SIDE_MARGIN = (PRINT.width - 63) / 2;
 export const PRINT_TOP_MARGIN = (PRINT.height - 88) / 2;
@@ -99,7 +99,7 @@ export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbac
   // The inner edge can be fixed relative to the original 63 × 88 card,
   // while the foil still covers the trim and the full sacrificial bleed.
   const ix=edge+(nativeFoilBorder?mx:0), iy=edge+(nativeFoilBorder?my:0);
-  g.roundRect(b+ix,b+iy,w-2*ix,h-2*iy,shape==='round'?8:0);
+  g.roundRect(b+ix,b+iy,w-2*ix,h-2*iy,shape==='round'?NATIVE_BORDER_INNER_RADIUS_PX:0);
   g.clip('evenodd');
   const nativeWidth=63*ppm+2*b, side=PRINT_SIDE_MARGIN*ppm;
   const fx=(foil.index%2)*half, fy=Math.floor(foil.index/2)*half;

@@ -14,7 +14,7 @@ import { defaultArtWindow, windowPresetType } from './card-art-window-presets.mj
 import { drawCardOverlay, pixelWindow } from './card-art-geometry.mjs?v=20261107-flow3';
 import { cardFilename, LANGUAGES, validWindow } from './card-art-core.mjs?v=20261108-search1';
 import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, printSheetTrimRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-compact-68x93';
-import { makeAdminA4PDF } from './admin-pikachu-a4-pdf.mjs?v=20261130-a4-cut-visible1';
+import { makeAdminA4PDF } from './admin-pikachu-a4-pdf.mjs?v=20261130-a4-exact-art';
 import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261130-compact-68x93';
 
 import { ARCHIVE_BLEED_MM, ARCHIVE_NATIVE_MATRIX, isArchivePlateId, decodeArchivePlate, composeArchiveProduction, renderArchiveAlignment, coversArchiveTrim } from './admin-pikachu-archive-plate.mjs?v=20261130-native-foil-round1';
@@ -694,13 +694,15 @@ $('printPDF').onclick = () => withCardAction(async () => {
     viewed.alignmentKey===record.alignmentKey&&record.matrix.every((value,i)=>value===viewed.matrix[i])&&
     keys.every(key=>viewed.settings[key]===(key==='trimSize' ? record[key] ?? 'standard' : record[key]));
   const current=savedRecord&&!viewedMatches?await prepareConfirmedPrintCard(viewed.card.id,record):viewed;
-  const {cut,name,settings}=current;
+  const {cut,name}=current;
+  // A4 is a one-off print: honor the currently selected size without altering confirmed artwork or the A2 plan.
+  const settings={...current.settings,trimSize:viewed.settings.trimSize};
   const language=settings.language==='off'?name.source_language:settings.language;
   const card={...name,source_language:language,display_name:/^m6a-ja-0(?:1[7-9]|[23][0-9]|4[0-6])$/.test(name.id)?({ja:'ピカチュウ',ko:'피카츄',en:'Pikachu'}[language]||name.display_name):name.display_name};
   const production=settings.mode==='production';
   setStatus(savedRecord?'확정된 설정으로 A4 출력 도안을 준비하고 있어요.':'A4 출력 도안을 준비하고 있어요.');
   // Printing here must not mutate the editor's settings, matrix or draft.
-  const printing={...current};
+  const printing={...current,settings};
   printing.printOutput=await renderCard(printing,true);
   const trimInset=compactInset(settings),bleed=printBleed(current.card);
   const trimOptions={
@@ -713,16 +715,30 @@ $('printPDF').onclick = () => withCardAction(async () => {
     windowGuideInset:0,watermark:showWatermark(current),watermarkText:settings.watermark,footerCenterY:footerCenter(settings),
     cutoutCard:card,production,vectorCutGuides:true,
   });
+  const trim=printSheetTrimRect(trimOptions);
+  let artwork=null;
+  if(trimInset){
+    const b=trimOptions.outputBleed,S=PRINT.scale;
+    const rect={x:trim.x-b,y:trim.y-b,w:trim.w+2*b,h:trim.h+2*b};
+    const surface=canvas(rect.w*S,rect.h*S);
+    const edge=rect.x*S,top=rect.y*S;
+    surface.getContext('2d').drawImage(sheet,edge,top,surface.width,surface.height,0,0,surface.width,surface.height);
+    // Leave captions and calibration on the backing sheet. Embed only the bleed area as the artwork.
+    const backing=sheet.getContext('2d');
+    backing.fillStyle='white';
+    backing.fillRect(edge,top,surface.width,surface.height);
+    artwork={rect,pixelWidth:surface.width,pixelHeight:surface.height,jpeg:await encodePrintImage(surface)};
+  }
   const pdf=makeAdminA4PDF(await encodePrintImage(sheet),sheet.width,sheet.height,PRINT.sheetWidth,PRINT.sheetHeight,
-    printWindowRect(cut),printSheetTrimRect(trimOptions));
+    printWindowRect(cut),trim,artwork);
   const suffix=current.archivePlate?`-${trimOptions.outputBleed}MM${production?'-PRINT':''}.pdf`:(production?'-PRINT.pdf':'.pdf');
   const fileName=cardFilename(card).replace(/\.pdf$/,(compactInset(settings)?'-63.5x88.5MM':'')+suffix);
   if(useConfirmed&&stamp!==browserPrintPlanStamp([readBrowserPrintPlan()[slot]],true))
     throw new Error('PDF를 만드는 동안 확정한 출력 설정이 바뀌었어요. 다시 다운로드해 주세요.');
   downloadPrintPDF(pdf,String(selection+1).padStart(2,'0')+' - '+fileName);
-  const applied=savedRecord&&!viewedMatches?'화면의 미확정 변경은 제외하고 마지막 확정값으로 저장했어요. '
+  const applied=savedRecord&&!viewedMatches?'현재 재단 크기와 마지막으로 확정한 일러스트·설정으로 저장했어요. '
     :useConfirmed&&!savedRecord?'확정값이 없어 현재 미리보기 설정으로 저장했어요. ':'';
-  setStatus(applied+'A4 PDF 다운로드를 시작했어요. 인쇄 배율은 실제 크기(100%)로 설정해 주세요.');
+  setStatus(applied+(trimInset?'이미지 68 × 93 mm(블리드 포함). ':'')+'A4 PDF 다운로드를 시작했어요. 인쇄 배율은 실제 크기(100%)로 설정해 주세요.');
 });
 async function encodePrintImage(surface) {
   const jpeg = await new Promise(resolve => surface.toBlob(resolve, 'image/jpeg', .98));

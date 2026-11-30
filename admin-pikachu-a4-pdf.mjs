@@ -5,7 +5,7 @@ const fmt = (...points) => points.map(value=>value.toFixed(6)).join(' ');
 const A4 = {w:210,h:297};
 
 // Cut paths remain vector outlines independent of the artwork bitmap.
-export function makeAdminA4PDF(jpeg,pixelWidth,pixelHeight,sheetW,sheetH,window,trim) {
+export function makeAdminA4PDF(jpeg,pixelWidth,pixelHeight,sheetW,sheetH,window,trim,artwork=null) {
  const {obj,stream,finish}=createPDFWriter('1.5');
  const x=(A4.w-sheetW)*K/2, y=(A4.h-sheetH)*K/2;
  const box=(rect,extra=0)=>{
@@ -36,9 +36,15 @@ export function makeAdminA4PDF(jpeg,pixelWidth,pixelHeight,sheetW,sheetH,window,
  const guides=`q .333333 G ${fmt(.12*K)} w\n${marks.join('\n')}\nS Q\n`;
  obj(1,'<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [6 0 R 7 0 R] /D << /Name (Artwork) /Order [6 0 R 7 0 R] /BaseState /ON /ON [6 0 R 7 0 R] >> >> >>');
  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
- obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.2756 841.8898] /Resources << /XObject << /Im0 4 0 R >> /Properties << /WindowCut 6 0 R /OuterCut 7 0 R >> /ColorSpace << /CutContour 8 0 R >> >> /Contents 5 0 R >>');
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.2756 841.8898] /Resources << /XObject << /Im0 4 0 R' + (artwork?' /CardArtwork 9 0 R':'') + ' >> /Properties << /WindowCut 6 0 R /OuterCut 7 0 R >> /ColorSpace << /CutContour 8 0 R >> >> /Contents 5 0 R >>');
  stream(4,`/Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,jpeg);
- stream(5,'',[`q ${fmt(sheetW*K,0,0,sheetH*K,x,y)} cm /Im0 Do Q`,layer('WindowCut',windowPath),layer('OuterCut',trimPath,guides),''].join('\n'));
+ const imageOps=[`q ${fmt(sheetW*K,0,0,sheetH*K,x,y)} cm /Im0 Do Q`];
+ if(artwork){
+  const [ax,ay,aw,ah]=box(artwork.rect);
+  imageOps.push(`q ${fmt(aw,0,0,ah,ax,ay)} cm /CardArtwork Do Q`);
+  stream(9,`/Type /XObject /Subtype /Image /Width ${artwork.pixelWidth} /Height ${artwork.pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,artwork.jpeg);
+ }
+ stream(5,'',[...imageOps,layer('WindowCut',windowPath),layer('OuterCut',trimPath,guides),''].join('\n'));
  obj(6,'<< /Type /OCG /Name (Artwork Window Cut) >>');
  obj(7,'<< /Type /OCG /Name (Outer Trim Cut) >>');
  obj(8,CUT_CONTOUR_SPOT);

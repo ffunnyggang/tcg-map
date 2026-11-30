@@ -37,7 +37,8 @@ export function makePikachuSheetPDF(tiles, {funyframe=false} = {}) {
  const {obj,stream,finish} = createPDFWriter('1.5');
  const artLayer=8+tiles.length;
  const groups=funyframe?`${artLayer} 0 R 5 0 R 6 0 R`:'5 0 R 6 0 R';
- obj(1, `<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [${groups}] /D << /Name (Artwork) /Order [${groups}] /OFF [5 0 R 6 0 R] >> >> >>`);
+ const defaultCutVisibility=funyframe?'/BaseState /ON /ON [5 0 R 6 0 R]':'/OFF [5 0 R 6 0 R]';
+ obj(1, `<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [${groups}] /D << /Name (Artwork) /Order [${groups}] ${defaultCutVisibility} >> >> >>`);
  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
  const images = tiles.map((_, i) => `/Card${i+1} ${i+8} 0 R`).join(' ');
  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(PAGE.width)} ${pt(PAGE.height)}] /Resources << /XObject << ${images} >> /Properties << /WindowCut 5 0 R /OuterCut 6 0 R${funyframe?` /CardArtwork ${artLayer} 0 R`:''} >> /ColorSpace << /CutContour 7 0 R >> >> /Contents 4 0 R >>`);

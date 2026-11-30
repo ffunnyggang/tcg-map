@@ -165,6 +165,23 @@ const jaNov30Option=(ref:string,spec:JANov25Spec)=>({
 const allowJANov30=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_nov30_v1?:unknown;ja_submitted_full_bleed_nov30_01_v1?:unknown},ref:string)=>
   body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_nov30_v1===true&&
   (ref!=='m6a-ja-017'||body.ja_submitted_full_bleed_nov30_01_v1===true);
+const jaXmasRefs=new Map<string,JANov25Spec>([
+  ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1177448}],
+  ['m6a-ja-018',{slot:'02',width:1494,height:2048,base64Length:707024}],
+  ['m6a-ja-019',{slot:'03',width:1482,height:2048,base64Length:681212}],
+  ['m6a-ja-021',{slot:'05',width:1482,height:2048,base64Length:811968}],
+  ['m6a-ja-022',{slot:'06',width:1482,height:2048,base64Length:891944}],
+  ['m6a-ja-023',{slot:'07',width:1482,height:2048,base64Length:960184}],
+  ['m6a-ja-024',{slot:'08',width:1482,height:2048,base64Length:827440}],
+  ['m6a-ja-025',{slot:'09',width:1482,height:2048,base64Length:737488}],
+]);
+const jaXmasId=(ref:string)=>jaAlternativeId(ref)+':attached-xmas1130-v1';
+const jaXmasAssetRef=(ref:string)=>ref+'-xmas1130';
+const jaXmasOption=(ref:string,spec:JANov25Spec)=>({
+  ...jaNov25Option(ref,spec),id:jaXmasId(ref),label:'크리스마스 일러스트 · '+spec.slot,
+});
+const allowJAXmas=(body:{ja_alternative_v1?:unknown;ja_submitted_xmas1130_v1?:unknown})=>
+  body.ja_alternative_v1===true&&body.ja_submitted_xmas1130_v1===true;
 const jaCleanSubmitted = new Map<string,string>([['m6a-ja-028','12'],['m6a-ja-029','13']]);
 const jaAlternativeOption = (id: string, clean = false) => {
   const cleanSlot = clean ? jaCleanSubmitted.get(id) : undefined;
@@ -491,6 +508,15 @@ Deno.serve(async req => {
       if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
       if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==3116808)throw new Error('invalid original window JA artwork');
       return reply({plate:{...jaAttachedWindow14Option(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
+    }
+    if(typeof body.print_plate_id==='string'&&body.print_plate_id.endsWith(':attached-xmas1130-v1')) {
+      const spec=jaXmasRefs.get(body.id);
+      if(!spec||!allowJAXmas(body)||body.action!=='card'||body.imageId!=null||body.print_plate_id!==jaXmasId(body.id))
+        return reply({error:'이 카드의 크리스마스 일러스트를 확인해 주세요.'},400);
+      const row=await readJANov25(jaXmasAssetRef(body.id),true);
+      if(!row)return reply({error:'이 카드에 저장된 크리스마스 일러스트가 없어요.'},404);
+      if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==spec.base64Length)throw new Error('invalid Christmas print illustration');
+      return reply({plate:{...jaXmasOption(body.id,spec),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
     if(typeof body.print_plate_id==='string'&&body.print_plate_id.endsWith(':attached-full-bleed-nov30-v1')) {
       const spec=jaNov30Refs.get(body.id);
@@ -826,6 +852,12 @@ Deno.serve(async req => {
       try { if(await readJANov25(jaNov30AssetRef(plan.ref.id),false))nov30Option=jaNov30Option(plan.ref.id,nov30Spec); }
       catch { console.warn('11/30 submitted full bleed print option unavailable'); }
     }
+    const xmasSpec=allowJAXmas(body)?jaXmasRefs.get(plan.ref.id):undefined;
+    let xmasOption=null;
+    if(xmasSpec) {
+      try { if(await readJANov25(jaXmasAssetRef(plan.ref.id),false))xmasOption=jaXmasOption(plan.ref.id,xmasSpec); }
+      catch { console.warn('Christmas print illustration option unavailable'); }
+    }
     const imageOptions = [
       ...plan.illustrations.map(({ row, kind }) => ({ id: row.id, kind, createdAt: row.created_at })),
       ...plan.imports.map(({ id, label, created_at }) => ({ id, label, kind: 'import', createdAt: created_at })),
@@ -843,6 +875,7 @@ Deno.serve(async req => {
       ...(nov26Option ? [nov26Option] : []),
       ...(ja21Latest ? [ja21Latest] : []),
       ...(nov30Option ? [nov30Option] : []),
+      ...(xmasOption ? [xmasOption] : []),
     ];
     return reply({ card: { ...cardInfo(plan), original, illustration, imageOptions, texts: Object.fromEntries(texts) } });
   } catch (error) {

@@ -144,7 +144,8 @@ function christmasBorder(id){
   if(!assetPromises.has(id))assetPromises.set(id,invoke('christmas-border',id)
     .then(async ({imageUrl})=>{
       if(typeof imageUrl!=='string'||!imageUrl.startsWith('data:image/svg+xml;base64,'))throw Error('크리스마스 테두리를 불러오지 못했어요.');
-      return {seasonal:await image(imageUrl)};
+      try{return {seasonal:await image(imageUrl)};}
+      catch{throw Error('크리스마스 테두리 이미지를 열지 못했어요. 페이지를 새로고침한 뒤 다시 선택해 주세요.');}
     }).catch(error=>{assetPromises.delete(id);throw error;}));
   return assetPromises.get(id);
 }
@@ -674,15 +675,22 @@ for (const [key, id] of Object.entries(controls)) {
       e.target.value = session.settings.watermark;
       return;
     }
-    const previous = session.settings[key];
-    session.settings[key] = e.target.value;
+    const previous = session.settings[key], previousView=session.original;
+    const next=e.target.value;
+    const borderChanged=key==='border'&&next!==previous;
+    session.settings[key] = next;
+    if(borderChanged)session.original=false;
     try {
       if (key === 'mode') draw();
       else await compose();
-    } catch (error) { session.settings[key] = e.target.value = previous; throw error; }
+    } catch (error) {
+      session.settings[key] = e.target.value = previous;
+      session.original=previousView;
+      throw error;
+    }
     session.confirmed = false;
     save();
-    setStatus('출력 설정을 적용했어요.');
+    setStatus(borderChanged?'도안 미리보기에 테두리를 적용했어요. A2에도 사용하려면 설정을 확정해 주세요.':'출력 설정을 적용했어요.');
   });
 }
 $('printConfirm').onclick = () => withCardAction(async () => {
@@ -705,8 +713,13 @@ $('printPDF').onclick = () => withCardAction(async () => {
     keys.every(key=>viewed.settings[key]===(key==='trimSize' ? record[key] ?? 'standard' : record[key]));
   const current=savedRecord&&!viewedMatches?await prepareConfirmedPrintCard(viewed.card.id,record):viewed;
   const {cut,name}=current;
-  // A4 is a one-off print: honor the currently selected size without altering confirmed artwork or the A2 plan.
-  const settings={...current.settings,trimSize:viewed.settings.trimSize};
+  // A4 is a one-off proof. Preserve the confirmed illustration/alignment while
+  // honoring the selected size and a change to or from a Christmas border.
+  const currentBorder=viewed.settings.border, confirmedBorder=current.settings.border;
+  const useCurrentBorder=borders.includes(currentBorder)&&
+    (christmasBorders.has(currentBorder)||christmasBorders.has(confirmedBorder));
+  const settings={...current.settings,trimSize:viewed.settings.trimSize,
+    border:useCurrentBorder?currentBorder:confirmedBorder};
   const language=settings.language==='off'?name.source_language:settings.language;
   const card={...name,source_language:language,display_name:/^m6a-ja-0(?:1[7-9]|[23][0-9]|4[0-6])$/.test(name.id)?({ja:'ピカチュウ',ko:'피카츄',en:'Pikachu'}[language]||name.display_name):name.display_name};
   const production=settings.mode==='production';
@@ -746,7 +759,7 @@ $('printPDF').onclick = () => withCardAction(async () => {
   if(useConfirmed&&stamp!==browserPrintPlanStamp([readBrowserPrintPlan()[slot]],true))
     throw new Error('PDF를 만드는 동안 확정한 출력 설정이 바뀌었어요. 다시 다운로드해 주세요.');
   downloadPrintPDF(pdf,String(selection+1).padStart(2,'0')+' - '+fileName);
-  const applied=savedRecord&&!viewedMatches?'현재 재단 크기와 마지막으로 확정한 일러스트·설정으로 저장했어요. '
+  const applied=savedRecord&&!viewedMatches?(useCurrentBorder?'현재 재단 크기·테두리와 마지막으로 확정한 일러스트로 저장했어요. ':'현재 재단 크기와 마지막으로 확정한 일러스트·설정으로 저장했어요. ')
     :useConfirmed&&!savedRecord?'확정값이 없어 현재 미리보기 설정으로 저장했어요. ':'';
   setStatus(applied+(trimInset?'이미지 68 × 93 mm(블리드 포함). ':'')+'A4 PDF 다운로드를 시작했어요. 인쇄 배율은 실제 크기(100%)로 설정해 주세요.');
 });

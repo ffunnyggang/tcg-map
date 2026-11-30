@@ -828,6 +828,23 @@
       "contents_description": "1BOX / 24팩",
       "retail_price_amount": 5760,
       "retail_price_currency": "JPY"
+    },
+    {
+      "id": "jp_aura_seeker",
+      "name": "포켓몬 TCG 메가 확장팩 파동시커 1박스 (30팩/일어판)",
+      "name_en": "Pokemon TCG MEGA Expansion Pack Aura Seeker 1 Box (Pack of 30/Japanese Ver.)",
+      "name_short_ko": "포켓몬 TCG 파동시커 박스 (일어판)",
+      "name_short_en": "Pokemon TCG Aura Seeker Box (Japanese Ver.)",
+      "language": "JP",
+      "type": "BOOSTER_BOX",
+      "release_date": "2026-11-27",
+      "image_path": "assets/products/jp_aura_seeker.webp",
+      "tcg_type": "pokemon",
+      "kream_url": "https://kream.co.kr/products/1175010",
+      "product_code": "BOX-PKM-JP-AURA-SEEKER",
+      "contents_description": "1BOX / 30팩",
+      "retail_price_amount": 6000,
+      "retail_price_currency": "JPY"
     }
   ]
 }

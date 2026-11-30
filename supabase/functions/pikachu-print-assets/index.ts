@@ -140,6 +140,17 @@ const ja21LatestOption=()=>({
 });
 const allowJA21Latest=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_nov26_21_v1?:unknown})=>
   body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_nov26_21_v1===true;
+const jaNov30Refs=new Map<string,JANov25Spec>([
+  ['m6a-ja-037',{slot:'21',width:544,height:744,base64Length:685256}],
+  ['m6a-ja-028',{slot:'12',width:544,height:744,base64Length:342384}],
+]);
+const jaNov30Id=(ref:string)=>jaAlternativeId(ref)+':attached-full-bleed-nov30-v1';
+const jaNov30AssetRef=(ref:string)=>ref+'-nov30';
+const jaNov30Option=(ref:string,spec:JANov25Spec)=>({
+  ...jaNov25Option(ref,spec),id:jaNov30Id(ref),label:'첨부 일러스트 · '+spec.slot+' (11/30 도안)',
+});
+const allowJANov30=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_nov30_v1?:unknown})=>
+  body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_nov30_v1===true;
 const jaCleanSubmitted = new Map<string,string>([['m6a-ja-028','12'],['m6a-ja-029','13']]);
 const jaAlternativeOption = (id: string, clean = false) => {
   const cleanSlot = clean ? jaCleanSubmitted.get(id) : undefined;
@@ -455,6 +466,16 @@ Deno.serve(async req => {
       if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
       if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==3116808)throw new Error('invalid original window JA artwork');
       return reply({plate:{...jaAttachedWindow14Option(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
+    }
+    if(typeof body.print_plate_id==='string'&&body.print_plate_id.endsWith(':attached-full-bleed-nov30-v1')) {
+      const spec=jaNov30Refs.get(body.id);
+      if(!spec||!allowJANov30(body)||body.action!=='card'||body.imageId!=null||body.print_plate_id!==jaNov30Id(body.id)) {
+        return reply({error:'이 카드의 확장 일러스트를 확인해 주세요.'},400);
+      }
+      const row=await readJANov25(jaNov30AssetRef(body.id),true);
+      if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
+      if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==spec.base64Length)throw new Error('invalid submitted full bleed artwork');
+      return reply({plate:{...jaNov30Option(body.id,spec),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
     if(body.print_plate_id===ja21LatestId) {
       if(!allowJA21Latest(body)||body.action!=='card'||body.imageId!=null||body.id!==ja21LatestRef) {
@@ -774,6 +795,12 @@ Deno.serve(async req => {
       try { if(await readJANov25(ja21LatestAssetRef,false))ja21Latest=ja21LatestOption(); }
       catch { console.warn('latest #21 full bleed print option unavailable'); }
     }
+    const nov30Spec=allowJANov30(body)?jaNov30Refs.get(plan.ref.id):undefined;
+    let nov30Option=null;
+    if(nov30Spec) {
+      try { if(await readJANov25(jaNov30AssetRef(plan.ref.id),false))nov30Option=jaNov30Option(plan.ref.id,nov30Spec); }
+      catch { console.warn('11/30 submitted full bleed print option unavailable'); }
+    }
     const imageOptions = [
       ...plan.illustrations.map(({ row, kind }) => ({ id: row.id, kind, createdAt: row.created_at })),
       ...plan.imports.map(({ id, label, created_at }) => ({ id, label, kind: 'import', createdAt: created_at })),
@@ -790,6 +817,7 @@ Deno.serve(async req => {
       ...(nov25Option ? [nov25Option] : []),
       ...(nov26Option ? [nov26Option] : []),
       ...(ja21Latest ? [ja21Latest] : []),
+      ...(nov30Option ? [nov30Option] : []),
     ];
     return reply({ card: { ...cardInfo(plan), original, illustration, imageOptions, texts: Object.fromEntries(texts) } });
   } catch (error) {

@@ -193,7 +193,7 @@ function drawCutoutCard(g, card, x, y, width, height, scale) {
 }
 
 export function printSheetTrimRect({shape='square',trimMargin=0,trimInset=0,showRoundTrimGuide=true,outputBleed=2}={}) {
- const largeBleed=!showRoundTrimGuide&&outputBleed>2;
+ const largeBleed=!showRoundTrimGuide&&outputBleed-trimInset>2;
  return {
   x:CARD_ORIGIN-(trimMargin+PRINT_SIDE_MARGIN-trimInset),
   y:CARD_ORIGIN-(trimMargin+PRINT_TOP_MARGIN-trimInset),
@@ -239,7 +239,7 @@ export function makePrintSheet(art,r,{shape='square',tolerance=0,bleed=2,sample=
  if(!vectorCutGuides&&shape==='round'&&showRoundTrimGuide){const guideOffset=trimMargin||trimInset?0:.06*S;g.strokeStyle='#777';g.lineWidth=.1*S;g.setLineDash([.65*S,.5*S]);g.beginPath();g.roundRect(left-guideOffset,top-guideOffset,trimWidth*S+2*guideOffset,trimHeight*S+2*guideOffset,PRINT.cornerRadius*S);g.stroke();g.setLineDash([]);}
  // With an enlarged bleed, move the marks and captions off the art while keeping
  // the trim origin and page dimensions unchanged.
- const largeBleed=!showRoundTrimGuide&&outputBleed>2;
+ const largeBleed=!showRoundTrimGuide&&outputBleed-trimInset>2;
  const {markNear,markFar}=trim;
  const headerY=largeBleed?3:5, specY=largeBleed?106:103;
  if(!vectorCutGuides){g.strokeStyle='#555';g.lineWidth=.12*S;for(const [px,py]of[[left,top],[right,top],[left,bottom],[right,bottom]]){const dx=px===left?-1:1,dy=py===top?-1:1;g.beginPath();g.moveTo(px+dx*markNear*S,py);g.lineTo(px+dx*markFar*S,py);g.moveTo(px,py+dy*markNear*S);g.lineTo(px,py+dy*markFar*S);g.stroke();}}

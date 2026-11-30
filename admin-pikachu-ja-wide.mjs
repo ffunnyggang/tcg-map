@@ -14,8 +14,8 @@ const additionalFullBleedRefs=new Set(['m6a-ja-017','m6a-ja-025','m6a-ja-034','m
 const attachedNov26Specs=Object.freeze({'m6a-ja-018':[912,1168],'m6a-ja-019':[912,1168],'m6a-ja-037':[976,1088],'m6a-ja-020':[874,1216],'m6a-ja-023':[512,712],'m6a-ja-028':[874,1216]});
 const isNov26FullBleed=(id,ref)=>Object.hasOwn(attachedNov26Specs,ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-v2';
 export const isAdditionalJAFullBleedRef=ref=>additionalFullBleedRefs.has(ref)||Object.hasOwn(attachedNov26Specs,ref);
-const nov30Refs=new Set(['m6a-ja-028','m6a-ja-037']);
-const isNov30=(id,ref)=>nov30Refs.has(ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-nov30-v1';
+const nov30Specs=Object.freeze({'m6a-ja-017':[1529,2048],'m6a-ja-028':[544,744],'m6a-ja-037':[544,744]});
+const isNov30=(id,ref)=>Object.hasOwn(nov30Specs,ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-nov30-v1';
 const isJA21Latest=(id,ref)=>ref==='m6a-ja-037'&&id==='ja-wide-print:m6a-ja-037:attached-full-bleed-v3';
 export const isJAFullBleed=(id,ref)=>isNov30(id,ref)||isJA21Latest(id,ref)||isNov26FullBleed(id,ref)||ref==='m6a-ja-030'&&id===JA14_NEW_ID ||
   additionalFullBleedRefs.has(ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-v1';
@@ -87,7 +87,7 @@ export function canAdjustSubmittedJA(m,spec=standardSpec,hasBakedFooter=true){
 // bleed, not just the trim, against the exact 1536 × 2136 source.
 const fullBleedSpec=(width,height)=>Object.freeze({width,height,fullBleed:true,scale:Math.max(1088/width,1488/height)*(1+1e-9)});
 const fullBleedDefault=fullBleedSpec(1497,2048),fullBleed01=fullBleedSpec(912,1170),fullBleed18=fullBleedSpec(912,1184);
-export const jaFullBleedSpec=(ref,id)=>isNov30(id,ref)?fullBleedSpec(544,744):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
+export const jaFullBleedSpec=(ref,id)=>isNov30(id,ref)?fullBleedSpec(...nov30Specs[ref]):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
 export function fitsFullBleed(m,width,height,minimum=Math.max(1088/width,1488/height),maximum=1.5){
   if(!Array.isArray(m)||m.length!==6||!m.every(Number.isFinite))return false;
   const [a,b,c,d,x,y]=m;

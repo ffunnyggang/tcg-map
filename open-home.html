@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FUNY PIN 홈 열기</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="description" content="깽퐌커플이 운영하는 퍼니핀, 퍼니프레임과 포카모를 만나보세요.">
 <meta name="robots" content="noindex,follow">
 <style>
 *{box-sizing:border-box}
@@ -32,10 +33,71 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
   .btn{height:56px;font-size:15px;border-radius:14px}
   .note{font-size:11px}
 }
+[hidden]{display:none!important}
+.hub{width:min(100%,33rem);margin:auto;padding:max(2.1rem,env(safe-area-inset-top)) 1rem max(1.15rem,env(safe-area-inset-bottom));padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+.hub-intro{padding:.15rem .25rem 1.4rem;text-align:left}
+.hub .hub-kicker{margin:0 0 .65rem;color:#5f428e;font-weight:800;font-size:.78rem;letter-spacing:.12em}
+.hub-kicker span{color:#9372c2;padding:0 .25rem}
+.hub-intro h1{font-size:clamp(2rem,7.2vw,3.15rem);line-height:1.1;letter-spacing:-.055em}
+.hub-intro>p:last-child{margin:.7rem 0 0;color:#5b5267;font-size:.95rem;line-height:1.55;word-break:keep-all}
+.hub-pin,.hub-tile{border:1px solid #e7dff0;border-radius:1.15rem;background:#fff;box-shadow:0 3px 14px #4d327006}
+.hub-pin{padding:1rem;background:linear-gradient(140deg,#f5efff 0%,#fff 83%);border-color:#dfd0f5}
+.hub-pin-copy,.hub-tile{display:grid;grid-template-columns:2.75rem minmax(0,1fr);gap:.75rem;align-items:start}
+.hub-pin-copy img{display:block;border-radius:.75rem}
+.hub-details{min-width:0;display:block}
+.hub .hub-tag{display:block;margin:0 0 .12rem;color:#5c486f;font-size:.77rem;font-weight:750;line-height:1.35}
+.hub-pin h2,.hub-tile strong{display:block;margin:0;color:#1b1424;font-size:1.15rem;line-height:1.22;letter-spacing:-.035em}
+.hub-pin h2 span{margin-inline-start:.3rem;color:#604585;font-size:.74rem;letter-spacing:.04em}
+.hub .hub-desc{display:block;margin:.25rem 0 0;color:#4f465a;font-size:.88rem;line-height:1.42;font-weight:500;word-break:keep-all;overflow-wrap:break-word}
+.hub-actions{display:flex;flex-wrap:wrap;gap:.44rem;margin-top:.8rem}
+.hub-actions>*{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.45rem .75rem;border:1px solid #e2d4f5;border-radius:.64rem;background:#fff;color:#512d84;font:inherit;font-size:.88rem;font-weight:750;text-decoration:none;cursor:pointer}
+.hub-actions .hub-primary{background:#623ab5;border-color:#623ab5;color:white}
+.hub-store{display:inline-flex;min-height:44px;align-items:center;margin-bottom:-.4rem;color:#583384;font-size:.82rem;text-underline-offset:.2em}
+.hub-links{display:grid;gap:.55rem;padding:0;margin:.65rem 0 0;list-style:none}
+.hub-tile{position:relative;padding:.8rem .82rem;color:inherit;text-decoration:none;transition:background .15s,border-color .15s}
+.hub-tile:hover{border-color:#b699df;background:#fcfaff}
+.hub-icon{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.72rem;background:#eee8fc;color:#6133a0}
+.hub-tile--couple .hub-icon{background:#fff3ee;color:#923e32}
+.hub-tile--cafe .hub-icon{background:#fff0d7;color:#914100}
+.hub-destination{grid-column:2;justify-self:start;margin-top:-.45rem;color:#583384;font-size:.81rem;font-weight:750}
+.hub-destination::after{content:'';display:inline-block;width:.35rem;height:.35rem;margin-inline-start:.35rem;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg) translateY(-.1rem)}
+.hub :is(a,button):focus-visible{outline:3px solid #6c43bb;outline-offset:3px}
+.hub-footer{margin:1rem .25rem 0;color:#695d74;font-size:.76rem;text-align:center;letter-spacing:.03em}
+@media(min-width:30rem){.hub{padding-top:3.2rem;padding-bottom:2.2rem}.hub-tile{grid-template-columns:2.75rem minmax(0,1fr) auto;align-items:center}.hub-destination{grid-column:3;margin:0;padding-left:.45rem;white-space:nowrap}}
 </style>
 <link rel="stylesheet" href="/control-focus.css?v=20261101-focus1"></head>
 <body>
-<div class="wrap">
+<main class="hub" id="brandHub">
+  <header class="hub-intro">
+    <p class="hub-kicker">FFUNNYGGANG <span>·</span> TCG COLLECTION</p>
+    <h1>카드 한 장에서<br>시작된 이야기.</h1>
+    <p>깽퐌커플이 운영하는 서비스와 커뮤니티를 만나보세요.</p>
+  </header>
+  <section class="hub-pin" aria-labelledby="hub-pin-title">
+    <div class="hub-pin-copy">
+      <img src="data:image/webp;base64,UklGRvYEAABXRUJQVlA4IOoEAADQHQCdASqAAIAAPsFap08npKOmpBQLIPAYCWQYnyew8f5AvQcsJ19NESezwPEz6eXmJ8+H0c+gB+0vWX+gB5ZfsqfuX+zLG13Gy4NJfNH8l2P5lLfGQQ+hPyeNtTPKXZg7NtTjsbrcqu6nt3A1mphCoVtyknxAtJihMdpwaHF1cONiIUBO/oGlmlATXk1TrIxdF0POI3tg/dJZ1fM1ZNCccy/VCM5vQ4isHLKnbrxiuIp4tcK0rNoVHU6kCjUiw0tYk8igNaKEZcD1EWnzAmw9mRgRVbdckrVrnHtFVhlrwIrmttU6yja6pMk9IB4M4nCVgFSccsAAAP79eCv4HkRxMSjUGYCWQC7wlAQEeT/7SAGg3RTwYWSX6RyStFjUXaA8cMLdyQCicgRZrRYomt5ORxl5HCBj2fn+uyalk73KEgAHMP4+2KQ7VEVAXH/0tPJDpqcuNGh6AjZUC1J+2XZgCv8uKHsqnHZF2XDBUyLRsAc7yQ7PMbfUqEHgqHMJAM7CdcgSO4f31P2Vl5rKsT/wEdEQvy+bbxdLO69v/dLft5V9DHpcr1vqis7qB6qjQ4EKtCZbXQrthIRb0oEV4W82tB6+wvnCOmoOe6y7+wMvDdflCF4Qavho07eJ29nWH+BVD4ZZ57zTTPakkL4T8TrjPS3o3iUSn+CvXupiJupPr7Otam8Ed6/5RAMIbuxIVLbiEuRaTCPHyJER9BP0xZFl6qOaB7LJw6/fe3nEEB9kmvWVszcpjb9feBVaLh/wHG5022Oibg5tQIs5zFkfMHyHBmT8no1wEM4FgptPWlmTQNXnmZ2+jAs+b9AsgVXuHHMugDj4WJxfP14NWzOc5U3987I+LLq7LtmU4AzOzOAgGdFfBu9k/ktb11RNmrUT+HdXAPnBni/9SaaTtMCGJK/MuvTk3u7wPmqaXAonzSDWsEeiCpxvHkEK0TP4+XGvO9fpEhDk6kCrqhYK/JeBQz58PR8YQ4UZmVC/CNohwazp/oG3g69fa/SQynvtQPWAkIgDG/M4hQgl2QsnHaOAJmP/kbvlW5nv6nTzLZUO3gpzt3wcpjmXU+YZ3LHNx4ya8t0CevjHrfynkXqG7TpO1iAM4vK04/TNKp7xBkIYJXvjQoFX3ONdO/hGtZzutm6089lJdCwQ7G929mALYJaEDu1jZXDQfM7cf8sZuh0GZEopJpLGNREoFSdjW61xsVwHUoUw3nHwmOoJiHMXvy/f/PIjCjX+TuQPIR+d55/CI0fAXvU+2FEh3GIBIhuP6ycvVIFICCgTUfwPc+vqxYCF7aisXJoYV+iMWF5pI5Sad07U0E0ANZ1T0fvRh0Ad8mmu+0pkw4vH1QXJW2jA8ZMK+/9gW0qwF/phMYr7lAxeXmaKyrI4l5DreGYAvPhb397Mjs/XkqiCEzoAmcT7RNUlxxhs6flrO1GvKu1tG+uSMHw12biGczaSIlo1h/L0BCZtEiPltPm1ugYRnJLOZCPTFWddzg8YSBzTFFH9bUBjf0DmVP2ViLE7bHfE3iR46dyhL1RzH3DRHa5RAc0skvjXl1D9rtSiga+qyhkHA8hKvZ8foEhkSIafi0fqFQcDZiOS8H2CSaSgfA/kdIqVE/0sh+BEeSTwM1UTIlReBoPywfAewzKCYZWelclEfaAIpcxSnkCnTjESCKagAAAA" width="44" height="44" alt="">
+      <div class="hub-details"><span class="hub-tag">TCG 카드샵 지도</span><h2 id="hub-pin-title">퍼니핀 <span>FUNY PIN</span></h2><p class="hub-desc">한국과 일본의 카드샵을 찾고, 카드쇼와 이벤트 소식을 확인해요.</p></div>
+    </div>
+    <div class="hub-actions">
+      <button id="hubOpen" class="hub-primary" type="button" hidden>퍼니핀 앱 열기</button>
+      <a id="hubWeb" class="hub-web" href="https://funypin.kr/">웹으로 보기</a>
+    </div>
+    <a id="hubStore" class="hub-store" href="https://apps.apple.com/us/app/funy-pin/id6817652126" hidden>App Store에서 설치하기</a>
+  </section>
+  <ul class="hub-links" aria-label="깽퐌커플의 브랜드와 커뮤니티">
+  <li><a class="hub-tile hub-tile--frame" href="https://www.funyframe.kr/" aria-labelledby="hub-frame-title hub-frame-label" aria-describedby="hub-frame-desc">
+    <span class="hub-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4"/><path d="M12 8v8m-4-4h8"/></svg></span><span class="hub-details"><span class="hub-tag">확장아트 브랜드</span><strong id="hub-frame-title">퍼니프레임</strong><span class="hub-desc" id="hub-frame-desc">카드 일러스트를 프레임 밖으로 이어 그리는 확장아트 브랜드.</span></span><span class="hub-destination" id="hub-frame-label">홈페이지</span>
+  </a></li>
+  <li><a class="hub-tile hub-tile--couple" href="https://www.instagram.com/ffunnyggang/" aria-labelledby="hub-couple-title hub-couple-label" aria-describedby="hub-couple-desc">
+    <span class="hub-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="11" height="15" rx="2.5" transform="rotate(-10 9 11.5)"/><rect x="10" y="6" width="10.5" height="15" rx="2.5" transform="rotate(12 15 13.5)" fill="#fff3ee"/><path d="M14 12h3m-1.5-1.5v3"/></svg></span><span class="hub-details"><span class="hub-tag">TCG 크리에이터</span><strong id="hub-couple-title">깽퐌커플</strong><span class="hub-desc" id="hub-couple-desc">두 사람이 함께 모으는 카드, 카드샵 방문기와 수집 이야기를 전해요.</span></span><span class="hub-destination" id="hub-couple-label">인스타그램</span>
+  </a></li>
+  <li><a class="hub-tile hub-tile--cafe" href="https://cafe.daangn.com/pokamo-pokesm-1" aria-labelledby="hub-cafe-title hub-cafe-label" aria-describedby="hub-cafe-desc">
+    <span class="hub-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2a7.9 7.9 0 0 1-8.2 7.6 8.5 8.5 0 0 1-3.6-.7L4 20l1-4a7.2 7.2 0 0 1-1.4-4.8 8.2 8.2 0 0 1 16.4 0Z"/><path d="M9 11.4h6"/></svg></span><span class="hub-details"><span class="hub-tag">당근 카페</span><strong id="hub-cafe-title">포카모</strong><span class="hub-desc" id="hub-cafe-desc">포켓몬카드 정보와 수집 이야기를 나누고, 함께 교환하는 모임.</span></span><span class="hub-destination" id="hub-cafe-label">카페 방문</span>
+  </a></li>
+  </ul>
+  <footer class="hub-footer" lang="en">Find Uniqueness Near You.</footer>
+</main>
+<div class="wrap" id="legacyGate" hidden>
   <main class="card">
     <img class="app-icon" src="data:image/webp;base64,UklGRvYEAABXRUJQVlA4IOoEAADQHQCdASqAAIAAPsFap08npKOmpBQLIPAYCWQYnyew8f5AvQcsJ19NESezwPEz6eXmJ8+H0c+gB+0vWX+gB5ZfsqfuX+zLG13Gy4NJfNH8l2P5lLfGQQ+hPyeNtTPKXZg7NtTjsbrcqu6nt3A1mphCoVtyknxAtJihMdpwaHF1cONiIUBO/oGlmlATXk1TrIxdF0POI3tg/dJZ1fM1ZNCccy/VCM5vQ4isHLKnbrxiuIp4tcK0rNoVHU6kCjUiw0tYk8igNaKEZcD1EWnzAmw9mRgRVbdckrVrnHtFVhlrwIrmttU6yja6pMk9IB4M4nCVgFSccsAAAP79eCv4HkRxMSjUGYCWQC7wlAQEeT/7SAGg3RTwYWSX6RyStFjUXaA8cMLdyQCicgRZrRYomt5ORxl5HCBj2fn+uyalk73KEgAHMP4+2KQ7VEVAXH/0tPJDpqcuNGh6AjZUC1J+2XZgCv8uKHsqnHZF2XDBUyLRsAc7yQ7PMbfUqEHgqHMJAM7CdcgSO4f31P2Vl5rKsT/wEdEQvy+bbxdLO69v/dLft5V9DHpcr1vqis7qB6qjQ4EKtCZbXQrthIRb0oEV4W82tB6+wvnCOmoOe6y7+wMvDdflCF4Qavho07eJ29nWH+BVD4ZZ57zTTPakkL4T8TrjPS3o3iUSn+CvXupiJupPr7Otam8Ed6/5RAMIbuxIVLbiEuRaTCPHyJER9BP0xZFl6qOaB7LJw6/fe3nEEB9kmvWVszcpjb9feBVaLh/wHG5022Oibg5tQIs5zFkfMHyHBmT8no1wEM4FgptPWlmTQNXnmZ2+jAs+b9AsgVXuHHMugDj4WJxfP14NWzOc5U3987I+LLq7LtmU4AzOzOAgGdFfBu9k/ktb11RNmrUT+HdXAPnBni/9SaaTtMCGJK/MuvTk3u7wPmqaXAonzSDWsEeiCpxvHkEK0TP4+XGvO9fpEhDk6kCrqhYK/JeBQz58PR8YQ4UZmVC/CNohwazp/oG3g69fa/SQynvtQPWAkIgDG/M4hQgl2QsnHaOAJmP/kbvlW5nv6nTzLZUO3gpzt3wcpjmXU+YZ3LHNx4ya8t0CevjHrfynkXqG7TpO1iAM4vK04/TNKp7xBkIYJXvjQoFX3ONdO/hGtZzutm6089lJdCwQ7G929mALYJaEDu1jZXDQfM7cf8sZuh0GZEopJpLGNREoFSdjW61xsVwHUoUw3nHwmOoJiHMXvy/f/PIjCjX+TuQPIR+d55/CI0fAXvU+2FEh3GIBIhuP6ycvVIFICCgTUfwPc+vqxYCF7aisXJoYV+iMWF5pI5Sad07U0E0ANZ1T0fvRh0Ad8mmu+0pkw4vH1QXJW2jA8ZMK+/9gW0qwF/phMYr7lAxeXmaKyrI4l5DreGYAvPhb397Mjs/XkqiCEzoAmcT7RNUlxxhs6flrO1GvKu1tG+uSMHw12biGczaSIlo1h/L0BCZtEiPltPm1ugYRnJLOZCPTFWddzg8YSBzTFFH9bUBjf0DmVP2ViLE7bHfE3iR46dyhL1RzH3DRHa5RAc0skvjXl1D9rtSiga+qyhkHA8hKvZ8foEhkSIafi0fqFQcDZiOS8H2CSaSgfA/kdIqVE/0sh+BEeSTwM1UTIlReBoPywfAewzKCYZWelclEfaAIpcxSnkCnTjESCKagAAAA" alt="FUNY PIN 앱 아이콘">
     <h1>FUNY PIN에서<br>내 취향의 카드샵을 찾아보세요</h1>
@@ -55,7 +117,13 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
   var qs=new URLSearchParams(location.search);
   var event=qs.get('event')||'';
   var campaign=qs.get('campaign')||'';
-  var from=qs.get('from')||'pokemon-match-share';
+  var source=qs.get('from')||'';
+  // Preserve explicitly attributed share, event and campaign entry points.
+  var isHub=!event&&!campaign&&(!source||source==='qr'||source==='business-card');
+  var from=source||(isHub?'business-card':'pokemon-match-share');
+  document.getElementById('brandHub').hidden=!isHub;
+  document.getElementById('legacyGate').hidden=isHub;
+  if(isHub)document.title='깽퐌커플 | 퍼니핀 · 퍼니프레임 · 포카모';
 
   function webUrl(){
     var u=new URL('https://funypin.kr/');
@@ -78,9 +146,9 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
   var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var isAndroid=/Android/i.test(ua);
   var status=document.getElementById('status');
-  var openBtn=document.getElementById('openAppBtn');
-  var webBtn=document.getElementById('webHomeBtn');
-  var storeBtn=document.getElementById('storeBtn');
+  var openBtn=document.getElementById(isHub?'hubOpen':'openAppBtn');
+  var webBtn=document.getElementById(isHub?'hubWeb':'webHomeBtn');
+  var storeBtn=document.getElementById(isHub?'hubStore':'storeBtn');
   webBtn.href=webUrl();
   storeBtn.href=APP_STORE;
 
@@ -114,6 +182,21 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
     if(isAndroid){openAndroidApp();return}
     location.href=webUrl();
   };
+
+  if(isHub){
+    if(isIOS||isAndroid){
+      openBtn.hidden=false;
+      storeBtn.hidden=false;
+      if(isAndroid){
+        storeBtn.href=PLAY_STORE;
+        storeBtn.textContent='Google Play에서 설치하기';
+      }
+    }else{
+      webBtn.classList.add('hub-primary');
+      webBtn.textContent='퍼니핀 웹 열기';
+    }
+    return;
+  }
 
   if(isAndroid){
     status.textContent='아래 버튼을 눌러 FUNY PIN 앱을 열어주세요.';

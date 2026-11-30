@@ -16,6 +16,18 @@ const printImageOverrides = new Map([
 const former021Defaults = new Set(['5a844365-f291-4960-88ba-61df7de3dda0', '62cc0999-af15-4949-8b6d-0fea08f088d2']);
 const former037Defaults = new Set(['e316d975-d8ae-415c-ab7c-480d8091571b', 'df5c3e8b-ec06-4da0-8cbc-57f00d957d93']);
 const uuid = /^[0-9a-f-]{36}$/i;
+const christmasVariants=new Set(['01-evergreen','02-red-velvet','03-frosted-silver','04-candy-cane']);
+function adaptChristmasBorder(svg:string) {
+  const outer='M-20 -20H660V910H-20Z';
+  const originalBand=outer+' M25 25H615V865H25Z';
+  if(!svg.startsWith('<svg ')||svg.length>16000||!svg.includes(originalBand))throw new Error('invalid Christmas print border');
+  // Let the renderer clip the inner edge to the native card's square/rounded aperture.
+  // Move the existing inner accent strokes outward from the old 2.5 mm boundary to the new 3 mm boundary.
+  return svg.replace('width="68mm" height="93mm"','width="1088" height="1488"')
+    .replaceAll(originalBand,outer).replace(/<rect x="(\d+(?:\.\d+)?)" y="\1" width="[\d.]+" height="[\d.]+" fill="none"/g,
+    (tag,value)=>{const p=Number(value);if(p<20||p>25)return tag;const q=p+5;
+      return '<rect x="'+q+'" y="'+q+'" width="'+(640-2*q).toFixed(1)+'" height="'+(890-2*q).toFixed(1)+'" fill="none"';});
+}
 const refId = /^[a-z0-9-]{1,80}$/i;
 const plateReference = /^30th-en-0(2[3-9]|[34][0-9]|5[0-4])$/;
 const printPlateId = (referenceId: string) => 'print-plate-2mm:' + referenceId;
@@ -410,6 +422,17 @@ Deno.serve(async req => {
     if (admin.status >= 500) throw new Error('administrator check unavailable');
     if (!admin.ok || await admin.json() !== true) return reply({ error: '퍼니핀 관리자만 접근할 수 있습니다.' }, 403);
     const body = await req.json().catch(() => null);
+    if(body?.action==='christmas-border'){
+      const variant=typeof body.id==='string'&&body.id.startsWith('christmas-')?body.id.slice(10):'';
+      if(!christmasVariants.has(variant))return reply({error:'크리스마스 테두리 옵션을 확인해 주세요.'},400);
+      const response=await request('/rest/v1/rpc/admin_christmas_print_border_v1',{
+        method:'POST',headers:{...serverHeaders,'Content-Type':'application/json'},body:JSON.stringify({p_variant:variant}),
+      });
+      if(!response.ok)throw new Error('Christmas print border lookup unavailable');
+      const svg=await response.json();
+      if(typeof svg!=='string')return reply({error:'저장된 크리스마스 테두리가 없어요.'},404);
+      return reply({imageUrl:'data:image/svg+xml;base64,'+btoa(adaptChristmasBorder(svg))});
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body) ||
         (body.action !== 'catalog' && (body.action !== 'card' || typeof body.id !== 'string' ||
          !refId.test(body.id) || (body.imageId != null && (typeof body.imageId !== 'string' || !uuid.test(body.imageId)))))) {

@@ -50,6 +50,20 @@ export async function printFoil(id) {
  return {atlas: await atlasPromise, index};
 }
 
+// The existing seasonal design is authored at 68 × 93 mm, including 2 mm bleed.
+function drawSeasonalBorder(g,image,bleedPixels,ppm){
+ const pad=Math.max(0,bleedPixels-2*ppm), w=68*ppm,h=93*ppm;
+ g.drawImage(image,pad,pad,w,h);
+ if(!pad)return;
+ const sw=image.naturalWidth,sh=image.naturalHeight;
+ g.drawImage(image,0,0,sw,1,pad,0,w,pad);
+ g.drawImage(image,0,sh-1,sw,1,pad,pad+h,w,pad);
+ g.drawImage(image,0,0,1,sh,0,pad,pad,h);
+ g.drawImage(image,sw-1,0,1,sh,pad+w,pad,pad,h);
+ for(const [sx,sy,dx,dy] of [[0,0,0,0],[sw-1,0,pad+w,0],[0,sh-1,0,pad+h],[sw-1,sh-1,pad+w,pad+h]])
+  g.drawImage(image,sx,sy,1,1,dx,dy,pad,pad);
+}
+
 // Keep every covered pixel untouched. Only out-of-source pixels inherit the
 // closest source edge pixel; this is not reflected or synthesized AI overscan.
 function fillUncoveredArtworkPixels(pixels,width,height,source,sw,sh,matrix) {
@@ -92,7 +106,7 @@ export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbac
  }
  // Preserve the window, text and symbols at their original coordinates.
  if(foil){
-  const half=foil.atlas.naturalWidth/2, edge=BORDER_EDGE_PX;
+  const edge=BORDER_EDGE_PX;
   g.save();
   g.beginPath();
   g.rect(0,0,surface.width,surface.height);
@@ -101,12 +115,16 @@ export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbac
   const ix=edge+(nativeFoilBorder?mx:0), iy=edge+(nativeFoilBorder?my:0);
   g.roundRect(b+ix,b+iy,w-2*ix,h-2*iy,shape==='round'?NATIVE_BORDER_INNER_RADIUS_PX:0);
   g.clip('evenodd');
+  if(foil.seasonal)drawSeasonalBorder(g,foil.seasonal,b,ppm);
+  else {
+  const half=foil.atlas.naturalWidth/2;
   const nativeWidth=63*ppm+2*b, side=PRINT_SIDE_MARGIN*ppm;
   const fx=(foil.index%2)*half, fy=Math.floor(foil.index/2)*half;
   g.drawImage(foil.atlas,fx,fy,half,half,side,0,nativeWidth,surface.height);
   const band=side/nativeWidth*half;
   g.drawImage(foil.atlas,fx+half-band,fy,band,half,0,0,side,surface.height);
   g.drawImage(foil.atlas,fx,fy,band,half,side+nativeWidth,0,side,surface.height);
+  }
   g.restore();
  }
  if(border && !foil){

@@ -13,7 +13,7 @@ import { anniversarySymbolPlacement, findAnniversarySymbolCenter, PIKACHU_ANNIVE
 import { defaultArtWindow, windowPresetType } from './card-art-window-presets.mjs?v=20261108-presets1';
 import { drawCardOverlay, pixelWindow } from './card-art-geometry.mjs?v=20261107-flow3';
 import { cardFilename, LANGUAGES, validWindow } from './card-art-core.mjs?v=20261108-search1';
-import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, printSheetTrimRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-compact-68x93';
+import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, printSheetTrimRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-christmas-borders';
 import { makeAdminA4PDF } from './admin-pikachu-a4-pdf.mjs?v=20261130-a4-exact-art';
 import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261130-compact-68x93';
 
@@ -137,6 +137,15 @@ function asset(id) {
       .then(async ({ symbol }) => ({ image: await image(symbol.imageUrl), placement: symbol.placement }))
       .catch(error => { assetPromises.delete(id); throw error; }));
   }
+  return assetPromises.get(id);
+}
+const christmasBorders=new Set(['christmas-01-evergreen','christmas-02-red-velvet','christmas-03-frosted-silver','christmas-04-candy-cane']);
+function christmasBorder(id){
+  if(!assetPromises.has(id))assetPromises.set(id,invoke('christmas-border',id)
+    .then(async ({imageUrl})=>{
+      if(typeof imageUrl!=='string'||!imageUrl.startsWith('data:image/svg+xml;base64,'))throw Error('크리스마스 테두리를 불러오지 못했어요.');
+      return {seasonal:await image(imageUrl)};
+    }).catch(error=>{assetPromises.delete(id);throw error;}));
   return assetPromises.get(id);
 }
 function paddedArtwork(img) {
@@ -338,9 +347,10 @@ async function renderCard(current, printing=false) {
   const { settings: { language, border, symbol, shape }, source, cut, illustration, matrix } = current;
   const centered = symbol === 'center';
   const rightAssetId = 'anniversary-yellow-umbreon-v1';
+  const seasonal=christmasBorders.has(border);
   const [text, frame, stamp] = await Promise.all([
     language !== 'off' ? textLayer(current, language) : null,
-    border !== 'off' ? asset(border) : null,
+    border !== 'off' && !seasonal ? asset(border) : null,
     symbol !== 'off' ? asset(symbol === 'left' ? 'anniversary-yellow-left-v1' : rightAssetId) : null,
   ]);
   let placement = null;
@@ -354,7 +364,7 @@ async function renderCard(current, printing=false) {
     }
     placement = centered ? current.symbolCenter || PIKACHU_ANNIVERSARY_PLACEMENT : anniversarySymbolPlacement(stamp, current.symbolCenter);
   }
-  if(printing)current.printFoil=frame ? await printFoil(border) : null;
+  if(printing)current.printFoil=seasonal ? await christmasBorder(border) : frame ? await printFoil(border) : null;
   // The archive has its own complete card and any intentional white knockout.
   // A blank source prevents the legacy original-card window from replacing it.
   const layerSource = ((current.archivePlate&&!current.archivePlate.originalWindow) || current.filledWideWindow) ? canvas(1008,1408) : source;
@@ -892,7 +902,7 @@ function readBrowserPrintPlan() {
   return PIKACHU_SHEET_IDS.map(id=>Object.hasOwn(current,id)?current[id]:legacy[id]?.confirmed===true?legacy[id]:undefined);
 }
 const browserPrintPlanStamp=(plan,withControls=false)=>JSON.stringify(plan.map(r=>[r?.confirmed===true,r?.imageId,r?.alignmentKey,r?.matrix,r?.trimSize,
-  ...(withControls?[r?.signature,...Object.keys(controls).map(key=>r?.[key])]:[])]));
+  ...(withControls?[r?.signature,...Object.keys(controls).map(key=>r?.[key])]:[christmasBorders.has(r?.border)?r.border:'off'])]));
 function invalidateChangedFunyframeDownload(){
   if(!funyframeDownloadUrl)return false;
   let unchanged=false;
@@ -927,7 +937,8 @@ async function prepareConfirmedPrintCard(id, previous, funyframe=false){
   const current=await prepareCard(card,previous,{requireSavedAlignment:true,archivePlate});
   if(current.alignmentKey!==previous.alignmentKey||!previous.matrix.every((value,i)=>value===current.matrix[i]))
     throw new Error('확정한 일러스트 연결 위치를 그대로 적용할 수 없어요.');
-  if(funyframe)current.settings={...FUNYFRAME_SHEET_SETTINGS,trimSize:current.settings.trimSize};
+  if(funyframe)current.settings={...FUNYFRAME_SHEET_SETTINGS,trimSize:current.settings.trimSize,
+    border:christmasBorders.has(current.settings.border)?current.settings.border:'off'};
   else if(!current.confirmed||Object.keys(controls).some(key=>previous[key]!==undefined&&current.settings[key]!==previous[key]))
     throw new Error('확정한 출력 설정이 현재 옵션과 달라요. 해당 카드에서 확인하고 다시 확정해 주세요.');
   return current;

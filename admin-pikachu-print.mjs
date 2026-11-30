@@ -13,8 +13,8 @@ import { anniversarySymbolPlacement, findAnniversarySymbolCenter, PIKACHU_ANNIVE
 import { defaultArtWindow, windowPresetType } from './card-art-window-presets.mjs?v=20261108-presets1';
 import { drawCardOverlay, pixelWindow } from './card-art-geometry.mjs?v=20261107-flow3';
 import { cardFilename, LANGUAGES, validWindow } from './card-art-core.mjs?v=20261108-search1';
-import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-native-foil-round1';
-import { makePDF } from './card-overlay-core.mjs?v=20261116-pikachu-a2';
+import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, printSheetTrimRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-a4-cut-visible1';
+import { makeAdminA4PDF } from './admin-pikachu-a4-pdf.mjs?v=20261130-a4-cut-visible1';
 import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261130-funyframe-cut-visible1';
 
 import { ARCHIVE_BLEED_MM, ARCHIVE_NATIVE_MATRIX, isArchivePlateId, decodeArchivePlate, composeArchiveProduction, renderArchiveAlignment, coversArchiveTrim } from './admin-pikachu-archive-plate.mjs?v=20261130-native-foil-round1';
@@ -700,13 +700,19 @@ $('printPDF').onclick = () => withCardAction(async () => {
   // Printing here must not mutate the editor's settings, matrix or draft.
   const printing={...current};
   printing.printOutput=await renderCard(printing,true);
+  const trimInset=compactInset(settings),bleed=printBleed(current.card);
+  const trimOptions={
+    shape:settings.shape,trimMargin:ADMIN_PRINT_TRIM_MARGIN,trimInset,
+    showRoundTrimGuide:!current.archivePlate&&!isRestoredPrintImage(current.card),
+    outputBleed:trimInset?ADMIN_PRINT_BLEED:bleed-ADMIN_PRINT_TRIM_MARGIN,
+  };
   const sheet=makePrintSheet(productionArtwork(printing),cut,{
-    shape:settings.shape,tolerance:0,bleed:printBleed(current.card),
-    showRoundTrimGuide:!current.archivePlate&&!isRestoredPrintImage(current.card),preservePreparedWindow:!!current.archivePlate||current.filledWideWindow,windowGuideInset:0,trimMargin:ADMIN_PRINT_TRIM_MARGIN,watermark:showWatermark(current),watermarkText:settings.watermark,footerCenterY:footerCenter(settings),cutoutCard:card,production,
-    trimInset:compactInset(settings),...(compactInset(settings)?{outputBleed:ADMIN_PRINT_BLEED}:{}),
+    ...trimOptions,tolerance:0,bleed,preservePreparedWindow:!!current.archivePlate||current.filledWideWindow,
+    windowGuideInset:0,watermark:showWatermark(current),watermarkText:settings.watermark,footerCenterY:footerCenter(settings),
+    cutoutCard:card,production,vectorCutGuides:true,
   });
-  const pdf=makePDF(await encodePrintImage(sheet),sheet.width,sheet.height,83,118,
-    production?{cutContour:printWindowRect(cut)}:undefined);
+  const pdf=makeAdminA4PDF(await encodePrintImage(sheet),sheet.width,sheet.height,PRINT.sheetWidth,PRINT.sheetHeight,
+    printWindowRect(cut),printSheetTrimRect(trimOptions));
   const suffix=current.archivePlate?(production?'-2MM-PRINT.pdf':'-2MM.pdf'):(production?'-PRINT.pdf':'.pdf');
   const fileName=cardFilename(card).replace(/\.pdf$/,(compactInset(settings)?'-63.5x88.5MM':'')+suffix);
   if(useConfirmed&&stamp!==browserPrintPlanStamp([readBrowserPrintPlan()[slot]],true))

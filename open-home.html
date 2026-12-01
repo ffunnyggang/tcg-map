@@ -110,6 +110,50 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
 .hub-footer{padding-top:.8rem;border-top:1px solid #e7dff0}
 @media(min-width:30rem){.hub{padding-top:2.15rem}.hub-tile .hub-icon{grid-row:auto}.hub-tile .hub-destination{padding-left:.45rem}}
 @media(max-width:22rem){.hub{padding-inline:max(.72rem,env(safe-area-inset-left)) max(.72rem,env(safe-area-inset-right))}.hub-owner .hub-destination{padding-inline:.36rem}}
+
+.hub-trial{margin:.65rem 0 .65rem;padding:.65rem;background:#fff;border:1px solid #e4d9f1;border-radius:.88rem}
+.hub-trial-head{display:flex;align-items:center;justify-content:space-between;gap:.35rem;margin-bottom:.52rem}
+.hub-trial-head h3{margin:0;color:#261645;font-size:1rem;line-height:1.35;font-weight:850}
+.hub-trial-head h3 small{display:inline-block;vertical-align:1px;background:#f1e9ff;border-radius:99px;padding:.13rem .4rem;color:#5b36a0;font-size:.66rem;font-weight:800}
+.hub-trial-head p,.hub .hub-trial-status{margin:.13rem 0 0;color:#645976;font-size:.73rem;line-height:1.42;word-break:keep-all}
+.hub-trial button{font-family:inherit;cursor:pointer}
+.hub-trial button:disabled{opacity:.48;cursor:default}
+.hub-trial-country{display:flex;gap:2px;padding:2px;background:#f3eefb;border-radius:.55rem;flex:none}
+.hub-trial-country button{border:0;background:transparent;min-height:40px;padding:0 .5rem;border-radius:.46rem;color:#574875;font-size:.76rem;font-weight:750}
+.hub-trial-country button[aria-pressed="true"]{background:#633caf;color:#fff}
+.hub-trial-search{display:flex;gap:.32rem}
+.hub-trial-search input{flex:1;min-width:0;min-height:44px;padding:0 .65rem;font:inherit;font-size:16px;color:#261645;border:1px solid #e4d9f1;border-radius:.57rem;background:#fcfaff}
+.hub-trial-search button,.hub-trial-tools button{border:1px solid #e7ddf2;background:#fff;border-radius:.55rem;padding:0 .52rem;min-height:44px;color:#512e89;font-size:.76rem;font-weight:750}
+.hub-trial-search button{background:#f5efff}
+.hub-trial-tools{display:flex;flex-wrap:wrap;gap:.23rem;margin-top:.3rem}
+.hub-trial-tools button{padding:0 .43rem;min-height:40px}
+.hub-trial-tools button[aria-pressed="true"],.hub-trial-tools button[aria-expanded="true"]{background:#efe6ff;color:#491c88}
+.hub-trial :is(button,input,a):focus-visible{outline:3px solid #6e3fc3;outline-offset:1px}
+.hub-live-map{height:clamp(230px,66vw,290px);margin:.46rem 0 .15rem;background:#eee9f7}
+.hub-trial-host,.hub-trial-pins{position:absolute;inset:0}
+.hub-trial-pins{z-index:1;pointer-events:none}
+.hub-trial-pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:transparent;color:#693dc0}
+.hub-trial-pin span{display:grid;place-items:center;width:21px;height:21px;border:2px solid #fff;border-radius:50% 50% 50% 0;background:currentColor;box-shadow:0 2px 5px #38225e70;transform:rotate(-45deg)}
+.hub-trial-pin:not(.is-cluster) span::after{content:'';width:6px;height:6px;background:white;border-radius:50%}
+.hub-trial-pin.is-cluster span{width:33px;height:33px;border-radius:50%;transform:none;color:#fff;background:linear-gradient(140deg,#8856df,#5c36b1);font-weight:850;font-size:.8rem}
+.hub-trial-pin[aria-expanded="true"]{z-index:1;color:#3f168b}
+.hub-trial-pin:focus-visible{z-index:1;border-radius:50%}
+.hub-trial-controls{position:absolute;z-index:2;right:.35rem;top:.35rem;display:grid;background:#fff;border:1px solid #e6dbf3;box-shadow:0 2px 5px #38225e25;border-radius:.55rem;overflow:hidden}
+.hub-trial-controls button{width:40px;height:42px;padding:0;border:none;background:#fff;color:#563096;font-size:1.28rem;font-weight:750}
+.hub-trial-controls button+button{border-top:1px solid #ece3f6}
+.hub-trial .hub-map-trigger{min-height:40px}
+.hub-trial .hub-map-bubble{max-width:calc(100% - 12px);bottom:26px}
+.hub-map-fallback{z-index:1}
+.hub-trial[data-state="ready"] .hub-map-fallback{display:none}
+.hub-trial.is-exploring .hub-live-map-canvas{touch-action:none}
+.hub .hub-trial-status{margin:.37rem .09rem 0}
+.hub-trial-list{margin-top:.44rem;max-height:13rem;overflow:auto;border:1px solid #e9e1f3;border-radius:.62rem}
+.hub-trial-list .hub-trial-list-title{margin:0;padding:.5rem .64rem;background:#f7f2ff;color:#524174;font-size:.76rem}
+.hub-trial-list ul{margin:0;padding:0;list-style:none}
+.hub-trial-list li+li{border-top:1px solid #eee6f5}
+.hub-trial-list button{display:flex;justify-content:space-between;align-items:center;gap:.5rem;width:100%;min-height:44px;text-align:left;word-break:keep-all;padding:.45rem .61rem;background:#fff;border:0;color:#2c1b43}
+.hub-trial-list button span{font-size:.71rem;color:#645775;text-align:right}
+@media(max-width:360px){.hub-trial{padding:.44rem}.hub-trial-tools button{padding-inline:.32rem}.hub-trial-head p{font-size:.69rem}.hub-trial .hub-map-bubble [data-map-web]{padding-inline:.2rem}}
 </style>
 <link rel="stylesheet" href="/control-focus.css?v=20261101-focus1"></head>
 <body>
@@ -128,16 +172,41 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
       <img src="data:image/webp;base64,UklGRvYEAABXRUJQVlA4IOoEAADQHQCdASqAAIAAPsFap08npKOmpBQLIPAYCWQYnyew8f5AvQcsJ19NESezwPEz6eXmJ8+H0c+gB+0vWX+gB5ZfsqfuX+zLG13Gy4NJfNH8l2P5lLfGQQ+hPyeNtTPKXZg7NtTjsbrcqu6nt3A1mphCoVtyknxAtJihMdpwaHF1cONiIUBO/oGlmlATXk1TrIxdF0POI3tg/dJZ1fM1ZNCccy/VCM5vQ4isHLKnbrxiuIp4tcK0rNoVHU6kCjUiw0tYk8igNaKEZcD1EWnzAmw9mRgRVbdckrVrnHtFVhlrwIrmttU6yja6pMk9IB4M4nCVgFSccsAAAP79eCv4HkRxMSjUGYCWQC7wlAQEeT/7SAGg3RTwYWSX6RyStFjUXaA8cMLdyQCicgRZrRYomt5ORxl5HCBj2fn+uyalk73KEgAHMP4+2KQ7VEVAXH/0tPJDpqcuNGh6AjZUC1J+2XZgCv8uKHsqnHZF2XDBUyLRsAc7yQ7PMbfUqEHgqHMJAM7CdcgSO4f31P2Vl5rKsT/wEdEQvy+bbxdLO69v/dLft5V9DHpcr1vqis7qB6qjQ4EKtCZbXQrthIRb0oEV4W82tB6+wvnCOmoOe6y7+wMvDdflCF4Qavho07eJ29nWH+BVD4ZZ57zTTPakkL4T8TrjPS3o3iUSn+CvXupiJupPr7Otam8Ed6/5RAMIbuxIVLbiEuRaTCPHyJER9BP0xZFl6qOaB7LJw6/fe3nEEB9kmvWVszcpjb9feBVaLh/wHG5022Oibg5tQIs5zFkfMHyHBmT8no1wEM4FgptPWlmTQNXnmZ2+jAs+b9AsgVXuHHMugDj4WJxfP14NWzOc5U3987I+LLq7LtmU4AzOzOAgGdFfBu9k/ktb11RNmrUT+HdXAPnBni/9SaaTtMCGJK/MuvTk3u7wPmqaXAonzSDWsEeiCpxvHkEK0TP4+XGvO9fpEhDk6kCrqhYK/JeBQz58PR8YQ4UZmVC/CNohwazp/oG3g69fa/SQynvtQPWAkIgDG/M4hQgl2QsnHaOAJmP/kbvlW5nv6nTzLZUO3gpzt3wcpjmXU+YZ3LHNx4ya8t0CevjHrfynkXqG7TpO1iAM4vK04/TNKp7xBkIYJXvjQoFX3ONdO/hGtZzutm6089lJdCwQ7G929mALYJaEDu1jZXDQfM7cf8sZuh0GZEopJpLGNREoFSdjW61xsVwHUoUw3nHwmOoJiHMXvy/f/PIjCjX+TuQPIR+d55/CI0fAXvU+2FEh3GIBIhuP6ycvVIFICCgTUfwPc+vqxYCF7aisXJoYV+iMWF5pI5Sad07U0E0ANZ1T0fvRh0Ad8mmu+0pkw4vH1QXJW2jA8ZMK+/9gW0qwF/phMYr7lAxeXmaKyrI4l5DreGYAvPhb397Mjs/XkqiCEzoAmcT7RNUlxxhs6flrO1GvKu1tG+uSMHw12biGczaSIlo1h/L0BCZtEiPltPm1ugYRnJLOZCPTFWddzg8YSBzTFFH9bUBjf0DmVP2ViLE7bHfE3iR46dyhL1RzH3DRHa5RAc0skvjXl1D9rtSiga+qyhkHA8hKvZ8foEhkSIafi0fqFQcDZiOS8H2CSaSgfA/kdIqVE/0sh+BEeSTwM1UTIlReBoPywfAewzKCYZWelclEfaAIpcxSnkCnTjESCKagAAAA" width="44" height="44" alt="">
       <div class="hub-details"><span class="hub-tag">TCG 카드샵 지도</span><h2 id="hub-pin-title">퍼니핀 <span>FUNY PIN</span></h2></div>
     </div>
-    <div class="hub-live-map" id="hubLiveMap" data-state="loading">
-      <div class="hub-live-map-canvas" data-map aria-label="서울 TCG 카드샵 지도"></div>
-      <button class="hub-map-fallback" type="button" data-map-fallback aria-controls="hubMapBubble" aria-expanded="false">TCG MAP을 불러오는 중이에요</button>
-      <button class="hub-map-trigger" type="button" data-map-trigger aria-controls="hubMapBubble" aria-expanded="false">TCG MAP <span aria-hidden="true">↗</span></button>
-      <div class="hub-map-bubble" id="hubMapBubble" data-map-bubble role="group" aria-label="지도 열기" hidden>
-        <a href="/shops.html?country=KR" data-map-open><strong>퍼니핀 TCG MAP</strong><span>앱에서 지도 열기</span></a>
-        <a href="/shops.html?country=KR" data-map-web>웹 지도</a>
-        <button type="button" aria-label="말풍선 닫기">×</button>
+    <section class="hub-trial" id="hubLiveMap" data-state="loading" aria-labelledby="hub-trial-title">
+      <div class="hub-trial-head">
+        <div><h3 id="hub-trial-title">TCG MAP <small>체험판</small></h3><p>한국·일본의 카드샵을 둘러보세요.</p></div>
+        <div class="hub-trial-country" role="group" aria-label="지도 국가">
+          <button type="button" data-map-country="KR" aria-pressed="true">한국</button>
+          <button type="button" data-map-country="JP" aria-pressed="false">일본</button>
+        </div>
       </div>
-    </div>
+      <form class="hub-trial-search" data-map-form role="search" aria-label="카드샵 검색">
+        <input type="search" data-map-query aria-label="카드샵·지역·역 검색" placeholder="카드샵·지역·역 검색" maxlength="80" autocomplete="off">
+        <button type="submit">검색</button>
+      </form>
+      <div class="hub-live-map" data-map-stage>
+        <div class="hub-trial-host" data-map-host></div>
+        <div class="hub-trial-pins" data-map-pins></div>
+        <button class="hub-map-fallback" type="button" data-map-fallback aria-controls="hubMapBubble">TCG MAP을 불러오는 중이에요</button>
+        <button class="hub-map-trigger" type="button" data-map-trigger aria-controls="hubMapBubble" aria-expanded="false">전체 지도 열기 <span aria-hidden="true">↗</span></button>
+        <div class="hub-trial-controls" role="group" aria-label="지도 확대·축소">
+          <button type="button" data-map-zoom="1" aria-label="지도 확대" disabled>+</button><button type="button" data-map-zoom="-1" aria-label="지도 축소" disabled>−</button>
+        </div>
+        <div class="hub-map-bubble" id="hubMapBubble" data-map-bubble role="group" aria-label="지도 열기" hidden>
+          <a href="/shops.html?country=KR" data-map-open><strong>퍼니핀 TCG MAP</strong><span>앱에서 지도 열기</span></a>
+          <a href="/shops.html?country=KR" data-map-web>웹 지도</a>
+          <button type="button" aria-label="말풍선 닫기">×</button>
+        </div>
+      </div>
+      <div class="hub-trial-tools">
+        <button type="button" data-map-drag aria-pressed="false" disabled>지도 이동</button>
+        <button type="button" data-map-reset disabled>처음 위치</button>
+        <button type="button" data-map-scope disabled>전체 지역</button>
+        <button type="button" data-map-list-toggle aria-controls="hubTrialList" aria-expanded="false">매장 목록</button>
+      </div>
+      <p class="hub-trial-status" data-map-status role="status">카드샵 목록을 불러오는 중이에요.</p>
+      <div class="hub-trial-list" id="hubTrialList" data-map-list hidden></div>
+    </section>
     <noscript><a class="hub-noscript-map" href="/shops.html?country=KR">웹 지도 보기</a></noscript>
     <p class="hub-desc">한국과 일본의 카드샵을 찾고, 카드쇼와 이벤트 소식을 확인해요.</p>
     <div class="hub-actions">
@@ -275,6 +344,6 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
   }
 })();
 </script>
-<script type="module" src="/qr-tcg-map.mjs?v=20261201-map2"></script>
+<script type="module" src="/qr-tcg-map.mjs?v=20261201-map3"></script>
 </body>
 </html>

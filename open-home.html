@@ -57,8 +57,10 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
 .hub-tile{position:relative;padding:.8rem .82rem;color:inherit;text-decoration:none;transition:background .15s,border-color .15s}
 .hub-tile:hover{border-color:#b699df;background:#fcfaff}
 .hub-icon{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.72rem;background:#eee8fc;color:#6133a0}
-.hub-tile--couple .hub-icon{background:#fff3ee;color:#923e32}
-.hub-tile--cafe .hub-icon{background:#fff0d7;color:#914100}
+.hub-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.hub-tile--frame .hub-icon{background:#14101d;padding:.29rem}
+.hub-tile--couple .hub-icon{background:transparent}
+.hub-tile--cafe .hub-icon{background:#fff;border:1px solid #eee5dd;padding:.08rem}
 .hub-destination{grid-column:2;justify-self:start;margin-top:-.45rem;color:#583384;font-size:.81rem;font-weight:750}
 .hub-destination::after{content:'';display:inline-block;width:.35rem;height:.35rem;margin-inline-start:.35rem;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg) translateY(-.1rem)}
 .hub :is(a,button):focus-visible{outline:3px solid #6c43bb;outline-offset:3px}
@@ -86,13 +88,13 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
   </section>
   <ul class="hub-links" aria-label="깽퐌커플의 브랜드와 커뮤니티">
   <li><a class="hub-tile hub-tile--frame" href="https://www.funyframe.kr/" aria-labelledby="hub-frame-title hub-frame-label" aria-describedby="hub-frame-desc">
-    <span class="hub-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4"/><path d="M12 8v8m-4-4h8"/></svg></span><span class="hub-details"><span class="hub-tag">확장아트 브랜드</span><strong id="hub-frame-title">퍼니프레임</strong><span class="hub-desc" id="hub-frame-desc">카드 일러스트를 프레임 밖으로 이어 그리는 확장아트 브랜드.</span></span><span class="hub-destination" id="hub-frame-label">홈페이지</span>
+    <span class="hub-icon"><img src="/assets/qr-brands/frame.webp" width="44" height="44" alt="" decoding="async"></span><span class="hub-details"><span class="hub-tag">확장아트 브랜드</span><strong id="hub-frame-title">퍼니프레임</strong><span class="hub-desc" id="hub-frame-desc">카드 일러스트를 프레임 밖으로 이어 그리는 확장아트 브랜드.</span></span><span class="hub-destination" id="hub-frame-label">홈페이지</span>
   </a></li>
   <li><a class="hub-tile hub-tile--couple" href="https://www.instagram.com/ffunnyggang/" aria-labelledby="hub-couple-title hub-couple-label" aria-describedby="hub-couple-desc">
-    <span class="hub-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="11" height="15" rx="2.5" transform="rotate(-10 9 11.5)"/><rect x="10" y="6" width="10.5" height="15" rx="2.5" transform="rotate(12 15 13.5)" fill="#fff3ee"/><path d="M14 12h3m-1.5-1.5v3"/></svg></span><span class="hub-details"><span class="hub-tag">TCG 크리에이터</span><strong id="hub-couple-title">깽퐌커플</strong><span class="hub-desc" id="hub-couple-desc">두 사람이 함께 모으는 카드, 카드샵 방문기와 수집 이야기를 전해요.</span></span><span class="hub-destination" id="hub-couple-label">인스타그램</span>
+    <span class="hub-icon"><img src="/assets/qr-brands/couple.webp" width="44" height="44" alt="" decoding="async"></span><span class="hub-details"><span class="hub-tag">TCG 크리에이터</span><strong id="hub-couple-title">깽퐌커플</strong><span class="hub-desc" id="hub-couple-desc">두 사람이 함께 모으는 카드, 카드샵 방문기와 수집 이야기를 전해요.</span></span><span class="hub-destination" id="hub-couple-label">인스타그램</span>
   </a></li>
   <li><a class="hub-tile hub-tile--cafe" href="https://cafe.daangn.com/pokamo-pokesm-1" aria-labelledby="hub-cafe-title hub-cafe-label" aria-describedby="hub-cafe-desc">
-    <span class="hub-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2a7.9 7.9 0 0 1-8.2 7.6 8.5 8.5 0 0 1-3.6-.7L4 20l1-4a7.2 7.2 0 0 1-1.4-4.8 8.2 8.2 0 0 1 16.4 0Z"/><path d="M9 11.4h6"/></svg></span><span class="hub-details"><span class="hub-tag">당근 카페</span><strong id="hub-cafe-title">포카모</strong><span class="hub-desc" id="hub-cafe-desc">포켓몬카드 정보와 수집 이야기를 나누고, 함께 교환하는 모임.</span></span><span class="hub-destination" id="hub-cafe-label">카페 방문</span>
+    <span class="hub-icon"><img src="/assets/qr-brands/cafe.webp" width="44" height="44" alt="" decoding="async"></span><span class="hub-details"><span class="hub-tag">당근 카페</span><strong id="hub-cafe-title">포카모</strong><span class="hub-desc" id="hub-cafe-desc">포켓몬카드 정보와 수집 이야기를 나누고, 함께 교환하는 모임.</span></span><span class="hub-destination" id="hub-cafe-label">카페 방문</span>
   </a></li>
   </ul>
   <footer class="hub-footer" lang="en">Find Uniqueness Near You.</footer>

@@ -190,6 +190,13 @@ const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-031',{slot:'15',width:1482,height:2048,base64Length:792076}],
   ['m6a-ja-032',{slot:'16',width:1482,height:2048,base64Length:877928}],
   ['m6a-ja-033',{slot:'17',width:1482,height:2048,base64Length:723220}],
+  ['m6a-ja-034',{slot:'18',width:1482,height:2048,base64Length:1283044}],
+  ['m6a-ja-035',{slot:'19',width:1482,height:2048,base64Length:603756}],
+  ['m6a-ja-036',{slot:'20',width:814,height:1127,base64Length:438352}],
+  ['m6a-ja-037',{slot:'21',width:1482,height:2048,base64Length:676300}],
+  ['m6a-ja-038',{slot:'22',width:1482,height:2048,base64Length:756256}],
+  ['m6a-ja-039',{slot:'23',width:1482,height:2048,base64Length:620208}],
+  ['m6a-ja-040',{slot:'24',width:1482,height:2048,base64Length:737428}],
 ]);
 const jaXmasId=(ref:string,variant='')=>jaAlternativeId(ref)+':attached-xmas1130-v1'+variant;
 const jaXmasAssetRef=(ref:string,variant='')=>ref+'-xmas1130'+variant;

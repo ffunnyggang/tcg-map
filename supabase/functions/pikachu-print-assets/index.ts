@@ -174,12 +174,21 @@ const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-023',{slot:'07',width:1482,height:2048,base64Length:960184}],
   ['m6a-ja-024',{slot:'08',width:1482,height:2048,base64Length:827440}],
   ['m6a-ja-025',{slot:'09',width:1482,height:2048,base64Length:737488}],
+  ['m6a-ja-041',{slot:'25',width:1482,height:2048,base64Length:705216}],
+  ['m6a-ja-042',{slot:'26',width:1482,height:2048,base64Length:712912}],
+  ['m6a-ja-043',{slot:'27',width:1482,height:2048,base64Length:479420}],
+  ['m6a-ja-044',{slot:'28 A',width:1482,height:2048,base64Length:757464}],
+  ['m6a-ja-044-b',{slot:'28 B',width:1482,height:2048,base64Length:700560}],
+  ['m6a-ja-045',{slot:'29',width:814,height:1125,base64Length:400304}],
+  ['m6a-ja-046',{slot:'30',width:1482,height:2048,base64Length:894016}],
+  ['m6a-ja-020',{slot:'04',width:874,height:1216,base64Length:231688}],
 ]);
-const jaXmasId=(ref:string)=>jaAlternativeId(ref)+':attached-xmas1130-v1';
-const jaXmasAssetRef=(ref:string)=>ref+'-xmas1130';
-const jaXmasOption=(ref:string,spec:JANov25Spec)=>({
-  ...jaNov25Option(ref,spec),id:jaXmasId(ref),label:'크리스마스 일러스트 · '+spec.slot,
+const jaXmasId=(ref:string,variant='')=>jaAlternativeId(ref)+':attached-xmas1130-v1'+variant;
+const jaXmasAssetRef=(ref:string,variant='')=>ref+'-xmas1130'+variant;
+const jaXmasOption=(ref:string,spec:JANov25Spec,variant='')=>({
+  ...jaNov25Option(ref,spec),id:jaXmasId(ref,variant),label:'크리스마스 일러스트 · '+spec.slot,
 });
+const jaXmasVariants=['','-b'] as const;
 const allowJAXmas=(body:{ja_alternative_v1?:unknown;ja_submitted_xmas1130_v1?:unknown})=>
   body.ja_alternative_v1===true&&body.ja_submitted_xmas1130_v1===true;
 const jaCleanSubmitted = new Map<string,string>([['m6a-ja-028','12'],['m6a-ja-029','13']]);
@@ -509,14 +518,15 @@ Deno.serve(async req => {
       if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==3116808)throw new Error('invalid original window JA artwork');
       return reply({plate:{...jaAttachedWindow14Option(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
-    if(typeof body.print_plate_id==='string'&&body.print_plate_id.endsWith(':attached-xmas1130-v1')) {
-      const spec=jaXmasRefs.get(body.id);
-      if(!spec||!allowJAXmas(body)||body.action!=='card'||body.imageId!=null||body.print_plate_id!==jaXmasId(body.id))
+    if(typeof body.print_plate_id==='string'&&/:attached-xmas1130-v1(?:-b)?$/.test(body.print_plate_id)) {
+      const variant=jaXmasVariants.find(key=>body.print_plate_id===jaXmasId(body.id,key));
+      const spec=variant===undefined?undefined:jaXmasRefs.get(body.id+variant);
+      if(variant===undefined||!spec||!allowJAXmas(body)||body.action!=='card'||body.imageId!=null)
         return reply({error:'이 카드의 크리스마스 일러스트를 확인해 주세요.'},400);
-      const row=await readJANov25(jaXmasAssetRef(body.id),true);
+      const row=await readJANov25(jaXmasAssetRef(body.id,variant),true);
       if(!row)return reply({error:'이 카드에 저장된 크리스마스 일러스트가 없어요.'},404);
       if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==spec.base64Length)throw new Error('invalid Christmas print illustration');
-      return reply({plate:{...jaXmasOption(body.id,spec),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
+      return reply({plate:{...jaXmasOption(body.id,spec,variant),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
     if(typeof body.print_plate_id==='string'&&body.print_plate_id.endsWith(':attached-full-bleed-nov30-v1')) {
       const spec=jaNov30Refs.get(body.id);
@@ -852,11 +862,14 @@ Deno.serve(async req => {
       try { if(await readJANov25(jaNov30AssetRef(plan.ref.id),false))nov30Option=jaNov30Option(plan.ref.id,nov30Spec); }
       catch { console.warn('11/30 submitted full bleed print option unavailable'); }
     }
-    const xmasSpec=allowJAXmas(body)?jaXmasRefs.get(plan.ref.id):undefined;
-    let xmasOption=null;
-    if(xmasSpec) {
-      try { if(await readJANov25(jaXmasAssetRef(plan.ref.id),false))xmasOption=jaXmasOption(plan.ref.id,xmasSpec); }
-      catch { console.warn('Christmas print illustration option unavailable'); }
+    const xmasOptions=[];
+    if(allowJAXmas(body)) {
+      for(const variant of jaXmasVariants) {
+        const spec=jaXmasRefs.get(plan.ref.id+variant);
+        if(!spec)continue;
+        try { if(await readJANov25(jaXmasAssetRef(plan.ref.id,variant),false))xmasOptions.push(jaXmasOption(plan.ref.id,spec,variant)); }
+        catch { console.warn('Christmas print illustration option unavailable'); }
+      }
     }
     const imageOptions = [
       ...plan.illustrations.map(({ row, kind }) => ({ id: row.id, kind, createdAt: row.created_at })),
@@ -875,7 +888,7 @@ Deno.serve(async req => {
       ...(nov26Option ? [nov26Option] : []),
       ...(ja21Latest ? [ja21Latest] : []),
       ...(nov30Option ? [nov30Option] : []),
-      ...(xmasOption ? [xmasOption] : []),
+      ...xmasOptions,
     ];
     return reply({ card: { ...cardInfo(plan), original, illustration, imageOptions, texts: Object.fromEntries(texts) } });
   } catch (error) {

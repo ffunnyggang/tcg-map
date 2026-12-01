@@ -78,7 +78,25 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
 .hub-owner .hub-destination::after{display:none}
 .hub-pin{padding:.78rem}
 .hub-pin-copy{align-items:center}
-.hub-pin .hub-map{display:block;width:100%;height:auto;aspect-ratio:40/9;border-radius:.65rem;border:1px solid #e5dded;object-fit:cover;margin:.55rem 0 .42rem}
+.hub-live-map{position:relative;isolation:isolate;height:clamp(124px,34vw,153px);margin:.55rem 0 .50rem;border:1px solid #e5dded;border-radius:.68rem;overflow:hidden;background:#eee9f7}
+.hub-live-map-canvas{position:absolute;inset:0;touch-action:pan-y}
+.hub-map-fallback{position:absolute;inset:0;width:100%;border:0;background:linear-gradient(140deg,#f4effb,#e9e1f6);color:#583984;padding:2.35rem .6rem .3rem;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
+.hub-map-trigger,.hub-map-pin,.hub-map-bubble button{cursor:pointer;font-family:inherit}
+.hub-map-trigger{position:absolute;top:5px;left:6px;z-index:2;border:1px solid #e9e0f1;border-radius:.62rem;min-height:39px;padding:0 .55rem;background:#fff;color:#503284;font-size:.73rem;font-weight:800;box-shadow:0 2px 6px #31234d26}
+.hub-map-trigger span{margin-inline-start:.15rem}
+.hub-map-pin{display:grid;place-items:center;width:42px;height:42px;border:0;background:transparent;padding:0 0 5px;color:#5e36a8}
+.hub-map-pin span{display:grid;place-items:center;width:19px;height:19px;border:2px solid #fff;border-radius:50% 50% 50% 0;background:currentColor;box-shadow:0 2px 4px #38225e70;transform:rotate(-45deg)}
+.hub-map-pin span::after{content:'';width:5px;height:5px;border-radius:50%;background:#fff}
+.hub-map-pin[aria-expanded="true"]{color:#431d89}
+.hub-map-bubble{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);z-index:3;width:max-content;max-width:calc(100% - 18px);display:flex;align-items:center;gap:2px;padding:.16rem .14rem .16rem .40rem;border:1px solid #ded4ed;border-radius:.7rem;background:#fff;box-shadow:0 4px 14px #2f20484d}
+.hub-map-bubble::after{content:'';position:absolute;top:100%;left:50%;border:7px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
+.hub-map-bubble :is(a,button){min-height:44px;display:flex;justify-content:center;align-items:center}
+.hub-map-bubble [data-map-open]{min-width:0;align-items:flex-start;flex-direction:column;text-decoration:none;padding:.18rem .35rem;color:#241b30}
+.hub-map-bubble strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem;line-height:1.18}
+.hub-map-bubble span,.hub-map-bubble [data-map-web]{font-size:.75rem;font-weight:750;color:#55328d;white-space:nowrap}
+.hub-map-bubble [data-map-web]{padding:0 .38rem}
+.hub-map-bubble button{border:0;background:transparent;width:36px;flex:none;color:#4c4262;font-size:1.4rem}
+.hub-noscript-map{display:block;padding:.4rem}
 .hub-pin>.hub-desc{margin:0;font-size:.86rem}
 .hub-actions{margin-top:.58rem;gap:.48rem}
 .hub-actions .hub-primary,.hub-actions .hub-web{flex:1 0 auto;white-space:nowrap}
@@ -110,7 +128,17 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
       <img src="data:image/webp;base64,UklGRvYEAABXRUJQVlA4IOoEAADQHQCdASqAAIAAPsFap08npKOmpBQLIPAYCWQYnyew8f5AvQcsJ19NESezwPEz6eXmJ8+H0c+gB+0vWX+gB5ZfsqfuX+zLG13Gy4NJfNH8l2P5lLfGQQ+hPyeNtTPKXZg7NtTjsbrcqu6nt3A1mphCoVtyknxAtJihMdpwaHF1cONiIUBO/oGlmlATXk1TrIxdF0POI3tg/dJZ1fM1ZNCccy/VCM5vQ4isHLKnbrxiuIp4tcK0rNoVHU6kCjUiw0tYk8igNaKEZcD1EWnzAmw9mRgRVbdckrVrnHtFVhlrwIrmttU6yja6pMk9IB4M4nCVgFSccsAAAP79eCv4HkRxMSjUGYCWQC7wlAQEeT/7SAGg3RTwYWSX6RyStFjUXaA8cMLdyQCicgRZrRYomt5ORxl5HCBj2fn+uyalk73KEgAHMP4+2KQ7VEVAXH/0tPJDpqcuNGh6AjZUC1J+2XZgCv8uKHsqnHZF2XDBUyLRsAc7yQ7PMbfUqEHgqHMJAM7CdcgSO4f31P2Vl5rKsT/wEdEQvy+bbxdLO69v/dLft5V9DHpcr1vqis7qB6qjQ4EKtCZbXQrthIRb0oEV4W82tB6+wvnCOmoOe6y7+wMvDdflCF4Qavho07eJ29nWH+BVD4ZZ57zTTPakkL4T8TrjPS3o3iUSn+CvXupiJupPr7Otam8Ed6/5RAMIbuxIVLbiEuRaTCPHyJER9BP0xZFl6qOaB7LJw6/fe3nEEB9kmvWVszcpjb9feBVaLh/wHG5022Oibg5tQIs5zFkfMHyHBmT8no1wEM4FgptPWlmTQNXnmZ2+jAs+b9AsgVXuHHMugDj4WJxfP14NWzOc5U3987I+LLq7LtmU4AzOzOAgGdFfBu9k/ktb11RNmrUT+HdXAPnBni/9SaaTtMCGJK/MuvTk3u7wPmqaXAonzSDWsEeiCpxvHkEK0TP4+XGvO9fpEhDk6kCrqhYK/JeBQz58PR8YQ4UZmVC/CNohwazp/oG3g69fa/SQynvtQPWAkIgDG/M4hQgl2QsnHaOAJmP/kbvlW5nv6nTzLZUO3gpzt3wcpjmXU+YZ3LHNx4ya8t0CevjHrfynkXqG7TpO1iAM4vK04/TNKp7xBkIYJXvjQoFX3ONdO/hGtZzutm6089lJdCwQ7G929mALYJaEDu1jZXDQfM7cf8sZuh0GZEopJpLGNREoFSdjW61xsVwHUoUw3nHwmOoJiHMXvy/f/PIjCjX+TuQPIR+d55/CI0fAXvU+2FEh3GIBIhuP6ycvVIFICCgTUfwPc+vqxYCF7aisXJoYV+iMWF5pI5Sad07U0E0ANZ1T0fvRh0Ad8mmu+0pkw4vH1QXJW2jA8ZMK+/9gW0qwF/phMYr7lAxeXmaKyrI4l5DreGYAvPhb397Mjs/XkqiCEzoAmcT7RNUlxxhs6flrO1GvKu1tG+uSMHw12biGczaSIlo1h/L0BCZtEiPltPm1ugYRnJLOZCPTFWddzg8YSBzTFFH9bUBjf0DmVP2ViLE7bHfE3iR46dyhL1RzH3DRHa5RAc0skvjXl1D9rtSiga+qyhkHA8hKvZ8foEhkSIafi0fqFQcDZiOS8H2CSaSgfA/kdIqVE/0sh+BEeSTwM1UTIlReBoPywfAewzKCYZWelclEfaAIpcxSnkCnTjESCKagAAAA" width="44" height="44" alt="">
       <div class="hub-details"><span class="hub-tag">TCG 카드샵 지도</span><h2 id="hub-pin-title">퍼니핀 <span>FUNY PIN</span></h2></div>
     </div>
-    <img class="hub-map" src="/assets/qr-brands/tcg-map-strip.webp" width="640" height="144" alt="퍼니핀 TCG MAP 화면 예시: 서울의 카드샵 핀과 더카드룸" decoding="async">
+    <div class="hub-live-map" id="hubLiveMap" data-state="loading">
+      <div class="hub-live-map-canvas" data-map aria-label="서울 TCG 카드샵 지도"></div>
+      <button class="hub-map-fallback" type="button" data-map-fallback aria-controls="hubMapBubble" aria-expanded="false">TCG MAP을 불러오는 중이에요</button>
+      <button class="hub-map-trigger" type="button" data-map-trigger aria-controls="hubMapBubble" aria-expanded="false">TCG MAP <span aria-hidden="true">↗</span></button>
+      <div class="hub-map-bubble" id="hubMapBubble" data-map-bubble role="group" aria-label="지도 열기" hidden>
+        <a href="/shops.html?country=KR" data-map-open><strong>퍼니핀 TCG MAP</strong><span>앱에서 지도 열기</span></a>
+        <a href="/shops.html?country=KR" data-map-web>웹 지도</a>
+        <button type="button" aria-label="말풍선 닫기">×</button>
+      </div>
+    </div>
+    <noscript><a class="hub-noscript-map" href="/shops.html?country=KR">웹 지도 보기</a></noscript>
     <p class="hub-desc">한국과 일본의 카드샵을 찾고, 카드쇼와 이벤트 소식을 확인해요.</p>
     <div class="hub-actions">
       <button id="hubOpen" class="hub-primary" type="button" hidden>퍼니핀 앱 열기</button>
@@ -247,5 +275,6 @@ p{margin:14px 0 0;color:#8f8996;font-size:15px;font-weight:600;line-height:1.55;
   }
 })();
 </script>
+<script type="module" src="/qr-tcg-map.mjs?v=20261201-map1"></script>
 </body>
 </html>

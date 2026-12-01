@@ -1,8 +1,47 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-11-30T22:36:03.115815+00:00",
+  "updatedAt": "2026-12-01T11:51:09.634814+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "자유 게시판",
+      "title": "기라티나 등급용 급처합니다",
+      "author": "아식스사랑",
+      "publishedAt": "2026-12-01T11:45:36.301449Z",
+      "excerpt": "등급용입니다 8.2에 급처합니다 많은 관심 부탁드립니다",
+      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/09f1489d-da8f-45f0-95f5-4a7e7a5cbefd.webp?service=community",
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/기라티나-등급용-급처합니다-P5aE96yP",
+      "views": 11,
+      "likes": 0,
+      "comments": 0,
+      "popularityScore": 0.11
+    },
+    {
+      "category": "자유 게시판",
+      "title": "포켓몬카드 일어판 좋은거 나오면 팔수있는 사이트가 어디인가요?",
+      "author": "xnndkroskdmn",
+      "publishedAt": "2026-12-01T07:32:40.559886Z",
+      "excerpt": "포켓몬카드 일어판 좋은거 나오면 팔수있는 사이트가 어디인가요? 좋은카드가 나왔는데 거래방식과 어디에 올려야되는지모르겠습니다",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬카드-일어판-좋은거-나오면-팔수있는-사이트가-어디인가요-dGBNy75P",
+      "views": 1,
+      "likes": 0,
+      "comments": 0,
+      "popularityScore": 0.01
+    },
+    {
+      "category": "자유 게시판",
+      "title": "안녕하세요 역삼에서 직장다니는 직장인입니다",
+      "author": "xnndkroskdmn",
+      "publishedAt": "2026-12-01T07:26:06.163741Z",
+      "excerpt": "안녕하세요 역삼에서 직장다니는 직장인입니다",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/안녕하세요-역삼에서-직장다니는-직장인입니다-PMlbwk6A",
+      "views": 1,
+      "likes": 1,
+      "comments": 0,
+      "popularityScore": 3.01
+    },
     {
       "category": "자유 게시판",
       "title": "‪🃏 포켓몬카드 트레이딩 모임, 함께하실 분 계신가요?‬",
@@ -11,10 +50,10 @@
       "excerpt": "포켓몬카드를 좋아하는 분들과 함께 자유롭게 카드를 교환하고 수집 이야기를 나누는 소규모 트레이딩 모임을 준비하고 있어요! 💜 모임 진행에 앞서 참여 희망자 사전 수요조사를 진행합니다. 📅 모임 예정일 12월 13일(일) *변경될 수 있음 📍 장소 및 시간 참여 수요 확인 후 별도 안내",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/17959294896224a37ae27e00db188a79cb8985be00f0ed254261633f148005e9046aef3a879640.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/🃏-포켓몬카드-트레이딩-모임-함께하실-분-계신가요-Pk9o6Oqj",
-      "views": 5,
+      "views": 21,
       "likes": 2,
       "comments": 0,
-      "popularityScore": 6.05
+      "popularityScore": 6.21
     },
     {
       "category": "카드 자랑",
@@ -24,10 +63,10 @@
       "excerpt": "킵해야하는거죠???",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/17958773379020df79f71cc8b92dabfe120c4b790b30c2c76e2839acc93e7d948c61f5591ae100.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/레드컬렉션-dzrl1lyd",
-      "views": 38,
+      "views": 41,
       "likes": 1,
       "comments": 4,
-      "popularityScore": 11.38
+      "popularityScore": 11.41
     },
     {
       "category": "카드 자랑",
@@ -41,19 +80,6 @@
       "likes": 1,
       "comments": 0,
       "popularityScore": 3.31
-    },
-    {
-      "category": "자유 게시판",
-      "title": "> 기라티나 UR (등급용) 9만원 > 메가망나뇽(일판) SAR 23만원",
-      "author": "아식스사랑",
-      "publishedAt": "2026-11-28T12:35:34.324693Z",
-      "excerpt": "> 기라티나 UR (등급용) 9만원 > 메가망나뇽(일판) SAR 23만원 > 제크로무 BWR (등급용) 12만원 일괄 구매시 43만원",
-      "image": "https://img.kr.gcp-karroter.net/community/community/20261128/8d8224cd-49df-444d-b71f-fe36cc74b5cb.jpeg?service=community",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/기라티나-UR-등급용-9만원-dpYm4vJj",
-      "views": 9,
-      "likes": 4,
-      "comments": 1,
-      "popularityScore": 14.09
     },
     {
       "category": "자유 게시판",
@@ -76,10 +102,10 @@
       "excerpt": "CASA TCG에서 지금 이벤트하구 있어요 쿠지 눌러서 치이카와에서 뽑으실 수 있습니다 13,000원 무료쿠폰 선착순이래요!!!!!!빨리하세요 1. CASA TCG 앱 설치 후 회원가입 3. 쿠폰 등록하기 * PBORA5000 * KaKAO5000 * 63QE74 이렇게하면 만삼천원 받",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬카드-선착순-뿌리네요-d7agga1A",
-      "views": 62,
+      "views": 64,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.62
+      "popularityScore": 0.64
     },
     {
       "category": "자유 게시판",
@@ -154,10 +180,10 @@
       "excerpt": "정말 싸게 급처해봐요",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/뮤츠ex-sar-급처-dpYbxOgj",
-      "views": 46,
+      "views": 47,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.46
+      "popularityScore": 0.47
     },
     {
       "category": "자유 게시판",
@@ -184,32 +210,6 @@
       "likes": 1,
       "comments": 2,
       "popularityScore": 7.32
-    },
-    {
-      "category": "자유 게시판",
-      "title": "퍼니+퍼니+포카모",
-      "author": "퐌퐌퐌",
-      "publishedAt": "2026-11-24T10:15:11.859709Z",
-      "excerpt": "퍼니퍼니 포카모두 많관부",
-      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/1795515246185717e48d2241e5050cae009a423d1443adb0ad10b07cd9b5f2c65e0a7b3642dae0.webp?service=community",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/퍼니퍼니포카모-d7a8am4A",
-      "views": 16,
-      "likes": 1,
-      "comments": 0,
-      "popularityScore": 3.16
-    },
-    {
-      "category": "자유 게시판",
-      "title": "관광객 일판 psa10을 구해요",
-      "author": "밤밤",
-      "publishedAt": "2026-11-24T10:02:02.146348Z",
-      "excerpt": "관광객 일판 psa10을 구해요",
-      "image": null,
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/관광객-일판-psa10을-구해요-AO3g3qxA",
-      "views": 26,
-      "likes": 1,
-      "comments": 1,
-      "popularityScore": 5.26
     },
     {
       "category": "카드깡/카드샵 후기",
@@ -271,10 +271,10 @@
       "excerpt": "다해서 15에 급처 합니다. 빨리 사가주세요 ㅜㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/4b324b4c-b954-4db8-aecf-265db9b82e78.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬-카드-급처-AL1qy40P",
-      "views": 164,
+      "views": 175,
       "likes": 1,
       "comments": 1,
-      "popularityScore": 6.64
+      "popularityScore": 6.75
     },
     {
       "category": "카드 자랑",
@@ -284,10 +284,10 @@
       "excerpt": "잼민이들 미안..형이 다 먹었다ㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/1794980092483b95ed681df62dd663e6cc7fc2d48ed5003e427b41adca66546645b8aaa7dee940.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/30주년-6팩-사서-나온-결과물-ㄹㅈㄷㅋㅋ-PN2Y9D2P",
-      "views": 159,
+      "views": 161,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 13.59
+      "popularityScore": 13.61
     },
     {
       "category": "카드거래",
@@ -297,10 +297,10 @@
       "excerpt": "배송중입니다 1300만원 흥정가능! 연락주세요!",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/f1094f06-18d1-4bc6-b00e-06d9a2b28f55.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/마리오-피카츄-짭버전-팝니다-PovveRZA",
-      "views": 79,
+      "views": 80,
       "likes": 2,
       "comments": 0,
-      "popularityScore": 6.79
+      "popularityScore": 6.8
     },
     {
       "category": "카드거래",
@@ -427,10 +427,10 @@
       "excerpt": "드디어 기다리시던 FUNY PIN 확장 아트 서비스가 오픈했습니다! 🎉💜 내가 좋아하는 포켓몬카드의 일러스트가 카드 밖으로 이어진다면? 🃏✨ 이제 퍼니핀에서 직접 만들어보세요! 🎨 AI로 카드 일러스트 자연스럽게 확장 🃏 나만의 특별한 확장 아트 제작 ✂️ 출력해서 활용할 수 있도록 절단",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/🎨-포켓몬카드-확장-아트가-무료라고-👀-P21ELDXA",
-      "views": 41,
+      "views": 42,
       "likes": 3,
       "comments": 1,
-      "popularityScore": 11.41
+      "popularityScore": 11.42
     },
     {
       "category": "카드 자랑",
@@ -752,10 +752,10 @@
       "excerpt": "낱팩말고 드디어 박스 만져봄.. 첫봉 뜯자마자 사려고 찜해놨던 ㅋㅋㅋ 요염한 켈리몬 뜸 👽 더 뜯어말어 하다 다 뜯어봄 ㅎㅎㅎㅎㅎ 다음엔 귀여운거 없어서... 안남김.... 에메랄다는... 켈리몬만 내스탈...",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202608/474017a4-f111-4adb-9e79-c2d37047f93d.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/스톰에메랄다-👽-AOD5GwDP",
-      "views": 110,
+      "views": 111,
       "likes": 1,
       "comments": 1,
-      "popularityScore": 6.1
+      "popularityScore": 6.11
     },
     {
       "category": "카드깡/카드샵 후기",

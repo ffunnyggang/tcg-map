@@ -45,7 +45,7 @@ const xmasSize=(id,ref)=>{
 };
 const isXmas=(id,ref)=>!!xmasSize(id,ref);
 export const isAdditionalJAFullBleedRef=ref=>additionalFullBleedRefs.has(ref)||Object.hasOwn(attachedNov26Specs,ref)||Object.hasOwn(xmasSpecs,ref);
-const nov30Specs=Object.freeze({'m6a-ja-017':[1529,2048],'m6a-ja-028':[544,744],'m6a-ja-037':[544,744]});
+const nov30Specs=Object.freeze({'m6a-ja-017':[1529,2048],'m6a-ja-028':[544,744],'m6a-ja-037':[544,744],'m6a-ja-030':[1549,2048]});
 const isNov30=(id,ref)=>Object.hasOwn(nov30Specs,ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-nov30-v1';
 const isJA21Latest=(id,ref)=>ref==='m6a-ja-037'&&id==='ja-wide-print:m6a-ja-037:attached-full-bleed-v3';
 export const isJAFullBleed=(id,ref)=>isXmas(id,ref)||isNov30(id,ref)||isJA21Latest(id,ref)||isNov26FullBleed(id,ref)||ref==='m6a-ja-030'&&id===JA14_NEW_ID ||

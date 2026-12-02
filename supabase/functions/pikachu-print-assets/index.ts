@@ -156,11 +156,12 @@ const jaNov30Refs=new Map<string,JANov25Spec>([
   ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1342900}],
   ['m6a-ja-037',{slot:'21',width:544,height:744,base64Length:685256}],
   ['m6a-ja-028',{slot:'12',width:544,height:744,base64Length:342384}],
+  ['m6a-ja-030',{slot:'14',width:1549,height:2048,base64Length:640860}],
 ]);
 const jaNov30Id=(ref:string)=>jaAlternativeId(ref)+':attached-full-bleed-nov30-v1';
 const jaNov30AssetRef=(ref:string)=>ref+'-nov30';
 const jaNov30Option=(ref:string,spec:JANov25Spec)=>({
-  ...jaNov25Option(ref,spec),id:jaNov30Id(ref),label:'첨부 일러스트 · '+spec.slot+' (11/30 도안)',
+  ...jaNov25Option(ref,spec),id:jaNov30Id(ref),label:'첨부 일러스트 · '+spec.slot+(ref==='m6a-ja-030'?' (계단)':' (11/30 도안)'),
 });
 const allowJANov30=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_nov30_v1?:unknown;ja_submitted_full_bleed_nov30_01_v1?:unknown},ref:string)=>
   body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_nov30_v1===true&&

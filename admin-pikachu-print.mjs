@@ -139,7 +139,7 @@ function asset(id) {
   }
   return assetPromises.get(id);
 }
-const christmasBorders=new Set(['christmas-01-evergreen','christmas-02-red-velvet','christmas-03-frosted-silver','christmas-04-candy-cane']);
+const christmasBorders=new Set(['christmas-01-evergreen','christmas-02-red-velvet','christmas-03-frosted-silver','christmas-04-candy-cane','christmas-05-champagne-gold']);
 function christmasBorder(id){
   if(!assetPromises.has(id))assetPromises.set(id,invoke('christmas-border',id)
     .then(async ({imageUrl})=>{

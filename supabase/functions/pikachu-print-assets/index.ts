@@ -16,8 +16,19 @@ const printImageOverrides = new Map([
 const former021Defaults = new Set(['5a844365-f291-4960-88ba-61df7de3dda0', '62cc0999-af15-4949-8b6d-0fea08f088d2']);
 const former037Defaults = new Set(['e316d975-d8ae-415c-ab7c-480d8091571b', 'df5c3e8b-ec06-4da0-8cbc-57f00d957d93']);
 const uuid = /^[0-9a-f-]{36}$/i;
-const christmasVariants=new Set(['01-evergreen','02-red-velvet','03-frosted-silver','04-candy-cane']);
-function adaptChristmasBorder(svg:string) {
+const christmasVariants=new Set(['01-evergreen','02-red-velvet','03-frosted-silver','04-candy-cane','05-champagne-gold']);
+const champagneGoldSha256='a8a788138683b1e85d11e582b0add05e95cf4e861993fcfe0ad59d56083ed874';
+async function adaptChristmasBorder(svg:string,variant:string) {
+  if(variant==='05-champagne-gold'){
+    // This satin-border SVG embeds its own raster texture. Verify the exact
+    // registered asset rather than applying the legacy vector-only adapter.
+    if(svg.length>400000)throw new Error('invalid Champagne Gold border');
+    const bytes=new TextEncoder().encode(svg);
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const sha=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    if(sha!==champagneGoldSha256)throw new Error('invalid Champagne Gold border');
+    return svg;
+  }
   const outer='M-20 -20H660V910H-20Z';
   const originalBand=outer+' M25 25H615V865H25Z';
   if(!svg.startsWith('<svg ')||svg.length>16000||!svg.includes(originalBand))throw new Error('invalid Christmas print border');
@@ -474,7 +485,7 @@ Deno.serve(async req => {
       if(!response.ok)throw new Error('Christmas print border lookup unavailable');
       const svg=await response.json();
       if(typeof svg!=='string')return reply({error:'저장된 크리스마스 테두리가 없어요.'},404);
-      return reply({imageUrl:'data:image/svg+xml;base64,'+btoa(adaptChristmasBorder(svg))});
+      return reply({imageUrl:'data:image/svg+xml;base64,'+btoa(await adaptChristmasBorder(svg,variant))});
     }
     if (!body || typeof body !== 'object' || Array.isArray(body) ||
         (body.action !== 'catalog' && (body.action !== 'card' || typeof body.id !== 'string' ||

@@ -183,6 +183,7 @@ const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-045',{slot:'29',width:814,height:1125,base64Length:400304}],
   ['m6a-ja-046',{slot:'30',width:1482,height:2048,base64Length:894016}],
   ['m6a-ja-020',{slot:'04',width:874,height:1216,base64Length:231688}],
+  ['m6a-ja-020-b',{slot:'04 (3mm 확장)',width:956,height:1298,base64Length:246920}],
   ['m6a-ja-026',{slot:'10',width:1482,height:2048,base64Length:1014872}],
   ['m6a-ja-027',{slot:'11',width:1482,height:2048,base64Length:822648}],
   ['m6a-ja-028',{slot:'12',width:814,height:1125,base64Length:150400}],

@@ -39,11 +39,17 @@ const xmasSpecs=Object.freeze({'m6a-ja-017':[1529,2048],'m6a-ja-018':[1494,2048]
   'm6a-ja-039':[1482,2048],
   'm6a-ja-040':[1482,2048]
 });
-const xmasSize=(id,ref)=>{
+// Seasonal entries are trim-only 63.5 × 88.5 mm by default. Never infer bleed
+// from pixel aspect or a filename. For verified overscan, record the exact trim
+// rectangle in source pixels and consume existing art outside it before padding.
+const xmasExistingTrimPx=Object.freeze({'m6a-ja-020-b':[41,41,874,1216]});
+export const XMAS_TRIM_ALIGNMENT='xmas-compact-trim-v1';
+const xmasKey=(id,ref)=>{
   const base='ja-wide-print:'+ref+':attached-xmas1130-v1';
   const key=id===base?ref:id===base+'-b'?ref+'-b':null;
-  return key&&Object.hasOwn(xmasSpecs,key)?xmasSpecs[key]:null;
+  return key&&Object.hasOwn(xmasSpecs,key)?key:null;
 };
+const xmasSize=(id,ref)=>xmasSpecs[xmasKey(id,ref)]??null;
 const isXmas=(id,ref)=>!!xmasSize(id,ref);
 export const isAdditionalJAFullBleedRef=ref=>additionalFullBleedRefs.has(ref)||Object.hasOwn(attachedNov26Specs,ref)||Object.hasOwn(xmasSpecs,ref);
 const nov30Specs=Object.freeze({'m6a-ja-017':[1529,2048],'m6a-ja-028':[544,744],'m6a-ja-037':[544,744],'m6a-ja-030':[1549,2048]});
@@ -119,7 +125,9 @@ export function canAdjustSubmittedJA(m,spec=standardSpec,hasBakedFooter=true){
 // bleed, not just the trim, against the exact 1536 × 2136 source.
 const fullBleedSpec=(width,height)=>Object.freeze({width,height,fullBleed:true,scale:Math.max(1088/width,1488/height)*(1+1e-9)});
 const fullBleedDefault=fullBleedSpec(1497,2048),fullBleed01=fullBleedSpec(912,1170),fullBleed18=fullBleedSpec(912,1184);
-export const jaFullBleedSpec=(ref,id)=>isXmas(id,ref)?fullBleedSpec(...xmasSize(id,ref)):isNov30(id,ref)?fullBleedSpec(...nov30Specs[ref]):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
+const xmasTrimW=1016,xmasTrimH=1416,xmasPad=37; // 36px bleed + 1px clip safety
+const xmasArtworkSpec=Object.freeze({width:xmasTrimW+2*xmasPad,height:xmasTrimH+2*xmasPad,fullBleed:true,scale:1});
+export const jaFullBleedSpec=(ref,id)=>isXmas(id,ref)?xmasArtworkSpec:isNov30(id,ref)?fullBleedSpec(...nov30Specs[ref]):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
 export function fitsFullBleed(m,width,height,minimum=Math.max(1088/width,1488/height),maximum=1.5){
   if(!Array.isArray(m)||m.length!==6||!m.every(Number.isFinite))return false;
   const [a,b,c,d,x,y]=m;
@@ -172,9 +180,45 @@ const ja14OriginalInitial=(()=>{
   return Object.freeze(constrainPinnedWindow([a*k,0,0,a*k,504+(x-504)*k,704+(y-704)*k],false,ja14OriginalSpec).matrix);
 })();
 const initialFullBleed=({width,height,scale})=>Object.freeze([scale,0,0,scale,(1008-width*scale)/2,(1408-height*scale)/2]);
+function layoutXmasArtwork(source,canvas,trimPx){
+  const {width,height}=source;
+  const [tx,ty,tw,th]=trimPx??[0,0,width,height];
+  if(tx<0||ty<0||tw<=0||th<=0||tx+tw>width||ty+th>height)throw Error('크리스마스 일러스트의 원본 재단 위치를 확인해 주세요.');
+  const {width:outW,height:outH}=xmasArtworkSpec, out=canvas(outW,outH),g=out.getContext('2d');
+  const scaleX=xmasTrimW/tw,scaleY=xmasTrimH/th;
+  const center={left:xmasPad-tx*scaleX,top:xmasPad-ty*scaleY,w:width*scaleX,h:height*scaleY};
+  // Reflect short edge strips outside the available artwork. The central image
+  // maps to its declared physical trim box; it is not cover-zoomed or cropped.
+  // An existing bleed source such as 04 (3 mm) needs no synthetic padding.
+  for(const [sx,sy] of [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[0,0]]){
+    const {left,top,w,h}=center;
+    if((sx<0&&left<=0)||(sx>0&&left+w>=outW)||(sy<0&&top<=0)||(sy>0&&top+h>=outH))continue;
+    g.save();
+    g.translate(left+(sx>0?2*w:0),top+(sy>0?2*h:0));
+    g.scale(sx===0?1:-1,sy===0?1:-1);
+    g.drawImage(source,0,0,w,h);
+    g.restore();
+  }
+  return out;
+}
+
+export function migrateXmasAlignment(old,plate){
+  const spec=plate?.xmasTrim;
+  if(!spec||!fitsFullBleed(old,spec.sourceWidth,spec.sourceHeight,spec.oldScale,spec.oldScale*1.25))return null;
+  const ratio=old[0]/spec.oldScale;
+  // Keep intentional zoom relative to the corrected 100% base and keep pan
+  // in physical units, within the range that still covers the printed page.
+  const [a,,,,x,y]=old;
+  return constrainPinnedWindow([ratio,0,0,ratio,
+    (1008-xmasArtworkSpec.width*ratio)/2+x+(spec.sourceWidth*a-1008)/2,
+    (1408-xmasArtworkSpec.height*ratio)/2+y+(spec.sourceHeight*a-1408)/2,
+  ],false,xmasArtworkSpec).matrix;
+}
+
 export async function decodeJAPrintAlternative(body,ref,id,decode,canvas) {
   const plate=body?.plate, ja14New=isJAFullBleed(id,ref),ja14Original=id===JA14_ORIGINAL_ID,tropical=id===JA27_TROPICAL_ID||id===JA21_TROPICAL_ID,wideOriginalWindow=id===JA17_EN039_ID,originalWindow=tropical||ja14Original||id===JA27_ORIGINAL_ID;
-  const is16=ref==='m6a-ja-032', isSubmitted=!ja14New&&(originalWindow||Object.hasOwn(submittedMarks,ref));
+  const xmas=xmasKey(id,ref);
+  const is16=ref==='m6a-ja-032'&&!xmas, isSubmitted=!ja14New&&(originalWindow||Object.hasOwn(submittedMarks,ref));
   const extra=id===JA06_EXTRA_ID;
   const spec=tropical?ja27TropicalSpec:ja14Original?ja14OriginalSpec:originalWindow?ja27Spec:extra?extraSpec:standardSpec;
   const cleanSubmitted=(originalWindow||extra||ref==='m6a-ja-028'||ref==='m6a-ja-029') && plate?.embeddedWatermark===false && plate?.embeddedWatermarkText==null;
@@ -182,7 +226,7 @@ export async function decodeJAPrintAlternative(body,ref,id,decode,canvas) {
   const oldCut={x:5.9,y:9.7,w:51.2,h:31.2};
   const cutRect=oldCut;
   const fullBleed=ja14New?jaFullBleedSpec(ref,id):null;
-  const [width,height]=fullBleed?[fullBleed.width,fullBleed.height]:isSubmitted?[spec.width,spec.height]:[W,H];
+  const [width,height]=xmas?xmasSpecs[xmas]:fullBleed?[fullBleed.width,fullBleed.height]:isSubmitted?[spec.width,spec.height]:[W,H];
   const origin=fullBleed?initialFullBleed(fullBleed):id===JA21_TROPICAL_ID?movedTropicalInitial:ja14Original?ja14OriginalInitial:isSubmitted?spec.origin:matrix;
   if (!isJAPrintAlternative(id,ref) || plate?.id!==id || plate.referenceId!==ref || plate.width!==width || plate.height!==height ||
       plate.trimWidthMm!==64 || plate.trimHeightMm!==89 || plate.bleedMm!==2 ||
@@ -193,14 +237,16 @@ export async function decodeJAPrintAlternative(body,ref,id,decode,canvas) {
       (tropical&&Object.keys(JA27_TROPICAL_APERTURE).some(key=>plate.aperturePx?.[key]!==JA27_TROPICAL_APERTURE[key])) ||
       !Object.keys(cutRect).every(key=>plate.cutRect?.[key]===cutRect[key]) ||
       typeof plate.wideWebp!=='string' || !plate.wideWebp.startsWith('data:image/webp;base64,')) throw new Error('확장 일러스트 인쇄 파일 규격을 확인해 주세요.');
-  const artwork=await decode(plate.wideWebp);
-  if(artwork.width!==width||artwork.height!==height)throw new Error('확장 일러스트 인쇄 파일 해상도를 확인해 주세요.');
+  const source=await decode(plate.wideWebp);
+  if(source.width!==width||source.height!==height)throw new Error('확장 일러스트 인쇄 파일 해상도를 확인해 주세요.');
+  const artwork=xmas?layoutXmasArtwork(source,canvas,xmasExistingTrimPx[xmas]):source;
+  const xmasTrim=xmas?Object.freeze({sourceWidth:width,sourceHeight:height,oldScale:fullBleedSpec(width,height).scale}):null;
   const native=canvas(1008,1408), g=native.getContext('2d');
   g.setTransform(...origin);
   g.drawImage(artwork,0,0);
   g.resetTransform();
   return {artwork,native,nativeMatrix:origin,cutRect,windowKnockout:false,jaAlternative:true,
-    ja16Pinned:is16,submittedTrim:isSubmitted,bleedArtwork:isSubmitted?edgePad(artwork,canvas,spec):null,embeddedWatermark:baked,
+    xmasTrim,ja16Pinned:is16,submittedTrim:isSubmitted,bleedArtwork:isSubmitted?edgePad(artwork,canvas,spec):null,embeddedWatermark:baked,
     submittedSpec:isSubmitted?spec:null,originalWindow:originalWindow||wideOriginalWindow||(ja14New&&isAdditionalJAFullBleedRef(ref)),wideOriginalWindow,ja14Original,ja14New,fullBleed,
     embeddedWatermarkText:!baked?null:isSubmitted?submittedMarks[ref]:'funyframe'};
 }

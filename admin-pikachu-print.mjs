@@ -1,7 +1,7 @@
 import {JA21_WINDOW_REF,JA21_WINDOW_ID,isJA21Window,canAdjustJA21,decodeJA21Window,renderJA21WindowPlate,renderJA21WindowAlignment} from './admin-pikachu-ja21-window.mjs?v=20261123-ja21-window1';
 import {buildPrintSettingsExport,verifyPrivatePrintPng} from './admin-pikachu-print-settings-export.mjs?v=20261122-print-source-preflight1';
 import {canAdjustJA16,renderJA16PinnedPlate,renderJA16PinnedAlignment} from './admin-pikachu-ja16-align.mjs?v=20261122-ja16-align1';
-import {JA06_EXTRA_ID,JA17_EN039_ID,JA14_ORIGINAL_ID,isJAFullBleed,isAdditionalJAFullBleedRef,jaFullBleedSpec,canAdjustJAFullBleed,ja14OriginalSpec,JA21_TROPICAL_ID,PINNED_ZOOM_STEP,constrainPinnedWindow,canAdjustJA17EN039,JA27_ORIGINAL_REF,JA27_ORIGINAL_ID,JA27_TROPICAL_ID,JA27_TROPICAL_APERTURE,ja27TropicalSpec,isJAPrintAlternative,decodeJAPrintAlternative,canAdjustSubmittedJA,submittedBleedMatrix} from './admin-pikachu-ja-wide.mjs?v=20261202-ja04-overscan';
+import {JA06_EXTRA_ID,JA17_EN039_ID,JA14_ORIGINAL_ID,XMAS_TRIM_ALIGNMENT,migrateXmasAlignment,isJAFullBleed,isAdditionalJAFullBleedRef,jaFullBleedSpec,canAdjustJAFullBleed,ja14OriginalSpec,JA21_TROPICAL_ID,PINNED_ZOOM_STEP,constrainPinnedWindow,canAdjustJA17EN039,JA27_ORIGINAL_REF,JA27_ORIGINAL_ID,JA27_TROPICAL_ID,JA27_TROPICAL_APERTURE,ja27TropicalSpec,isJAPrintAlternative,decodeJAPrintAlternative,canAdjustSubmittedJA,submittedBleedMatrix} from './admin-pikachu-ja-wide.mjs?v=20261202-xmas-compact-trim';
 import { WIDE_IMPORT_WIDTH, WIDE_IMPORT_HEIGHT, wideImportMatrix } from './admin-pikachu-wide-import.mjs?v=20261122-en039-wide1';
 import { reviewMobileAlignment } from './card-art-align.mjs?v=20261126-print-compare1';
 import { prepareMobileLayerSource } from './card-art-layer-flow.mjs?v=20261108-layercache1';
@@ -422,11 +422,14 @@ async function prepareCard(card, previous, {requireSavedAlignment = false, archi
   }
   const filledWideWindow = wideImport && card.illustration.filledWindow === true;
   const illustration = archivePlate || wideImport ? raw : raw ? paddedArtwork(raw) : null;
-  const alignmentKey = JSON.stringify([card.illustration?.id, cut]);
+  const legacyAlignmentKey = JSON.stringify([card.illustration?.id, cut]);
+  const alignmentKey = archivePlate?.xmasTrim ? JSON.stringify([card.illustration?.id, cut, XMAS_TRIM_ALIGNMENT]) : legacyAlignmentKey;
+  const migratedMatrix = archivePlate?.xmasTrim && previous.imageId===card.illustration?.id &&
+    previous.alignmentKey===legacyAlignmentKey ? migrateXmasAlignment(previous.matrix,archivePlate) : null;
   const centeredSymbol = usesCenteredAnniversarySymbol(name);
   const symbols = centeredSymbol ? ['off', 'center'] : ['off', 'right', 'left'];
   const savedSymbol = previous.symbol === 'center' && !centeredSymbol ? 'right' : previous.symbol;
-  const signature = JSON.stringify([alignmentKey, previous.language, card.texts[previous.language]?.id]);
+  const signature = JSON.stringify([migratedMatrix ? legacyAlignmentKey : alignmentKey, previous.language, card.texts[previous.language]?.id]);
   const languages = card.languages;
   const settings = {
     language: previous.language === 'off' || languages.includes(previous.language)
@@ -448,8 +451,10 @@ async function prepareCard(card, previous, {requireSavedAlignment = false, archi
   if (archivePlate) {
     if (!validWindow(archivePlate.cutRect)) throw new Error('보관된 2mm 출력판의 창 위치를 확인해 주세요.');
     prepared.initial = [...(archivePlate.nativeMatrix || ARCHIVE_NATIVE_MATRIX)];
-    const canRestore = previous.alignmentKey === alignmentKey && validArchiveMatrix(previous.matrix, illustration) && (!archivePlate.ja21Window || canAdjustJA21(previous.matrix)) && (!archivePlate.ja16Pinned || canAdjustJA16(previous.matrix)) && (!archivePlate.submittedTrim || submittedFits(previous.matrix,archivePlate)) && (!archivePlate.wideOriginalWindow || canAdjustJA17EN039(previous.matrix)) && (!archivePlate.ja14New || canAdjustJAFullBleed(previous.matrix,archivePlate.fullBleed));
-    prepared.matrix = canRestore ? [...previous.matrix] : [...prepared.initial];
+    const restoredMatrix = migratedMatrix || (previous.alignmentKey===alignmentKey ? previous.matrix : null);
+    const canRestore = restoredMatrix && validArchiveMatrix(restoredMatrix, illustration) && (!archivePlate.ja21Window || canAdjustJA21(restoredMatrix)) && (!archivePlate.ja16Pinned || canAdjustJA16(restoredMatrix)) && (!archivePlate.submittedTrim || submittedFits(restoredMatrix,archivePlate)) && (!archivePlate.wideOriginalWindow || canAdjustJA17EN039(restoredMatrix)) && (!archivePlate.ja14New || canAdjustJAFullBleed(restoredMatrix,archivePlate.fullBleed));
+    prepared.matrix = canRestore ? [...restoredMatrix] : [...prepared.initial];
+    prepared.migratedXmasAlignment = !!(canRestore && migratedMatrix);
     if (!canRestore) {
       if(requireSavedAlignment) throw new Error('확정한 일러스트 창이나 연결 위치가 변경됐어요. 해당 카드에서 다시 확정해 주세요.');
       prepared.confirmed = false;
@@ -948,7 +953,7 @@ async function prepareConfirmedPrintCard(id, previous, funyframe=false){
   }
   if(card.illustration?.id!==imageId)throw new Error('확정한 출력 일러스트가 바뀌었어요. 해당 카드를 확인해 주세요.');
   const current=await prepareCard(card,previous,{requireSavedAlignment:true,archivePlate});
-  if(current.alignmentKey!==previous.alignmentKey||!previous.matrix.every((value,i)=>value===current.matrix[i]))
+  if(!current.migratedXmasAlignment&&(current.alignmentKey!==previous.alignmentKey||!previous.matrix.every((value,i)=>value===current.matrix[i])))
     throw new Error('확정한 일러스트 연결 위치를 그대로 적용할 수 없어요.');
   if(funyframe)current.settings={...FUNYFRAME_SHEET_SETTINGS,trimSize:current.settings.trimSize,
     border:christmasBorders.has(current.settings.border)?current.settings.border:'off'};

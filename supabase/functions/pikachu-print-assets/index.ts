@@ -185,6 +185,14 @@ const ja01ForestOption=()=>({
 });
 const allowJA01Forest=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_dec07_01_v1?:unknown})=>
   body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_dec07_01_v1===true;
+const ja21BeachRef='m6a-ja-037', ja21BeachAssetRef=ja21BeachRef+'-dec07';
+const ja21BeachId=jaAlternativeId(ja21BeachRef)+':attached-full-bleed-dec07-v1';
+const ja21BeachSpec={slot:'21',width:1090,height:1490,base64Length:749864};
+const ja21BeachOption=()=>({
+  ...jaNov25Option(ja21BeachRef,ja21BeachSpec),id:ja21BeachId,label:'첨부 일러스트 · 21 (해변 · 하늘톤 보정)',
+});
+const allowJA21Beach=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_dec07_21_v1?:unknown})=>
+  body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_dec07_21_v1===true;
 const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1177448}],
   ['m6a-ja-018',{slot:'02',width:1494,height:2048,base64Length:707024}],
@@ -507,6 +515,14 @@ Deno.serve(async req => {
       if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
       if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==ja01ForestSpec.base64Length)throw new Error('invalid #01 forest artwork');
       return reply({plate:{...ja01ForestOption(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
+    }
+    if(body.print_plate_id===ja21BeachId) {
+      if(!allowJA21Beach(body)||body.action!=='card'||body.imageId!=null||body.id!==ja21BeachRef)
+        return reply({error:'이 카드의 확장 일러스트를 확인해 주세요.'},400);
+      const row=await readJANov25(ja21BeachAssetRef,true);
+      if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
+      if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==ja21BeachSpec.base64Length)throw new Error('invalid #21 beach artwork');
+      return reply({plate:{...ja21BeachOption(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
     if(body.print_plate_id===jaOriginalWindowId) {
       if(!allowJAOriginalWindow(body)||body.action!=='card'||body.imageId!=null||body.id!==jaOriginalWindowReference) {
@@ -911,6 +927,11 @@ Deno.serve(async req => {
       try { if(await readJANov25(ja01ForestAssetRef,false))ja01Forest=ja01ForestOption(); }
       catch { console.warn('#01 forest print option unavailable'); }
     }
+    let ja21Beach=null;
+    if(allowJA21Beach(body)&&plan.ref.id===ja21BeachRef) {
+      try { if(await readJANov25(ja21BeachAssetRef,false))ja21Beach=ja21BeachOption(); }
+      catch { console.warn('#21 beach print option unavailable'); }
+    }
     const xmasOptions=[];
     if(allowJAXmas(body)) {
       for(const variant of jaXmasVariants) {
@@ -938,6 +959,7 @@ Deno.serve(async req => {
       ...(ja21Latest ? [ja21Latest] : []),
       ...(nov30Option ? [nov30Option] : []),
       ...(ja01Forest ? [ja01Forest] : []),
+      ...(ja21Beach ? [ja21Beach] : []),
       ...xmasOptions,
     ];
     return reply({ card: { ...cardInfo(plan), original, illustration, imageOptions, texts: Object.fromEntries(texts) } });

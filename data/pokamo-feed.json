@@ -1,8 +1,21 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-07T08:11:49.243999+00:00",
+  "updatedAt": "2026-12-07T21:54:34.783883+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "자유 게시판",
+      "title": "조로아크와 레시라무를 주로 모으는 걸 목표로 합니다",
+      "author": "Mby030",
+      "publishedAt": "2026-12-07T13:13:13.342134Z",
+      "excerpt": "조로아크와 레시라무를 주로 모으는 걸 목표로 합니다",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/조로아크와-레시라무를-주로-모으는-걸-목표로-합니다-PMlkQrRA",
+      "views": 13,
+      "likes": 1,
+      "comments": 0,
+      "popularityScore": 3.13
+    },
     {
       "category": "자유 게시판",
       "title": "네ㅣㅣㅣ기ㅣㅣㅣ",
@@ -11,10 +24,10 @@
       "excerpt": "네ㅣㅣㅣ기ㅣㅣㅣ",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/네ㅣㅣㅣ기ㅣㅣㅣ-PVpGDGaj",
-      "views": 26,
+      "views": 28,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.26
+      "popularityScore": 3.2800000000000002
     },
     {
       "category": "자유 게시판",
@@ -24,10 +37,10 @@
       "excerpt": "밥집서 혼자 먹는분이랑 대화하다 카드 나눔 하기 🥸✨️",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/a85f7b15-ba74-4f1d-9c36-b8793cfce692.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/법먹다가-트레이드-😁-PxqyDoDd",
-      "views": 22,
-      "likes": 0,
+      "views": 27,
+      "likes": 1,
       "comments": 0,
-      "popularityScore": 0.22
+      "popularityScore": 3.27
     },
     {
       "category": "카드거래",
@@ -37,10 +50,10 @@
       "excerpt": "12만원에 팔아요 배송 빠르고 꼼꼼히 보내드려요 편의점 택배로 보내드립니다 서비스도 드려요 채팅으로 문의 주세요",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/0e48a796-eed0-45b9-a1ab-10106590d62a.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/유나가바-프로모팩-팔아요-PBzepBqP",
-      "views": 28,
+      "views": 29,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.28
+      "popularityScore": 0.29
     },
     {
       "category": "자유 게시판",
@@ -76,10 +89,10 @@
       "excerpt": "세번째줄에있는 피카츄 그려진 천엔짜리를 해봤습니다 짜잔~ 귀여운 피카츄가 나왔네요 가격을 알아보니 오 꽤 비싼녀석이엿군요~ 운이 좋은거겟죠?? 오늘 또 해볼 생각입니다! 9배 돈복사 ㄷㄷ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/57e9c584-da28-4c34-953b-719264e5519c.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/일본와서-자판기해봤어요-d7a0qBJA",
-      "views": 44,
+      "views": 46,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.44
+      "popularityScore": 0.46
     },
     {
       "category": "자유 게시판",
@@ -141,10 +154,10 @@
       "excerpt": "도와주세요 감사합니다",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/17962845901334043acd7d075a5bf943b747ffc0cf913f1201ada3ee870ceb1afddf9bb3501950.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/리자몽-bw-ur카드를-구하고있습니다-A4nmoead",
-      "views": 31,
+      "views": 32,
       "likes": 3,
       "comments": 0,
-      "popularityScore": 9.31
+      "popularityScore": 9.32
     },
     {
       "category": "자유 게시판",
@@ -180,10 +193,10 @@
       "excerpt": "뮤 RGB 블루 일판 psa등급 받았었는데 익스프레스로 4달만에 이제서야 받네요😆 10등급나왔다고 추가요금 더 내라고 말은하던데 등급받은거는 어디서 팔수있나요?? 제가봐도 보내기전에 미세먼지조차없이 깨끗했었어요!! 아직 받기전이라 실물사진은 없네요🥹",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/오늘-업체에서-전화받았어요-dYLZ4y2P",
-      "views": 24,
+      "views": 25,
       "likes": 5,
       "comments": 0,
-      "popularityScore": 15.24
+      "popularityScore": 15.25
     },
     {
       "category": "자유 게시판",
@@ -210,19 +223,6 @@
       "likes": 0,
       "comments": 0,
       "popularityScore": 0.29
-    },
-    {
-      "category": "자유 게시판",
-      "title": "퍼스트9종판매",
-      "author": "책읽는주민",
-      "publishedAt": "2026-12-01T13:35:21.873282Z",
-      "excerpt": "가격제시해주세요",
-      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/325d646c-8aa5-4ce2-8585-8d955dd1f10c.webp?service=community",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/퍼스트9종판매-dyJqkQaj",
-      "views": 47,
-      "likes": 0,
-      "comments": 0,
-      "popularityScore": 0.47
     },
     {
       "category": "카드 자랑",
@@ -362,10 +362,10 @@
       "excerpt": "잼민이들 미안..형이 다 먹었다ㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/1794980092483b95ed681df62dd663e6cc7fc2d48ed5003e427b41adca66546645b8aaa7dee940.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/30주년-6팩-사서-나온-결과물-ㄹㅈㄷㅋㅋ-PN2Y9D2P",
-      "views": 167,
+      "views": 168,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 13.67
+      "popularityScore": 13.68
     },
     {
       "category": "카드거래",
@@ -375,10 +375,10 @@
       "excerpt": "배송중입니다 1300만원 흥정가능! 연락주세요!",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/f1094f06-18d1-4bc6-b00e-06d9a2b28f55.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/마리오-피카츄-짭버전-팝니다-PovveRZA",
-      "views": 84,
+      "views": 85,
       "likes": 2,
       "comments": 0,
-      "popularityScore": 6.84
+      "popularityScore": 6.85
     },
     {
       "category": "카드거래",
@@ -765,10 +765,10 @@
       "excerpt": "낱팩말고 드디어 박스 만져봄.. 첫봉 뜯자마자 사려고 찜해놨던 ㅋㅋㅋ 요염한 켈리몬 뜸 👽 더 뜯어말어 하다 다 뜯어봄 ㅎㅎㅎㅎㅎ 다음엔 귀여운거 없어서... 안남김.... 에메랄다는... 켈리몬만 내스탈...",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202608/474017a4-f111-4adb-9e79-c2d37047f93d.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/스톰에메랄다-👽-AOD5GwDP",
-      "views": 112,
+      "views": 113,
       "likes": 1,
       "comments": 1,
-      "popularityScore": 6.12
+      "popularityScore": 6.13
     },
     {
       "category": "카드깡/카드샵 후기",

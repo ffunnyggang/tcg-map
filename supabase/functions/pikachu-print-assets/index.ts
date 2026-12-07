@@ -194,18 +194,21 @@ const ja21BeachOption=()=>({
 const allowJA21Beach=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_dec07_21_v1?:unknown})=>
   body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_dec07_21_v1===true;
 const ja21EditionRef='m6a-ja-037';
-const ja21EditionId=(variant:string)=>jaAlternativeId(ja21EditionRef)+':attached-dec07-21-'+variant+'-v1';
+const ja21EditionId=(variant:string,version:number)=>jaAlternativeId(ja21EditionRef)+':attached-dec07-21-'+variant+'-v'+version;
 const ja21EditionEntries=[
-  {variant:'regular',label:'첨부 일러스트 · 21 (일반판 · 12/07)',base64Length:796720},
-  {variant:'xmas',label:'크리스마스 일러스트 · 21 (12/07)',base64Length:893532},
-].map(entry=>({...entry,id:ja21EditionId(entry.variant),assetRef:ja21EditionRef+'-dec07-'+entry.variant}));
+  {variant:'regular',version:1,label:'첨부 일러스트 · 21 (일반판 · 12/07)',base64Length:796720},
+  {variant:'xmas',version:1,label:'크리스마스 일러스트 · 21 (12/07)',base64Length:893532},
+  {variant:'regular',version:2,label:'첨부 일러스트 · 21 (일반판 · 수정본)',base64Length:809216},
+  {variant:'xmas',version:2,label:'크리스마스 일러스트 · 21 (수정본)',base64Length:838616},
+].map(entry=>({...entry,id:ja21EditionId(entry.variant,entry.version),assetRef:ja21EditionRef+'-dec07-'+entry.variant+(entry.version===1?'':'-v'+entry.version)}));
 type JA21Edition = typeof ja21EditionEntries[number];
 const ja21EditionOption=(entry:JA21Edition)=>({
   ...jaNov25Option(ja21EditionRef,{slot:'21',width:1090,height:1490,base64Length:entry.base64Length}),
   id:entry.id,label:entry.label,
 });
-const allowJA21Editions=(body:{ja_alternative_v1?:unknown;ja_submitted_dec07_21_editions_v1?:unknown})=>
-  body.ja_alternative_v1===true&&body.ja_submitted_dec07_21_editions_v1===true;
+const allowJA21Editions=(body:{ja_alternative_v1?:unknown;ja_submitted_dec07_21_editions_v1?:unknown;ja_submitted_dec07_21_editions_v2?:unknown},version=1)=>
+  body.ja_alternative_v1===true&&body.ja_submitted_dec07_21_editions_v1===true&&
+  (version===1||body.ja_submitted_dec07_21_editions_v2===true);
 const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1177448}],
   ['m6a-ja-018',{slot:'02',width:1494,height:2048,base64Length:707024}],
@@ -531,7 +534,7 @@ Deno.serve(async req => {
     }
     const ja21Edition=ja21EditionEntries.find(entry=>entry.id===body.print_plate_id);
     if(ja21Edition) {
-      if(!allowJA21Editions(body)||body.action!=='card'||body.imageId!=null||body.id!==ja21EditionRef)
+      if(!allowJA21Editions(body,ja21Edition.version)||body.action!=='card'||body.imageId!=null||body.id!==ja21EditionRef)
         return reply({error:'이 카드의 확장 일러스트를 확인해 주세요.'},400);
       const row=await readJANov25(ja21Edition.assetRef,true);
       if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
@@ -951,7 +954,7 @@ Deno.serve(async req => {
       catch { console.warn('#01 forest print option unavailable'); }
     }
     const ja21Editions=allowJA21Editions(body)&&plan.ref.id===ja21EditionRef
-      ? (await Promise.all(ja21EditionEntries.map(async entry=>{
+      ? (await Promise.all(ja21EditionEntries.filter(entry=>allowJA21Editions(body,entry.version)).map(async entry=>{
           try { return await readJANov25(entry.assetRef,false) ? ja21EditionOption(entry) : null; }
           catch { console.warn('#21 print edition unavailable'); return null; }
         }))).filter(Boolean)

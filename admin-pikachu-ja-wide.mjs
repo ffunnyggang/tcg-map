@@ -56,7 +56,7 @@ const nov30Specs=Object.freeze({'m6a-ja-017':[1529,2048],'m6a-ja-028':[544,744],
 const isNov30=(id,ref)=>Object.hasOwn(nov30Specs,ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-nov30-v1';
 const isJA01Forest=(id,ref)=>ref==='m6a-ja-017'&&id==='ja-wide-print:m6a-ja-017:attached-full-bleed-dec07-v1';
 const isJA21Beach=(id,ref)=>ref==='m6a-ja-037'&&id==='ja-wide-print:m6a-ja-037:attached-full-bleed-dec07-v1';
-const isJA21Edition=(id,ref)=>ref==='m6a-ja-037'&&typeof id==='string'&&/^ja-wide-print:m6a-ja-037:attached-dec07-21-(regular|xmas)-v[12]$/.test(id);
+const isJA21Edition=(id,ref)=>ref==='m6a-ja-037'&&typeof id==='string'&&/^ja-wide-print:m6a-ja-037:attached-dec07-21-(regular|xmas)-v[123]$/.test(id);
 const isJA21Latest=(id,ref)=>ref==='m6a-ja-037'&&id==='ja-wide-print:m6a-ja-037:attached-full-bleed-v3';
 export const isJAFullBleed=(id,ref)=>isXmas(id,ref)||isJA01Forest(id,ref)||isNov30(id,ref)||isJA21Beach(id,ref)||isJA21Edition(id,ref)||isJA21Latest(id,ref)||isNov26FullBleed(id,ref)||ref==='m6a-ja-030'&&id===JA14_NEW_ID ||
   additionalFullBleedRefs.has(ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-v1';

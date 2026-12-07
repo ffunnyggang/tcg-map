@@ -200,15 +200,17 @@ const ja21EditionEntries=[
   {variant:'xmas',version:1,label:'크리스마스 일러스트 · 21 (12/07)',base64Length:893532},
   {variant:'regular',version:2,label:'첨부 일러스트 · 21 (일반판 · 수정본)',base64Length:809216},
   {variant:'xmas',version:2,label:'크리스마스 일러스트 · 21 (수정본)',base64Length:838616},
+  {variant:'regular',version:3,label:'첨부 일러스트 · 21 (일반판 · 최신본)',base64Length:806584},
+  {variant:'xmas',version:3,label:'크리스마스 일러스트 · 21 (최신본)',base64Length:829160},
 ].map(entry=>({...entry,id:ja21EditionId(entry.variant,entry.version),assetRef:ja21EditionRef+'-dec07-'+entry.variant+(entry.version===1?'':'-v'+entry.version)}));
 type JA21Edition = typeof ja21EditionEntries[number];
 const ja21EditionOption=(entry:JA21Edition)=>({
   ...jaNov25Option(ja21EditionRef,{slot:'21',width:1090,height:1490,base64Length:entry.base64Length}),
   id:entry.id,label:entry.label,
 });
-const allowJA21Editions=(body:{ja_alternative_v1?:unknown;ja_submitted_dec07_21_editions_v1?:unknown;ja_submitted_dec07_21_editions_v2?:unknown},version=1)=>
+const allowJA21Editions=(body:{ja_alternative_v1?:unknown;ja_submitted_dec07_21_editions_v1?:unknown;ja_submitted_dec07_21_editions_v2?:unknown;ja_submitted_dec07_21_editions_v3?:unknown},version=1)=>
   body.ja_alternative_v1===true&&body.ja_submitted_dec07_21_editions_v1===true&&
-  (version===1||body.ja_submitted_dec07_21_editions_v2===true);
+  (version===1||(version===2&&body.ja_submitted_dec07_21_editions_v2===true)||(version===3&&body.ja_submitted_dec07_21_editions_v3===true));
 const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1177448}],
   ['m6a-ja-018',{slot:'02',width:1494,height:2048,base64Length:707024}],

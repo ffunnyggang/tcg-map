@@ -56,8 +56,9 @@ const nov30Specs=Object.freeze({'m6a-ja-017':[1529,2048],'m6a-ja-028':[544,744],
 const isNov30=(id,ref)=>Object.hasOwn(nov30Specs,ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-nov30-v1';
 const isJA01Forest=(id,ref)=>ref==='m6a-ja-017'&&id==='ja-wide-print:m6a-ja-017:attached-full-bleed-dec07-v1';
 const isJA21Beach=(id,ref)=>ref==='m6a-ja-037'&&id==='ja-wide-print:m6a-ja-037:attached-full-bleed-dec07-v1';
+const isJA21Edition=(id,ref)=>ref==='m6a-ja-037'&&(id==='ja-wide-print:m6a-ja-037:attached-dec07-21-regular-v1'||id==='ja-wide-print:m6a-ja-037:attached-dec07-21-xmas-v1');
 const isJA21Latest=(id,ref)=>ref==='m6a-ja-037'&&id==='ja-wide-print:m6a-ja-037:attached-full-bleed-v3';
-export const isJAFullBleed=(id,ref)=>isXmas(id,ref)||isJA01Forest(id,ref)||isNov30(id,ref)||isJA21Beach(id,ref)||isJA21Latest(id,ref)||isNov26FullBleed(id,ref)||ref==='m6a-ja-030'&&id===JA14_NEW_ID ||
+export const isJAFullBleed=(id,ref)=>isXmas(id,ref)||isJA01Forest(id,ref)||isNov30(id,ref)||isJA21Beach(id,ref)||isJA21Edition(id,ref)||isJA21Latest(id,ref)||isNov26FullBleed(id,ref)||ref==='m6a-ja-030'&&id===JA14_NEW_ID ||
   additionalFullBleedRefs.has(ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-v1';
 export const JA17_EN039_ID='ja-wide-print:m6a-ja-033:en039-original-window-v1';
 export const JA06_EXTRA_ID='ja-wide-print:m6a-ja-022:v2';
@@ -129,7 +130,7 @@ const fullBleedSpec=(width,height)=>Object.freeze({width,height,fullBleed:true,s
 const fullBleedDefault=fullBleedSpec(1497,2048),fullBleed01=fullBleedSpec(912,1170),fullBleed18=fullBleedSpec(912,1184);
 const xmasTrimW=1016,xmasTrimH=1416,xmasPad=37; // 36px bleed + 1px clip safety
 const xmasArtworkSpec=Object.freeze({width:xmasTrimW+2*xmasPad,height:xmasTrimH+2*xmasPad,fullBleed:true,scale:1});
-export const jaFullBleedSpec=(ref,id)=>(isXmas(id,ref)||isJA21Beach(id,ref))?xmasArtworkSpec:isJA01Forest(id,ref)?fullBleedSpec(1494,2048):isNov30(id,ref)?fullBleedSpec(...nov30Specs[ref]):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
+export const jaFullBleedSpec=(ref,id)=>(isXmas(id,ref)||isJA21Beach(id,ref)||isJA21Edition(id,ref))?xmasArtworkSpec:isJA01Forest(id,ref)?fullBleedSpec(1494,2048):isNov30(id,ref)?fullBleedSpec(...nov30Specs[ref]):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
 export function fitsFullBleed(m,width,height,minimum=Math.max(1088/width,1488/height),maximum=1.5){
   if(!Array.isArray(m)||m.length!==6||!m.every(Number.isFinite))return false;
   const [a,b,c,d,x,y]=m;

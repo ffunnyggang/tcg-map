@@ -193,6 +193,19 @@ const ja21BeachOption=()=>({
 });
 const allowJA21Beach=(body:{ja_alternative_v1?:unknown;ja_submitted_full_bleed_dec07_21_v1?:unknown})=>
   body.ja_alternative_v1===true&&body.ja_submitted_full_bleed_dec07_21_v1===true;
+const ja21EditionRef='m6a-ja-037';
+const ja21EditionId=(variant:string)=>jaAlternativeId(ja21EditionRef)+':attached-dec07-21-'+variant+'-v1';
+const ja21EditionEntries=[
+  {variant:'regular',label:'첨부 일러스트 · 21 (일반판 · 12/07)',base64Length:796720},
+  {variant:'xmas',label:'크리스마스 일러스트 · 21 (12/07)',base64Length:893532},
+].map(entry=>({...entry,id:ja21EditionId(entry.variant),assetRef:ja21EditionRef+'-dec07-'+entry.variant}));
+type JA21Edition = typeof ja21EditionEntries[number];
+const ja21EditionOption=(entry:JA21Edition)=>({
+  ...jaNov25Option(ja21EditionRef,{slot:'21',width:1090,height:1490,base64Length:entry.base64Length}),
+  id:entry.id,label:entry.label,
+});
+const allowJA21Editions=(body:{ja_alternative_v1?:unknown;ja_submitted_dec07_21_editions_v1?:unknown})=>
+  body.ja_alternative_v1===true&&body.ja_submitted_dec07_21_editions_v1===true;
 const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1177448}],
   ['m6a-ja-018',{slot:'02',width:1494,height:2048,base64Length:707024}],
@@ -515,6 +528,16 @@ Deno.serve(async req => {
       if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
       if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==ja01ForestSpec.base64Length)throw new Error('invalid #01 forest artwork');
       return reply({plate:{...ja01ForestOption(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
+    }
+    const ja21Edition=ja21EditionEntries.find(entry=>entry.id===body.print_plate_id);
+    if(ja21Edition) {
+      if(!allowJA21Editions(body)||body.action!=='card'||body.imageId!=null||body.id!==ja21EditionRef)
+        return reply({error:'이 카드의 확장 일러스트를 확인해 주세요.'},400);
+      const row=await readJANov25(ja21Edition.assetRef,true);
+      if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
+      if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==ja21Edition.base64Length)
+        throw new Error('invalid #21 edition artwork');
+      return reply({plate:{...ja21EditionOption(ja21Edition),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
     if(body.print_plate_id===ja21BeachId) {
       if(!allowJA21Beach(body)||body.action!=='card'||body.imageId!=null||body.id!==ja21BeachRef)
@@ -927,6 +950,12 @@ Deno.serve(async req => {
       try { if(await readJANov25(ja01ForestAssetRef,false))ja01Forest=ja01ForestOption(); }
       catch { console.warn('#01 forest print option unavailable'); }
     }
+    const ja21Editions=allowJA21Editions(body)&&plan.ref.id===ja21EditionRef
+      ? (await Promise.all(ja21EditionEntries.map(async entry=>{
+          try { return await readJANov25(entry.assetRef,false) ? ja21EditionOption(entry) : null; }
+          catch { console.warn('#21 print edition unavailable'); return null; }
+        }))).filter(Boolean)
+      : [];
     let ja21Beach=null;
     if(allowJA21Beach(body)&&plan.ref.id===ja21BeachRef) {
       try { if(await readJANov25(ja21BeachAssetRef,false))ja21Beach=ja21BeachOption(); }
@@ -961,6 +990,7 @@ Deno.serve(async req => {
       ...(ja01Forest ? [ja01Forest] : []),
       ...(ja21Beach ? [ja21Beach] : []),
       ...xmasOptions,
+      ...ja21Editions,
     ];
     return reply({ card: { ...cardInfo(plan), original, illustration, imageOptions, texts: Object.fromEntries(texts) } });
   } catch (error) {

@@ -1,8 +1,34 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-09T05:46:10.686737+00:00",
+  "updatedAt": "2026-12-09T20:58:39.247856+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "자유 게시판",
+      "title": "가격좀 알려주세용",
+      "author": "돼지의돌림",
+      "publishedAt": "2026-12-09T16:07:14.105108Z",
+      "excerpt": "제가 카드를 잘몰라서 사이트들을 찾아봐서 20초반에 올렸는데 잘 안팔리더라고요 전문가분들 한번만 알려주심 감사하겠습니다",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/가격좀-알려주세용-dgxX4pxj",
+      "views": 49,
+      "likes": 2,
+      "comments": 0,
+      "popularityScore": 6.49
+    },
+    {
+      "category": "카드거래",
+      "title": "삿포로 피카츄 psa10팝니다!",
+      "author": "제리",
+      "publishedAt": "2026-12-09T12:34:47.621988Z",
+      "excerpt": "가격이 가격인 만큼 직거래 원하구요 서울 상일동 쪽에서 가능합니다!",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/삿포로-피카츄-psa10팝니다-dJ30xNwj",
+      "views": 31,
+      "likes": 0,
+      "comments": 0,
+      "popularityScore": 0.31
+    },
     {
       "category": "자유 게시판",
       "title": "태그팀 쥐종류 좋아합니다.",
@@ -11,10 +37,10 @@
       "excerpt": "태그팀 쥐종류 좋아합니다.",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/태그팀-쥐종류-좋아합니다-jKalZ8QP",
-      "views": 14,
+      "views": 15,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.14
+      "popularityScore": 3.15
     },
     {
       "category": "카드거래",
@@ -24,10 +50,10 @@
       "excerpt": "스칼렛 바이올렛 피카츄 프로모카드에요 관심있으신분 상품한번 봐주세용",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/스칼렛-바이올렛-피카츄-프로모카드-팔아요-PwnmwKkA",
-      "views": 25,
+      "views": 26,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.25
+      "popularityScore": 0.26
     },
     {
       "category": "자유 게시판",
@@ -50,10 +76,10 @@
       "excerpt": "31만원으로 팔아요. 배송 빠르고 안전하게 보내드려요. gs편의점 택배로 보내드려요. (택배비 미포함, 택배비 2,000원) 서비스 많이 드려요.",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/ee3a9fd4-9c70-4551-8aae-391b284a5678.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/PSA-10-일판-유나가바-피카츄-팔아요-Povll77A",
-      "views": 6,
-      "likes": 0,
+      "views": 8,
+      "likes": 1,
       "comments": 0,
-      "popularityScore": 0.06
+      "popularityScore": 3.08
     },
     {
       "category": "자유 게시판",
@@ -63,10 +89,10 @@
       "excerpt": "조로아크와 레시라무를 주로 모으는 걸 목표로 합니다",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/조로아크와-레시라무를-주로-모으는-걸-목표로-합니다-PMlkQrRA",
-      "views": 16,
+      "views": 17,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.16
+      "popularityScore": 3.17
     },
     {
       "category": "자유 게시판",
@@ -89,10 +115,10 @@
       "excerpt": "밥집서 혼자 먹는분이랑 대화하다 카드 나눔 하기 🥸✨️",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/a85f7b15-ba74-4f1d-9c36-b8793cfce692.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/법먹다가-트레이드-😁-PxqyDoDd",
-      "views": 30,
+      "views": 32,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.3
+      "popularityScore": 3.32
     },
     {
       "category": "카드거래",
@@ -102,10 +128,10 @@
       "excerpt": "12만원에 팔아요 배송 빠르고 꼼꼼히 보내드려요 편의점 택배로 보내드립니다 서비스도 드려요 채팅으로 문의 주세요",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/0e48a796-eed0-45b9-a1ab-10106590d62a.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/유나가바-프로모팩-팔아요-PBzepBqP",
-      "views": 34,
+      "views": 35,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.34
+      "popularityScore": 3.35
     },
     {
       "category": "자유 게시판",
@@ -128,10 +154,10 @@
       "excerpt": "76만원으로 팔아요 서비스많이 드려요 배송 반택으로 빠르고 꼼꼼히 보내드려요 채팅으로 문의주세요",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/a3c5f9b9-32a0-4c57-b613-c284fd5cf6be.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/PSA-10-일판-151-리자몽-sar-팔아요-dyJ5DEej",
-      "views": 11,
+      "views": 14,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.11
+      "popularityScore": 3.14
     },
     {
       "category": "자유 게시판",
@@ -199,19 +225,6 @@
       "popularityScore": 3.27
     },
     {
-      "category": "자유 게시판",
-      "title": "‪리자몽 bw ur카드를 구하고있습니다‬",
-      "author": "시작",
-      "publishedAt": "2026-12-03T07:56:11.449849Z",
-      "excerpt": "도와주세요 감사합니다",
-      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/17962845901334043acd7d075a5bf943b747ffc0cf913f1201ada3ee870ceb1afddf9bb3501950.webp?service=community",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/리자몽-bw-ur카드를-구하고있습니다-A4nmoead",
-      "views": 32,
-      "likes": 3,
-      "comments": 0,
-      "popularityScore": 9.32
-    },
-    {
       "category": "카드거래",
       "title": "오늘 업체에서 전화받았어요!!",
       "author": "당근을흔들어주세요",
@@ -219,10 +232,10 @@
       "excerpt": "뮤 RGB 블루 일판 psa등급 받았었는데 익스프레스로 4달만에 이제서야 받네요😆 10등급나왔다고 추가요금 더 내라고 말은하던데 등급받은거는 어디서 팔수있나요?? 제가봐도 보내기전에 미세먼지조차없이 깨끗했었어요!! 아직 받기전이라 실물사진은 없네요🥹",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/오늘-업체에서-전화받았어요-dYLZ4y2P",
-      "views": 30,
-      "likes": 5,
-      "comments": 0,
-      "popularityScore": 15.3
+      "views": 39,
+      "likes": 1,
+      "comments": 9,
+      "popularityScore": 21.39
     },
     {
       "category": "카드거래",
@@ -245,10 +258,10 @@
       "excerpt": "킵해야하는거죠???",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/17958773379020df79f71cc8b92dabfe120c4b790b30c2c76e2839acc93e7d948c61f5591ae100.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/레드컬렉션-dzrl1lyd",
-      "views": 56,
+      "views": 57,
       "likes": 1,
       "comments": 4,
-      "popularityScore": 11.56
+      "popularityScore": 11.57
     },
     {
       "category": "카드 자랑",
@@ -375,10 +388,10 @@
       "excerpt": "잼민이들 미안..형이 다 먹었다ㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/1794980092483b95ed681df62dd663e6cc7fc2d48ed5003e427b41adca66546645b8aaa7dee940.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/30주년-6팩-사서-나온-결과물-ㄹㅈㄷㅋㅋ-PN2Y9D2P",
-      "views": 170,
+      "views": 171,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 13.7
+      "popularityScore": 13.71
     },
     {
       "category": "카드거래",
@@ -388,23 +401,10 @@
       "excerpt": "배송중입니다 1300만원 흥정가능! 연락주세요!",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/f1094f06-18d1-4bc6-b00e-06d9a2b28f55.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/마리오-피카츄-짭버전-팝니다-PovveRZA",
-      "views": 86,
+      "views": 87,
       "likes": 2,
       "comments": 0,
-      "popularityScore": 6.86
-    },
-    {
-      "category": "카드거래",
-      "title": "실험실 뮤츠 psa10 입니다",
-      "author": "굿애프터눈",
-      "publishedAt": "2026-11-16T13:50:18.227394Z",
-      "excerpt": "실험실 뮤츠 팝니다",
-      "image": null,
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/실험실-뮤츠-psa10-입니다-PnnNGayP",
-      "views": 57,
-      "likes": 1,
-      "comments": 0,
-      "popularityScore": 3.57
+      "popularityScore": 6.87
     },
     {
       "category": "카드 자랑",
@@ -440,10 +440,10 @@
       "excerpt": "소소하게 싸인카드 ✌️",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/06a76b45-0e33-4845-8d24-ec868186566d.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/니케-까봤어요-j8rYRzqP",
-      "views": 26,
+      "views": 27,
       "likes": 1,
       "comments": 1,
-      "popularityScore": 5.26
+      "popularityScore": 5.27
     },
     {
       "category": "카드 자랑",
@@ -765,10 +765,10 @@
       "excerpt": "아키하바라역에서 가까운 카드윙스 🃏🇯🇵 📍CARDWINGS 아키하바라역앞점 東京都千代田区外神田1-15-15 🚶아키하바라역 전기상점가 출구 도보 1분 숙소 체크인 전 잠깐 들러 포켓몬카드 위주로 둘러봤어요! 싱글카드가 많고 희귀도·타입별로 잘 분류되어 있어 구경하기 편했습니다 👀 가격은 평",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202608/17878247866423675224f137d6a185d08a55706ea6f768657361f6c35227a8f0c5ad15c481ecc0.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/아키하바라-카드샵-추천-카드윙스-A4Nywy2d",
-      "views": 96,
+      "views": 97,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.96
+      "popularityScore": 0.97
     },
     {
       "category": "자유 게시판",
@@ -778,10 +778,10 @@
       "excerpt": "맛집부터 취미까지, 당근 카페에서 관심 있는 주제에 대해 소통해보세요.",
       "image": "https://cafe.daangn.com/opengraph-image-12o0cb?e0d5489bbd866c99",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/📰-퍼니핀이-스타트업데일리에-소개됐어요-💜-P5ao9GkP",
-      "views": 16,
-      "likes": 0,
-      "comments": 0,
-      "popularityScore": 0.16
+      "views": 18,
+      "likes": 1,
+      "comments": 1,
+      "popularityScore": 5.18
     }
   ]
 }

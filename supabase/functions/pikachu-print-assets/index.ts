@@ -214,6 +214,17 @@ const ja21EditionOption=(entry:JA21Edition)=>({
 const allowJA21Editions=(body:{ja_alternative_v1?:unknown;ja_submitted_dec07_21_editions_v1?:unknown;ja_submitted_dec07_21_editions_v2?:unknown;ja_submitted_dec07_21_editions_v3?:unknown;ja_submitted_dec07_21_editions_v4?:unknown;ja_submitted_dec07_21_editions_v5?:unknown},version=1)=>
   body.ja_alternative_v1===true&&body.ja_submitted_dec07_21_editions_v1===true&&
   (version===1||(version===2&&body.ja_submitted_dec07_21_editions_v2===true)||(version===3&&body.ja_submitted_dec07_21_editions_v3===true)||(version===4&&body.ja_submitted_dec07_21_editions_v4===true)||(version===5&&body.ja_submitted_dec07_21_editions_v5===true));
+const jaDec09Native = new Map<string,{slot:string;label:string;base64Length:number}>([
+  ['m6a-ja-022',{slot:'06',label:'첨부 일러스트 · 06 (12/09)',base64Length:3299720}],
+  ['m6a-ja-030',{slot:'14',label:'크리스마스 일러스트 · 14 (12/09)',base64Length:2867916}],
+]);
+const jaDec09NativeId=(ref:string)=>jaAlternativeId(ref)+':attached-dec09-native-v1';
+const jaDec09NativeAssetRef=(ref:string)=>ref+'-dec09-native-v1';
+const allowJADec09Native=(body:{ja_alternative_v1?:unknown;ja_submitted_dec09_06_14_v1?:unknown})=>
+  body.ja_alternative_v1===true&&body.ja_submitted_dec09_06_14_v1===true;
+const jaDec09NativeOption=(ref:string,spec:{slot:string;label:string;base64Length:number})=>({
+  ...jaNov25Option(ref,{...spec,width:1494,height:2048}),id:jaDec09NativeId(ref),label:spec.label,
+});
 const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1177448}],
   ['m6a-ja-018',{slot:'02',width:1494,height:2048,base64Length:707024}],
@@ -528,6 +539,16 @@ Deno.serve(async req => {
         (body.action !== 'catalog' && (body.action !== 'card' || typeof body.id !== 'string' ||
          !refId.test(body.id) || (body.imageId != null && (typeof body.imageId !== 'string' || !uuid.test(body.imageId)))))) {
       return reply({ error: '카드 번호를 확인해 주세요.' }, 400);
+    }
+    const dec09Spec=typeof body.id==='string'?jaDec09Native.get(body.id):undefined;
+    if(typeof body.print_plate_id==='string'&&body.print_plate_id.endsWith(':attached-dec09-native-v1')){
+      if(body.action!=='card'||body.imageId!=null||!allowJADec09Native(body)||!dec09Spec||body.print_plate_id!==jaDec09NativeId(body.id))
+        return reply({error:'이 카드의 확장 일러스트를 확인해 주세요.'},400);
+      const row=await readJANov25(jaDec09NativeAssetRef(body.id),true);
+      if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
+      if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==dec09Spec.base64Length)
+        throw new Error('invalid December 9 artwork');
+      return reply({plate:{...jaDec09NativeOption(body.id,dec09Spec),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
     if(body.print_plate_id===ja01ForestId) {
       if(!allowJA01Forest(body)||body.action!=='card'||body.imageId!=null||body.id!==ja01ForestRef)
@@ -978,6 +999,12 @@ Deno.serve(async req => {
         catch { console.warn('Christmas print illustration option unavailable'); }
       }
     }
+    const dec09ListSpec=allowJADec09Native(body)?jaDec09Native.get(plan.ref.id):undefined;
+    let dec09Option=null;
+    if(dec09ListSpec) {
+      try { if(await readJANov25(jaDec09NativeAssetRef(plan.ref.id),false))dec09Option=jaDec09NativeOption(plan.ref.id,dec09ListSpec); }
+      catch { console.warn('December 9 print illustration option unavailable'); }
+    }
     const imageOptions = [
       ...plan.illustrations.map(({ row, kind }) => ({ id: row.id, kind, createdAt: row.created_at })),
       ...plan.imports.map(({ id, label, created_at }) => ({ id, label, kind: 'import', createdAt: created_at })),
@@ -999,6 +1026,7 @@ Deno.serve(async req => {
       ...(ja21Beach ? [ja21Beach] : []),
       ...xmasOptions,
       ...ja21Editions,
+      ...(dec09Option ? [dec09Option] : []),
     ];
     return reply({ card: { ...cardInfo(plan), original, illustration, imageOptions, texts: Object.fromEntries(texts) } });
   } catch (error) {

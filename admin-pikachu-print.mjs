@@ -1,3 +1,4 @@
+import {simplifiedChristmasPrintBorder} from './admin-pikachu-christmas-border.mjs?v=20261210-xmas-clean-border-v1';
 import {JA21_WINDOW_REF,JA21_WINDOW_ID,isJA21Window,canAdjustJA21,decodeJA21Window,renderJA21WindowPlate,renderJA21WindowAlignment} from './admin-pikachu-ja21-window.mjs?v=20261123-ja21-window1';
 import {buildPrintSettingsExport,verifyPrivatePrintPng} from './admin-pikachu-print-settings-export.mjs?v=20261122-print-source-preflight1';
 import {canAdjustJA16,renderJA16PinnedPlate,renderJA16PinnedAlignment} from './admin-pikachu-ja16-align.mjs?v=20261122-ja16-align1';
@@ -143,8 +144,7 @@ const christmasBorders=new Set(['christmas-01-evergreen','christmas-02-red-velve
 function christmasBorder(id){
   if(!assetPromises.has(id))assetPromises.set(id,invoke('christmas-border',id)
     .then(async ({imageUrl})=>{
-      if(typeof imageUrl!=='string'||!imageUrl.startsWith('data:image/svg+xml;base64,'))throw Error('크리스마스 테두리를 불러오지 못했어요.');
-      try{return {seasonal:await image(imageUrl)};}
+      try{return {seasonal:await image(simplifiedChristmasPrintBorder(id,imageUrl))};}
       catch{throw Error('크리스마스 테두리 이미지를 열지 못했어요. 페이지를 새로고침한 뒤 다시 선택해 주세요.');}
     }).catch(error=>{assetPromises.delete(id);throw error;}));
   return assetPromises.get(id);

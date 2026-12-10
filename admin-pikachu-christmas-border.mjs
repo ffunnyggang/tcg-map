@@ -7,7 +7,7 @@ const BLEED_BACKGROUND_PATH = 'M-20 -20H660V910H-20Z';
 // The edge function and the underlying edition masters stay unchanged.
 // On admin print only, retain the full-bleed fill / material and the continuous
 // inner keyline; drop each of the separate corner or midpoint ornaments.
-export function simplifiedChristmasPrintBorder(id, imageUrl) {
+export function simplifiedChristmasPrintBorder(id, imageUrl, innerInsetMm = 0) {
   if (typeof imageUrl !== 'string' || !imageUrl.startsWith(DATA_PREFIX)) {
     throw new Error('크리스마스 테두리를 불러오지 못했어요.');
   }
@@ -28,9 +28,20 @@ export function simplifiedChristmasPrintBorder(id, imageUrl) {
     : el => el.localName === 'path' && el.getAttribute('d') === BLEED_BACKGROUND_PATH;
   const parts = Array.from(layer.children);
   const keepLine = gold ? goldKeylines : innerLine;
-  if (!parts.some(isBackground) || !parts.some(keepLine)) throw new Error('Missing Christmas border material or keyline');
+  const keylines = parts.filter(keepLine);
+  if (!parts.some(isBackground) || !keylines.length) throw new Error('Missing Christmas border material or keyline');
   for (const part of parts) if (!isBackground(part) && !keepLine(part)) part.remove();
-  addApprovedChristmasTexture(id, svg, layer, parts.find(keepLine));
+  if (innerInsetMm) {
+    // Reposition the continuous line(s) with the inner edge; keep the
+    // base, the texture phase and the printed stroke widths unchanged.
+    const delta = innerInsetMm * (gold ? 16 : 10);
+    for (const rect of gold ? Array.from(keylines[0].children) : keylines) {
+      for (const [name, offset] of [['x', delta], ['y', delta], ['width', -2*delta], ['height', -2*delta]]) {
+        rect.setAttribute(name, String(Number(rect.getAttribute(name)) + offset));
+      }
+    }
+  }
+  addApprovedChristmasTexture(id, svg, layer, keylines[0]);
 
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
 }

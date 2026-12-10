@@ -42,10 +42,13 @@ export function makePikachuSheetPDF(tiles, {funyframe=false} = {}) {
  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
  const images = tiles.map((_, i) => `/Card${i+1} ${i+8} 0 R`).join(' ');
  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(PAGE.width)} ${pt(PAGE.height)}] /Resources << /XObject << ${images} >> /Properties << /WindowCut 5 0 R /OuterCut 6 0 R${funyframe?` /CardArtwork ${artLayer} 0 R`:''} >> /ColorSpace << /CutContour 7 0 R >> >> /Contents 4 0 R >>`);
- const artwork = [], windows = [], borders = [];
- for (const [index,{cut,shape,trimInset=0}] of tiles.entries()) {
+ const artwork = [], windows = [], borders = [], imageSize = [];
+ for (const [index,{cut,shape,trimInset=0,artworkInset=0}] of tiles.entries()) {
   const {x,y} = tilePosition(index);
-  artwork.push(`q ${pt(TILE.width)} 0 0 ${pt(TILE.height)} ${pt(x)} ${pt(y)} cm /Card${index+1} Do Q`);
+  if (!Number.isFinite(artworkInset)||artworkInset<0||artworkInset>trimInset) throw Error('A2 이미지 블리드 규격을 확인해 주세요.');
+  const w=TILE.width-2*artworkInset,h=TILE.height-2*artworkInset;
+  imageSize.push([w*PRINT.scale,h*PRINT.scale]);
+  artwork.push(`q ${pt(w)} 0 0 ${pt(h)} ${pt(x+artworkInset)} ${pt(y+artworkInset)} cm /Card${index+1} Do Q`);
   windows.push(`${pt(x+ADMIN_PRINT_BLEED+PRINT_SIDE_MARGIN+cut.x)} ${pt(y+ADMIN_PRINT_BLEED+PRINT.height-PRINT_TOP_MARGIN-cut.y-cut.h)} ${pt(cut.w)} ${pt(cut.h)} re S`);
   borders.push(outerPath({x,y}, shape, trimInset));
  }
@@ -57,7 +60,8 @@ export function makePikachuSheetPDF(tiles, {funyframe=false} = {}) {
  if(funyframe)obj(artLayer,'<< /Type /OCG /Name (FUNYFRAME Artwork) >>');
  obj(7, CUT_CONTOUR_SPOT);
  for (const [i,{jpeg}] of tiles.entries()) {
-  stream(i+8, `/Type /XObject /Subtype /Image /Width ${TILE.width*PRINT.scale} /Height ${TILE.height*PRINT.scale} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, jpeg);
+  const [pixelW,pixelH]=imageSize[i];
+  stream(i+8, `/Type /XObject /Subtype /Image /Width ${pixelW} /Height ${pixelH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, jpeg);
  }
  return finish();
 }

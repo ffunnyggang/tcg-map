@@ -1,4 +1,4 @@
-import {simplifiedChristmasPrintBorder} from './admin-pikachu-christmas-border.mjs?v=20261210-xmas-quiet-finish-v1';
+import {simplifiedChristmasPrintBorder} from './admin-pikachu-christmas-border.mjs?v=20261210-xmas-compact-2mm-v1';
 import {JA21_WINDOW_REF,JA21_WINDOW_ID,isJA21Window,canAdjustJA21,decodeJA21Window,renderJA21WindowPlate,renderJA21WindowAlignment} from './admin-pikachu-ja21-window.mjs?v=20261123-ja21-window1';
 import {buildPrintSettingsExport,verifyPrivatePrintPng} from './admin-pikachu-print-settings-export.mjs?v=20261122-print-source-preflight1';
 import {canAdjustJA16,renderJA16PinnedPlate,renderJA16PinnedAlignment} from './admin-pikachu-ja16-align.mjs?v=20261122-ja16-align1';
@@ -14,11 +14,11 @@ import { anniversarySymbolPlacement, findAnniversarySymbolCenter, PIKACHU_ANNIVE
 import { defaultArtWindow, windowPresetType } from './card-art-window-presets.mjs?v=20261108-presets1';
 import { drawCardOverlay, pixelWindow } from './card-art-geometry.mjs?v=20261107-flow3';
 import { cardFilename, LANGUAGES, validWindow } from './card-art-core.mjs?v=20261108-search1';
-import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, printSheetTrimRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261130-christmas-borders';
+import { trimmedPrintPreview, printFoil, drawArtWatermark, drawProductionWindow, makePrintSheet, printWindowRect, printSheetTrimRect, withProductionCardBleed, PRINT, PRINT_SIDE_MARGIN, PRINT_TOP_MARGIN, ADMIN_PRINT_BLEED, ADMIN_PRINT_TRIM_MARGIN, PRINT_FOOTER_CENTER_Y } from './card-overlay-print.mjs?v=20261210-xmas-compact-2mm-v1';
 import { makeAdminA4PDF } from './admin-pikachu-a4-pdf.mjs?v=20261130-a4-exact-art';
-import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261130-compact-68x93';
+import { makePikachuSheetPDF, PIKACHU_SHEET_IDS } from './admin-pikachu-sheet.mjs?v=20261210-xmas-compact-2mm-v1';
 
-import { ARCHIVE_BLEED_MM, ARCHIVE_NATIVE_MATRIX, isArchivePlateId, decodeArchivePlate, composeArchiveProduction, renderArchiveAlignment, coversArchiveTrim } from './admin-pikachu-archive-plate.mjs?v=20261130-christmas-borders';
+import { ARCHIVE_BLEED_MM, ARCHIVE_NATIVE_MATRIX, isArchivePlateId, decodeArchivePlate, composeArchiveProduction, renderArchiveAlignment, coversArchiveTrim } from './admin-pikachu-archive-plate.mjs?v=20261210-xmas-compact-2mm-v1';
 
 import { makeRestoredOverscan } from './admin-pikachu-restored-overscan.mjs?v=20261119-restored5mm';
 
@@ -36,8 +36,14 @@ function isRestoredPrintImage(card) {
 const printBleed = card => isArchivePlateId(card?.illustration?.id, card?.id) ? ARCHIVE_BLEED_MM
   : isRestoredPrintImage(card) && card.illustration.wideImport !== true ? RESTORED_PRINT_BLEED : ADMIN_PRINT_BLEED;
 const compactInset = settings => settings?.trimSize === 'compact' ? 0.25 : 0;
-// Keep the standard 68 × 93 mm ink footprint while moving the compact trim inward.
-const compactOutputBleed = inset => ADMIN_PRINT_BLEED + inset;
+// Compact Christmas toggles both the extra inner band and the equivalent
+// outside crop. Other compact borders retain their prior 68 × 93 mm footprint.
+const compactChristmasInset = settings => christmasBorders.has(settings?.border) ? compactInset(settings) : 0;
+const compactOutputBleed = settings => ADMIN_PRINT_BLEED + compactInset(settings) - compactChristmasInset(settings);
+const compactArtworkSize = settings => {
+  const crop=compactChristmasInset(settings);
+  return `${PRINT.width+2*(ADMIN_PRINT_BLEED-crop)} × ${PRINT.height+2*(ADMIN_PRINT_BLEED-crop)} mm`;
+};
 // Center both footer marks on the native-aligned border band, even when the foil is off.
 const footerCenter = settings => PRINT_FOOTER_CENTER_Y - (compactInset(settings)+PRINT_TOP_MARGIN)*8;
 const labels = { ko: '한국어', ja: '일본어', en: '영어' };
@@ -141,13 +147,18 @@ function asset(id) {
   return assetPromises.get(id);
 }
 const christmasBorders=new Set(['christmas-01-evergreen','christmas-02-red-velvet','christmas-03-frosted-silver','christmas-04-candy-cane','christmas-05-champagne-gold']);
-function christmasBorder(id){
-  if(!assetPromises.has(id))assetPromises.set(id,invoke('christmas-border',id)
-    .then(async ({imageUrl})=>{
-      try{return {seasonal:await image(simplifiedChristmasPrintBorder(id,imageUrl))};}
+function christmasBorder(id, innerInsetMm){
+  const key=`${id}:${innerInsetMm}`;
+  if(!assetPromises.has(key)){
+    const sourceKey=`${id}:source`;
+    if(!assetPromises.has(sourceKey))assetPromises.set(sourceKey,invoke('christmas-border',id)
+      .catch(error=>{assetPromises.delete(sourceKey);throw error;}));
+    assetPromises.set(key,assetPromises.get(sourceKey).then(async ({imageUrl})=>{
+      try{return {seasonal:await image(simplifiedChristmasPrintBorder(id,imageUrl,innerInsetMm)),innerInsetMm};}
       catch{throw Error('크리스마스 테두리 이미지를 열지 못했어요. 페이지를 새로고침한 뒤 다시 선택해 주세요.');}
-    }).catch(error=>{assetPromises.delete(id);throw error;}));
-  return assetPromises.get(id);
+    }).catch(error=>{assetPromises.delete(key);throw error;}));
+  }
+  return assetPromises.get(key);
 }
 function paddedArtwork(img) {
   if (img.width === WIDE.width && img.height === WIDE.height) return img;
@@ -253,7 +264,7 @@ function save({ confirmOnPage = false } = {}) {
 }
 function updatePrintWindow({cut,card,settings,archivePlate}) {
   const inset=compactInset(settings);
-  $('printWindow').textContent = cut ? `일러스트 창 ${cut.w.toFixed(1)} × ${cut.h.toFixed(1)} mm · 완성 ${PRINT.width-2*inset} × ${PRINT.height-2*inset} mm · 사방 블리드 ${inset?compactOutputBleed(inset):printBleed(card)} mm${inset?' · 블리드 포함 68 × 93 mm':''}` : '원본 카드 이미지';
+  $('printWindow').textContent = cut ? `일러스트 창 ${cut.w.toFixed(1)} × ${cut.h.toFixed(1)} mm · 완성 ${PRINT.width-2*inset} × ${PRINT.height-2*inset} mm · 사방 블리드 ${inset?compactOutputBleed(settings):printBleed(card)} mm${inset?` · 블리드 포함 ${compactArtworkSize(settings)}`:''}` : '원본 카드 이미지';
   if (archivePlate?.submittedSpec?.aperture) $('printWindow').textContent += ' · 창 안 원본 카드 고정 · 흰 여백이 나오지 않는 범위에서 조절';
   else if (archivePlate?.originalWindow) $('printWindow').textContent += ' · 창 안 원본 카드 고정 · 확대하면 바깥 일러스트 위치 조절 가능';
   else if (archivePlate?.ja21Window) $('printWindow').textContent += ' · 흰 창·칼선 고정 · 일러스트 ±1 mm 범위 조절';
@@ -365,7 +376,7 @@ async function renderCard(current, printing=false) {
     }
     placement = centered ? current.symbolCenter || PIKACHU_ANNIVERSARY_PLACEMENT : anniversarySymbolPlacement(stamp, current.symbolCenter);
   }
-  if(printing)current.printFoil=seasonal ? await christmasBorder(border) : frame ? await printFoil(border) : null;
+  if(printing)current.printFoil=seasonal ? await christmasBorder(border,compactChristmasInset(current.settings)) : frame ? await printFoil(border) : null;
   // The archive has its own complete card and any intentional white knockout.
   // A blank source prevents the legacy original-card window from replacing it.
   const layerSource = ((current.archivePlate&&!current.archivePlate.originalWindow) || current.filledWideWindow) ? canvas(1008,1408) : source;
@@ -736,7 +747,7 @@ $('printPDF').onclick = () => withCardAction(async () => {
   const trimOptions={
     shape:settings.shape,trimMargin:ADMIN_PRINT_TRIM_MARGIN,trimInset,
     showRoundTrimGuide:!current.archivePlate&&!isRestoredPrintImage(current.card),
-    outputBleed:trimInset?compactOutputBleed(trimInset):bleed-ADMIN_PRINT_TRIM_MARGIN,
+    outputBleed:trimInset?compactOutputBleed(settings):bleed-ADMIN_PRINT_TRIM_MARGIN,
   };
   const sheet=makePrintSheet(productionArtwork(printing),cut,{
     ...trimOptions,tolerance:0,bleed,preservePreparedWindow:!!current.archivePlate||current.filledWideWindow,
@@ -766,7 +777,7 @@ $('printPDF').onclick = () => withCardAction(async () => {
   downloadPrintPDF(pdf,String(selection+1).padStart(2,'0')+' - '+fileName);
   const applied=savedRecord&&!viewedMatches?(useCurrentBorder?'현재 재단 크기·테두리와 마지막으로 확정한 일러스트로 저장했어요. ':'현재 재단 크기와 마지막으로 확정한 일러스트·설정으로 저장했어요. ')
     :useConfirmed&&!savedRecord?'확정값이 없어 현재 미리보기 설정으로 저장했어요. ':'';
-  setStatus(applied+(trimInset?'이미지 68 × 93 mm(블리드 포함). ':'')+'A4 PDF 다운로드를 시작했어요. 인쇄 배율은 실제 크기(100%)로 설정해 주세요.');
+  setStatus(applied+(trimInset?`이미지 ${compactArtworkSize(settings)}(블리드 포함). `:'')+'A4 PDF 다운로드를 시작했어요. 인쇄 배율은 실제 크기(100%)로 설정해 주세요.');
 });
 async function encodePrintImage(surface) {
   const jpeg = await new Promise(resolve => surface.toBlob(resolve, 'image/jpeg', .98));
@@ -993,7 +1004,8 @@ async function downloadPikachuSheet(funyframe = false) {
       current.printOutput = await renderCard(current,true);
       const tile = productionTile(current, {funyframe});
       try {
-        tiles.push({jpeg:await encodePrintImage(tile), cut:current.cut, shape:current.settings.shape, trimInset:compactInset(current.settings)});
+        tiles.push({jpeg:await encodePrintImage(tile), cut:current.cut, shape:current.settings.shape, trimInset:compactInset(current.settings),
+          artworkInset:compactChristmasInset(current.settings)});
       } finally {
         tile.width = tile.height = 0;
         if (funyframe) {
@@ -1095,7 +1107,10 @@ function productionArtwork({output, printOutput, printFoil, illustration, matrix
 }
 function productionTile(current, {funyframe = false} = {}) {
   const {cut} = current;
-  const scale = PRINT.scale, bleed = ADMIN_PRINT_BLEED, inset=compactInset(current.settings);
+  const scale = PRINT.scale, inset=compactInset(current.settings);
+  // The smaller A2 artwork remains centered in the original tile slot.
+  // Offset the raster origin, not the illustration, window or watermark.
+  const bleed = ADMIN_PRINT_BLEED-compactChristmasInset(current.settings);
   const width=PRINT.width+2*bleed, height=PRINT.height+2*bleed;
   const tile = canvas(width*scale,height*scale);
   const g = tile.getContext('2d'), artwork=productionArtwork(current);

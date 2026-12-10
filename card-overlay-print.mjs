@@ -112,7 +112,8 @@ export function withProductionCardBleed(image, canvas, {artwork, matrix, fallbac
   g.rect(0,0,surface.width,surface.height);
   // The inner edge can be fixed relative to the original 63 × 88 card,
   // while the foil still covers the trim and the full sacrificial bleed.
-  const ix=edge+(nativeFoilBorder?mx:0), iy=edge+(nativeFoilBorder?my:0);
+  const innerInset=(foil.seasonal&&nativeFoilBorder?(foil.innerInsetMm??0):0)*ppm;
+  const ix=edge+(nativeFoilBorder?mx:0)+innerInset, iy=edge+(nativeFoilBorder?my:0)+innerInset;
   g.roundRect(b+ix,b+iy,w-2*ix,h-2*iy,shape==='round'?NATIVE_BORDER_INNER_RADIUS_PX:0);
   g.clip('evenodd');
   if(foil.seasonal)drawSeasonalBorder(g,foil.seasonal,b,ppm);

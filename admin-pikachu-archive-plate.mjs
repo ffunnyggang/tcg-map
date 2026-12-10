@@ -1,5 +1,5 @@
 // The administrator's archived EN plates use a registered 2mm plate raster.
-import { withProductionCardBleed } from './card-overlay-print.mjs?v=20261130-christmas-borders';
+import { withProductionCardBleed } from './card-overlay-print.mjs?v=20261210-xmas-compact-2mm-v1';
 
 export const ARCHIVE_BLEED_MM = 2;
 export const ARCHIVE_NATIVE_MATRIX = Object.freeze([1,0,0,1,-40,-40]);

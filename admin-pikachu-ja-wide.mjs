@@ -60,8 +60,9 @@ const isJA21Edition=(id,ref)=>ref==='m6a-ja-037'&&typeof id==='string'&&/^ja-wid
 const dec09NativeRefs=new Set(['m6a-ja-022','m6a-ja-030']);
 const isDec09Native=(id,ref)=>dec09NativeRefs.has(ref)&&id==='ja-wide-print:'+ref+':attached-dec09-native-v1';
 const isDec10Native=(id,ref)=>ref==='m6a-ja-030'&&id==='ja-wide-print:m6a-ja-030:attached-dec10-native-v1';
+const isDec10Pdf23=(id,ref)=>ref==='m6a-ja-039'&&id==='ja-wide-print:m6a-ja-039:attached-dec10-pdf-v1';
 const isJA21Latest=(id,ref)=>ref==='m6a-ja-037'&&id==='ja-wide-print:m6a-ja-037:attached-full-bleed-v3';
-export const isJAFullBleed=(id,ref)=>isDec10Native(id,ref)||isDec09Native(id,ref)||isXmas(id,ref)||isJA01Forest(id,ref)||isNov30(id,ref)||isJA21Beach(id,ref)||isJA21Edition(id,ref)||isJA21Latest(id,ref)||isNov26FullBleed(id,ref)||ref==='m6a-ja-030'&&id===JA14_NEW_ID ||
+export const isJAFullBleed=(id,ref)=>isDec10Pdf23(id,ref)||isDec10Native(id,ref)||isDec09Native(id,ref)||isXmas(id,ref)||isJA01Forest(id,ref)||isNov30(id,ref)||isJA21Beach(id,ref)||isJA21Edition(id,ref)||isJA21Latest(id,ref)||isNov26FullBleed(id,ref)||ref==='m6a-ja-030'&&id===JA14_NEW_ID ||
   additionalFullBleedRefs.has(ref)&&id==='ja-wide-print:'+ref+':attached-full-bleed-v1';
 export const JA17_EN039_ID='ja-wide-print:m6a-ja-033:en039-original-window-v1';
 export const JA06_EXTRA_ID='ja-wide-print:m6a-ja-022:v2';
@@ -133,8 +134,8 @@ const fullBleedSpec=(width,height)=>Object.freeze({width,height,fullBleed:true,s
 const fullBleedDefault=fullBleedSpec(1497,2048),fullBleed01=fullBleedSpec(912,1170),fullBleed18=fullBleedSpec(912,1184);
 const xmasTrimW=1016,xmasTrimH=1416,xmasPad=37; // 36px bleed + 1px clip safety
 const xmasArtworkSpec=Object.freeze({width:xmasTrimW+2*xmasPad,height:xmasTrimH+2*xmasPad,fullBleed:true,scale:1});
-const ja21OriginalSizeSpec=fullBleedSpec(1482,2048), dec09NativeSpec=fullBleedSpec(1494,2048);
-export const jaFullBleedSpec=(ref,id)=>(isDec09Native(id,ref)||isDec10Native(id,ref))?dec09NativeSpec:isJA21Edition(id,ref)&&(/-v4$/.test(id)||id.endsWith('-regular-v5'))?ja21OriginalSizeSpec:(isXmas(id,ref)||isJA21Beach(id,ref)||isJA21Edition(id,ref))?xmasArtworkSpec:isJA01Forest(id,ref)?fullBleedSpec(1494,2048):isNov30(id,ref)?fullBleedSpec(...nov30Specs[ref]):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
+const ja21OriginalSizeSpec=fullBleedSpec(1482,2048), dec09NativeSpec=fullBleedSpec(1494,2048), dec10Pdf23Spec=fullBleedSpec(803,1098);
+export const jaFullBleedSpec=(ref,id)=>isDec10Pdf23(id,ref)?dec10Pdf23Spec:(isDec09Native(id,ref)||isDec10Native(id,ref))?dec09NativeSpec:isJA21Edition(id,ref)&&(/-v4$/.test(id)||id.endsWith('-regular-v5'))?ja21OriginalSizeSpec:(isXmas(id,ref)||isJA21Beach(id,ref)||isJA21Edition(id,ref))?xmasArtworkSpec:isJA01Forest(id,ref)?fullBleedSpec(1494,2048):isNov30(id,ref)?fullBleedSpec(...nov30Specs[ref]):isNov26FullBleed(id,ref)?fullBleedSpec(...attachedNov26Specs[ref]):ref==='m6a-ja-017'?fullBleed01:ref==='m6a-ja-034'?fullBleed18:fullBleedDefault;
 export function fitsFullBleed(m,width,height,minimum=Math.max(1088/width,1488/height),maximum=1.5){
   if(!Array.isArray(m)||m.length!==6||!m.every(Number.isFinite))return false;
   const [a,b,c,d,x,y]=m;

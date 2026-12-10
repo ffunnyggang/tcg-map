@@ -1,3 +1,5 @@
+import { addApprovedChristmasTexture } from './admin-pikachu-christmas-texture.mjs?v=20261210-xmas-quiet-finish-v1';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DATA_PREFIX = 'data:image/svg+xml;base64,';
 const BLEED_BACKGROUND_PATH = 'M-20 -20H660V910H-20Z';
@@ -28,6 +30,7 @@ export function simplifiedChristmasPrintBorder(id, imageUrl) {
   const keepLine = gold ? goldKeylines : innerLine;
   if (!parts.some(isBackground) || !parts.some(keepLine)) throw new Error('Missing Christmas border material or keyline');
   for (const part of parts) if (!isBackground(part) && !keepLine(part)) part.remove();
+  addApprovedChristmasTexture(id, svg, layer, parts.find(keepLine));
 
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
 }

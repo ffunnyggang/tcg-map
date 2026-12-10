@@ -1,4 +1,4 @@
-import {simplifiedChristmasPrintBorder} from './admin-pikachu-christmas-border.mjs?v=20261210-xmas-clean-border-v1';
+import {simplifiedChristmasPrintBorder} from './admin-pikachu-christmas-border.mjs?v=20261210-xmas-quiet-finish-v1';
 import {JA21_WINDOW_REF,JA21_WINDOW_ID,isJA21Window,canAdjustJA21,decodeJA21Window,renderJA21WindowPlate,renderJA21WindowAlignment} from './admin-pikachu-ja21-window.mjs?v=20261123-ja21-window1';
 import {buildPrintSettingsExport,verifyPrivatePrintPng} from './admin-pikachu-print-settings-export.mjs?v=20261122-print-source-preflight1';
 import {canAdjustJA16,renderJA16PinnedPlate,renderJA16PinnedAlignment} from './admin-pikachu-ja16-align.mjs?v=20261122-ja16-align1';

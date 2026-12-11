@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T01:54:11.679Z",
+  "updatedAt": "2026-12-11T04:57:07.793Z",
   "source": "brightdata-instagram-profiles",
   "shops": {
     "KR-SEO-002": {
@@ -25,40 +25,10 @@
           "contentType": "Carousel"
         },
         {
-          "image": "images/instagram/KR-SEO-002/DgtucWpBsPq.jpg",
-          "permalink": "https://www.instagram.com/p/DgtucWpBsPq",
+          "image": "images/instagram/KR-SEO-002/DgttZc5M-01.jpg",
+          "permalink": "https://www.instagram.com/p/DgttZc5M-01",
           "timestamp": "2026-12-08T00:00:00.000Z",
-          "contentType": "Image"
-        }
-      ]
-    },
-    "KR-SEO-001": {
-      "username": "tcgcardnova",
-      "source": "brightdata-instagram-profiles",
-      "posts": [
-        {
-          "image": "images/instagram/KR-SEO-001/DgMnRT1SJTW.jpg",
-          "permalink": "https://www.instagram.com/p/DgMnRT1SJTW",
-          "timestamp": "2026-11-25T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-001/DgJ8LMdGJz9.jpg",
-          "permalink": "https://www.instagram.com/p/DgJ8LMdGJz9",
-          "timestamp": "2026-11-24T00:00:00.000Z",
-          "contentType": "Carousel"
-        },
-        {
-          "image": "images/instagram/KR-SEO-001/DguN0reyoB9.jpg",
-          "permalink": "https://www.instagram.com/p/DguN0reyoB9",
-          "timestamp": "2026-12-09T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-001/Dgt2dBTmLcu.jpg",
-          "permalink": "https://www.instagram.com/p/Dgt2dBTmLcu",
-          "timestamp": "2026-12-08T00:00:00.000Z",
-          "contentType": "Carousel"
+          "contentType": "Video"
         }
       ]
     },
@@ -127,15 +97,9 @@
       "source": "brightdata-instagram-profiles",
       "posts": [
         {
-          "image": "images/instagram/KR-SEO-003/Dghc8twGI7a.jpg",
-          "permalink": "https://www.instagram.com/p/Dghc8twGI7a",
-          "timestamp": "2026-12-04T00:00:00.000Z",
-          "contentType": "Carousel"
-        },
-        {
-          "image": "images/instagram/KR-SEO-003/DgaIc_oFK9P.jpg",
-          "permalink": "https://www.instagram.com/p/DgaIc_oFK9P",
-          "timestamp": "2026-12-01T00:00:00.000Z",
+          "image": "images/instagram/KR-SEO-003/Dgy2GERlPF8.jpg",
+          "permalink": "https://www.instagram.com/p/Dgy2GERlPF8",
+          "timestamp": "2026-12-10T00:00:00.000Z",
           "contentType": "Carousel"
         },
         {
@@ -149,95 +113,41 @@
           "permalink": "https://www.instagram.com/p/Dgj8vfHEeFg",
           "timestamp": "2026-12-05T00:00:00.000Z",
           "contentType": "Carousel"
-        }
-      ]
-    },
-    "KR-SEO-010": {
-      "username": "golden_archive2",
-      "source": "brightdata-instagram-profiles",
-      "posts": [
-        {
-          "image": "images/instagram/KR-SEO-010/DgpHapNH-Y6.jpg",
-          "permalink": "https://www.instagram.com/p/DgpHapNH-Y6",
-          "timestamp": "2026-12-07T00:00:00.000Z",
-          "contentType": "Image"
         },
         {
-          "image": "images/instagram/KR-SEO-010/DgtZcoRhooK.jpg",
-          "permalink": "https://www.instagram.com/p/DgtZcoRhooK",
-          "timestamp": "2026-12-08T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-010/Dgg3XbAH2wB.jpg",
-          "permalink": "https://www.instagram.com/p/Dgg3XbAH2wB",
-          "timestamp": "2026-12-03T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-010/DgWQ6OUH1uP.jpg",
-          "permalink": "https://www.instagram.com/p/DgWQ6OUH1uP",
-          "timestamp": "2026-11-29T00:00:00.000Z",
+          "image": "images/instagram/KR-SEO-003/DghRQ-ypy7I.jpg",
+          "permalink": "https://www.instagram.com/p/DghRQ-ypy7I",
+          "timestamp": "2026-12-04T00:00:00.000Z",
           "contentType": "Image"
         }
       ]
     },
-    "KR-SEO-007": {
-      "username": "moacardshop",
+    "KR-SEO-001": {
+      "username": "tcgcardnova",
       "source": "brightdata-instagram-profiles",
       "posts": [
         {
-          "image": "images/instagram/KR-SEO-007/DghBW_VH3nY.jpg",
-          "permalink": "https://www.instagram.com/p/DghBW_VH3nY",
-          "timestamp": "2026-12-03T00:00:00.000Z",
+          "image": "images/instagram/KR-SEO-001/DgMnRT1SJTW.jpg",
+          "permalink": "https://www.instagram.com/p/DgMnRT1SJTW",
+          "timestamp": "2026-11-25T00:00:00.000Z",
           "contentType": "Image"
         },
         {
-          "image": "images/instagram/KR-SEO-007/DeF8gP8n6uZ.jpg",
-          "permalink": "https://www.instagram.com/p/DeF8gP8n6uZ",
-          "timestamp": "2026-10-04T00:00:00.000Z",
-          "contentType": "Image"
+          "image": "images/instagram/KR-SEO-001/DgJ8LMdGJz9.jpg",
+          "permalink": "https://www.instagram.com/p/DgJ8LMdGJz9",
+          "timestamp": "2026-11-24T00:00:00.000Z",
+          "contentType": "Carousel"
         },
         {
-          "image": "images/instagram/KR-SEO-007/DcbeJ5AH_no.jpg",
-          "permalink": "https://www.instagram.com/p/DcbeJ5AH_no",
-          "timestamp": "2026-08-24T00:00:00.000Z",
-          "contentType": "Image"
+          "image": "images/instagram/KR-SEO-001/DgwfKnJGC83.jpg",
+          "permalink": "https://www.instagram.com/p/DgwfKnJGC83",
+          "timestamp": "2026-12-09T00:00:00.000Z",
+          "contentType": "Carousel"
         },
         {
-          "image": "images/instagram/KR-SEO-007/DgtoPrUhNym.jpg",
-          "permalink": "https://www.instagram.com/p/DgtoPrUhNym",
+          "image": "images/instagram/KR-SEO-001/Dgt2dBTmLcu.jpg",
+          "permalink": "https://www.instagram.com/p/Dgt2dBTmLcu",
           "timestamp": "2026-12-08T00:00:00.000Z",
-          "contentType": "Image"
-        }
-      ]
-    },
-    "KR-SEO-009": {
-      "username": "tcr_kr",
-      "source": "brightdata-instagram-profiles",
-      "posts": [
-        {
-          "image": "images/instagram/KR-SEO-009/Dgr5ooDE0kG.jpg",
-          "permalink": "https://www.instagram.com/p/Dgr5ooDE0kG",
-          "timestamp": "2026-12-08T00:00:00.000Z",
-          "contentType": "Carousel"
-        },
-        {
-          "image": "images/instagram/KR-SEO-009/DgrMXjFk5Hc.jpg",
-          "permalink": "https://www.instagram.com/p/DgrMXjFk5Hc",
-          "timestamp": "2026-12-07T00:00:00.000Z",
-          "contentType": "Carousel"
-        },
-        {
-          "image": "images/instagram/KR-SEO-009/DgpZDgTE2vR.jpg",
-          "permalink": "https://www.instagram.com/p/DgpZDgTE2vR",
-          "timestamp": "2026-12-07T00:00:00.000Z",
-          "contentType": "Carousel"
-        },
-        {
-          "image": "images/instagram/KR-SEO-009/DgmyANWE0Wl.jpg",
-          "permalink": "https://www.instagram.com/p/DgmyANWE0Wl",
-          "timestamp": "2026-12-06T00:00:00.000Z",
           "contentType": "Carousel"
         }
       ]
@@ -272,6 +182,66 @@
         }
       ]
     },
+    "KR-SEO-010": {
+      "username": "golden_archive2",
+      "source": "brightdata-instagram-profiles",
+      "posts": [
+        {
+          "image": "images/instagram/KR-SEO-010/DgpHapNH-Y6.jpg",
+          "permalink": "https://www.instagram.com/p/DgpHapNH-Y6",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-010/DgtZcoRhooK.jpg",
+          "permalink": "https://www.instagram.com/p/DgtZcoRhooK",
+          "timestamp": "2026-12-08T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-010/Dgg3XbAH2wB.jpg",
+          "permalink": "https://www.instagram.com/p/Dgg3XbAH2wB",
+          "timestamp": "2026-12-03T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-010/Dd5hZeiHxTK.jpg",
+          "permalink": "https://www.instagram.com/p/Dd5hZeiHxTK",
+          "timestamp": "2026-09-29T00:00:00.000Z",
+          "contentType": "Image"
+        }
+      ]
+    },
+    "KR-SEO-009": {
+      "username": "tcr_kr",
+      "source": "brightdata-instagram-profiles",
+      "posts": [
+        {
+          "image": "images/instagram/KR-SEO-009/Dgr5ooDE0kG.jpg",
+          "permalink": "https://www.instagram.com/p/Dgr5ooDE0kG",
+          "timestamp": "2026-12-08T00:00:00.000Z",
+          "contentType": "Carousel"
+        },
+        {
+          "image": "images/instagram/KR-SEO-009/DgrMXjFk5Hc.jpg",
+          "permalink": "https://www.instagram.com/p/DgrMXjFk5Hc",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "contentType": "Carousel"
+        },
+        {
+          "image": "images/instagram/KR-SEO-009/DgpZDgTE2vR.jpg",
+          "permalink": "https://www.instagram.com/p/DgpZDgTE2vR",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "contentType": "Carousel"
+        },
+        {
+          "image": "images/instagram/KR-SEO-009/DgmyANWE0Wl.jpg",
+          "permalink": "https://www.instagram.com/p/DgmyANWE0Wl",
+          "timestamp": "2026-12-06T00:00:00.000Z",
+          "contentType": "Carousel"
+        }
+      ]
+    },
     "KR-SEO-008": {
       "username": "cardstory.tcg",
       "source": "brightdata-instagram-profiles",
@@ -295,8 +265,38 @@
           "contentType": "Carousel"
         },
         {
-          "image": "images/instagram/KR-SEO-008/DguP9ZhPDEU.jpg",
-          "permalink": "https://www.instagram.com/p/DguP9ZhPDEU",
+          "image": "images/instagram/KR-SEO-008/DgyjhYjghJb.jpg",
+          "permalink": "https://www.instagram.com/p/DgyjhYjghJb",
+          "timestamp": "2026-12-10T00:00:00.000Z",
+          "contentType": "Video"
+        }
+      ]
+    },
+    "KR-SEO-007": {
+      "username": "moacardshop",
+      "source": "brightdata-instagram-profiles",
+      "posts": [
+        {
+          "image": "images/instagram/KR-SEO-007/DghBW_VH3nY.jpg",
+          "permalink": "https://www.instagram.com/p/DghBW_VH3nY",
+          "timestamp": "2026-12-03T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-007/DeF8gP8n6uZ.jpg",
+          "permalink": "https://www.instagram.com/p/DeF8gP8n6uZ",
+          "timestamp": "2026-10-04T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-007/DcbeJ5AH_no.jpg",
+          "permalink": "https://www.instagram.com/p/DcbeJ5AH_no",
+          "timestamp": "2026-08-24T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-007/DgwXVmQMyii.jpg",
+          "permalink": "https://www.instagram.com/p/DgwXVmQMyii",
           "timestamp": "2026-12-09T00:00:00.000Z",
           "contentType": "Image"
         }
@@ -329,36 +329,6 @@
           "permalink": "https://www.instagram.com/p/DfEAiz4k-GX",
           "timestamp": "2026-10-28T00:00:00.000Z",
           "contentType": "Carousel"
-        }
-      ]
-    },
-    "KR-SEO-014": {
-      "username": "card_sungji",
-      "source": "brightdata-instagram-profiles",
-      "posts": [
-        {
-          "image": "images/instagram/KR-SEO-014/DaChsEPT7BS.jpg",
-          "permalink": "https://www.instagram.com/p/DaChsEPT7BS",
-          "timestamp": "2026-06-25T00:00:00.000Z",
-          "contentType": "Video"
-        },
-        {
-          "image": "images/instagram/KR-SEO-014/DelvXQms5yV.jpg",
-          "permalink": "https://www.instagram.com/p/DelvXQms5yV",
-          "timestamp": "2026-10-17T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-014/DelucCGsQYM.jpg",
-          "permalink": "https://www.instagram.com/p/DelucCGsQYM",
-          "timestamp": "2026-10-17T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-014/De1HdDsTSqe.jpg",
-          "permalink": "https://www.instagram.com/p/De1HdDsTSqe",
-          "timestamp": "2026-10-23T00:00:00.000Z",
-          "contentType": "Video"
         }
       ]
     },
@@ -445,9 +415,99 @@
           "contentType": "Image"
         },
         {
-          "image": "images/instagram/KR-SEO-013/DgtspTUK0I9.jpg",
-          "permalink": "https://www.instagram.com/p/DgtspTUK0I9",
-          "timestamp": "2026-12-08T00:00:00.000Z",
+          "image": "images/instagram/KR-SEO-013/DgxH6QwKhWE.jpg",
+          "permalink": "https://www.instagram.com/p/DgxH6QwKhWE",
+          "timestamp": "2026-12-10T00:00:00.000Z",
+          "contentType": "Image"
+        }
+      ]
+    },
+    "KR-SEO-014": {
+      "username": "card_sungji",
+      "source": "brightdata-instagram-profiles",
+      "posts": [
+        {
+          "image": "images/instagram/KR-SEO-014/DaChsEPT7BS.jpg",
+          "permalink": "https://www.instagram.com/p/DaChsEPT7BS",
+          "timestamp": "2026-06-25T00:00:00.000Z",
+          "contentType": "Video"
+        },
+        {
+          "image": "images/instagram/KR-SEO-014/DelvXQms5yV.jpg",
+          "permalink": "https://www.instagram.com/p/DelvXQms5yV",
+          "timestamp": "2026-10-17T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-014/DelucCGsQYM.jpg",
+          "permalink": "https://www.instagram.com/p/DelucCGsQYM",
+          "timestamp": "2026-10-17T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-014/De1HdDsTSqe.jpg",
+          "permalink": "https://www.instagram.com/p/De1HdDsTSqe",
+          "timestamp": "2026-10-23T00:00:00.000Z",
+          "contentType": "Video"
+        }
+      ]
+    },
+    "KR-SEO-037": {
+      "username": "cardshop.ace",
+      "source": "brightdata-instagram-profiles",
+      "posts": [
+        {
+          "image": "images/instagram/KR-SEO-037/DgUcTvmSMor.jpg",
+          "permalink": "https://www.instagram.com/p/DgUcTvmSMor",
+          "timestamp": "2026-11-29T00:00:00.000Z",
+          "contentType": "Video"
+        },
+        {
+          "image": "images/instagram/KR-SEO-037/DgR3M6PS8vD.jpg",
+          "permalink": "https://www.instagram.com/p/DgR3M6PS8vD",
+          "timestamp": "2026-11-28T00:00:00.000Z",
+          "contentType": "Video"
+        },
+        {
+          "image": "images/instagram/KR-SEO-037/DgPSX75yD5d.jpg",
+          "permalink": "https://www.instagram.com/p/DgPSX75yD5d",
+          "timestamp": "2026-11-27T00:00:00.000Z",
+          "contentType": "Video"
+        },
+        {
+          "image": "images/instagram/KR-SEO-037/De5-Yb4Ssde.jpg",
+          "permalink": "https://www.instagram.com/p/De5-Yb4Ssde",
+          "timestamp": "2026-10-24T00:00:00.000Z",
+          "contentType": "Video"
+        }
+      ]
+    },
+    "KR-SEO-038": {
+      "username": "tcg_seoul",
+      "source": "brightdata-instagram-profiles",
+      "posts": [
+        {
+          "image": "images/instagram/KR-SEO-038/DgMxIgCq92O.jpg",
+          "permalink": "https://www.instagram.com/p/DgMxIgCq92O",
+          "timestamp": "2026-11-26T00:00:00.000Z",
+          "contentType": "Video"
+        },
+        {
+          "image": "images/instagram/KR-SEO-038/DgPUvZAKsab.jpg",
+          "permalink": "https://www.instagram.com/p/DgPUvZAKsab",
+          "timestamp": "2026-11-27T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-038/Df9NwHJKjf6.jpg",
+          "permalink": "https://www.instagram.com/p/Df9NwHJKjf6",
+          "timestamp": "2026-11-20T00:00:00.000Z",
+          "contentType": "Image"
+        },
+        {
+          "image": "images/instagram/KR-SEO-038/DgwKv2sSvGx.jpg",
+          "permalink": "https://www.instagram.com/p/DgwKv2sSvGx",
+          "timestamp": "2026-12-09T00:00:00.000Z",
           "contentType": "Video"
         }
       ]
@@ -475,70 +535,10 @@
           "contentType": "Carousel"
         },
         {
-          "image": "images/instagram/KR-ICN-002/DgupjckGP6F.jpg",
-          "permalink": "https://www.instagram.com/p/DgupjckGP6F",
-          "timestamp": "2026-12-09T00:00:00.000Z",
-          "contentType": "Carousel"
-        }
-      ]
-    },
-    "KR-SEO-038": {
-      "username": "tcg_seoul",
-      "source": "brightdata-instagram-profiles",
-      "posts": [
-        {
-          "image": "images/instagram/KR-SEO-038/DgMxIgCq92O.jpg",
-          "permalink": "https://www.instagram.com/p/DgMxIgCq92O",
-          "timestamp": "2026-11-26T00:00:00.000Z",
+          "image": "images/instagram/KR-ICN-002/DgwuJkESTXS.jpg",
+          "permalink": "https://www.instagram.com/p/DgwuJkESTXS",
+          "timestamp": "2026-12-10T00:00:00.000Z",
           "contentType": "Video"
-        },
-        {
-          "image": "images/instagram/KR-SEO-038/DgPUvZAKsab.jpg",
-          "permalink": "https://www.instagram.com/p/DgPUvZAKsab",
-          "timestamp": "2026-11-27T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-038/Df9NwHJKjf6.jpg",
-          "permalink": "https://www.instagram.com/p/Df9NwHJKjf6",
-          "timestamp": "2026-11-20T00:00:00.000Z",
-          "contentType": "Image"
-        },
-        {
-          "image": "images/instagram/KR-SEO-038/Dgv6N_RyocO.jpg",
-          "permalink": "https://www.instagram.com/p/Dgv6N_RyocO",
-          "timestamp": "2026-12-09T00:00:00.000Z",
-          "contentType": "Video"
-        }
-      ]
-    },
-    "KR-SEO-045": {
-      "username": "teleca_official",
-      "source": "brightdata-instagram-profiles",
-      "posts": [
-        {
-          "image": "images/instagram/KR-SEO-045/Dgu2kRXEWmj.jpg",
-          "permalink": "https://www.instagram.com/p/Dgu2kRXEWmj",
-          "timestamp": "2026-12-09T00:00:00.000Z",
-          "contentType": "Video"
-        },
-        {
-          "image": "images/instagram/KR-SEO-045/DghvCFEE5_2.jpg",
-          "permalink": "https://www.instagram.com/p/DghvCFEE5_2",
-          "timestamp": "2026-12-04T00:00:00.000Z",
-          "contentType": "Carousel"
-        },
-        {
-          "image": "images/instagram/KR-SEO-045/DgbgS30ucuQ.jpg",
-          "permalink": "https://www.instagram.com/p/DgbgS30ucuQ",
-          "timestamp": "2026-12-01T00:00:00.000Z",
-          "contentType": "Video"
-        },
-        {
-          "image": "images/instagram/KR-SEO-045/Dgu5TREPMhb.jpg",
-          "permalink": "https://www.instagram.com/p/Dgu5TREPMhb",
-          "timestamp": "2026-12-09T00:00:00.000Z",
-          "contentType": "Image"
         }
       ]
     },
@@ -572,33 +572,33 @@
         }
       ]
     },
-    "KR-SEO-037": {
-      "username": "cardshop.ace",
+    "KR-SEO-045": {
+      "username": "teleca_official",
       "source": "brightdata-instagram-profiles",
       "posts": [
         {
-          "image": "images/instagram/KR-SEO-037/DgUcTvmSMor.jpg",
-          "permalink": "https://www.instagram.com/p/DgUcTvmSMor",
-          "timestamp": "2026-11-29T00:00:00.000Z",
+          "image": "images/instagram/KR-SEO-045/Dgu2kRXEWmj.jpg",
+          "permalink": "https://www.instagram.com/p/Dgu2kRXEWmj",
+          "timestamp": "2026-12-09T00:00:00.000Z",
           "contentType": "Video"
         },
         {
-          "image": "images/instagram/KR-SEO-037/DgR3M6PS8vD.jpg",
-          "permalink": "https://www.instagram.com/p/DgR3M6PS8vD",
-          "timestamp": "2026-11-28T00:00:00.000Z",
+          "image": "images/instagram/KR-SEO-045/DghvCFEE5_2.jpg",
+          "permalink": "https://www.instagram.com/p/DghvCFEE5_2",
+          "timestamp": "2026-12-04T00:00:00.000Z",
+          "contentType": "Carousel"
+        },
+        {
+          "image": "images/instagram/KR-SEO-045/DgbgS30ucuQ.jpg",
+          "permalink": "https://www.instagram.com/p/DgbgS30ucuQ",
+          "timestamp": "2026-12-01T00:00:00.000Z",
           "contentType": "Video"
         },
         {
-          "image": "images/instagram/KR-SEO-037/DgPSX75yD5d.jpg",
-          "permalink": "https://www.instagram.com/p/DgPSX75yD5d",
-          "timestamp": "2026-11-27T00:00:00.000Z",
-          "contentType": "Video"
-        },
-        {
-          "image": "images/instagram/KR-SEO-037/De5-Yb4Ssde.jpg",
-          "permalink": "https://www.instagram.com/p/De5-Yb4Ssde",
-          "timestamp": "2026-10-24T00:00:00.000Z",
-          "contentType": "Video"
+          "image": "images/instagram/KR-SEO-045/Dgu5TREPMhb.jpg",
+          "permalink": "https://www.instagram.com/p/Dgu5TREPMhb",
+          "timestamp": "2026-12-09T00:00:00.000Z",
+          "contentType": "Image"
         }
       ]
     }

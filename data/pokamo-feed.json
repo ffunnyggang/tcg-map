@@ -1,8 +1,21 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-10T09:38:08.248466+00:00",
+  "updatedAt": "2026-12-11T03:28:09.348971+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "자유 게시판",
+      "title": "올드백 수집가입니다.",
+      "author": "PokePirate",
+      "publishedAt": "2026-12-10T10:10:49.811384Z",
+      "excerpt": "올드백 수집가입니다.",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/올드백-수집가입니다-dQzmZ39j",
+      "views": 20,
+      "likes": 1,
+      "comments": 0,
+      "popularityScore": 3.2
+    },
     {
       "category": "자유 게시판",
       "title": "나무 포켓몬이 좋아요",
@@ -11,10 +24,10 @@
       "excerpt": "나무 포켓몬이 좋아요",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/나무-포켓몬이-좋아요-Aqq5wDoA",
-      "views": 1,
-      "likes": 0,
+      "views": 2,
+      "likes": 1,
       "comments": 0,
-      "popularityScore": 0.01
+      "popularityScore": 3.02
     },
     {
       "category": "자유 게시판",
@@ -24,10 +37,10 @@
       "excerpt": "당첨이요!! ㅎㅎ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/73bb5b7d-48a9-42af-b617-8cd9f8c79b42.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/이브이-블래키당첨이다-jvOEBenA",
-      "views": 38,
+      "views": 44,
       "likes": 1,
       "comments": 2,
-      "popularityScore": 7.38
+      "popularityScore": 7.44
     },
     {
       "category": "자유 게시판",
@@ -37,10 +50,10 @@
       "excerpt": "액자가 이리비쌀줄이야 ㅡ.ㅡ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/da37a72a-aaa7-46a0-971e-ed71c2dd37e4.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/비싸다-ㅜㅜ-PBzRQWvP",
-      "views": 38,
+      "views": 41,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.38
+      "popularityScore": 0.41
     },
     {
       "category": "자유 게시판",
@@ -50,10 +63,10 @@
       "excerpt": "제가 카드를 잘몰라서 사이트들을 찾아봐서 20초반에 올렸는데 잘 안팔리더라고요 전문가분들 한번만 알려주심 감사하겠습니다",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/가격좀-알려주세용-dgxX4pxj",
-      "views": 61,
+      "views": 62,
       "likes": 1,
       "comments": 2,
-      "popularityScore": 7.61
+      "popularityScore": 7.62
     },
     {
       "category": "카드거래",
@@ -193,23 +206,10 @@
       "excerpt": "76만원으로 팔아요 서비스많이 드려요 배송 반택으로 빠르고 꼼꼼히 보내드려요 채팅으로 문의주세요",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/a3c5f9b9-32a0-4c57-b613-c284fd5cf6be.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/PSA-10-일판-151-리자몽-sar-팔아요-dyJ5DEej",
-      "views": 16,
+      "views": 17,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.16
-    },
-    {
-      "category": "자유 게시판",
-      "title": "일본와서 자판기해봤어요!",
-      "author": "7782",
-      "publishedAt": "2026-12-04T23:08:36.601565Z",
-      "excerpt": "세번째줄에있는 피카츄 그려진 천엔짜리를 해봤습니다 짜잔~ 귀여운 피카츄가 나왔네요 가격을 알아보니 오 꽤 비싼녀석이엿군요~ 운이 좋은거겟죠?? 오늘 또 해볼 생각입니다! 9배 돈복사 ㄷㄷ",
-      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/57e9c584-da28-4c34-953b-719264e5519c.webp?service=community",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/일본와서-자판기해봤어요-d7a0qBJA",
-      "views": 48,
-      "likes": 0,
-      "comments": 0,
-      "popularityScore": 0.48
+      "popularityScore": 3.17
     },
     {
       "category": "카드 자랑",
@@ -232,10 +232,10 @@
       "excerpt": "뮤 RGB 블루 일판 psa등급 받았었는데 익스프레스로 4달만에 이제서야 받네요😆 10등급나왔다고 추가요금 더 내라고 말은하던데 등급받은거는 어디서 팔수있나요?? 제가봐도 보내기전에 미세먼지조차없이 깨끗했었어요!! 아직 받기전이라 실물사진은 없네요🥹",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/오늘-업체에서-전화받았어요-dYLZ4y2P",
-      "views": 43,
+      "views": 46,
       "likes": 1,
       "comments": 9,
-      "popularityScore": 21.43
+      "popularityScore": 21.46
     },
     {
       "category": "카드거래",
@@ -271,10 +271,10 @@
       "excerpt": "요즘 op18 가격이 많이 떨어지길래 지나가다 슥 구매해봤숨돵 ㅎㅎㅎㅎ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/fecf63fc-d0ca-4e84-bff1-2bfcd7e6c200.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/op18-카드깡-dQzBbeYj",
-      "views": 34,
+      "views": 35,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.34
+      "popularityScore": 3.35
     },
     {
       "category": "카드 자랑",
@@ -297,10 +297,10 @@
       "excerpt": "네고 가능하니 문의주세요",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬-박스-카드-팝니다-PVpyk5Kj",
-      "views": 11,
+      "views": 12,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.11
+      "popularityScore": 0.12
     },
     {
       "category": "카드거래",
@@ -713,10 +713,10 @@
       "excerpt": "🔥 성수에 새로 오픈한 레드라벨 카드샵! 포켓몬 빈티지 등급카드부터 원피스·드래곤볼 카드까지 다양하게 취급하고 있습니다👀 📍서울 성동구 연무장길 56 2층 🎰 오리파 4만원대~50만원대 📦 다양한 박스제품 🃏 카드깡 가능한 테이블 공간까지! 사장님 컬렉션과 매장에서 나온 힛카드 전시도",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202608/17882167791665b5d52286114f4ecf109384fa696e050a4a0a661fa10c75020450d866bde49c60.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/🔥빠빨간맛-카드샵-성수-레드라벨-다녀왔어요-dY6baG6j",
-      "views": 192,
+      "views": 193,
       "likes": 2,
       "comments": 1,
-      "popularityScore": 9.92
+      "popularityScore": 9.93
     },
     {
       "category": "카드깡/카드샵 후기",

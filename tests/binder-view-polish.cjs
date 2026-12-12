@@ -18,7 +18,7 @@ async function verifySpread(page){
   assert.equal(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).borderTopRightRadius),'12px');
  }
  assert.equal(await page.locator('[data-detail-menu] option').evaluateAll(a=>a.some(x=>x.textContent.includes('바인더 메뉴'))),false);
- await page.locator('#detailHeaderMenu [data-detail-menu]').click();assert.deepEqual(await page.locator('.binder-dropdown button').allTextContents(),['공유하기','QR코드 생성하기','자랑 멈추기']);await page.keyboard.press('Escape');
+ await page.locator('#detailHeaderMenu [data-detail-menu]').click();assert.deepEqual(await page.locator('.binder-dropdown button').allTextContents(),['공유하기','자랑 멈추기']);await page.keyboard.press('Escape');
  await page.locator('[data-act=mode-all]').click();
  assert.equal(await page.locator('.viewer.all .spread').first().evaluate(el=>getComputedStyle(el).backgroundColor.replace(/\s/g,'')),mat);
  assert.equal(await page.locator('.viewer.all .viewer-page').first().evaluate(el=>getComputedStyle(el).borderTopRightRadius),'8px');

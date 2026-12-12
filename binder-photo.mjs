@@ -1,9 +1,9 @@
 import {layouts,cropGeometry} from './binder-core.mjs';
 // Every output is a new JPEG: EXIF/location metadata and original file names are discarded.
-export async function editPhoto(blob,pockets,dialog){
+export async function editPhoto(blob,pockets,dialog,{allowRetake=false}={}){
  const img=new Image(),url=URL.createObjectURL(blob);try{img.src=url;await img.decode();if(img.naturalWidth*img.naturalHeight>80000000)throw Error('사진 크기가 너무 커요. 작은 사진으로 다시 시도해주세요.');
  return await new Promise((resolve,reject)=>{
- dialog.innerHTML='<div class="modal-head"><h2>사진 맞추기</h2><button class="icon" id="cancelCrop" aria-label="닫기">×</button></div><p class="hint">사진을 움직여 위치를 맞추고, 두 손가락으로 확대해보세요.</p><div class="crop-stage"><canvas width="900" id="cropCanvas"></canvas></div><div class="range-row"><label for="cropZoom">확대</label><input id="cropZoom" type="range" min="1" max="3" step=".01" value="1"></div><div class="modal-actions"><button class="btn" id="rotateCrop">↻ 회전</button><button class="btn primary" id="doneCrop">사진 적용</button></div>';
+ dialog.innerHTML=`<div class="modal-head"><h2>사진 맞추기</h2><button class="icon" id="cancelCrop" aria-label="닫기">×</button></div><p class="hint">사진을 움직여 위치를 맞추고, 두 손가락으로 확대해보세요.</p><div class="crop-stage"><canvas width="900" id="cropCanvas"></canvas></div><div class="range-row"><label for="cropZoom">확대</label><input id="cropZoom" type="range" min="1" max="3" step=".01" value="1"></div><div class="modal-actions">${allowRetake?'<button class="btn" id="retakeCrop">↻ 재촬영</button>':''}<button class="btn" id="rotateCrop">↻ 회전</button><button class="btn primary" id="doneCrop">사진 적용</button></div>`;
  if(!dialog.open)dialog.showModal();const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d');canvas.height=Math.round(900/layouts[pockets].ratio);
  let rotation=0,zoom=1,x=0,y=0,rotated=document.createElement('canvas'),pointerMap=new Map(),pinch=null,finished=false;
  const renderSource=()=>{rotated.width=rotation%180?img.naturalHeight:img.naturalWidth;rotated.height=rotation%180?img.naturalWidth:img.naturalHeight;const c=rotated.getContext('2d');c.translate(rotated.width/2,rotated.height/2);c.rotate(rotation*Math.PI/180);c.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);};
@@ -14,6 +14,7 @@ export async function editPhoto(blob,pockets,dialog){
  canvas.onpointermove=e=>{const old=pointerMap.get(e.pointerId);if(!old)return;pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointerMap.size===2&&pinch){const [a,b]=[...pointerMap.values()];zoom=Math.max(1,Math.min(3,pinch.zoom*Math.hypot(a.x-b.x,a.y-b.y)/pinch.dist));dialog.querySelector('#cropZoom').value=zoom;}else{x+=(e.clientX-old.x)*canvas.width/canvas.clientWidth;y+=(e.clientY-old.y)*canvas.width/canvas.clientWidth;}draw();};
  canvas.onpointerup=canvas.onpointercancel=e=>{pointerMap.delete(e.pointerId);pinch=null};
  dialog.querySelector('#cropZoom').oninput=e=>{zoom=Number(e.target.value);draw()};
+ if(allowRetake)dialog.querySelector('#retakeCrop').onclick=()=>finish('RETAKE');
  dialog.querySelector('#rotateCrop').onclick=()=>{rotation=(rotation+90)%360;x=y=0;renderSource();draw()};dialog.querySelector('#cancelCrop').onclick=cancel;
  dialog.querySelector('#doneCrop').onclick=e=>{e.target.disabled=true;canvas.toBlob(b=>{if(b)finish(b);else{e.target.disabled=false;reject(Error('사진 변환에 실패했어요.'));finish(null)}},'image/jpeg',.88)};
  renderSource();draw();

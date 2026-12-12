@@ -283,3 +283,22 @@ html:not(.app-shell) .shell>.binder-header{position:sticky;top:0;z-index:80;back
   text-shadow:0 1px 3px rgba(0,0,0,.45);
 }
 #pageFullview.binder-preview-dim .preview-book-frame>.page-fullview-header>button{margin-left:auto}
+
+/* Digital binder share and retake enhancements */
+.binder-showcase-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;cursor:pointer}
+.binder-showcase-toggle span{display:flex;flex-direction:column;gap:5px}
+.binder-showcase-toggle b{font-size:15px}
+.binder-showcase-toggle small{font-size:12px;line-height:1.4;color:#74737b}
+.binder-showcase-toggle input{appearance:auto;width:23px;height:23px;flex:none;accent-color:#7654bb}
+.binder-share-actions{display:flex;gap:8px;margin-top:12px}
+.binder-share-actions .btn{font-size:13px}
+.binder-other-binders{padding:20px 16px 22px;border-top:1px solid #eee}
+.binder-other-binders[hidden]{display:none!important}
+.binder-other-binders h2{font-size:16px;font-weight:700;margin:0 0 14px}
+.binder-other-list{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:5px}
+.binder-other-list a{width:125px;flex:0 0 125px;text-decoration:none;color:inherit;scroll-snap-align:start}
+.binder-other-list .cover{width:100%;height:145px;overflow:hidden}
+.binder-other-list span{display:block;margin-top:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.binder-qr-box{display:flex;justify-content:center;align-items:center;min-height:240px;margin:14px auto}
+.binder-qr-box canvas,.binder-qr-box img{max-width:220px;height:auto}
+.binder-qr-title{text-align:center;font-size:14px;font-weight:650;margin-bottom:18px}

@@ -7,7 +7,9 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
 try{for(const engine of ['chromium','webkit']){const b=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.platform==='win32'?{channel:'msedge'}:{})});try{
 const p=await b.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await fixture(p);
 await p.goto(base+'/binder.html?view=mine');assert.equal(await p.locator('.shelf-publish-note').textContent(),'※ 보관함의 바인더는 ‘자랑하기’를 설정해야 자랑 목록에 공개돼요.');
-assert.equal(await p.locator('.shelf-publish-note br').count(),0);assert.equal(await p.locator('.shelf-publish-note').evaluate(e=>getComputedStyle(e).marginTop),'0px');
+assert.equal(await p.locator('.shelf-publish-note br').count(),0);
+assert.equal(await p.locator('.binder-showcase-link').getAttribute('href'),'/talk.html?tab=binders');
+assert.equal(await p.locator('.binder-showcase-link').count(),1);assert.equal(await p.locator('.shelf-publish-note').evaluate(e=>getComputedStyle(e).marginTop),'0px');
 await p.goto(base+'/binder.html?view=edit&id=fixture');await p.waitForSelector('.page-photo');
 assert.equal(await p.locator('#saveState').textContent(),'자랑 중인 바인더에 자동 저장됨');
 assert.equal(await p.locator('.edit-info').evaluate(e=>getComputedStyle(e).position),'static');

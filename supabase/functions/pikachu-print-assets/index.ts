@@ -250,8 +250,16 @@ const jaDec12Eevee094Spec={slot:'65',label:'첨부 일러스트 · 이브이 094
 const jaDec12Eevee094Option=()=>({
   ...jaNov25Option(jaDec12Eevee094Ref,jaDec12Eevee094Spec),id:jaDec12Eevee094Id,label:jaDec12Eevee094Spec.label,
 });
+const jaDec12Eevee094V2Id=jaAlternativeId(jaDec12Eevee094Ref)+':attached-dec12-native-v2';
+const jaDec12Eevee094V2AssetRef=jaDec12Eevee094Ref+'-dec12-native-v2';
+const jaDec12Eevee094V2Spec={slot:'65',label:'첨부 일러스트 · 이브이 094 (12/12 크리스마스)',width:1494,height:2048,base64Length:3948584};
+const jaDec12Eevee094V2Option=()=>({
+  ...jaNov25Option(jaDec12Eevee094Ref,jaDec12Eevee094V2Spec),id:jaDec12Eevee094V2Id,label:jaDec12Eevee094V2Spec.label,
+});
 const allowJADec12Eevee094=(body:{ja_alternative_v1?:unknown;ja_submitted_dec12_eevee094_v1?:unknown})=>
   body.ja_alternative_v1===true&&body.ja_submitted_dec12_eevee094_v1===true;
+const allowJADec12Eevee094V2=(body:{ja_alternative_v1?:unknown;ja_submitted_dec12_eevee094_v2?:unknown})=>
+  body.ja_alternative_v1===true&&body.ja_submitted_dec12_eevee094_v2===true;
 const jaXmasRefs=new Map<string,JANov25Spec>([
   ['m6a-ja-017',{slot:'01',width:1529,height:2048,base64Length:1177448}],
   ['m6a-ja-018',{slot:'02',width:1494,height:2048,base64Length:707024}],
@@ -595,14 +603,17 @@ Deno.serve(async req => {
         throw new Error('invalid December 10 slot 23 PDF artwork');
       return reply({plate:{...jaDec10Pdf23Option(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
-    if(body.print_plate_id===jaDec12Eevee094Id) {
-      if(body.action!=='card'||body.imageId!=null||body.id!==jaDec12Eevee094Ref||!allowJADec12Eevee094(body))
+    if(body.print_plate_id===jaDec12Eevee094Id||body.print_plate_id===jaDec12Eevee094V2Id) {
+      const revised=body.print_plate_id===jaDec12Eevee094V2Id;
+      const allowed=revised?allowJADec12Eevee094V2(body):allowJADec12Eevee094(body);
+      if(body.action!=='card'||body.imageId!=null||body.id!==jaDec12Eevee094Ref||!allowed)
         return reply({error:'이 카드의 확장 일러스트를 확인해 주세요.'},400);
-      const row=await readJANov25(jaDec12Eevee094AssetRef,true);
+      const row=await readJANov25(revised?jaDec12Eevee094V2AssetRef:jaDec12Eevee094AssetRef,true);
       if(!row)return reply({error:'이 카드에 저장된 확장 일러스트가 없어요.'},404);
-      if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==jaDec12Eevee094Spec.base64Length)
+      const spec=revised?jaDec12Eevee094V2Spec:jaDec12Eevee094Spec;
+      if(typeof row.image_webp_base64!=='string'||!row.image_webp_base64.startsWith('UklGR')||row.image_webp_base64.length!==spec.base64Length)
         throw new Error('invalid December 12 Eevee 094 illustration');
-      return reply({plate:{...jaDec12Eevee094Option(),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
+      return reply({plate:{...(revised?jaDec12Eevee094V2Option():jaDec12Eevee094Option()),wideWebp:'data:image/webp;base64,'+row.image_webp_base64}});
     }
     if(body.print_plate_id===ja01ForestId) {
       if(!allowJA01Forest(body)||body.action!=='card'||body.imageId!=null||body.id!==ja01ForestRef)
@@ -1069,10 +1080,14 @@ Deno.serve(async req => {
       try { if(await readJANov25(jaDec10Pdf23AssetRef,false))dec10Pdf23Option=jaDec10Pdf23Option(); }
       catch { console.warn('December 10 slot 23 PDF illustration option unavailable'); }
     }
-    let dec12Eevee094Option=null;
+    let dec12Eevee094Option=null, dec12Eevee094V2Option=null;
     if(allowJADec12Eevee094(body)&&plan.ref.id===jaDec12Eevee094Ref) {
       try { if(await readJANov25(jaDec12Eevee094AssetRef,false))dec12Eevee094Option=jaDec12Eevee094Option(); }
       catch { console.warn('December 12 Eevee 094 print illustration option unavailable'); }
+    }
+    if(allowJADec12Eevee094V2(body)&&plan.ref.id===jaDec12Eevee094Ref) {
+      try { if(await readJANov25(jaDec12Eevee094V2AssetRef,false))dec12Eevee094V2Option=jaDec12Eevee094V2Option(); }
+      catch { console.warn('December 12 Eevee 094 revised print illustration option unavailable'); }
     }
     const imageOptions = [
       ...plan.illustrations.map(({ row, kind }) => ({ id: row.id, kind, createdAt: row.created_at })),
@@ -1099,6 +1114,7 @@ Deno.serve(async req => {
       ...(dec10Option ? [dec10Option] : []),
       ...(dec10Pdf23Option ? [dec10Pdf23Option] : []),
       ...(dec12Eevee094Option ? [dec12Eevee094Option] : []),
+      ...(dec12Eevee094V2Option ? [dec12Eevee094V2Option] : []),
     ];
     return reply({ card: { ...cardInfo(plan), original, illustration, imageOptions, texts: Object.fromEntries(texts) } });
   } catch (error) {
@@ -1106,3 +1122,4 @@ Deno.serve(async req => {
     return reply({ error: '출력용 이미지를 불러오지 못했어요. 다시 시도해 주세요.' }, 503);
   }
 });
+

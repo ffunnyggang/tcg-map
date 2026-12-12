@@ -309,3 +309,8 @@ html:not(.app-shell) .shell>.binder-header{position:sticky;top:0;z-index:80;back
 .binder-qr-box canvas,.binder-qr-box img{max-width:220px;height:auto}
 .binder-qr-title{text-align:center;font-size:14px;font-weight:650;margin-bottom:18px}
 
+
+/* MY shelf to TALK binder showcase */
+.binder-showcase-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:14px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:var(--wash);font-size:12px;font-weight:700;color:var(--purple);text-decoration:none}
+.binder-showcase-link span{font-size:16px;line-height:1}
+.binder-showcase-link:focus-visible{outline:3px solid #af97d4;outline-offset:3px}

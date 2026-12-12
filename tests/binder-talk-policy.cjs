@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
 try{for(const engine of ['chromium','webkit']){const b=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.platform==='win32'?{channel:'msedge'}:{})});try{
 const p=await b.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await fixture(p);
 await p.goto(base+'/binder.html?view=mine');await p.locator('[data-act=list-menu]').click();
-assert.deepEqual(await p.locator('.binder-dropdown button').allTextContents(),['자랑 멈추기','공유하기','삭제하기']);
+assert.deepEqual(await p.locator('.binder-dropdown button').allTextContents(),['자랑 멈추기','공유하기','QR코드 생성하기','삭제하기']);
 p.once('dialog',d=>d.dismiss());await p.locator('.binder-dropdown button').first().click();assert.equal(await p.evaluate(()=>window.__writes.filter(w=>w.table==='binder_publications').length),0);
 await p.locator('[data-act=list-menu]').click();p.once('dialog',d=>d.accept());await p.locator('.binder-dropdown button').first().click();
 await p.waitForFunction(()=>window.__writes.some(w=>w.table==='binder_publications'&&w.data?.is_listed===false));

@@ -322,7 +322,7 @@ async function action(act,el){
 const pid=el.dataset.page;
  if(act==='comment-menu'){if(!uid)return requireBinderLogin();return commentMenu(el.dataset.comment,el);}
  if(act==='cancel-reply'){setReply(null);return;}
- if(act==='comment-replies'){if(!uid)return requireBinderLogin();const c=commentRows.get(el.dataset.comment);openThreads.add(c.id);await loadReplies(c.id);setReply(c);$('#commentBody').focus();return;}
+ if(act==='comment-replies'){const c=commentRows.get(el.dataset.comment);if(!c)return;openThreads.add(c.id);await loadReplies(c.id);if(uid){setReply(c);$('#commentBody').focus();}return;}
  if(act==='more-replies'){const cid=el.dataset.comment;threadLimits.set(cid,(threadLimits.get(cid)||20)+20);return loadReplies(cid);}
  if(act==='comment-like'){if(!uid)return requireBinderLogin();const cid=el.dataset.comment,on=el.getAttribute('aria-pressed')==='true';check(on?await db.from('binder_comment_likes').delete().eq('comment_id',cid).eq('user_id',uid):await db.from('binder_comment_likes').insert({comment_id:cid,user_id:uid}));return refreshSocial();}
  if(act==='write-comment'){if(!uid)return requireBinderLogin();$('#commentBody')?.focus();return;}if(act==='close')return closeModal();if(act==='create'){location.href='/binder.html?view=new';return;}if(act==='photo')return photoMenu(pid);

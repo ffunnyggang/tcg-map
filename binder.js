@@ -1,6 +1,6 @@
 import {imageSource} from './binder-images.mjs?v=20261024-images10';
 import {layouts,esc,newDraft,newPage,filled,MAX_PAGES,message,TCG_TYPES,normalizeTypes,spreadSlots,visibleSpreads} from './binder-core.mjs?v=20261024-paired16';
-import {capturePhoto,editPhoto} from './binder-photo.mjs?v=20261022-2';
+import {capturePhoto,editPhoto} from './binder-photo.mjs?v=20261212-retake1';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal'),A=window.FUNY_WEB_AUTH;
 let persisted=false,autosaveStarted=false,showcaseIntent=false;
 let db,uid,draft=null,publication=null,busy=false,dirty=false,saving=null,changeNo=0,saveTimer,viewMode='single',pageIndex=0,zoom=1,urls=new Map(),observer,toastTimer;

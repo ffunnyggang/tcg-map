@@ -1,8 +1,21 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-16T01:11:56.820246+00:00",
+  "updatedAt": "2026-12-16T12:24:54.705956+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "자유 게시판",
+      "title": "닉네임 일판 수집가 조심하세요",
+      "author": "쥬리",
+      "publishedAt": "2026-12-16T12:08:04.414994Z",
+      "excerpt": "당근네임은 뭐하고살지 였던것같아요",
+      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/09b15995-27e8-43a4-be50-948a4162f5ef.webp?service=community",
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/닉네임-일판-수집가-조심하세요-Pxq6OZod",
+      "views": 70,
+      "likes": 1,
+      "comments": 0,
+      "popularityScore": 3.7
+    },
     {
       "category": "자유 게시판",
       "title": "안녕하세요 처음으로 가입하게되었습니다.",
@@ -115,10 +128,10 @@
       "excerpt": "당첨이요!! ㅎㅎ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/73bb5b7d-48a9-42af-b617-8cd9f8c79b42.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/이브이-블래키당첨이다-jvOEBenA",
-      "views": 74,
+      "views": 75,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 12.74
+      "popularityScore": 12.75
     },
     {
       "category": "자유 게시판",
@@ -141,10 +154,10 @@
       "excerpt": "제가 카드를 잘몰라서 사이트들을 찾아봐서 20초반에 올렸는데 잘 안팔리더라고요 전문가분들 한번만 알려주심 감사하겠습니다",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/가격좀-알려주세용-dgxX4pxj",
-      "views": 81,
+      "views": 82,
       "likes": 1,
       "comments": 2,
-      "popularityScore": 7.8100000000000005
+      "popularityScore": 7.82
     },
     {
       "category": "카드거래",
@@ -184,19 +197,6 @@
       "likes": 0,
       "comments": 0,
       "popularityScore": 0.26
-    },
-    {
-      "category": "자유 게시판",
-      "title": "올드백을 눈여겨봅니다",
-      "author": "휴학생",
-      "publishedAt": "2026-12-08T07:07:42.661196Z",
-      "excerpt": "올드백을 눈여겨봅니다",
-      "image": null,
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/올드백을-눈여겨봅니다-PMlkMLOA",
-      "views": 19,
-      "likes": 2,
-      "comments": 0,
-      "popularityScore": 6.19
     },
     {
       "category": "카드거래",
@@ -258,10 +258,10 @@
       "excerpt": "뮤 RGB 블루 일판 psa등급 받았었는데 익스프레스로 4달만에 이제서야 받네요😆 10등급나왔다고 추가요금 더 내라고 말은하던데 등급받은거는 어디서 팔수있나요?? 제가봐도 보내기전에 미세먼지조차없이 깨끗했었어요!! 아직 받기전이라 실물사진은 없네요🥹",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/오늘-업체에서-전화받았어요-dYLZ4y2P",
-      "views": 64,
+      "views": 65,
       "likes": 1,
       "comments": 9,
-      "popularityScore": 21.64
+      "popularityScore": 21.65
     },
     {
       "category": "카드거래",
@@ -284,10 +284,10 @@
       "excerpt": "킵해야하는거죠???",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/17958773379020df79f71cc8b92dabfe120c4b790b30c2c76e2839acc93e7d948c61f5591ae100.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/레드컬렉션-dzrl1lyd",
-      "views": 59,
+      "views": 60,
       "likes": 1,
       "comments": 4,
-      "popularityScore": 11.59
+      "popularityScore": 11.6
     },
     {
       "category": "카드 자랑",
@@ -414,10 +414,10 @@
       "excerpt": "제 최애 포켓몬 지라치 입니다!! 초판 1세대 모으기 성공 후, 제 최애 포켓몬 지라치 카드 모으기로 마음 먹어서 이제 지라치 위주로 계속 모으려고요ㅋㅋ 많은 분들이 리자몽이나 피카츄 레쿠쟈 같은 네임드 위주로 모으시길래 저는 최애를 모아보기로 정했습니닿ㅎㅎ 돈을 좀 쓰더라도 지라치 카",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/179466833893699aaabc266fd1446d30919dd076b93f9811c06523a37cd004d75dcd909f837710.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/지라치-컬렉션-공개-PxqaOMkd",
-      "views": 45,
+      "views": 46,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 12.45
+      "popularityScore": 12.46
     },
     {
       "category": "정보 공유",
@@ -609,10 +609,10 @@
       "excerpt": "홍대에 오픈한 24시간 무인 카드샵 TCG서울 다녀왔습니다! 👀 최근 저희 깽퐌커플은 오리파를 조금 자제하고 있었지만… 눈앞에 있으니 또 그냥 지나치기가 쉽지 않습니다 🤣 🔥 결국 저희도 못 참고 구매했습니다 결국 저희도 구경만 하고 나오지는 못했습니다 PSA 등급카드 오리파에 도전하고",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202609/17907788217833cd5eddc813e76dbbaa258eef7b242f64294b641c2cc50d76646202a09e7b9470.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/24시간-무인카드샵-오리파-첫-도전-PV2Xz5aP",
-      "views": 82,
+      "views": 83,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.82
+      "popularityScore": 3.83
     },
     {
       "category": "카드깡/카드샵 후기",

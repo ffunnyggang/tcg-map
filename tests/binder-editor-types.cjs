@@ -8,6 +8,19 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
 try{for(const engine of ['chromium','webkit']){const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.platform==='win32'?{channel:'msedge'}:{})});
 try{const p=await browser.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await fixture(p,6);
 await p.goto(base+'/binder.html?view=edit&id=fixture');await p.waitForSelector('[data-act=tcg-type]');
+assert.equal(await p.locator('#binderTradePricePublic').count(),1,'global price disclosure switch');
+assert.equal(await p.locator('[data-act=trade-edit-page]').count(),3,'photo pages have card info controls');
+await p.locator('[data-act=trade-edit-page]').first().click();
+await p.waitForSelector('#modal .binder-trade-grid button');
+assert.equal(await p.locator('#modal .binder-trade-grid button').count(),6,'legacy six-pocket card positions');
+await p.locator('#modal [data-act=trade-open-card][data-slot="1"]').click();
+await p.waitForSelector('#tradePrice');
+await p.locator('#tradePrice').fill('85000');
+await p.locator('#tradeVisible').check();
+await p.locator('#modal [data-act=trade-save-card]').click();
+await p.waitForSelector('#modal .binder-trade-grid button.filled');
+await p.locator('#modal [data-act=close]').click();
+
 assert.deepEqual(await p.locator('[data-act=layout]').evaluateAll(a=>a.map(x=>x.dataset.pockets)),['4','9','12']);
 assert.equal(await p.locator('#pages').evaluate(el=>el.style.getPropertyValue('--ratio')),'0.52','existing 6-pocket geometry retained');
 await p.locator('[data-type=포켓몬]').click();await p.locator('[data-type=원피스]').click();await p.waitForFunction(()=>window.__savedTypes?.length===2);

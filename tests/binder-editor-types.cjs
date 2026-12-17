@@ -19,7 +19,7 @@ await p.locator('#tradePrice').fill('85000');
 await p.locator('#tradeVisible').check();
 await p.locator('#modal [data-act=trade-save-card]').click();
 await p.waitForSelector('#modal .binder-trade-grid button.filled');
-await p.locator('#modal [data-act=close]').click();
+await p.locator('#modal .btn[data-act=close]').click();
 
 assert.deepEqual(await p.locator('[data-act=layout]').evaluateAll(a=>a.map(x=>x.dataset.pockets)),['4','9','12']);
 assert.equal(await p.locator('#pages').evaluate(el=>el.style.getPropertyValue('--ratio')),'0.52','existing 6-pocket geometry retained');

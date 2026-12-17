@@ -105,7 +105,7 @@ export class BinderTrade {
  }
  overlay(page,showPrices){
   if(!page?.path)return '';
-  const b=this.publicData,cards=b.cards.filter(c=>c.page_id===page.id&&(c.price_krw!==null&&c.price_krw!==undefined||c.status!=='collection'||!!c.note));
+  const b=this.publicData,cards=b.cards.filter(c=>c.page_id===page.id&&((showPrices&&c.price_krw!==null&&c.price_krw!==undefined)||c.status!=='collection'||!!c.note));
   const layout=layouts[this.publicPockets];if(!cards.length||!layout)return '';
   return '<div class="binder-trade-overlay" style="--trade-cols:'+layout.cols+';--trade-rows:'+layout.rows+'">'+cards.map(c=>{
    const col=((c.slot-1)%layout.cols)+1,row=Math.floor((c.slot-1)/layout.cols)+1;

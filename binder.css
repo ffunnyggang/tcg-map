@@ -354,3 +354,5 @@ html:not(.app-shell) .shell>.binder-header{position:sticky;top:0;z-index:80;back
 .binder-trade-public-detail b{font-size:15px}
 .binder-trade-public-detail>div{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .binder-trade-public-detail small{color:var(--muted);line-height:1.55;font-size:11px;margin:12px 0}
+
+.binder-purpose-feed-tag{display:inline-flex;margin-top:8px;padding:4px 8px;border-radius:8px;background:#f1ebf9;color:#7351a9;font-size:10px;font-weight:750}

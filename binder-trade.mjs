@@ -76,13 +76,14 @@ export class BinderTrade {
   const number=b.pages.findIndex(p=>p.id===page.id)+1;
   this.showModal('<div class="modal-head"><h2>카드 정보</h2><button type="button" class="icon" data-act="trade-back-grid" aria-label="카드 목록으로">×</button></div>'+
    '<p class="hint">'+number+'페이지 · '+slot+'번 카드</p><div class="binder-trade-form" id="binderTradeForm">'+
-   '<label>희망 가격 (원)<input inputmode="numeric" type="text" id="tradePrice" maxlength="13" placeholder="예: 85000" value="'+(e.price_krw??'')+'"></label>'+
+   '<label>희망 가격 (원)<input inputmode="numeric" type="text" id="tradePrice" maxlength="13" placeholder="예: 85000" value="'+(e.price_krw===null||e.price_krw===undefined?'':Number(e.price_krw).toLocaleString('ko-KR'))+'"></label>'+
    '<label class="binder-trade-small-toggle">가격 공개 <input id="tradeVisible" type="checkbox" role="switch" '+(e.price_visible?'checked':'')+'></label>'+
    '<fieldset><legend>거래 상태</legend><div class="binder-trade-choices">'+Object.entries(STATUSES).map(([k,v])=>
     '<label class="binder-trade-status"><input type="radio" name="tradeStatus" value="'+k+'" '+((e.status||'collection')===k?'checked':'')+'><span>'+v+'</span></label>').join('')+'</div></fieldset>'+
    '<label>카드 메모 (선택)<textarea id="tradeNote" maxlength="200" placeholder="카드 상태 또는 거래 참고사항">'+esc(e.note||'')+'</textarea></label>'+
    '<p class="hint">거래 상태와 메모는 공개 바인더에서 보입니다. 희망 가격은 공개 설정에 따라 표시됩니다.</p>'+
    '<div class="binder-trade-actions"><button class="btn" type="button" data-act="trade-back-grid">취소</button><button class="btn primary" type="button" data-act="trade-save-card">저장하기</button><button class="btn" type="button" data-act="trade-save-next">저장 후 다음 →</button></div></div>');
+  const priceInput=document.getElementById('tradePrice');if(priceInput)priceInput.addEventListener('input',()=>{const n=priceInput.value.replace(/[^0-9]/g,'').slice(0,10);priceInput.value=n?n.replace(/\\B(?=(\\d{3})+(?!\\d))/g,','):'';});
  }
  async saveCard(next=false){
   const b=this.binder(),uid=this.user(),page=b?.pages?.find(p=>p.id===this.editPage&&p.path);if(!page||!uid)return;

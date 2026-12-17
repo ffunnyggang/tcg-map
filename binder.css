@@ -323,8 +323,7 @@ html:not(.app-shell) .shell>.binder-header{position:sticky;top:0;z-index:80;back
 .binder-trade-choices>button.selected,.binder-trade-status input:checked+span{background:#f1ebfa;border-color:var(--purple);color:#6847a3}
 .binder-trade-choices>button:focus-visible,.binder-trade-status input:focus-visible+span{outline:3px solid #af97d4;outline-offset:2px}
 .binder-trade-status input{position:absolute;opacity:0;width:1px;height:1px;padding:0;margin:0}
-.binder-trade-edit{position:relative;z-index:2;display:block;width:100%;min-height:34px;padding:6px 4px;margin:7px 0 2px;border:1px solid #dcd2e9;border-radius:9px;background:#faf8fd;color:#7152a3;font-size:11px;font-weight:700}
-.book-desk .sheet:has(.binder-trade-edit){padding-bottom:30px}
+.binder-trade-edit{position:relative;z-index:2;display:block;width:100%;min-height:34px;padding:6px 4px;margin:7px 0 25px;border:1px solid #dcd2e9;border-radius:9px;background:#faf8fd;color:#7152a3;font-size:11px;font-weight:700}
 .binder-purpose-badge{display:inline-flex;align-items:center;margin:1px 0 8px;padding:5px 9px;border-radius:20px;background:#efe8f8;color:#6c4fa1;font-size:11px;font-weight:700}
 .binder-price-view-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;color:var(--ink);font-weight:700}
 .binder-price-view-toggle input{appearance:auto;width:18px;height:18px;accent-color:var(--purple);margin:0}

@@ -1,6 +1,6 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-17T09:50:54.065524+00:00",
+  "updatedAt": "2026-12-17T16:35:08.527785+00:00",
   "count": 60,
   "items": [
     {
@@ -15,19 +15,6 @@
       "likes": 0,
       "comments": 0,
       "popularityScore": 0.05
-    },
-    {
-      "category": "자유 게시판",
-      "title": "당근 포켓몬 카드 방 만들었습니다",
-      "author": "tjrkdnjs",
-      "publishedAt": "2026-12-16T12:43:24.167081Z",
-      "excerpt": "게시글보단 채팅방 중점으로 운영하는 방입니다! 많은 관심 부탁드려요!",
-      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/ce219ec9-3d4e-4afc-aa8f-4793171494c6.webp?service=community",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/당근-포켓몬-카드-방-만들었습니다-PW7B5J8P",
-      "views": 6,
-      "likes": 0,
-      "comments": 0,
-      "popularityScore": 0.06
     },
     {
       "category": "자유 게시판",
@@ -50,10 +37,10 @@
       "excerpt": "수제 팩 팔아요 RR A R，Sr있습니다",
       "image": "https://img.kr.gcp-karroter.net/community/community/20261214/1763940e-129e-4ed1-8889-fc99faa6adc9.png?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/수제-팩-팔아요-RR-A-RSr있습니다-AqqKw0MA",
-      "views": 6,
+      "views": 7,
       "likes": 1,
-      "comments": 0,
-      "popularityScore": 3.06
+      "comments": 1,
+      "popularityScore": 5.07
     },
     {
       "category": "카드거래",
@@ -154,10 +141,10 @@
       "excerpt": "액자가 이리비쌀줄이야 ㅡ.ㅡ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/da37a72a-aaa7-46a0-971e-ed71c2dd37e4.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/비싸다-ㅜㅜ-PBzRQWvP",
-      "views": 49,
+      "views": 50,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.49
+      "popularityScore": 0.5
     },
     {
       "category": "자유 게시판",
@@ -167,10 +154,10 @@
       "excerpt": "제가 카드를 잘몰라서 사이트들을 찾아봐서 20초반에 올렸는데 잘 안팔리더라고요 전문가분들 한번만 알려주심 감사하겠습니다",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/가격좀-알려주세용-dgxX4pxj",
-      "views": 84,
+      "views": 85,
       "likes": 1,
       "comments": 2,
-      "popularityScore": 7.84
+      "popularityScore": 7.85
     },
     {
       "category": "카드거래",
@@ -212,6 +199,19 @@
       "popularityScore": 0.26
     },
     {
+      "category": "자유 게시판",
+      "title": "올드백을 눈여겨봅니다",
+      "author": "휴학생",
+      "publishedAt": "2026-12-08T07:07:42.661196Z",
+      "excerpt": "올드백을 눈여겨봅니다",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/올드백을-눈여겨봅니다-PMlkMLOA",
+      "views": 19,
+      "likes": 2,
+      "comments": 0,
+      "popularityScore": 6.19
+    },
+    {
       "category": "카드거래",
       "title": "PSA 10 일판 유나가바 피카츄 팔아요",
       "author": "이게뭔데",
@@ -219,10 +219,10 @@
       "excerpt": "31만원으로 팔아요. 배송 빠르고 안전하게 보내드려요. gs편의점 택배로 보내드려요. (택배비 미포함, 택배비 2,000원) 서비스 많이 드려요.",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/ee3a9fd4-9c70-4551-8aae-391b284a5678.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/PSA-10-일판-유나가바-피카츄-팔아요-Povll77A",
-      "views": 13,
+      "views": 14,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.13
+      "popularityScore": 3.14
     },
     {
       "category": "카드거래",
@@ -492,10 +492,10 @@
       "excerpt": "‪문구점 사장님과 친하게 지낸 덕분에 한박스‬ ‪7만원에 구매했는데 복각에서 리자몽이!!‬ ‪팬텀까지 나왔네요ㅎㅎ‬ ‪리자몽 진짜 너무 갖고 싶었는데‬ ‪이렇게 나오다니ㅜㅜ 행복합니다~‬ ‪초판 리자몽 카드랑 비교해봤는데 ‬ ‪똑같아서 신기했어요ㅋㅋ‬",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/17938643789395e42c0e4799e79d24e0a219a16d71b27a8b84a9c8edb9820bf0f610717c677f90.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/30주년-한박스-리자몽-떴어요-jvxz1xXP",
-      "views": 172,
+      "views": 173,
       "likes": 2,
       "comments": 4,
-      "popularityScore": 15.72
+      "popularityScore": 15.73
     },
     {
       "category": "정보 공유",
@@ -622,10 +622,10 @@
       "excerpt": "15000원 오리파 했는데 나름 괜찮네요",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202609/056ed7a3-a4ed-4a3f-916e-6de5ea85b7db.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/홍대-TCG-서울-무인-카드샵-dY04977P",
-      "views": 150,
+      "views": 151,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 13.5
+      "popularityScore": 13.51
     },
     {
       "category": "카드깡/카드샵 후기",
@@ -752,10 +752,10 @@
       "excerpt": "낱팩말고 드디어 박스 만져봄.. 첫봉 뜯자마자 사려고 찜해놨던 ㅋㅋㅋ 요염한 켈리몬 뜸 👽 더 뜯어말어 하다 다 뜯어봄 ㅎㅎㅎㅎㅎ 다음엔 귀여운거 없어서... 안남김.... 에메랄다는... 켈리몬만 내스탈...",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202608/474017a4-f111-4adb-9e79-c2d37047f93d.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/스톰에메랄다-👽-AOD5GwDP",
-      "views": 117,
+      "views": 118,
       "likes": 1,
       "comments": 1,
-      "popularityScore": 6.17
+      "popularityScore": 6.18
     },
     {
       "category": "카드깡/카드샵 후기",

@@ -372,7 +372,7 @@ const pid=el.dataset.page;
  if(act==='delete-page'){
    const index=draft.pages.findIndex(p=>p.id===el.dataset.page);if(index<0)return;
    const page=draft.pages[index];const photos=draft.pages.filter(p=>p.path).length;
-   if(page.path&&photos===1&&publication?.is_public)throw Error('공개 중인 바인더의 마지막 사진은 삭제할 수 없어요. 먼저 공개를 해제해주세요.');
+   if(page.path&&photos===1&&publication?.is_public)throw Error('공유 중인 바인더의 마지막 사진은 삭제할 수 없어요. 다른 사진을 추가한 다음 삭제하거나 바인더 자체를 삭제해주세요.');
    if(!confirm((index+1)+'페이지를 삭제할까요?'+(page.path?' 이 페이지 사진과 카드 정보도 삭제됩니다.':'')))return;
    if(persisted&&page.path){
      await save();

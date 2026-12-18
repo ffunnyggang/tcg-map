@@ -438,3 +438,17 @@ html:not(.app-shell) .shell>.binder-header{position:sticky;top:0;z-index:80;back
 }
 .binder-page-controls-blank{min-height:29px}
 .binder-page-tools{display:none}
+
+
+/* Binder list: type/purpose metadata, filters and deterministic sorting. */
+.binder-list-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 22px 18px}
+.binder-list-controls label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#766a84;min-width:0}
+.binder-list-controls select{display:block;width:100%;min-width:0;min-height:39px;max-height:42px;margin:0;padding:7px 23px 7px 9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:11px;font-weight:650;line-height:1.4;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23796b8f' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;white-space:nowrap;text-overflow:ellipsis}
+.binder-list-controls select:focus-visible{outline:2px solid #ab8dd2;outline-offset:2px}
+.binder-list-badges{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:7px;min-width:0}
+.binder-list-badge{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;padding:4px 7px;border-radius:7px;font-size:10px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+.binder-list-badge b{font-size:9px;font-weight:750;opacity:.8}
+.binder-type-badge{background:#f3f2f6;color:#675f70}
+.binder-purpose-badge{background:#f1ebf9;color:#7052a0}
+.binder-filter-empty{grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center;padding:30px 12px}
+@media(max-width:360px){.binder-list-controls{gap:5px;padding:0 14px 14px}.binder-list-controls select{font-size:10px;padding-left:6px;padding-right:18px;background-position:right 4px center}.binder-list-badge{font-size:9px;padding:3px 5px}}

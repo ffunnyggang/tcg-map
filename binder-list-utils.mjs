@@ -20,8 +20,8 @@ export function binderListBadges(binder,purpose){
  const meta=binderListMetadata(binder,purpose);
  const tcg=meta.types.length?meta.types.join(' · '):'미설정';
  return '<div class="binder-list-badges" aria-label="바인더 유형 및 이용 목적">'+
-   '<span class="binder-list-badge binder-type-badge"><b>유형</b> '+esc(tcg)+'</span>'+
-   '<span class="binder-list-badge binder-purpose-badge"><b>목적</b> '+esc(BINDER_PURPOSE_LABELS[meta.purpose])+'</span></div>';
+   '<span class="binder-list-badge binder-type-badge">'+esc(tcg)+'</span>'+
+   '<span class="binder-list-badge binder-purpose-badge">'+esc(BINDER_PURPOSE_LABELS[meta.purpose])+'</span></div>';
 }
 export function filterSortBinders(binders,purposesById,{sort='recent',type='all',purpose='all',mine=false}={}){
  const filtered=binders.filter(b=>{

@@ -55,12 +55,23 @@ function typeChoices(){return '<fieldset class="binder-types"><legend>바인더 
 function blankSheet(){return '<div class="sheet binder-blank" aria-label="사진을 추가할 수 없는 공란"><div class="blank-page"></div></div>'}
 function spreadHTML(pages,render){let number=0;return spreadSlots(pages).map((p,i)=>(i%2===0?'<div class="spread">':'')+(p?render(p,number++):blankSheet())+(i%2===1?'</div>':'')).join('')}
 function swatches(){return `<div class="color-picker" aria-label="표지 컬러">${colors.map(c=>`<button type="button" data-act="color" data-color="${c}" style="--swatch:${c}" class="color-swatch ${coverColor(draft)===c?'on':''}" aria-label="${({'#b9a6ca':'라벤더','#91a9c6':'블루','#93b5aa':'민트','#ceaaa8':'로즈','#d1bd97':'샌드','#817a8c':'그레이'})[c]} 표지" aria-pressed="${coverColor(draft)===c}"></button>`).join('')}</div>`}
-function pageHTML(p,i){return `<div class="sheet"><button class="page-photo" data-act="photo" data-page="${p.id}" aria-label="${i+1}페이지 ${p.path?'사진 편집':'사진 추가'}">${p.path?`<img data-path="${esc(p.path)}" alt="${i+1}페이지">`:`<span class="pockets">${'<i></i>'.repeat(draft.pockets)}</span><span class="add-mark">+</span>`}</button>${trade.pageButton(p)}<span class="page-number">${String(i+1).padStart(2,'0')}</span></div>`}
+function pageHTML(p,i){return `<div class="sheet"><button class="page-photo" data-act="photo" data-page="${p.id}" aria-label="${i+1}페이지 ${p.path?'사진 편집':'사진 추가'}">${p.path?`<img data-path="${esc(p.path)}" alt="${i+1}페이지">`:`<span class="pockets">${'<i></i>'.repeat(draft.pockets)}</span><span class="add-mark">+</span>`}</button><span class="page-number">${String(i+1).padStart(2,'0')}</span></div>`}
+function pageControls(p){if(!p)return '<div class="binder-page-controls binder-page-controls-blank" aria-hidden="true"></div>';return `<div class="binder-page-controls">${trade.pageButton(p)}<div class="binder-page-tools"><button type="button" data-act="insert-page" data-page="${esc(p.id)}" aria-label="이 페이지 다음에 추가">+ 페이지 추가</button><button type="button" data-act="delete-page" data-page="${esc(p.id)}" aria-label="해당 페이지 삭제">페이지 삭제</button></div></div>`}
 function editorSpreads(){
  const slots=spreadSlots(draft.pages);let number=0;
- return Array.from({length:slots.length/2},(_,i)=>{const pair=slots.slice(i*2,i*2+2),ids=pair.filter(Boolean).map(p=>p.id);return '<div class="spread'+(pair.some(p=>p?.path)?' has-photo':'')+'">'+pair.map(p=>p?pageHTML(p,number++):blankSheet()).join('')+(ids.length?'<button type="button" class="spread-delete'+(pair[1]?.path?' photo-delete':'')+'" data-act="delete-spread" data-spread="'+i+'" aria-label="'+(i+1)+'번째 좌우 페이지 삭제">×</button>':'')+'</div>';}).join('');
+ return Array.from({length:slots.length/2},(_,i)=>{
+  const pair=slots.slice(i*2,i*2+2);
+  const sheets=pair.map(p=>p?pageHTML(p,number++):blankSheet()).join('');
+  return '<div class="binder-spread-block"><div class="spread'+(pair.some(p=>p?.path)?' has-photo':'')+'">'+sheets+'</div><div class="binder-spread-controls">'+pair.map(p=>pageControls(p)).join('')+'</div></div>';
+ }).join('');
 }
-function renderPages(){if(draft.pages.length%2){draft.pages.push(newPage());changed();}const count=$('#pageCount');if(count)count.textContent=draft.pages.length+'페이지 · 표지 별도';const desk=$('#pages');desk.style=style(draft.pockets);desk.innerHTML=`<div class="edit-cover"><button class="cover" style="--cover-color:${coverColor(draft)}" data-act="photo" data-page="cover" aria-label="표지 사진 편집">${draft.cover?`<img data-path="${esc(draft.cover)}" alt="표지">`:`<b>${esc(draft.title)}</b><small>MY CARD COLLECTION</small>`}</button><div class="label">표지 · 눌러서 사진 변경</div></div>${swatches()}`+editorSpreads()+`<button class="btn wide" data-act="add-page" ${draft.pages.length+2>MAX_PAGES?'disabled':''}>+ 좌우 페이지 추가 (${draft.pages.length} / ${MAX_PAGES})</button>`;loadImages();}
+function renderPages(){
+ const count=$('#pageCount');if(count)count.textContent=draft.pages.length+'페이지 · 표지 별도';
+ const desk=$('#pages');desk.style=style(draft.pockets);
+ desk.innerHTML=`<div class="edit-cover"><button class="cover" style="--cover-color:${coverColor(draft)}" data-act="photo" data-page="cover" aria-label="표지 사진 편집">${draft.cover?`<img data-path="${esc(draft.cover)}" alt="표지">`:`<b>${esc(draft.title)}</b><small>MY CARD COLLECTION</small>`}</button><div class="label">표지 · 눌러서 사진 변경</div></div>${swatches()}`+editorSpreads()+`<button class="btn wide" data-act="add-page" ${draft.pages.length>=MAX_PAGES?'disabled':''}>+ 마지막에 페이지 추가 (${draft.pages.length} / ${MAX_PAGES})</button>`;
+ loadImages();
+}
+
 async function edit(){setHeader('내 바인더 만들기',true);preview=false;if(!draft||draft.id!==id){draft=check(await db.from('binders').select('*').eq('id',id).single());persisted=true;autosaveStarted=!!draft.cover||draft.pages.some(p=>p.path);publication=check(await db.from('binder_publications').select('*').eq('id',id).maybeSingle());showcaseIntent=!!publication?.is_listed;await trade.loadOwner(id);}
  const backup=sessionStorage.getItem(localKey());if(backup){try{const b=JSON.parse(backup);if(b.revision===draft.revision&&confirm('이 화면에서 저장하지 못한 편집 내용이 있어요. 이어서 편집할까요?')){draft=b;dirty=true;changeNo++;}else sessionStorage.removeItem(localKey());}catch(_) {}}
  app.innerHTML=`<div class="fields editor-fields">${layoutChoices()}${typeChoices()}<label>바인더 이름<input id="draftTitle" maxlength="60" value="${esc(draft.title)}" placeholder="나의 카드 컬렉션"></label><label>바인더 소개<textarea id="draftDescription" maxlength="500" placeholder="어떤 마음으로 모은 카드인가요?">${esc(draft.description)}</textarea></label>${trade.purposeControls()}<label class="binder-showcase-toggle"><span class="binder-showcase-copy"><span class="binder-showcase-label">바인더 자랑하기</span><small>다른 수집가에게 내 바인더를 공개해요.</small></span><input id="showcaseToggle" class="binder-switch-input" type="checkbox" role="switch" ${showcaseIntent?'checked':''} aria-label="바인더 자랑하기"><span class="binder-switch-track" aria-hidden="true"></span></label></div><div class="edit-info"><span id="saveState">${saveStatusHTML(!autosaveStarted?'사진을 추가하면 자동저장이 시작돼요.':dirty?'저장 대기 중…':'자동저장됨')}</span><span id="pageCount">${draft.pages.length}페이지 · 표지 별도</span></div><div id="pages" class="book-desk"></div><div class="dock editor-dock"><button class="btn" data-act="preview">미리보기</button><button class="btn primary" data-act="store">보관함 이동</button></div>`;
@@ -342,8 +353,25 @@ const pid=el.dataset.page;
  if(act==='camera'){const pid=selectedPage;const photo=await capturePhoto(draft.pockets,modal);await applyPhoto(photo,pid,true);return;}
  if(act==='recrop'){const path=selectedPage==='cover'?draft.cover:draft.pages.find(p=>p.id===selectedPage).path;const blob=check(await db.storage.from('binders').download(path));await applyPhoto(blob,selectedPage);return;}
  if(act==='retry')return save();
- if(act==='add-page'){if(draft.pages.length+2>MAX_PAGES)throw Error('PAGE_LIMIT');const at=draft.pages.length%2?draft.pages.length:Math.max(0,draft.pages.length-1);draft.pages.splice(at,0,newPage(),newPage());changed();renderPages();return;}
- if(act==='delete-spread'){const index=Number(el.dataset.spread);if(!Number.isInteger(index)||index<0)return;const pair=spreadSlots(draft.pages).slice(index*2,index*2+2).filter(Boolean);if(!pair.length)return;const count=pair.filter(p=>p.path).length;if(!confirm('이 좌우 페이지 세트를 삭제할까요?'+(count?' 사진 '+count+'장도 바인더에서 삭제됩니다.':'')+' 양끝 공란은 유지됩니다.'))return;const ids=new Set(pair.map(p=>p.id));draft.pages=draft.pages.filter(p=>!ids.has(p.id));changed();renderPages();return;}
+ if(act==='add-page'||act==='insert-page'){
+   if(draft.pages.length>=MAX_PAGES)throw Error('PAGE_LIMIT');
+   let index=draft.pages.length;
+   if(act==='insert-page'){const at=draft.pages.findIndex(p=>p.id===el.dataset.page);if(at<0)return;index=at+1;}
+   draft.pages.splice(index,0,newPage());changed();renderPages();return;
+ }
+ if(act==='delete-page'){
+   const index=draft.pages.findIndex(p=>p.id===el.dataset.page);if(index<0)return;
+   const page=draft.pages[index];const photos=draft.pages.filter(p=>p.path).length;
+   if(page.path&&photos===1&&publication?.is_public)throw Error('공개 중인 바인더의 마지막 사진은 삭제할 수 없어요. 먼저 공개를 해제해주세요.');
+   if(!confirm((index+1)+'페이지를 삭제할까요?'+(page.path?' 이 페이지 사진과 카드 정보도 삭제됩니다.':'')))return;
+   if(persisted&&page.path){
+     await save();
+     const result=await db.from('binder_card_entries').delete().eq('binder_id',draft.id).eq('page_id',page.id);
+     if(result.error)throw result.error;
+   }
+   for(const [key,item] of trade.cards)if(item.page_id===page.id)trade.cards.delete(key);
+   draft.pages.splice(index,1);changed();renderPages();return;
+ }
 
  if(act==='clear-photo'||act==='clear-cover'){if(!confirm('사진을 지울까요?'))return;if(act==='clear-cover')draft.cover=null;else draft.pages.find(p=>p.id===pid).path=null;closeModal();changed();renderPages();return;}
  if(act==='tcg-type'){if(!TCG_TYPES.includes(el.dataset.type))return;const types=new Set(normalizeTypes(draft.tcg_types));types.has(el.dataset.type)?types.delete(el.dataset.type):types.add(el.dataset.type);draft.tcg_types=normalizeTypes([...types]);document.querySelectorAll('[data-act="tcg-type"]').forEach(b=>b.setAttribute('aria-pressed',String(types.has(b.dataset.type))));changed();return;}

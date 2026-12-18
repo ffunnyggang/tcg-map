@@ -13,7 +13,7 @@ assert.equal(await p.locator('.binder-showcase-link').count(),1);assert.equal(aw
 await p.goto(base+'/binder.html?view=edit&id=fixture');await p.waitForSelector('.page-photo');
 assert.equal(await p.locator('#saveState').textContent(),'자랑 중인 바인더에 자동 저장됨');
 assert.equal(await p.locator('.edit-info').evaluate(e=>getComputedStyle(e).position),'static');
-assert.equal(await p.locator('.photo-delete').first().evaluate(e=>getComputedStyle(e).opacity),'0.65');
+assert.equal(await p.locator('.photo-delete').count(),0,'old paired-page delete button removed');assert(await p.locator('.binder-page-tools [data-act=delete-page]').count()>0,'single-page actions below binder');
 await p.evaluate(()=>window.scrollTo(0,600));await p.waitForTimeout(100);assert(Math.abs((await p.locator('.binder-header').boundingBox()).y)<2);
 const scroll=await p.evaluate(()=>scrollY),pages=await p.locator('.page-photo').count();
 await p.locator('[data-act=preview]').click();await p.waitForSelector('#pageFullview[open]');

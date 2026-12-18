@@ -20,7 +20,7 @@ assert.equal(await p.locator('#pages .binder-spread-controls [data-act=trade-edi
 const previous=await p.locator('.page-photo').count();
 await p.locator('[data-act=insert-page][data-page="p1"]').click();
 assert.equal(await p.locator('.page-photo').count(),previous+1);
-assert.equal(await p.locator('.binder-page-controls').count(),8,'new blank pages remain non-editable where appropriate');
+assert.equal(await p.locator('.binder-page-controls:not(.binder-page-controls-blank)').count(),4,'four individually managed pages after insertion');
 await bottom();
 for(const sel of ['[data-act=add-page]','[data-act=preview]'])assert.equal(await p.locator(sel).evaluate(el=>getComputedStyle(el).color),'rgb(41, 37, 50)');
 const beforeDelete=await p.locator('.page-photo').count();

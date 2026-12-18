@@ -18,9 +18,8 @@ export function binderListMetadata(binder,purpose){
 }
 export function binderListBadges(binder,purpose){
  const meta=binderListMetadata(binder,purpose);
- const tcg=meta.types.length?meta.types.join(' · '):'미설정';
  return '<div class="binder-list-badges" aria-label="바인더 유형 및 이용 목적">'+
-   '<span class="binder-list-badge binder-type-badge">'+esc(tcg)+'</span>'+
+   (meta.types.length?'<span class="binder-list-badge binder-type-badge">'+esc(meta.types.join(' · '))+'</span>':'')+
    '<span class="binder-list-badge binder-purpose-badge">'+esc(BINDER_PURPOSE_LABELS[meta.purpose])+'</span></div>';
 }
 export function filterSortBinders(binders,purposesById,{sort='recent',type='all',purpose='all',mine=false}={}){

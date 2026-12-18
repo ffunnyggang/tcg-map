@@ -246,6 +246,12 @@ html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter{position:re
 html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>span{display:block;flex:0 1 auto;max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#504658;font-size:11px;font-weight:780}
 html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>svg{display:block;flex:0 0 17px;width:17px;height:17px;color:#8162d6}
 html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter select{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;appearance:none;cursor:pointer}
+
+/* TALK binder purpose selector: filter icon + current value + explicit chevron. */
+html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter{flex-direction:row;gap:5px;width:max-content;max-width:170px;padding:0 4px 0 2px}
+html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter:after{display:none!important}
+html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>span{flex:0 1 auto;max-width:112px;min-width:0}
+html.talk-binder-mode .talk-binder-controls .talk-binder-filter-chevron{position:static;flex:0 0 12px;width:12px;height:12px;color:#7f7885;pointer-events:none}
 `;document.head.appendChild(binderStyle);
 const binderBrowseState={purpose:'all'};
 async function renderBinders(epoch){
@@ -258,13 +264,14 @@ async function renderBinders(epoch){
    document.getElementById('binderLogin').onclick=()=>requestLogin('바인더는 로그인 후 볼 수 있어요.');return;
   }
   const db=auth.client;
-  const {binderListOptions,binderListBadges,filterSortBinders}=await import('./binder-list-utils.mjs?v=20261218-purposeonly2');
+  const {binderListOptions,binderListBadges,filterSortBinders}=await import('./binder-list-utils.mjs?v=20261218-hideunset3');
   if(!live())return;
   const {purposes}=binderListOptions();
   const opts=list=>list.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
   feed.innerHTML='<section class="talk-shop-review-filter-bar talk-binder-controls" aria-label="바인더 이용 목적 필터">'+
    '<label class="talk-shop-review-filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'+
    '<span id="talkBinderPurposeFilterLabel">전체</span>'+
+   '<svg class="talk-binder-filter-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
    '<select id="talkBinderPurposeFilter" aria-label="바인더 이용 목적 선택">'+opts([['all','전체'],...purposes])+'</select></label>'+
    '</section><div class="talk-binder-grid" id="talkBinderGrid"></div><div id="talkBinderMore"></div>';
   document.getElementById('talkBinderPurposeFilter').value=binderBrowseState.purpose;

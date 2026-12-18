@@ -19,6 +19,9 @@ try{for(const engine of ['chromium','webkit']){const browser=await (engine==='we
  assert.equal(await p.locator('#talkBinderTypeFilter').count(),0,'type selector removed');
  assert.equal(await p.locator('#talkBinderSortOrder').count(),0,'sort selector removed');
  assert.equal(await p.locator('#talkBinderPurposeFilter').count(),1);
+ assert.equal(await p.locator('.talk-binder-filter-chevron').count(),1,'explicit chevron exists');
+ assert.equal(await p.locator('.talk-binder-controls .talk-shop-review-filter>svg').count(),2,'icon and chevron both rendered');
+ assert.equal(await p.locator('.talk-binder-controls .talk-shop-review-filter').evaluate(el=>getComputedStyle(el).flexDirection),'row','icon selected value and chevron are inline');
  assert(await p.locator('.talk-binder-controls .talk-shop-review-filter').count(),'same compact filter style as card box review');
  assert.equal(await p.locator('.talk-binder-grid .binder-list-badge b').count(),0,'chip labels removed');
  await p.locator('#talkBinderPurposeFilter').selectOption('sale');

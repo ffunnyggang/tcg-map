@@ -239,8 +239,15 @@ html.talk-binder-mode .talk-binder-controls{display:grid;grid-template-columns:r
 .talk-binder-grid .binder-purpose-badge{background:#f1ebf9;color:#7052a0}
 .talk-binder-empty{grid-column:1/-1;text-align:center;padding:38px 12px;font-size:12px;line-height:1.7;color:#8a8195}
 @media(max-width:360px){.talk-binder-controls{gap:4px!important}.talk-binder-controls select{font-size:10px;padding-left:5px;padding-right:17px;background-position:right 3px center}.talk-binder-grid .binder-list-badge{font-size:9px;padding:3px 5px}}
+
+/* Reuse the exact Card Box Review transparent inline filter treatment. */
+html.talk-binder-mode .talk-binder-controls{display:flex;justify-content:flex-start;align-items:center;padding:0 14px 10px;background:#fff;gap:0}
+html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;flex:0 1 auto;gap:4px;width:max-content;max-width:138px;min-width:0;height:37px;padding:0 3px 0 2px;border:0;border-radius:7px;background:transparent}
+html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>span{display:block;flex:0 1 auto;max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#504658;font-size:11px;font-weight:780}
+html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>svg{display:block;flex:0 0 17px;width:17px;height:17px;color:#8162d6}
+html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter select{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;appearance:none;cursor:pointer}
 `;document.head.appendChild(binderStyle);
-const binderBrowseState={sort:'recent',type:'all',purpose:'all'};
+const binderBrowseState={purpose:'all'};
 async function renderBinders(epoch){
  const live=()=>epoch===binderEpoch&&current==='바인더 자랑';
  feed.innerHTML='<div class="loading">바인더를 불러오는 중...</div>';
@@ -253,16 +260,15 @@ async function renderBinders(epoch){
   const db=auth.client;
   const {binderListOptions,binderListBadges,filterSortBinders}=await import('./binder-list-utils.mjs?v=20261218-talk1');
   if(!live())return;
-  const {types,purposes,sorts}=binderListOptions();
+  const {purposes}=binderListOptions();
   const opts=list=>list.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
-  feed.innerHTML='<section class="talk-binder-controls" aria-label="바인더 유형·이용 목적 필터 및 정렬">'+
-   '<label>바인더 유형<select id="talkBinderTypeFilter" aria-label="바인더 유형 필터">'+opts([['all','전체 유형'],...types.map(x=>[x,x])])+'</select></label>'+
-   '<label>이용 목적<select id="talkBinderPurposeFilter" aria-label="바인더 이용 목적 필터">'+opts([['all','전체 목적'],...purposes])+'</select></label>'+
-   '<label>정렬<select id="talkBinderSortOrder" aria-label="바인더 정렬">'+opts(sorts)+'</select></label>'+
+  feed.innerHTML='<section class="talk-shop-review-filter-bar talk-binder-controls" aria-label="바인더 이용 목적 필터">'+
+   '<label class="talk-shop-review-filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'+
+   '<span id="talkBinderPurposeFilterLabel">전체</span>'+
+   '<select id="talkBinderPurposeFilter" aria-label="바인더 이용 목적 선택">'+opts([['all','전체'],...purposes])+'</select></label>'+
    '</section><div class="talk-binder-grid" id="talkBinderGrid"></div><div id="talkBinderMore"></div>';
-  document.getElementById('talkBinderTypeFilter').value=binderBrowseState.type;
   document.getElementById('talkBinderPurposeFilter').value=binderBrowseState.purpose;
-  document.getElementById('talkBinderSortOrder').value=binderBrowseState.sort;
+  document.getElementById('talkBinderPurposeFilterLabel').textContent=document.getElementById('talkBinderPurposeFilter').selectedOptions[0]?.textContent||'전체';
 
   // Collect the published set before applying sort/filter, including beyond page one.
   const rows=[];
@@ -285,7 +291,7 @@ async function renderBinders(epoch){
   if(!live())return;
   const draw=()=>{
    if(!live())return;
-   const sorted=filterSortBinders(rows,byPurpose,{...binderBrowseState,mine:false});
+   const sorted=filterSortBinders(rows,byPurpose,{purpose:binderBrowseState.purpose,sort:'recent',type:'all',mine:false});
    const grid=document.getElementById('talkBinderGrid'),more=document.getElementById('talkBinderMore');
    if(!grid||!more)return;
    grid.innerHTML='';const visible=sorted.slice(0,rememberedBinderPages*20);
@@ -306,9 +312,11 @@ async function renderBinders(epoch){
    more.innerHTML=sorted.length>visible.length?'<button type="button" class="talk-binder-retry" id="talkBinderLoadMore">더 보기</button>':'';
    more.querySelector('button')?.addEventListener('click',()=>{rememberedBinderPages++;rememberTalkList();draw();});
   };
-  for(const [id,key] of [['talkBinderTypeFilter','type'],['talkBinderPurposeFilter','purpose'],['talkBinderSortOrder','sort']]){
-   document.getElementById(id).onchange=e=>{binderBrowseState[key]=e.target.value;rememberedBinderPages=1;rememberTalkList();draw();};
-  }
+  document.getElementById('talkBinderPurposeFilter').onchange=e=>{
+   binderBrowseState.purpose=e.target.value;
+   document.getElementById('talkBinderPurposeFilterLabel').textContent=e.target.selectedOptions[0]?.textContent||'전체';
+   rememberedBinderPages=1;rememberTalkList();draw();
+  };
   draw();if(live())restoreTalkScroll();
  }catch(e){
   if(live()){

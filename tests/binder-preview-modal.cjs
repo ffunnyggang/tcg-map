@@ -7,6 +7,21 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
 try{for(const engine of ['chromium','webkit']){const b=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.platform==='win32'?{channel:'msedge'}:{})});try{
 const p=await b.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await fixture(p);
 await p.goto(base+'/binder.html?view=mine');assert.equal(await p.locator('.shelf-publish-note').textContent(),'※ 보관함의 바인더는 ‘자랑하기’를 설정해야 자랑 목록에 공개돼요.');
+await p.locator('#binderList .binder-card').first().waitFor();
+assert.equal(await p.locator('#binderTypeFilter').count(),1);
+assert.equal(await p.locator('#binderPurposeFilter').count(),1);
+assert.equal(await p.locator('#binderSortOrder').count(),1);
+assert.match(await p.locator('#binderList .binder-list-badges').first().textContent(),/유형.*미설정.*목적.*컬렉션/);
+await p.locator('#binderTypeFilter').selectOption('원피스');
+assert.equal(await p.locator('#binderList .binder-card').count(),0,'filter excludes unmatched card types');
+await p.locator('#binderTypeFilter').selectOption('all');
+assert.equal(await p.locator('#binderList .binder-card').count(),1,'reset restores shelf items');
+await p.locator('#binderSortOrder').selectOption('purpose');
+await p.locator('#binderPurposeFilter').selectOption('sale');
+assert.equal(await p.locator('#binderList .binder-card').count(),0);
+await p.locator('#binderPurposeFilter').selectOption('all');
+assert.equal(await p.locator('#binderList .binder-card').count(),1);
+
 assert.equal(await p.locator('.shelf-publish-note br').count(),0);
 assert.equal(await p.locator('.binder-showcase-link').getAttribute('href'),'/talk.html?tab=binders');
 assert.equal(await p.locator('.binder-showcase-link').count(),1);assert.equal(await p.locator('.shelf-publish-note').evaluate(e=>getComputedStyle(e).marginTop),'0px');

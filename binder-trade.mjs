@@ -74,7 +74,7 @@ export class BinderTrade {
   const layout=layouts[pockets];
   if(!page||!layout||!Number.isInteger(slot)||slot<1||slot>pockets)return '';
   const col=((slot-1)%layout.cols)+1,row=Math.floor((slot-1)/layout.cols)+1;
-  return '<div class="binder-trade-card-photo" style="--trade-cols:'+layout.cols+';--trade-rows:'+layout.rows+';--trade-col:'+col+';--trade-row:'+row+';--trade-page-ratio:'+layout.ratio+'" role="img" aria-label="'+slot+'번 카드 사진"><img data-path="'+esc(page.path)+'" alt="" loading="lazy"></div>';
+  return '<div class="binder-trade-card-photo" style="aspect-ratio:'+(layout.ratio*layout.rows/layout.cols)+'" role="img" aria-label="'+slot+'번 카드 사진"><img data-path="'+esc(page.path)+'" style="width:'+(layout.cols*100)+'%;height:'+(layout.rows*100)+'%;left:-'+((col-1)*100)+'%;top:-'+((row-1)*100)+'%" alt="" loading="lazy"></div>';
  }
  openSlot(slot){
   const b=this.binder(),page=b?.pages?.find(p=>p.id===this.editPage&&p.path);

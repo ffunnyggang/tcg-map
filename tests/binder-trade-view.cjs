@@ -27,6 +27,8 @@ const server=http.createServer((req,res)=>{const file=path.join(root,new URL(req
    await toggle.click();
    assert.equal(await toggle.getAttribute('aria-checked'),'true');
    assert.equal(await toggle.locator('.binder-price-toggle-state').textContent(),'ON');
+assert.equal(await toggle.locator('.binder-price-toggle-label').textContent(),'가격 보기');
+assert(await toggle.locator('.binder-price-toggle-track').evaluate(el=>el.contains(el.querySelector('.binder-price-toggle-label'))&&el.contains(el.querySelector('.binder-price-toggle-state'))),'all label text inside the toggle pill');
    await page.locator('[data-act=next]').click();await page.waitForTimeout(700);
    assert.match(await page.locator('.binder-flip-root .binder-trade-marker').first().textContent(),/3.5만원/);
    await page.locator('[data-act=mode-all]').click();

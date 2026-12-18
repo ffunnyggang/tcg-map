@@ -68,6 +68,14 @@ export class BinderTrade {
    this.pageGridHTML(page)+'<p class="hint binder-trade-guide">보라색 번호는 정보를 등록한 카드예요.</p><button type="button" class="btn wide" data-act="close">완료</button>');
   this.loadImages();
  }
+ cardPreview(pageId,slot){
+  const page=this.publicPages?.find(p=>p.id===pageId&&p.path)||this.binder()?.pages?.find(p=>p.id===pageId&&p.path);
+  const pockets=this.publicPockets||this.binder()?.pockets;
+  const layout=layouts[pockets];
+  if(!page||!layout||!Number.isInteger(slot)||slot<1||slot>pockets)return '';
+  const col=((slot-1)%layout.cols)+1,row=Math.floor((slot-1)/layout.cols)+1;
+  return '<div class="binder-trade-card-photo" style="--trade-cols:'+layout.cols+';--trade-rows:'+layout.rows+';--trade-col:'+col+';--trade-row:'+row+';--trade-page-ratio:'+layout.ratio+'" role="img" aria-label="'+slot+'번 카드 사진"><img data-path="'+esc(page.path)+'" alt="" loading="lazy"></div>';
+ }
  openSlot(slot){
   const b=this.binder(),page=b?.pages?.find(p=>p.id===this.editPage&&p.path);
   if(!page||!Number.isInteger(slot)||slot<1||slot>b.pockets)return;
@@ -75,7 +83,7 @@ export class BinderTrade {
   const e=this.currentEntry(page,slot)||{};
   const number=b.pages.findIndex(p=>p.id===page.id)+1;
   this.showModal('<div class="modal-head"><h2>카드 정보</h2><button type="button" class="icon" data-act="trade-back-grid" aria-label="카드 목록으로">×</button></div>'+
-   '<p class="hint">'+number+'페이지 · '+slot+'번 카드</p><div class="binder-trade-form" id="binderTradeForm">'+
+   '<p class="hint">'+number+'페이지 · '+slot+'번 카드</p>'+this.cardPreview(page.id,slot)+'<div class="binder-trade-form" id="binderTradeForm">'+
    '<label>희망 가격 (원)<input inputmode="numeric" type="text" id="tradePrice" maxlength="13" placeholder="예: 85000" value="'+(e.price_krw===null||e.price_krw===undefined?'':Number(e.price_krw).toLocaleString('ko-KR'))+'"></label>'+
    '<label class="binder-trade-small-toggle">가격 공개 <input id="tradeVisible" type="checkbox" role="switch" '+(e.price_visible?'checked':'')+'></label>'+
    '<fieldset><legend>거래 상태</legend><div class="binder-trade-choices">'+Object.entries(STATUSES).map(([k,v])=>
@@ -83,6 +91,7 @@ export class BinderTrade {
    '<label>카드 메모 (선택)<textarea id="tradeNote" maxlength="200" placeholder="카드 상태 또는 거래 참고사항">'+esc(e.note||'')+'</textarea></label>'+
    '<p class="hint">거래 상태와 메모는 공개 바인더에서 보입니다. 희망 가격은 공개 설정에 따라 표시됩니다.</p>'+
    '<div class="binder-trade-actions"><button class="btn" type="button" data-act="trade-back-grid">취소</button><button class="btn primary" type="button" data-act="trade-save-card">저장하기</button><button class="btn" type="button" data-act="trade-save-next">저장 후 다음 →</button></div></div>');
+  this.loadImages();
   const priceInput=document.getElementById('tradePrice');if(priceInput)priceInput.addEventListener('input',()=>{const n=priceInput.value.replace(/[^0-9]/g,'').slice(0,10);priceInput.value=n?n.replace(/\B(?=(\d{3})+(?!\d))/g,','):'';});
  }
  async saveCard(next=false){
@@ -123,10 +132,11 @@ export class BinderTrade {
   const c=this.publicData.cards.find(x=>x.page_id===pageId&&x.slot===slot);if(!c)return;
   const price=c.price_krw!==null&&c.price_krw!==undefined?'<strong>'+money(c.price_krw)+'</strong>':'<span>가격 비공개</span>';
   this.showModal('<div class="modal-head"><h2>카드 정보</h2><button class="icon" type="button" data-act="close" aria-label="닫기">×</button></div>'+
-   '<p class="hint">카드 위치 · '+(this.publicPages.findIndex(p=>p.id===pageId)+1)+'페이지 · '+slot+'번</p>'+
+   '<p class="hint">카드 위치 · '+(this.publicPages.findIndex(p=>p.id===pageId)+1)+'페이지 · '+slot+'번</p>'+this.cardPreview(pageId,slot)+
    '<div class="binder-trade-public-detail"><p>희망 가격</p>'+price+'<p>거래 상태</p><b>'+esc(STATUSES[c.status]||'소장 중')+'</b>'+
    (c.note?'<p>카드 메모</p><div>'+esc(c.note)+'</div>':'')+
    '<small>가격은 바인더 소유자가 입력한 희망 금액입니다. 실제 거래 조건은 당사자와 확인해주세요.</small></div>'+
    '<button class="btn primary wide" type="button" data-act="trade-comment" data-page="'+esc(pageId)+'" data-slot="'+slot+'">이 카드에 댓글 남기기</button>');
+  this.loadImages();
  }
 }

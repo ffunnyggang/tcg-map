@@ -21,6 +21,8 @@ assert.deepEqual(ids({sort:'recent',mine:true}),['two','three','one','four']);
 assert.deepEqual(ids({type:'리프트바운드'}),[]);
 assert.match(binderListBadges(rows[0],'trade'),/포켓몬 · 원피스/);
 assert.match(binderListBadges(rows[0],'trade'),/교환/);
+assert.doesNotMatch(binderListBadges(rows[0],'trade'),/<b>유형<\/b>|<b>목적<\/b>/);
+
 assert.match(binderListBadges(rows[2]),/미설정/);
 assert.match(binderListBadges(rows[2]),/컬렉션/);
 assert.equal(binderListMetadata({tcg_types:['포켓몬']},'invalid').purpose,'collection');

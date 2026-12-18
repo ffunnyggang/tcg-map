@@ -13,6 +13,8 @@ m.publicData={purpose:'sale',price_public:true,cards:[
  {page_id:'page-one',slot:2,status:'trade',note:'',price_krw:null}
 ]};
 assert.match(m.publicHeader(),/판매/);
+const image=m.cardPreview('page-one',5);assert.match(image,/left:-100%;top:-100%/);assert.match(image,/owner\/test-binder\/page.jpg/);
+
 assert.equal(m.hasPublicPrices(),true);
 const hidden=m.overlay(b.pages[0],false);
 assert.match(hidden,/판매 가능/);

@@ -355,3 +355,40 @@ html:not(.app-shell) .shell>.binder-header{position:sticky;top:0;z-index:80;back
 .binder-trade-public-detail small{color:var(--muted);line-height:1.55;font-size:11px;margin:12px 0}
 
 .binder-purpose-feed-tag{display:inline-flex;margin-top:8px;padding:4px 8px;border-radius:8px;background:#f1ebf9;color:#7351a9;font-size:10px;font-weight:750}
+
+
+/* 2026-12-18: per-page controls are outside the physical binder spread. */
+.binder-spread-block{margin:0 0 28px;min-width:0}
+.binder-spread-block>.spread{margin-bottom:0}
+.binder-spread-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding-top:10px}
+.binder-page-controls{min-width:0;display:flex;flex-direction:column;gap:6px;padding:0 5px 0}
+.binder-page-controls-blank{pointer-events:none}
+.binder-page-controls>.binder-trade-edit{margin:0;min-height:34px}
+.binder-page-tools{display:flex;flex-wrap:wrap;gap:5px}
+.binder-page-tools button{flex:1 1 auto;min-height:34px;border:1px solid #e4ddeb;border-radius:8px;background:white;color:#776a87;font-size:10px;font-weight:650;padding:6px 4px;white-space:nowrap}
+.binder-page-tools button[data-act="insert-page"]{color:#7152a3;background:#faf8fd}
+.binder-page-tools button[data-act="delete-page"]{color:#ae5365}
+.binder-page-tools button:focus-visible{outline:2px solid #af97d4;outline-offset:2px}
+.book-desk>.binder-spread-block:first-of-type{margin-top:20px}
+/* Price switch sits immediately left of existing one-page/all controls. */
+.viewer-head{gap:8px}
+.viewer-head .page-nav{flex:1 1 auto;min-width:0}
+.binder-price-view-toggle{margin-left:auto;display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;min-height:34px;border:0;background:transparent;color:var(--ink);font-size:11px;font-weight:700;padding:3px;cursor:pointer}
+.binder-price-toggle-label{white-space:nowrap}
+.binder-price-toggle-track{display:block;position:relative;width:33px;height:19px;border-radius:20px;background:#d6d1dc;transition:background .18s}
+.binder-price-toggle-thumb{position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #2c223344;transition:transform .18s}
+.binder-price-view-toggle[aria-checked="true"] .binder-price-toggle-track{background:var(--purple)}
+.binder-price-view-toggle[aria-checked="true"] .binder-price-toggle-thumb{transform:translateX(14px)}
+.binder-price-toggle-state{min-width:22px;text-align:left;color:#7c718a;font-size:10px}
+.binder-price-view-toggle[aria-checked="true"] .binder-price-toggle-state{color:var(--purple)}
+.binder-price-view-toggle:focus-visible{outline:3px solid #af97d4;outline-offset:2px}
+@media(max-width:359px){.binder-price-view-toggle{gap:3px;font-size:10px}.binder-price-toggle-label{font-size:10px}.viewer-head{gap:4px}}
+@media(prefers-reduced-motion:reduce){.binder-price-toggle-track,.binder-price-toggle-thumb{transition:none}}
+/* In overview, keep markers as siblings of the full-image button, not nested buttons. */
+.binder-overview-trade-wrap{position:relative;min-width:0}
+.binder-overview-trade-wrap>.viewer-page{display:block;width:100%}
+.binder-overview-trade-wrap>.binder-trade-overlay{inset:4%;z-index:6}
+.binder-overview-trade-wrap .binder-trade-marker{pointer-events:auto}
+.binder-overview-trade-wrap .binder-trade-marker span{font-size:clamp(7px,2vw,10px);padding:3px 2px}
+.binder-trade-card-photo{width:135px;max-width:50%;aspect-ratio:calc(var(--trade-page-ratio) * var(--trade-rows) / var(--trade-cols));position:relative;overflow:hidden;border-radius:9px;margin:12px auto;background:#eee9f5;border:1px solid #eee8f2}
+.binder-trade-card-photo img{position:absolute;max-width:none;width:calc(var(--trade-cols) * 100%);height:calc(var(--trade-rows) * 100%);left:calc((1 - var(--trade-col)) * 100%);top:calc((1 - var(--trade-row)) * 100%);object-fit:fill}

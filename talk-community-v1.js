@@ -258,7 +258,7 @@ async function renderBinders(epoch){
    document.getElementById('binderLogin').onclick=()=>requestLogin('바인더는 로그인 후 볼 수 있어요.');return;
   }
   const db=auth.client;
-  const {binderListOptions,binderListBadges,filterSortBinders}=await import('./binder-list-utils.mjs?v=20261218-talk1');
+  const {binderListOptions,binderListBadges,filterSortBinders}=await import('./binder-list-utils.mjs?v=20261218-purposeonly2');
   if(!live())return;
   const {purposes}=binderListOptions();
   const opts=list=>list.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');

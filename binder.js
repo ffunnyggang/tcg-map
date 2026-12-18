@@ -61,6 +61,7 @@ function editorSpreads(){
  const slots=spreadSlots(draft.pages);let number=0;
  return Array.from({length:slots.length/2},(_,i)=>{
   const pair=slots.slice(i*2,i*2+2);
+  if(!pair.some(Boolean))return '';
   const sheets=pair.map(p=>p?pageHTML(p,number++):blankSheet()).join('');
   return '<div class="binder-spread-block"><div class="spread'+(pair.some(p=>p?.path)?' has-photo':'')+'">'+sheets+'</div><div class="binder-spread-controls">'+pair.map(p=>pageControls(p)).join('')+'</div></div>';
  }).join('');

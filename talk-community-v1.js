@@ -227,35 +227,96 @@ function render(){syncTalkFilters();popularSort?.querySelectorAll('button').forE
 
 const binderStyle=document.createElement('style');binderStyle.textContent=`
 html.talk-binder-mode #pokamoFab{display:none!important}.talk-binder-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;padding:20px 0 30px}.talk-binder-cover{aspect-ratio:3/4;background:linear-gradient(110deg,#0000000c,#ffffff25),var(--cover-color);border-radius:4px 12px 12px 4px;box-shadow:0 6px 16px #37274617;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;text-decoration:none;padding:18px;color:white;text-align:center}.talk-binder-cover:before{content:'';position:absolute;left:8px;top:0;bottom:0;border-left:1px solid #ffffff50}.talk-binder-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.talk-binder-cover b{font-size:17px;overflow-wrap:anywhere}.talk-binder-author{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;min-width:0}.talk-binder-identity{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.talk-binder-published{display:block;white-space:nowrap;font-size:8px;letter-spacing:-.35px;color:#aaa1af;font-variant-numeric:tabular-nums}.talk-binder-author img,.talk-binder-avatar{width:30px;height:30px;border-radius:50%;background:#eee9f3;object-fit:cover;flex:none}.talk-binder-author span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.talk-binder-more{margin-left:auto;flex:0 0 22px;padding:0;background:none;border:0;min-width:22px;min-height:36px;font-size:24px;color:#82748d}.talk-binder-more{position:relative;display:grid;place-items:center}.talk-binder-more select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.talk-binder-more:focus-within{outline:2px solid #7456ad;border-radius:6px}.talk-binder-meta{font-size:10px;color:#aaa1af;margin-top:5px;line-height:1.6}.talk-binder-retry{border:1px solid #e5dfeb;border-radius:10px;background:white;padding:10px 16px;color:#7456ad}
-`;document.head.appendChild(binderStyle);
-async function renderBinders(epoch){
- feed.innerHTML='<div class="loading">바인더를 불러오는 중...</div>';
- const live=()=>epoch===binderEpoch;
- try{
- const auth=window.FUNY_WEB_AUTH;await auth?.init();if(!live())return;
- if(!auth?.session){feed.innerHTML='<div class="talk-empty-note">로그인하고 수집가들의 바인더를 만나보세요.<br><br><button class="talk-binder-retry" id="binderLogin">로그인</button></div>';document.getElementById('binderLogin').onclick=()=>requestLogin('바인더는 로그인 후 볼 수 있어요.');return;}
- const db=auth.client;let offset=0,loading=false;feed.innerHTML='<div class="talk-binder-grid" id="talkBinderGrid"></div><div id="talkBinderMore"></div>';
- const load=async()=>{if(loading||!live())return;loading=true;try{
- const r=await db.from('binder_publications').select('*,binder_likes(count),binder_comments(count),binder_views(count)').eq('is_public',true).eq('is_listed',true).eq('hidden',false).order('published_at',{ascending:false}).range(offset,offset+19);if(r.error)throw r.error;if(!live())return;
- const rows=r.data||[],grid=document.getElementById('talkBinderGrid');
- if(!rows.length&&!offset){feed.innerHTML='<div class="talk-empty-note">아직 공개된 바인더가 없어요.<br>보관함에서 자랑하기를 선택하면 이곳에 보여요.</div>';return;}
- for(const b of rows){
- const card=document.createElement('article'),color=/^#[0-9a-fA-F]{6}$/.test(b.cover_color)?b.cover_color:'#b9a6ca';
- card.innerHTML='<a class="talk-binder-cover binder-cover-depth" data-funy-link-mode="inapp" data-funy-inapp-presentation="page" data-funy-native-title-visible="true" style="--cover-color:'+color+'" href="/binder.html?view=detail&id='+encodeURIComponent(b.id)+'&returnTo=%2Ftalk.html" aria-label="'+esc(b.title)+' 보기"><b>'+esc(b.title)+'</b></a><div class="talk-binder-author">'+(/^https:\/\//.test(b.avatar_url||'')?'<img src="'+esc(b.avatar_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<i class="talk-binder-avatar"></i>')+'<div class="talk-binder-identity"><span>'+esc(b.author_nickname||'수집가')+'</span><time class="talk-binder-published" datetime="'+esc(b.updated_at||b.published_at)+'">'+esc(ago(b.updated_at||b.published_at))+'</time></div>'+'</div><div class="talk-binder-meta">좋아요 '+(b.binder_likes?.[0]?.count||0)+' · 댓글 '+(b.binder_comments?.[0]?.count||0)+' · 조회 '+(b.binder_views?.[0]?.count||0)+'</div>';grid.appendChild(card);card.querySelectorAll('.talk-binder-more select').forEach(el=>el.selectedIndex=-1);
- if(b.cover)loadBinderCover(db,b.cover,card.querySelector('a'),b.title+' 표지',live);
- card.querySelector('.talk-binder-more select')?.addEventListener('change',async e=>{
- const select=e.currentTarget,action=select.value;select.value='';
- if(action==='share'){const url=location.origin+'/binder.html?view=detail&id='+encodeURIComponent(b.id);try{if(navigator.share)await navigator.share({title:b.title,text:'한 장씩 모은 나의 컬렉션, 함께 넘겨보세요.',url});else{await navigator.clipboard.writeText(url);alert('바인더 링크를 복사했어요.')}}catch(err){if(err.name!=='AbortError'){const menu=modalShell('talkBinderShare','공유하기','<p class="talk-policy">링크를 복사해 공유해주세요.</p><input readonly aria-label="바인더 공유 링크" value="'+esc(url)+'">');menu.querySelector('input').select();}}return;}
- if(action==='stop'){if(!confirm('바인더 자랑을 멈출까요? 자랑 목록에서만 제외되며 공유한 링크는 유지됩니다.'))return;select.disabled=true;try{const r=await db.from('binder_publications').update({is_listed:false}).eq('id',b.id);if(r.error)throw r.error;if(live())render();}catch(err){alert('자랑을 멈추지 못했어요. 다시 시도해주세요.');select.disabled=false;}}
- });
- }
- offset+=rows.length;const more=document.getElementById('talkBinderMore');more.innerHTML=rows.length===20?'<button class="talk-binder-retry">더 보기</button>':'';more.querySelector('button')?.addEventListener('click',()=>{rememberedBinderPages++;load().catch(fail)});
- }finally{loading=false;}};
- const fail=()=>{if(!live())return;feed.innerHTML='<div class="talk-empty-note">바인더를 불러오지 못했어요.<br><br><button class="talk-binder-retry">다시 시도</button></div>';feed.querySelector('button').onclick=()=>render();};
- await load().catch(fail);for(let page=1;page<rememberedBinderPages&&live()&&document.querySelector('#talkBinderMore button');page++)await load().catch(fail);if(live())restoreTalkScroll();
- }catch(e){if(live()){feed.innerHTML='<div class="talk-empty-note">바인더를 불러오지 못했어요.<br><button class="talk-binder-retry">다시 시도</button></div>';feed.querySelector('button').onclick=()=>render();}}
-}
 
+html.talk-binder-mode .talk-binder-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:14px 0 0;background:white}
+.talk-binder-controls label{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:720;color:#80748b}
+.talk-binder-controls select{width:100%;min-width:0;min-height:38px;padding:7px 21px 7px 8px;margin:0;border:1px solid #e8e2ee;border-radius:9px;background:#fff;color:#3c3047;font-size:11px;font-weight:650;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23796b8f' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;text-overflow:ellipsis}
+.talk-binder-controls select:focus-visible{outline:2px solid #a486d0;outline-offset:2px}
+.talk-binder-grid .binder-list-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.talk-binder-grid .binder-list-badge{display:inline-flex;gap:3px;max-width:100%;align-items:center;padding:4px 7px;border-radius:7px;font-size:10px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+.talk-binder-grid .binder-list-badge b{font-size:9px;opacity:.8}
+.talk-binder-grid .binder-type-badge{background:#f3f2f6;color:#675f70}
+.talk-binder-grid .binder-purpose-badge{background:#f1ebf9;color:#7052a0}
+.talk-binder-empty{grid-column:1/-1;text-align:center;padding:38px 12px;font-size:12px;line-height:1.7;color:#8a8195}
+@media(max-width:360px){.talk-binder-controls{gap:4px!important}.talk-binder-controls select{font-size:10px;padding-left:5px;padding-right:17px;background-position:right 3px center}.talk-binder-grid .binder-list-badge{font-size:9px;padding:3px 5px}}
+`;document.head.appendChild(binderStyle);
+const binderBrowseState={sort:'recent',type:'all',purpose:'all'};
+async function renderBinders(epoch){
+ const live=()=>epoch===binderEpoch&&current==='바인더 자랑';
+ feed.innerHTML='<div class="loading">바인더를 불러오는 중...</div>';
+ try{
+  const auth=window.FUNY_WEB_AUTH;await auth?.init();if(!live())return;
+  if(!auth?.session){
+   feed.innerHTML='<div class="talk-empty-note">로그인하고 수집가들의 바인더를 만나보세요.<br><br><button class="talk-binder-retry" id="binderLogin">로그인</button></div>';
+   document.getElementById('binderLogin').onclick=()=>requestLogin('바인더는 로그인 후 볼 수 있어요.');return;
+  }
+  const db=auth.client;
+  const {binderListOptions,binderListBadges,filterSortBinders}=await import('./binder-list-utils.mjs?v=20261218-talk1');
+  if(!live())return;
+  const {types,purposes,sorts}=binderListOptions();
+  const opts=list=>list.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
+  feed.innerHTML='<section class="talk-binder-controls" aria-label="바인더 유형·이용 목적 필터 및 정렬">'+
+   '<label>바인더 유형<select id="talkBinderTypeFilter" aria-label="바인더 유형 필터">'+opts([['all','전체 유형'],...types.map(x=>[x,x])])+'</select></label>'+
+   '<label>이용 목적<select id="talkBinderPurposeFilter" aria-label="바인더 이용 목적 필터">'+opts([['all','전체 목적'],...purposes])+'</select></label>'+
+   '<label>정렬<select id="talkBinderSortOrder" aria-label="바인더 정렬">'+opts(sorts)+'</select></label>'+
+   '</section><div class="talk-binder-grid" id="talkBinderGrid"></div><div id="talkBinderMore"></div>';
+  document.getElementById('talkBinderTypeFilter').value=binderBrowseState.type;
+  document.getElementById('talkBinderPurposeFilter').value=binderBrowseState.purpose;
+  document.getElementById('talkBinderSortOrder').value=binderBrowseState.sort;
+
+  // Collect the published set before applying sort/filter, including beyond page one.
+  const rows=[];
+  const size=100;
+  for(let offset=0;offset<5000&&live();offset+=size){
+   const r=await db.from('binder_publications')
+    .select('*,binder_likes(count),binder_comments(count),binder_views(count)')
+    .eq('is_public',true).eq('is_listed',true).eq('hidden',false)
+    .order('published_at',{ascending:false}).range(offset,offset+size-1);
+   if(r.error)throw r.error;if(!live())return;
+   const batch=r.data||[];rows.push(...batch);
+   if(batch.length<size)break;
+  }
+  const byPurpose=new Map();
+  for(let i=0;i<rows.length&&live();i+=40){
+   const r=await db.rpc('binder_public_trade_purposes',{p_binders:rows.slice(i,i+40).map(b=>b.id)});
+   if(r.error)throw r.error;
+   for(const value of r.data||[])if(value.binder_id)byPurpose.set(value.binder_id,value.purpose);
+  }
+  if(!live())return;
+  const draw=()=>{
+   if(!live())return;
+   const sorted=filterSortBinders(rows,byPurpose,{...binderBrowseState,mine:false});
+   const grid=document.getElementById('talkBinderGrid'),more=document.getElementById('talkBinderMore');
+   if(!grid||!more)return;
+   grid.innerHTML='';const visible=sorted.slice(0,rememberedBinderPages*20);
+   for(const b of visible){
+    const card=document.createElement('article');
+    const color=/^#[0-9a-fA-F]{6}$/.test(b.cover_color)?b.cover_color:'#b9a6ca';
+    card.innerHTML='<a class="talk-binder-cover binder-cover-depth" data-funy-link-mode="inapp" data-funy-inapp-presentation="page" data-funy-native-title-visible="true" style="--cover-color:'+color+'" href="/binder.html?view=detail&id='+encodeURIComponent(b.id)+'&returnTo=%2Ftalk.html" aria-label="'+esc(b.title)+' 보기"><b>'+esc(b.title)+'</b></a>'+
+     '<div class="talk-binder-author">'+(/^https:\/\//.test(b.avatar_url||'')?'<img src="'+esc(b.avatar_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<i class="talk-binder-avatar"></i>')+
+     '<div class="talk-binder-identity"><span>'+esc(b.author_nickname||'수집가')+'</span><time class="talk-binder-published" datetime="'+esc(b.updated_at||b.published_at)+'">'+esc(ago(b.updated_at||b.published_at))+'</time></div></div>'+
+     binderListBadges(b,byPurpose.get(b.id))+
+     '<div class="talk-binder-meta">좋아요 '+(b.binder_likes?.[0]?.count||0)+' · 댓글 '+(b.binder_comments?.[0]?.count||0)+' · 조회 '+(b.binder_views?.[0]?.count||0)+'</div>';
+    grid.appendChild(card);
+    if(b.cover)loadBinderCover(db,b.cover,card.querySelector('a'),b.title+' 표지',live);
+   }
+   if(!sorted.length){
+    grid.innerHTML='<div class="talk-binder-empty">'+(rows.length?'선택한 조건에 맞는 바인더가 없어요.':'아직 공개된 바인더가 없어요.<br>보관함에서 자랑하기를 선택하면 이곳에 보여요.')+'</div>';
+   }
+   more.innerHTML=sorted.length>visible.length?'<button type="button" class="talk-binder-retry" id="talkBinderLoadMore">더 보기</button>':'';
+   more.querySelector('button')?.addEventListener('click',()=>{rememberedBinderPages++;rememberTalkList();draw();});
+  };
+  for(const [id,key] of [['talkBinderTypeFilter','type'],['talkBinderPurposeFilter','purpose'],['talkBinderSortOrder','sort']]){
+   document.getElementById(id).onchange=e=>{binderBrowseState[key]=e.target.value;rememberedBinderPages=1;rememberTalkList();draw();};
+  }
+  draw();if(live())restoreTalkScroll();
+ }catch(e){
+  if(live()){
+   feed.innerHTML='<div class="talk-empty-note">바인더를 불러오지 못했어요.<br><button class="talk-binder-retry">다시 시도</button></div>';
+   feed.querySelector('button').onclick=()=>render();
+  }
+ }
+}
 function bindFilters(){document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');const next=b.dataset.cat||'전체';if(next==='카드샵 후기'&&current!==next){talkReviewShopFilter='';if(shopReviewFilter)shopReviewFilter.value='';syncReviewShopFilterLabel()}current=next;rememberedBinderPages=1;rememberTalkList();render()});popularSort?.querySelectorAll('button').forEach(b=>b.onclick=()=>{popularSort.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');popularMode=b.dataset.sort||'popular';rememberTalkList();render()})}
 
 const isAppShell=()=>document.documentElement.classList.contains('app-shell')||new URLSearchParams(location.search).get('app')==='1'||!!window.ReactNativeWebView;

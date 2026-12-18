@@ -38,6 +38,7 @@ jobs:
       - run: node tests/binder-app-menu.cjs
       - run: node tests/binder-sticky-title.cjs
       - run: node tests/binder-mode-scroll.cjs
+      - run: node tests/talk-binder-browse.cjs
       - run: node tests/talk-binder-tab.cjs
       - uses: actions/upload-artifact@v4
         if: success()

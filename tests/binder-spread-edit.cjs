@@ -18,9 +18,11 @@ assert.equal(await p.locator('.page-photo').first().evaluate(el=>getComputedStyl
 assert.equal(await p.locator('#pages .spread .binder-trade-edit').count(),0,'trade controls stay outside the binder frame');
 assert.equal(await p.locator('#pages .binder-spread-controls [data-act=trade-edit-page]').count(),3);
 const previous=await p.locator('.page-photo').count();
-await p.locator('[data-act=insert-page][data-page="p1"]').click();
+await p.locator('[data-act=add-page]').click();
 assert.equal(await p.locator('.page-photo').count(),previous+1);
-assert.equal(await p.locator('.binder-page-controls:not(.binder-page-controls-blank)').count(),4,'four individually managed pages after insertion');
+assert.equal(await p.locator('.binder-page-controls:not(.binder-page-controls-blank)').count(),4,'append one individually managed page');
+assert.equal(await p.locator('[data-act=insert-page]').count(),0,'no intermediary page insertion buttons');
+assert.equal(await p.locator('[data-act=delete-page]').first().evaluate(el=>getComputedStyle(el).position),'absolute','per-page delete in upper right');
 await bottom();
 for(const sel of ['[data-act=add-page]','[data-act=preview]'])assert.equal(await p.locator(sel).evaluate(el=>getComputedStyle(el).color),'rgb(41, 37, 50)');
 const beforeDelete=await p.locator('.page-photo').count();
@@ -35,5 +37,5 @@ await p.waitForFunction(()=>document.querySelector('#saveState').textContent==='
 assert.deepEqual(await p.evaluate(()=>window.__binderFixture.pages.filter(x=>x.path).map(x=>x.id)),['p1','p3']);
 await p.locator('#pages .spread').first().scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.TEMP||'/tmp','binder-spread-edit-'+engine+'-qa.png')});
 await p.locator('[data-act=preview]').click();await p.locator('[data-act=back-edit]').click();assert.equal(await p.locator('.page-photo').count(),3);await bottom();
-await p.close();console.log('PASS '+engine+': inline layout, check-only swatch, matching endpaper, borderless photo, insert one page, cancel/delete individual page, preserved other photo, fixed dock and explicit colors');
+await p.close();console.log('PASS '+engine+': inline layout, check-only swatch, matching endpaper, borderless photo, append one page, cancel/delete individual page, preserved other photo, fixed dock and explicit colors');
 }finally{await b.close();}}}finally{server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});

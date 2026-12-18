@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check talk-community-v1.js && node --check binder.js && node --check binder-trade.mjs && node --check binder-flipbook.js && node tests/binder-core.mjs && node tests/binder-trade.mjs && node tests/binder-flipbook-state.cjs
+      - run: node --check talk-community-v1.js && node --check binder.js && node --check binder-trade.mjs && node --check binder-list-utils.mjs && node --check binder-flipbook.js && node tests/binder-core.mjs && node tests/binder-list-utils.mjs && node tests/binder-trade.mjs && node tests/binder-flipbook-state.cjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/binder-flipbook.cjs

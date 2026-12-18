@@ -392,3 +392,49 @@ html:not(.app-shell) .shell>.binder-header{position:sticky;top:0;z-index:80;back
 .binder-overview-trade-wrap .binder-trade-marker span{font-size:clamp(7px,2vw,10px);padding:3px 2px}
 .binder-trade-card-photo{width:135px;max-width:50%;aspect-ratio:calc(var(--trade-page-ratio) * var(--trade-rows) / var(--trade-cols));position:relative;overflow:hidden;border-radius:9px;margin:12px auto;background:#eee9f5;border:1px solid #eee8f2}
 .binder-trade-card-photo img{position:absolute;max-width:none;width:calc(var(--trade-cols) * 100%);height:calc(var(--trade-rows) * 100%);left:calc((1 - var(--trade-col)) * 100%);top:calc((1 - var(--trade-row)) * 100%);object-fit:fill}
+
+
+/* 2026-12-18 compact binder controls: photo/page labels stay unobstructed. */
+.binder-price-view-toggle{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  min-height:32px;padding:0;margin-left:auto;border:0;border-radius:999px;
+  background:transparent;cursor:pointer;
+}
+.binder-price-toggle-track{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  width:auto;min-width:96px;height:32px;padding:5px 9px;
+  background:#efedf2;border:1px solid #e4dfeb;border-radius:999px;transition:background .16s ease;
+}
+.binder-price-toggle-label{position:static;display:inline;white-space:nowrap;font-size:10px;font-weight:750;color:#675d70;line-height:1}
+.binder-price-toggle-state{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:27px;padding:4px 5px;border-radius:14px;
+  background:#d6d1dc;color:#655a70;font-size:10px;font-weight:800;line-height:1;
+}
+.binder-price-view-toggle[aria-checked="true"] .binder-price-toggle-track{background:#f4eefb;border-color:#bca9d9}
+.binder-price-view-toggle[aria-checked="true"] .binder-price-toggle-label{color:#6c4aa1}
+.binder-price-view-toggle[aria-checked="true"] .binder-price-toggle-state{background:var(--purple);color:#fff}
+.binder-price-toggle-thumb{display:none}
+@media(max-width:359px){
+ .binder-price-toggle-track{min-width:82px;padding:4px 5px;gap:3px}
+ .binder-price-toggle-label,.binder-price-toggle-state{font-size:9px}
+}
+/* Delete only the selected page; keep the button above the image without obscuring page index. */
+.binder-spread-block .sheet{position:relative}
+.binder-page-delete{
+ position:absolute;top:5px;right:5px;z-index:7;
+ display:grid;place-items:center;width:27px;height:27px;min-width:27px;
+ border:1px solid #ffffffd9;border-radius:50%;
+ background:rgba(30,24,38,.70);color:#fff;font-size:20px;font-weight:400;
+ line-height:1;padding:0;box-shadow:0 2px 5px #1f132b20;
+}
+.binder-page-delete:focus-visible{outline:3px solid #af97d4;outline-offset:2px}
+.binder-spread-controls{padding-top:6px}
+.binder-page-controls{align-items:center;min-height:30px;padding:0 5px}
+.binder-page-controls>.binder-trade-edit{
+ width:auto;max-width:100%;min-width:0;min-height:29px;
+ margin:0;padding:5px 8px;font-size:10px;line-height:1.3;
+ border-radius:15px;white-space:normal;text-align:center;
+}
+.binder-page-controls-blank{min-height:29px}
+.binder-page-tools{display:none}

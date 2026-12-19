@@ -172,7 +172,7 @@
   function currentZoom(){try{return naverMap.getZoom()}catch(_){return 0}}
   function syncVisibility(){
     const hide=hiddenByRoute();
-    markers.forEach(m=>{try{m.setMap(hide||hiddenMarkers.has(m)||hiddenKeys.has(m.__funyMonKey)?null:naverMap)}catch(_){}});
+    markers.forEach(m=>{try{m.setMap(hide||hiddenMarkers.has(m)||hiddenKeys.has(m.__funyMonKey)||(m.__funyMonEndsAt!=null&&Date.now()>m.__funyMonEndsAt)?null:naverMap)}catch(_){}});
   }
   function hideAll(){markers.forEach(m=>{try{m.setMap(null)}catch(_){}})}
   function clear(){hideAll();markers.length=0;markerKeys.clear()}
@@ -431,7 +431,7 @@
       const captureHeaders={'Content-Type':'application/json',Authorization:'Bearer '+auth.token};
       const captureUrl=meta.evergreen?SUPABASE_URL+'/rest/v1/rpc/funy_mon_evergreen_capture_at_origin':ENDPOINT;
        if(meta.evergreen)captureHeaders.apikey=SUPABASE_KEY;
-       const payload=meta.evergreen?{p_anonymous_id:anonId(),p_shop_id:meta.shop.id,p_monster_id:meta.def.id,p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_origin_lat:meta.originLat,p_origin_lng:meta.originLng}:{anonymous_id:anonId(),shop_id:meta.shop.id,monster_id:meta.def.id,latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+       const payload=meta.evergreen?{p_anonymous_id:anonId(),p_shop_id:meta.shop.id,p_monster_id:meta.def.id,p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_origin_lat:meta.originLat,p_origin_lng:meta.originLng}:{anonymous_id:anonId(),...(meta.event?.target_type==='schedule'?{event_id:meta.eventId}:{shop_id:meta.shop.id}),monster_id:meta.def.id,latitude:pos.coords.latitude,longitude:pos.coords.longitude};
        const fetchPromise=fetch(captureUrl,{method:'POST',headers:captureHeaders,body:JSON.stringify(payload)});
       await effectDone;const res=await fetchPromise;const data=await res.json().catch(()=>({error:'invalid_response'}));
       if(!res.ok||data.error){
@@ -481,15 +481,25 @@
   }
 
   function pageAnonKey(){return SUPABASE_KEY}
+  function scheduleSpawnAnchor(ev){
+    if(ev?.target_type!=='schedule'||!ev.id||!ev.schedule_event_id||ev.target_latitude==null||ev.target_longitude==null)return null;
+    const lat=Number(ev.target_latitude),lng=Number(ev.target_longitude);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return null;
+    return {id:'FUNY-SCHEDULE:'+ev.schedule_event_id,name:ev.target_name_snapshot||ev.target_location_snapshot||'일정 장소',_coord:{lat,lng}};
+  }
   async function spawn(){
     if(started)return;const key=pageAnonKey();if(!key){if(tries++<80)setTimeout(spawn,250);return}if(!(window.naver&&naver.maps&&typeof naverMap!=='undefined'&&naverMap)){if(tries++<80)setTimeout(spawn,250);return}
-    let events=[];try{const now=new Date().toISOString();const r=await fetch(SUPABASE_URL+'/rest/v1/funy_mon_events?select=id,title,shop_id,target_type,selected_monsters,spawn_count,ends_at,daily_catch_limit,distance_limit_enabled,distance_limit_m,capture_success_bp&is_force_paused=eq.false&is_archived=eq.false&starts_at=lte.'+encodeURIComponent(now)+'&ends_at=gte.'+encodeURIComponent(now)+'&order=starts_at.desc',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store'});if(!r.ok)return;events=await r.json();syncActiveEventShops(events)}catch(_){return}
-    if(!events.length){clear();syncActiveEventShops([]);return}const shops=typeof SHOPS!=='undefined'?SHOPS:[],mapEvents=events.filter(ev=>ev?.shop_id&&ev.target_type!=='schedule');if(!mapEvents.length){clear();started=true;return}const ready=mapEvents.every(ev=>shops.some(s=>s.id===ev.shop_id&&s._coord));if(!ready){if(tries++<240)setTimeout(spawn,500);return}started=true;clear();
-    mapEvents.forEach((ev,eventIndex)=>{const shop=shops.find(s=>s.id===ev.shop_id&&s._coord);if(!shop)return;const ids=Array.isArray(ev.selected_monsters)&&ev.selected_monsters.length?ev.selected_monsters:defs.slice(0,5).map(x=>x.id);const selected=ids.map(defById).filter(Boolean),count=Math.max(1,Math.min(Number(ev.spawn_count)||5,selected.length,10));const visible=selected.length>count?[...selected].sort(()=>Math.random()-.5).slice(0,count):selected.slice(0,count);
-      visible.forEach((d,i)=>{const ring=Math.floor(i/offsets.length),base=offsets[i%offsets.length],mul=1+ring*.7,off={lat:base.lat*mul,lng:base.lng*mul};const lat=Number(shop._coord.lat)+off.lat,lng=Number(shop._coord.lng)+off.lng;const markerHtml='<div class="funy-mon-marker '+d.cls+' move-'+(i%3)+'" role="button" aria-label="'+d.name+' 포획"><span class="funy-mon-sprite"><img src="'+d.asset+'" alt="" draggable="false"></span><span class="funy-mon-shadow"></span></div>';const marker=new naver.maps.Marker({position:new naver.maps.LatLng(lat,lng),map:hiddenByRoute()?null:naverMap,clickable:true,zIndex:120+eventIndex,icon:{content:markerHtml,anchor:new naver.maps.Point(24,34)}});const meta={marker,shop,def:d,event:ev,eventId:ev.id,key:ev.id+'|'+shop.id+'|'+d.id};if(markerKeys.has(meta.key)){try{marker.setMap(null)}catch(_){}return}markerKeys.add(meta.key);marker.__funyMonKey=meta.key;markers.push(marker);if(hiddenKeys.has(meta.key))try{marker.setMap(null)}catch(_){}
+    let events=[];try{const now=new Date().toISOString();const r=await fetch(SUPABASE_URL+'/rest/v1/funy_mon_events?select=id,title,shop_id,target_type,schedule_event_id,target_latitude,target_longitude,target_name_snapshot,target_location_snapshot,selected_monsters,spawn_count,ends_at,daily_catch_limit,distance_limit_enabled,distance_limit_m,capture_success_bp&is_force_paused=eq.false&is_archived=eq.false&starts_at=lte.'+encodeURIComponent(now)+'&ends_at=gte.'+encodeURIComponent(now)+'&order=starts_at.desc',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store'});if(!r.ok)return;events=await r.json();syncActiveEventShops(events)}catch(_){return}
+    if(!events.length){clear();syncActiveEventShops([]);return}const shops=typeof SHOPS!=='undefined'?SHOPS:[],mapEvents=events.filter(ev=>ev?.target_type==='schedule'?!!scheduleSpawnAnchor(ev):!!ev?.shop_id);if(!mapEvents.length){clear();started=true;return}const ready=mapEvents.every(ev=>ev.target_type==='schedule'||shops.some(s=>s.id===ev.shop_id&&s._coord));if(!ready){if(tries++<240)setTimeout(spawn,500);return}started=true;clear();
+    mapEvents.forEach((ev,eventIndex)=>{const shop=ev.target_type==='schedule'?scheduleSpawnAnchor(ev):shops.find(s=>s.id===ev.shop_id&&s._coord);if(!shop)return;const ids=Array.isArray(ev.selected_monsters)&&ev.selected_monsters.length?ev.selected_monsters:defs.slice(0,5).map(x=>x.id);const selected=ids.map(defById).filter(Boolean),count=Math.max(1,Math.min(Number(ev.spawn_count)||5,selected.length,10));const visible=selected.length>count?[...selected].sort(()=>Math.random()-.5).slice(0,count):selected.slice(0,count);
+      visible.forEach((d,i)=>{const ring=Math.floor(i/offsets.length),base=offsets[i%offsets.length],mul=1+ring*.7,off={lat:base.lat*mul,lng:base.lng*mul};const lat=Number(shop._coord.lat)+off.lat,lng=Number(shop._coord.lng)+off.lng;const markerHtml='<div class="funy-mon-marker '+d.cls+' move-'+(i%3)+'" role="button" aria-label="'+d.name+' 포획"><span class="funy-mon-sprite"><img src="'+d.asset+'" alt="" draggable="false"></span><span class="funy-mon-shadow"></span></div>';const marker=new naver.maps.Marker({position:new naver.maps.LatLng(lat,lng),map:hiddenByRoute()?null:naverMap,clickable:true,zIndex:120+eventIndex,icon:{content:markerHtml,anchor:new naver.maps.Point(24,34)}});if(ev.target_type==='schedule')marker.__funyMonEndsAt=Date.parse(ev.ends_at);const meta={marker,shop,def:d,event:ev,eventId:ev.id,key:ev.id+'|'+shop.id+'|'+d.id};if(markerKeys.has(meta.key)){try{marker.setMap(null)}catch(_){}return}markerKeys.add(meta.key);marker.__funyMonKey=meta.key;markers.push(marker);if(hiddenKeys.has(meta.key))try{marker.setMap(null)}catch(_){}
         naver.maps.Event.addListener(marker,'click',()=>{if(busy)return;document.querySelectorAll('.funy-mon-marker.is-selected').forEach(el=>el.classList.remove('is-selected'));const markerEl=marker.getElement?.()?.querySelector?.('.funy-mon-marker')||document.querySelector('[aria-label="'+d.name+' 포획"]');if(markerEl){markerEl.classList.add('is-selected');markerEl.querySelector('.funy-mon-surprise')?.remove();markerEl.insertAdjacentHTML('beforeend','<span class="funy-mon-surprise" aria-hidden="true"><i>!</i><i>!</i><i>!</i></span>')}catchMonster(meta)})
       })
     });
+    const now=Date.now();
+    for(const end of new Set(markers.map(m=>m.__funyMonEndsAt).filter(Number.isFinite))){
+      setTimeout(syncVisibility,Math.max(0,Math.min(end-now+20,2147483647)));
+    }
     try{naver.maps.Event.addListener(naverMap,'zoom_changed',syncVisibility)}catch(_){}syncVisibility();
   }
   window.addEventListener('hashchange',()=>{syncVisibility();setTimeout(syncEventDetailBanner,0)});window.addEventListener('funy:shops-source',()=>{if(!started){tries=0;spawn()}});window.addEventListener('pageshow',()=>{if(!started){tries=0;spawn()}else syncVisibility()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!started){tries=0;spawn()}});new MutationObserver(()=>{if(!started)spawn();else syncVisibility()}).observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(spawn,450);setTimeout(()=>{if(!started){tries=0;spawn()}},2500);setTimeout(()=>{if(!started){tries=0;spawn()}},6000);

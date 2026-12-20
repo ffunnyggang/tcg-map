@@ -1,8 +1,34 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-20T06:20:00.053458+00:00",
+  "updatedAt": "2026-12-20T13:19:52.377388+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "카드거래",
+      "title": "관심있으신분 연락주세요",
+      "author": "신군",
+      "publishedAt": "2026-12-20T13:00:49.892498Z",
+      "excerpt": "사진에서 30주년 한글판만 빼고 다있습니다. 개별도 판매합니다. 궁금하신거 문의주세여~~",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/관심있으신분-연락주세요-PxqXkWkd",
+      "views": 1,
+      "likes": 0,
+      "comments": 0,
+      "popularityScore": 0.01
+    },
+    {
+      "category": "자유 게시판",
+      "title": "님피아 ex sar 판매해요",
+      "author": "오라우탄",
+      "publishedAt": "2026-12-20T12:57:35.393169Z",
+      "excerpt": "가격은 제시해주시면 감사드리겠습니다.",
+      "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/17977713956489aaaf4090a6b222785e5a6e3eadf6a2367b41c4f1898add40525402656ec6c140.webp?service=community",
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/님피아-ex-sar-판매해요-PBzprXzP",
+      "views": 4,
+      "likes": 0,
+      "comments": 0,
+      "popularityScore": 0.04
+    },
     {
       "category": "자유 게시판",
       "title": "포켓몬카드 판매",
@@ -11,10 +37,10 @@
       "excerpt": "이런건 얼마에 팔리나요? 아무나 구매해주세요….ㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/17976479922889b375ad49d8959926d424429952597a748ac1fffde3db0b79f188054fb5350fa0.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬카드-판매-dyJ4Yl0j",
-      "views": 44,
+      "views": 85,
       "likes": 3,
       "comments": 0,
-      "popularityScore": 9.44
+      "popularityScore": 9.85
     },
     {
       "category": "자유 게시판",
@@ -24,10 +50,10 @@
       "excerpt": "팬텀에 관심있어요",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/팬텀에-관심있어요-AL1NQpRP",
-      "views": 26,
+      "views": 27,
       "likes": 2,
       "comments": 0,
-      "popularityScore": 6.26
+      "popularityScore": 6.27
     },
     {
       "category": "카드거래",
@@ -76,10 +102,10 @@
       "excerpt": "교환이나 판매 원합니다!! 가격은 정확힌 몰라서 제시해주세요. 팬텀 좋아합니다.!",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/179709669038128d4d6ca605126d18aa603c9ce4cc5f68837c9f574e59d4f9388bf88d374db4b0.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/교환이나-판매-원합니다-PN2LX9vP",
-      "views": 35,
+      "views": 36,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.35
+      "popularityScore": 0.36
     },
     {
       "category": "자유 게시판",
@@ -154,10 +180,10 @@
       "excerpt": "당첨이요!! ㅎㅎ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/73bb5b7d-48a9-42af-b617-8cd9f8c79b42.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/이브이-블래키당첨이다-jvOEBenA",
-      "views": 90,
+      "views": 91,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 12.9
+      "popularityScore": 12.91
     },
     {
       "category": "자유 게시판",
@@ -336,23 +362,10 @@
       "excerpt": "네고 가능하니 문의주세요",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬-박스-카드-팝니다-PVpyk5Kj",
-      "views": 16,
+      "views": 17,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.16
-    },
-    {
-      "category": "카드거래",
-      "title": "뮤츠ex sar 급처",
-      "author": "로로로",
-      "publishedAt": "2026-11-25T02:55:59.747811Z",
-      "excerpt": "정말 싸게 급처해봐요",
-      "image": null,
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/뮤츠ex-sar-급처-dpYbxOgj",
-      "views": 55,
-      "likes": 0,
-      "comments": 0,
-      "popularityScore": 0.55
+      "popularityScore": 0.17
     },
     {
       "category": "카드깡/카드샵 후기",
@@ -492,10 +505,10 @@
       "excerpt": "‪문구점 사장님과 친하게 지낸 덕분에 한박스‬ ‪7만원에 구매했는데 복각에서 리자몽이!!‬ ‪팬텀까지 나왔네요ㅎㅎ‬ ‪리자몽 진짜 너무 갖고 싶었는데‬ ‪이렇게 나오다니ㅜㅜ 행복합니다~‬ ‪초판 리자몽 카드랑 비교해봤는데 ‬ ‪똑같아서 신기했어요ㅋㅋ‬",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/17938643789395e42c0e4799e79d24e0a219a16d71b27a8b84a9c8edb9820bf0f610717c677f90.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/30주년-한박스-리자몽-떴어요-jvxz1xXP",
-      "views": 175,
+      "views": 177,
       "likes": 2,
       "comments": 4,
-      "popularityScore": 15.75
+      "popularityScore": 15.77
     },
     {
       "category": "정보 공유",
@@ -609,10 +622,10 @@
       "excerpt": "홍대에 오픈한 24시간 무인 카드샵 TCG서울 다녀왔습니다! 👀 최근 저희 깽퐌커플은 오리파를 조금 자제하고 있었지만… 눈앞에 있으니 또 그냥 지나치기가 쉽지 않습니다 🤣 🔥 결국 저희도 못 참고 구매했습니다 결국 저희도 구경만 하고 나오지는 못했습니다 PSA 등급카드 오리파에 도전하고",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202609/17907788217833cd5eddc813e76dbbaa258eef7b242f64294b641c2cc50d76646202a09e7b9470.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/24시간-무인카드샵-오리파-첫-도전-PV2Xz5aP",
-      "views": 83,
+      "views": 84,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.83
+      "popularityScore": 3.84
     },
     {
       "category": "카드깡/카드샵 후기",
@@ -713,10 +726,10 @@
       "excerpt": "🔥 성수에 새로 오픈한 레드라벨 카드샵! 포켓몬 빈티지 등급카드부터 원피스·드래곤볼 카드까지 다양하게 취급하고 있습니다👀 📍서울 성동구 연무장길 56 2층 🎰 오리파 4만원대~50만원대 📦 다양한 박스제품 🃏 카드깡 가능한 테이블 공간까지! 사장님 컬렉션과 매장에서 나온 힛카드 전시도",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202608/17882167791665b5d52286114f4ecf109384fa696e050a4a0a661fa10c75020450d866bde49c60.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/🔥빠빨간맛-카드샵-성수-레드라벨-다녀왔어요-dY6baG6j",
-      "views": 194,
+      "views": 195,
       "likes": 2,
       "comments": 1,
-      "popularityScore": 9.94
+      "popularityScore": 9.95
     },
     {
       "category": "카드깡/카드샵 후기",
@@ -769,19 +782,6 @@
       "likes": 0,
       "comments": 0,
       "popularityScore": 0.98
-    },
-    {
-      "category": "자유 게시판",
-      "title": "당근 카페",
-      "author": null,
-      "publishedAt": null,
-      "excerpt": "맛집부터 취미까지, 당근 카페에서 관심 있는 주제에 대해 소통해보세요.",
-      "image": "https://cafe.daangn.com/opengraph-image-12o0cb?e0d5489bbd866c99",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/📰-퍼니핀이-스타트업데일리에-소개됐어요-💜-P5ao9GkP",
-      "views": 20,
-      "likes": 1,
-      "comments": 1,
-      "popularityScore": 5.2
     }
   ]
 }

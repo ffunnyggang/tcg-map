@@ -1,8 +1,21 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-22T16:46:34.819880+00:00",
+  "updatedAt": "2026-12-22T21:58:07.465233+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "자유 게시판",
+      "title": "예쁜카드를 눈여겨 보고있어요",
+      "author": "쭈니",
+      "publishedAt": "2026-12-22T17:01:34.080717Z",
+      "excerpt": "예쁜카드를 눈여겨 보고있어요",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/예쁜카드를-눈여겨-보고있어요-P2nZ9QvP",
+      "views": 1,
+      "likes": 1,
+      "comments": 0,
+      "popularityScore": 3.01
+    },
     {
       "category": "자유 게시판",
       "title": "반갑습니다!!!!!",
@@ -12,9 +25,9 @@
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/반갑습니다-Pmvg5k3d",
       "views": 1,
-      "likes": 0,
+      "likes": 1,
       "comments": 0,
-      "popularityScore": 0.01
+      "popularityScore": 3.01
     },
     {
       "category": "자유 게시판",
@@ -24,10 +37,10 @@
       "excerpt": "어떻게 정리를 해야할지 원;; 까는사람 따로있고 정리하는 사람 따로있고 ㅜㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/83e26f7f-77d1-4ffa-aaa7-1eb7ff9d6302.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/지금까지의-카드들-d9aMzgod",
-      "views": 43,
-      "likes": 0,
+      "views": 66,
+      "likes": 1,
       "comments": 0,
-      "popularityScore": 0.43
+      "popularityScore": 3.66
     },
     {
       "category": "자유 게시판",
@@ -37,10 +50,10 @@
       "excerpt": "와 이거27종은 언제 모을까요?;;;; 30주년피카츄 30마리도 힘들었는데 30주년 2팩 주는거에서 뮤츠 나왔네요 ^^",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/a4be4f91-39c5-4985-9c5b-8d7e3188ad88.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/끝이-없네요-ㅎㅎ-AqqQM0oA",
-      "views": 45,
+      "views": 50,
       "likes": 2,
       "comments": 0,
-      "popularityScore": 6.45
+      "popularityScore": 6.5
     },
     {
       "category": "카드거래",
@@ -63,10 +76,10 @@
       "excerpt": "가격은 제시해주시면 감사드리겠습니다.",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/17977713956489aaaf4090a6b222785e5a6e3eadf6a2367b41c4f1898add40525402656ec6c140.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/님피아-ex-sar-판매해요-PBzprXzP",
-      "views": 40,
+      "views": 41,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.4
+      "popularityScore": 0.41
     },
     {
       "category": "자유 게시판",
@@ -76,10 +89,10 @@
       "excerpt": "이런건 얼마에 팔리나요? 아무나 구매해주세요….ㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/17976479922889b375ad49d8959926d424429952597a748ac1fffde3db0b79f188054fb5350fa0.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬카드-판매-dyJ4Yl0j",
-      "views": 167,
+      "views": 170,
       "likes": 4,
       "comments": 0,
-      "popularityScore": 13.67
+      "popularityScore": 13.7
     },
     {
       "category": "자유 게시판",
@@ -102,10 +115,10 @@
       "excerpt": "박스들로 psa10등급 카드 교환 받아요 !-! 다찔려주세요 !!!!",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/179742560812128e9866dc10765e5e0a566e443c010fcfd054510c095ef13981eb22f139a29430.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/박스들로-등카-교환구해요-PBzo4v1P",
-      "views": 18,
+      "views": 20,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.18
+      "popularityScore": 3.2
     },
     {
       "category": "자유 게시판",
@@ -128,10 +141,10 @@
       "excerpt": "수제 팩 팔아요 RR A R，Sr있습니다",
       "image": "https://img.kr.gcp-karroter.net/community/community/20261214/1763940e-129e-4ed1-8889-fc99faa6adc9.png?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/수제-팩-팔아요-RR-A-RSr있습니다-AqqKw0MA",
-      "views": 11,
+      "views": 12,
       "likes": 1,
       "comments": 1,
-      "popularityScore": 5.11
+      "popularityScore": 5.12
     },
     {
       "category": "카드거래",
@@ -180,10 +193,10 @@
       "excerpt": "프리즈마틱 보고 있어요",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/프리즈마틱-보고-있어요-AO3b1D5A",
-      "views": 18,
+      "views": 19,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.18
+      "popularityScore": 3.19
     },
     {
       "category": "자유 게시판",
@@ -199,19 +212,6 @@
       "popularityScore": 3.22
     },
     {
-      "category": "자유 게시판",
-      "title": "나무 포켓몬이 좋아요",
-      "author": "오무라이스",
-      "publishedAt": "2026-12-10T07:27:32.882038Z",
-      "excerpt": "나무 포켓몬이 좋아요",
-      "image": null,
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/나무-포켓몬이-좋아요-Aqq5wDoA",
-      "views": 2,
-      "likes": 1,
-      "comments": 0,
-      "popularityScore": 3.02
-    },
-    {
       "category": "카드거래",
       "title": "삿포로 피카츄 psa10팝니다!",
       "author": "제리",
@@ -219,10 +219,10 @@
       "excerpt": "가격이 가격인 만큼 직거래 원하구요 서울 상일동 쪽에서 가능합니다!",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/삿포로-피카츄-psa10팝니다-dJ30xNwj",
-      "views": 38,
+      "views": 39,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.38
+      "popularityScore": 0.39
     },
     {
       "category": "카드거래",
@@ -245,10 +245,10 @@
       "excerpt": "31만원으로 팔아요. 배송 빠르고 안전하게 보내드려요. gs편의점 택배로 보내드려요. (택배비 미포함, 택배비 2,000원) 서비스 많이 드려요.",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/ee3a9fd4-9c70-4551-8aae-391b284a5678.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/PSA-10-일판-유나가바-피카츄-팔아요-Povll77A",
-      "views": 18,
+      "views": 19,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.18
+      "popularityScore": 3.19
     },
     {
       "category": "카드거래",
@@ -297,10 +297,10 @@
       "excerpt": "뮤 RGB 블루 일판 psa등급 받았었는데 익스프레스로 4달만에 이제서야 받네요😆 10등급나왔다고 추가요금 더 내라고 말은하던데 등급받은거는 어디서 팔수있나요?? 제가봐도 보내기전에 미세먼지조차없이 깨끗했었어요!! 아직 받기전이라 실물사진은 없네요🥹",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/오늘-업체에서-전화받았어요-dYLZ4y2P",
-      "views": 76,
+      "views": 77,
       "likes": 1,
       "comments": 9,
-      "popularityScore": 21.76
+      "popularityScore": 21.77
     },
     {
       "category": "카드거래",

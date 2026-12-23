@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>메타몽천재 가상 라운지 | FUNY PIN</title>
+<link rel="stylesheet" href="./metamon-lounge.css?v=20261223-pilot1">
+<script defer src="./web-auth.js?v=20261018-web-auth10"></script>
+<script defer src="./metamon-lounge.js?v=20261223-pilot1"></script>
+</head>
+<body>
+<main class="shell">
+<header class="header"><div><span class="eyebrow">FUNY PIN · 라운지 파일럿</span><h1 id="room-title">메타몽천재 가상 라운지</h1></div><button id="leave" type="button" hidden>나가기</button></header>
+<p id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
+<section id="welcome" class="panel welcome" aria-labelledby="join-title">
+<h2 id="join-title">라운지 입장</h2><p>초대로 받은 코드로 입장하고, 아바타를 골라보세요.</p><p>12월 27일 오프라인 미니 카드쇼 · 실물 확인과 교환은 현장에서</p>
+<button id="login" type="button" hidden>퍼니핀 로그인</button><button id="retry" type="button" hidden>다시 연결</button>
+<form id="join" hidden>
+<label for="code">입장 코드</label><input id="code" required minlength="16" maxlength="80" pattern="[A-Za-z0-9_\-]{16,80}" autocomplete="off" autocapitalize="off" spellcheck="false">
+<fieldset><legend>아바타 고르기</legend><div class="choices">
+<label><input type="radio" name="avatar" value="0" checked><span class="sprite a0" aria-hidden="true"></span><span>보라</span></label>
+<label><input type="radio" name="avatar" value="1"><span class="sprite a1" aria-hidden="true"></span><span>민트</span></label>
+<label><input type="radio" name="avatar" value="2"><span class="sprite a2" aria-hidden="true"></span><span>살구</span></label>
+<label><input type="radio" name="avatar" value="3"><span class="sprite a3" aria-hidden="true"></span><span>하늘</span></label></div></fieldset>
+<button class="primary" id="join-button">입장하기</button></form>
+</section>
+<section id="game" aria-label="가상 라운지 게임" hidden>
+<div class="room-grid"><div>
+<div id="map" class="map" role="region" aria-label="라운지 지도" tabindex="0">
+<span class="placard entry" aria-hidden="true">입구</span><span class="placard deco" aria-hidden="true">FUNY PIN</span>
+<div class="table" aria-hidden="true"><span>트레이드 테이블</span></div>
+<div class="plant p1" aria-hidden="true">✦</div><div class="plant p2" aria-hidden="true">✦</div>
+<div id="avatars" class="avatars"></div></div>
+<div class="control-bar"><p>방향키 또는 아래 버튼으로 이동하세요. 가까운 참가자와 대화하고, 트레이드 테이블에서 공개 바인더를 둘러볼 수 있어요.</p>
+<div class="pad" role="group" aria-label="방향 이동">
+<button type="button" data-dir="up" aria-label="위로 이동">↑</button>
+<button type="button" data-dir="left" aria-label="왼쪽으로 이동">←</button>
+<button type="button" data-dir="down" aria-label="아래로 이동">↓</button>
+<button type="button" data-dir="right" aria-label="오른쪽으로 이동">→</button>
+</div></div>
+</div>
+<aside class="panel side" aria-labelledby="table-title"><div class="side-title"><h2 id="table-title">같은 테이블</h2><span id="count" class="tag">0명</span></div>
+<p id="table-status" class="hint">테이블 위로 이동해 주세요.</p><ul id="people" class="people"></ul>
+<form id="chat-form"><label for="chat">말풍선 보내기</label><div class="row"><input id="chat" maxlength="60" autocomplete="off" placeholder="최대 60자" disabled><button class="primary" id="send" disabled>보내기</button></div></form>
+<p id="chat-note" class="hint" aria-live="polite">말풍선은 가까운 사람에게만 잠시 보여요.</p>
+</aside></div>
+<section class="panel binder" aria-labelledby="binder-title"><div><h2 id="binder-title">내 바인더 공유</h2><p class="hint">이미 공개한 바인더만 이 라운지에서 추가로 보여줄 수 있어요. 라운지 공유를 해제해도 퍼니핀의 기존 공개 설정은 바뀌지 않아요.</p></div>
+<div class="binder-actions"><button id="binders" type="button">공개 바인더 선택</button><button id="withdraw" type="button" hidden>라운지 공유 해제</button></div><p id="share-note" class="hint" aria-live="polite"></p></section>
+</section>
+</main>
+<dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">내 공개 바인더</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
+<dialog id="viewer" class="dialog" aria-labelledby="viewer-title"><div class="dialog-head"><h2 id="viewer-title">공개 바인더</h2><button data-close="viewer" type="button" aria-label="닫기">×</button></div>
+<figure><img id="page-img" alt="" referrerpolicy="no-referrer" hidden><figcaption id="viewer-status" class="hint" role="status"></figcaption></figure>
+<div class="pages"><button type="button" id="prev">이전</button><span id="page-no"></span><button type="button" id="next">다음</button></div></dialog>
+<noscript>라운지에 입장하려면 자바스크립트를 켜 주세요.</noscript>
+</body></html>

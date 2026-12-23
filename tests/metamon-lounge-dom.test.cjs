@@ -1,0 +1,76 @@
+const path=require('node:path');
+const A=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+class Node{
+ constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={};this.events={};this.attrs={};this.classList={toggle:()=>{}};this.hidden=false;this.value='';this.textContent='';}
+ addEventListener(key,fn){(this.events[key]??=[]).push(fn);}
+ async fire(type,props={}){return Promise.all((this.events[type]||[]).map(fn=>fn({type,target:this,currentTarget:this,preventDefault(){},...props})));}
+ append(...children){for(const c of children){this.children.push(c);c.parent=this;}}
+ replaceChildren(...c){this.children=[];this.append(...c);}
+ remove(){this.parent.children=this.parent.children.filter(x=>x!==this);}
+ setAttribute(k,v){this.attrs[k]=v;}
+ removeAttribute(k){delete this.attrs[k];if(k==='src')this.src=null;}
+ getAttribute(k){return this.attrs[k];}
+ querySelectorAll(tag){return this.children.flatMap(x=>[...(x.tag===tag?[x]:[]),...x.querySelectorAll(tag)]);}
+ closest(tag){return null;} focus(){} setPointerCapture(){}
+ showModal(){this.open=true;} close(){this.open=false;this.fire('close');}
+}
+const html=fs.readFileSync(path.join(__dirname,'../metamon-lounge.html'),'utf8'), src=fs.readFileSync(path.join(__dirname,'../metamon-lounge.js'),'utf8');
+const fixture=`
+(() => {
+ const self='10000000-0000-0000-0000-000000000001',pid='10000000-0000-0000-0000-000000000002',binder='10000000-0000-0000-0000-000000000003';
+ let x=130,y=150,avatar=0,b=null,chat='',active=false;
+ window.rev='1';window.downloads=[];window.calls=[];window.revoked=[];
+ let revoke=URL.revokeObjectURL.bind(URL);
+ URL.revokeObjectURL=u=>{window.revoked.push(u);revoke(u);};
+ window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>location.search==="?logout"?null:{},goLogin:()=>window.loginInvoked=true,client:{
+ rpc:async(name,p)=>{
+  if(name!=='metamon_lounge'||p.p_room!=='metamon-20261227')throw Error('route mismatch');
+  const a=p.p_action,d=p.p_payload; window.calls.push([a,d]);
+  const ok=data=>({data,error:null}), err=message=>({data:null,error:{message}});
+  if(a==='join'){if(d.code!=='0123456789abcdef')return err('BAD_CODE'); active=true;avatar=d.avatar;}
+  else if(!active)return err('REJOIN_REQUIRED');
+  if(a==='leave'){active=false;return ok({});}
+  if(a==='sync'){x=d.x;y=d.y;}
+  const here=x>=380&&x<=760&&y>=290&&y<=530;
+  if(a==='share')b=d.binder_id;
+  if(a==='chat')chat=d.text;
+  if(a==='mine')return ok({binders:[{id:binder,title:'<img src=no> 내 바인더'}],shared_binder:b});
+  if(a==='view')return here&&d.user_id===pid?ok({title:'<svg onload=bad()> 상대 바인더',pages:[{path:'user/binder/01.png'},{path:'user/binder/02.png'},{path:'../skip'},{path:'user/binder/%2e%2e/rejected.jpg'}]}):err('TABLE_REQUIRED');
+  return ok({self,room_title:'메타몽 천재 테스트',shared_binder:b,people:[{id:self,name:'나',avatar,x,y,shared:here&&!!b},{id:pid,name:'<img src=x> 참가자',x:555,y:360,avatar:3,shared:here,binder_revision:here?window.rev:null}],bubbles:chat?[{id:self,body:chat}]:[]});
+ }, storage:{from:bucket=>({download:async path=>{if(bucket!=='binders')throw Error('bucket'); window.downloads.push(path); await new Promise(r=>setTimeout(r,100));return {data:new Blob([Uint8Array.from(atob('YQ=='),c=>c.charCodeAt(0))],{type:'image/png'}),error:null};}})}
+ }};
+})();
+`;
+const nodes=new Map([...html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)].map(([,tag,id])=>[id,new Node(tag)]));
+const el=id=>nodes.get(id);
+const pad=['up','down','left','right'].map(dir=>Object.assign(new Node('button'),{dataset:{dir}}));
+const document=Object.assign(new Node(),{getElementById:el,createElement:tag=>new Node(tag),querySelectorAll:s=>s==='[data-dir]'?pad:[],hidden:false});
+const URL={createObjectURL:()=>('blob:test-'+Math.random()),revokeObjectURL:()=>{}};
+const window=new Node(),frames=[];
+const ctx=vm.createContext({window,document,URL,location:{href:'http://lounge.local',search:''},navigator:{onLine:true},Blob,atob,console,performance,FormData:class{get(){return '2'}},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},cancelAnimationFrame(){},setTimeout,clearTimeout});
+function type(dir){return window.fire('keydown',{key:dir});}
+function stop(dir){return window.fire('keyup',{key:dir});}
+function drawAt(now,count){for(let j=0;j<count;j++) frames.shift()(now+50*j);}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ vm.runInContext(fixture,ctx);vm.runInContext(src,ctx);
+ await wait(1);A.equal(el('join').hidden,false);
+ el('code').value='1111111111111111';await el('join').fire('submit');A.match(el('status').textContent,/입장 코드를 확인/);
+ el('code').value='0123456789abcdef';await el('join').fire('submit');A.equal(el('game').hidden,false);
+ A.equal(el('avatars').children.find(x=>x.children[1].textContent==='나').children[0].className,'sprite a2');
+ A.equal(el('count').textContent,'0명');
+ el('chat').value='<img src=x>';await el('chat-form').fire('submit');
+ A.equal(el('avatars').children.find(x=>x.children[1].textContent==='나').children[2].textContent,'<img src=x>');
+ await el('binders').fire('click');await el('binder-options').querySelectorAll('button')[0].fire('click');
+ A.equal(el('withdraw').hidden,false);
+ await el('withdraw').fire('click');A.equal(el('withdraw').hidden,true);
+ await type('ArrowRight');drawAt(2200,31);await stop('ArrowRight');await wait(1);
+ await type('ArrowDown');drawAt(3800,19);await stop('ArrowDown');await wait(1);drawAt(4800,1);await wait(1);
+ A.equal(el('count').textContent,'2명');
+ await el('people').querySelectorAll('button')[0].fire('click');A.equal(el('page-no').textContent,'1 / 2');A.match(el('viewer-title').textContent,/<svg/);A.match(el('page-img').src,/blob:test/);
+ const first=el('page-img').src;await el('next').fire('click');await wait(150);A.equal(el('page-no').textContent,'2 / 2');A.ok(window.revoked.includes(first));
+ window.rev='2';drawAt(7000,1);await wait(1);A.equal(el('viewer').open,false);A.equal(el('page-img').src,null);
+ await pad[3].fire('pointerdown',{pointerId:8,button:0});await pad[3].fire('pointerup',{pointerId:8});
+ await el('leave').fire('click');A.equal(el('game').hidden,true);
+ console.log('PASS DOM + RPC fixture: incorrect/correct code, avatar, nearby chat outside table, no HTML injection, share and withdraw outside table, keyboard reaches roster, pagination and path rejection, blob revoke on page switch and share revision, touch pointer, leave.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

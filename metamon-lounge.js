@@ -1,0 +1,327 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ROOM = 'metamon-20261227';
+  const DEFAULT_TITLE = '메타몽천재 가상 라운지';
+  const SPAWN = {x:130,y:150};
+  const edges = {left:380,right:760,top:290,bottom:530};
+  const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+  const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const cleanText = (value,max,fallback='') => typeof value === 'string' ? value.slice(0,max) || fallback : fallback;
+  const clamp = (value,low,high) => Math.min(high,Math.max(low,value));
+  const inTable = ({x,y}) => x >= edges.left && x <= edges.right && y >= edges.top && y <= edges.bottom;
+  const make = (tag,cls,content) => {const element=document.createElement(tag); if(cls) element.className=cls; if(content!==undefined) element.textContent=content; return element;};
+  const list = value => Array.isArray(value) ? value : [];
+  let generation=0, client, self, pos={...SPAWN}, members=[], messages=new Map(), playing=false, reportedPos=null, lastChat=0;
+  let actionPending=false, syncing=false, lastSync=0, frame=0, then=0, errorSince=0, rosterKey='', viewSerial=0, pickerSerial=0;
+  let pages=[], pageIndex=0, viewerUser=null, viewerRevision=null, imageURL=null, sharedBinder=null;
+  const held=new Set(), muted=new Set(), actors=new Map();
+  const status = (message,error=false) => {$('status').textContent=message; $('status').classList.toggle('error',error);};
+  const onTable = () => playing && inTable(pos);
+  const sharing = () => sharedBinder!==null;
+  async function rpc(action,payload={}) {
+    if(!client || typeof client.rpc !== 'function') throw Error('라운지에 연결할 수 없어요.');
+    const result=await client.rpc('metamon_lounge',{p_room:ROOM,p_action:action,p_payload:payload});
+    if(result.error) throw result.error;
+    return result.data;
+  }
+  const errorText = (error,fallback) => {
+    const token=String(error?.message||'').toLowerCase();
+    if(/rejoin_required|not_joined|not joined|membership_required|join_required|session_expired|expired/.test(token)) return '입장 연결이 끝났어요. 다시 입장해 주세요.';
+    if(/outside_window|room_closed|closed|not open/.test(token)) return '지금은 라운지 입장 시간이 아니에요.';
+    if(/bad_code|invalid_code|invalid code|wrong.code/.test(token)) return '초대로 받은 입장 코드를 확인해 주세요.';
+    if(token.includes('room_full')) return '라운지가 꽉 찼어요. 잠시 후 다시 입장해 주세요.';
+    if(token.includes('login_required')) return '퍼니핀 로그인이 필요해요.';
+    if(token.includes('access_denied')) return '이 라운지에 입장할 수 없어요.';
+    if(token.includes('table_required')) return '트레이드 테이블 위에서 다시 시도해 주세요.';
+    if(token.includes('bad_message')) return '연락처나 링크 없이 60자 이내로 입력해 주세요.';
+    if(/chat_slow_down|rate_limit|too fast|cooldown/.test(token)) return '잠시 기다렸다가 다시 시도해 주세요.';
+    return fallback;
+  };
+  const membershipLost = error => /access_denied|rejoin_required|login_required|not_joined|not joined|membership_required|join_required|session_expired|expired|room_closed/.test(String(error?.message||'').toLowerCase());
+  function readState(data,{joining=false}={}) {
+    if(!data||!uuid.test(data.self||'')) throw Error('invalid room state');
+    self=data.self;
+    sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
+    members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
+      id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)?clamp(p.avatar,0,3):0,
+      x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,revision:cleanText(p.binder_revision,130)||null
+    }));
+    const own=members.find(person=>person.id===self);
+    if(own) {reportedPos={x:own.x,y:own.y};if(joining)pos={...reportedPos};}
+    messages=new Map(list(data.bubbles).filter(b=>uuid.test(b?.id||'')&&typeof b.body==='string').slice(0,100).map(b=>[b.id,cleanText(b.body,120)]));
+    $('room-title').textContent=cleanText(data.room_title,90,DEFAULT_TITLE);
+    if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
+    render();
+  }
+  function drawActor(person) {
+    let actor=actors.get(person.id);
+    if(!actor) {
+      const node=make('div','actor'), sprite=make('span','sprite'),label=make('span','actor-label'),bubble=make('span','bubble');
+      node.setAttribute('aria-hidden','true'); node.append(sprite,label,bubble); $('avatars').append(node);
+      actor={node,sprite,label,bubble}; actors.set(person.id,actor);
+    }
+    const mine=person.id===self, at=mine?pos:person;
+    actor.node.style.left=clamp(at.x/10,2.5,97.5)+'%';
+    actor.node.style.top=clamp(at.y/6,10,96)+'%';
+    actor.node.classList.toggle('self',mine);
+    actor.node.classList.toggle('edge-left',at.x<205); actor.node.classList.toggle('edge-right',at.x>795);
+    actor.sprite.className='sprite a'+String(person.avatar);
+    actor.label.textContent=mine?'나':person.name;
+    actor.bubble.textContent=!muted.has(person.id)?messages.get(person.id)||'':'';
+    actor.bubble.hidden=!actor.bubble.textContent;
+    actor.node.style.zIndex=String(Math.round(at.y)+10);
+  }
+  function render() {
+    if(!playing) return;
+    const found=new Set();
+    for(const person of members){found.add(person.id);drawActor(person);}
+    for(const [id,actor] of actors){if(!found.has(id)){actor.node.remove();actors.delete(id);}}
+    const here=onTable(), confirmedHere=here&&reportedPos&&inTable(reportedPos), same=here?members.filter(p=>p.id!==self&&inTable(p)):[];
+    $('count').textContent=(here?1+same.length:0)+'명';
+    $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'트레이드 테이블 위로 이동해 주세요.';
+    $('chat').disabled=!reportedPos||!!errorSince;
+    $('send').disabled=$('chat').disabled||actionPending;
+    $('binders').disabled=actionPending;
+    $('withdraw').hidden=!sharing();
+    $('withdraw').disabled=actionPending;
+    if(viewerUser&&!here) closeViewer('테이블을 나가서 보기를 닫았어요.');
+    const key=JSON.stringify([!!confirmedHere,same.map(p=>[p.id,p.name,p.shared,muted.has(p.id)])]);
+    if(key===rosterKey) return;
+    rosterKey=key;
+    $('people').replaceChildren();
+    for(const person of same){
+      const item=make('li'), name=make('span','',person.name);item.append(name);
+      if(person.shared){
+        const see=make('button','','바인더 보기');
+        see.type='button';see.disabled=!confirmedHere;see.addEventListener('click',()=>openViewer(person.id));item.append(see);
+      }
+      const mute=make('button','',muted.has(person.id)?'말풍선 표시':'말풍선 숨기기');
+      mute.type='button';mute.dataset.muteId=person.id;mute.setAttribute('aria-label',person.name+' '+mute.textContent);
+      mute.addEventListener('click',()=>{if(!muted.delete(person.id))muted.add(person.id); const id=person.id;render(); const replacement=[...$('people').querySelectorAll('button')].find(b=>b.dataset.muteId===id);replacement?.focus();});
+      item.append(mute);$('people').append(item);
+    }
+  }
+  function resetRoom(message,error=false) {
+    generation++; self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    $('avatars').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
+    $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
+    $('join-button').disabled=false; $('leave').disabled=false;
+    closeViewer(); closePicker();
+    if(frame) cancelAnimationFrame(frame); frame=0;
+    status(message,error);
+  }
+  async function authenticate() {
+    $('retry').hidden=true; $('login').hidden=true; $('join').hidden=true;
+    status('로그인 상태를 확인하고 있어요.');
+    const auth=window.FUNY_WEB_AUTH;
+    try {
+      if(!auth?.init||!auth?.getSession) throw Error();
+      await auth.init();
+      client=auth.client;
+      const session=await auth.getSession();
+      if(!session){ $('login').hidden=false; status('퍼니핀 계정으로 로그인한 뒤 입장할 수 있어요.'); return; }
+      if(!client?.rpc) throw Error();
+      $('join').hidden=false;status('입장 코드와 아바타를 선택해 주세요.');
+    } catch { $('retry').hidden=false;status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
+  }
+  $('login').addEventListener('click',()=>window.FUNY_WEB_AUTH?.goLogin?.(location.href));
+  $('retry').addEventListener('click',authenticate);
+  $('join').addEventListener('submit',async event=>{
+    event.preventDefault(); if($('join-button').disabled||playing) return;
+    const code=$('code').value.trim(), avatar=Number(new FormData(event.currentTarget).get('avatar'));
+    if(!/^[A-Za-z0-9_-]{16,80}$/.test(code)) {status('입장 코드를 입력해 주세요.',true);return;}
+    const version=++generation;
+    $('join-button').disabled=true;status('라운지 입장 중이에요.');
+    try{
+      const data=await rpc('join',{code,avatar});
+      if(generation!==version) return;
+      playing=true;pos={...SPAWN};readState(data,{joining:true});reportedPos={...pos};
+      $('code').value='';$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;
+      lastSync=performance.now();status('입장했어요. 트레이드 테이블에서 만나요!');render();
+      $('map').focus({preventScroll:true});
+      frame=requestAnimationFrame(tick);
+    }catch(error){if(generation===version) {
+        resetRoom(errorText(error,'입장하지 못했어요. 연결 상태와 입장 코드를 확인해 주세요.'),true);
+        if(String(error?.message||'').toLowerCase().includes('login_required')){$('join').hidden=true;$('login').hidden=false;}
+      }}
+    finally{if(generation===version)$('join-button').disabled=false;}
+  });
+  $('leave').addEventListener('click',async()=>{
+    if(!playing||$('leave').disabled) return;
+    $('leave').disabled=true;held.clear();
+    const version=generation;
+    try{await rpc('leave'); if(version===generation){resetRoom('라운지에서 나왔어요.');$('code').focus();}}
+    catch(error){if(version===generation){$('leave').disabled=false;status(errorText(error,'아직 나가지 못했어요. 연결을 확인해 주세요.'),true);}}
+  });
+  async function sync(now) {
+    if(!playing||actionPending||syncing||$('leave').disabled||!navigator.onLine) return;
+    const changed=!reportedPos||Math.hypot(pos.x-reportedPos.x,pos.y-reportedPos.y)>=2;
+    if(now-lastSync<(changed?360:1700)) return;
+    const own={x:Math.round(pos.x),y:Math.round(pos.y)}, version=generation;
+    syncing=true; lastSync=now;
+    try{
+      const data=await rpc('sync',own);
+      if(version!==generation||!playing||$('leave').disabled) return;
+      reportedPos=own;
+      readState(data);
+      if(errorSince){errorSince=0;status('라운지에 다시 연결됐어요.');render();}
+    }catch(error){
+      if(version!==generation) return;
+      if(membershipLost(error)) {resetRoom(errorText(error,'입장 연결이 끝났어요.'),true);return;}
+      if(!errorSince){errorSince=performance.now();status('연결이 끊겼어요. 다시 연결하는 중이에요.',true);closeViewer();render();}
+    }finally{if(version===generation)syncing=false;}
+  }
+  function tick(now) {
+    if(!playing) return;
+    const dt=then?Math.min(0.05,(now-then)/1000):0;
+    then=now;
+    if(held.size&&!$('leave').disabled&&!$('viewer').open&&!$('picker').open){
+      const dirs=[...new Set([...held].map(key=>key.split(':').at(-1)))], delta=dirs.reduce(([x,y],dir)=>[x+vectors[dir][0],y+vectors[dir][1]],[0,0]);
+      const norm=Math.hypot(...delta)||1;
+      pos={x:clamp(pos.x+delta[0]*240*dt/norm,20,980),y:clamp(pos.y+delta[1]*240*dt/norm,48,568)};
+      render();
+    }
+    sync(now);
+    frame=requestAnimationFrame(tick);
+  }
+  function motionKey(event) { return keyDirections[event.key] || keyDirections[event.key.toLowerCase()]; }
+  window.addEventListener('keydown',event=>{
+    const dir=motionKey(event);
+    if(!playing||!dir||event.ctrlKey||event.metaKey||event.altKey||$('picker').open||$('viewer').open||event.target?.closest('input,textarea,button,[contenteditable],select,a'))return;
+    event.preventDefault();held.add('key:'+dir);
+  });
+  window.addEventListener('keyup',event=>{const dir=motionKey(event);if(dir)held.delete('key:'+dir);});
+  window.addEventListener('blur',()=>held.clear());
+  for(const button of document.querySelectorAll('[data-dir]')){
+    const dir=button.dataset.dir;
+    const move=()=>{if(!playing||$('viewer').open||$('picker').open)return;pos={x:clamp(pos.x+vectors[dir][0]*22,20,980),y:clamp(pos.y+vectors[dir][1]*22,48,568)};render();};
+    const token=e=>'pointer:'+e.pointerId+':'+dir;
+    button.addEventListener('pointerdown',event=>{if(event.button!==0) return;button.setPointerCapture(event.pointerId); held.add(token(event));move();});
+    for(const type of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(type,event=>held.delete(token(event)));
+    button.addEventListener('click',event=>{if(event.detail===0)move();});
+  }
+  window.addEventListener('offline',()=>{if(playing){errorSince=performance.now();status('인터넷이 끊겼어요. 연결되면 자동으로 다시 연결해요.',true);closeViewer();render();}});
+  window.addEventListener('online',()=>{if(playing)lastSync=0;});
+  document.addEventListener('visibilitychange',()=>{
+    held.clear();
+    if(!document.hidden&&playing){lastSync=0;sync(performance.now());}
+  });
+  async function roomAction(action,payload) {
+    if(!playing||actionPending||$('leave').disabled)return false;
+    const version=generation;
+    actionPending=true;render();
+    try{
+      // Drain any poll with older state before sending a change.
+      while(syncing&&version===generation)await new Promise(resolve=>setTimeout(resolve,30));
+      if(version!==generation||!playing||$('leave').disabled)return false;
+      const data=await rpc(action,payload);
+      if(version!==generation||!playing||$('leave').disabled)return false;
+      readState(data);return true;
+    }catch(error){
+      if(version!==generation)return false;
+      if(membershipLost(error)){resetRoom(errorText(error,'입장 연결이 끝났어요.'),true);return false;}
+      throw error;
+    }finally{if(version===generation){actionPending=false;render();}}
+  }
+  $('chat-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const input=$('chat'), body=input.value.trim();
+    if(!playing||!reportedPos||errorSince||!body||actionPending)return;
+    if(Date.now()-lastChat<2000){$('chat-note').textContent='2초에 한 번씩 보낼 수 있어요.';return;}
+    try{
+      if(await roomAction('chat',{text:body})){lastChat=Date.now();if(input.value.trim()===body)input.value='';$('chat-note').textContent='보냈어요. 말풍선은 가까운 사람에게만 잠시 보여요.';}
+    }catch(error){$('chat-note').textContent=errorText(error,'메시지를 보내지 못했어요. 잠시 후 다시 시도해 주세요.');}
+  });
+  const closePicker=()=>{pickerSerial++; if($('picker').open)$('picker').close();};
+  $('picker').addEventListener('close',()=>{if(!$('picker').open)pickerSerial++;});
+  $('binders').addEventListener('click',async()=>{
+    if(!playing||$('picker').open)return;
+    held.clear();
+    const rid=++pickerSerial, version=generation;
+    $('binder-options').replaceChildren();$('picker-status').textContent='공개 바인더를 불러오는 중이에요.';$('picker').showModal();
+    try{
+      const data=await rpc('mine');
+      if(rid!==pickerSerial||version!==generation||!$('picker').open)return;
+      const binders=list(data?.binders).filter(b=>uuid.test(b?.id||'')).slice(0,100);
+      if(typeof data?.shared_binder!=='undefined'){sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null; render();}
+      $('picker-status').textContent=binders.length?'트레이드 테이블의 다른 참가자가 볼 수 있어요.':'공개 중인 바인더가 없어요. 퍼니핀에서 먼저 공개한 뒤 다시 와 주세요.';
+      for(const binder of binders){
+        const item=make('li'),button=make('button','','공유');
+        button.type='button';button.setAttribute('aria-label',cleanText(binder.title,90,'이름 없는 바인더')+' 공유');
+        button.addEventListener('click',async()=>{
+          if(actionPending)return;
+          button.disabled=true;
+          try{
+            if(await roomAction('share',{binder_id:binder.id})){closePicker();$('share-note').textContent='이 라운지의 테이블에 바인더를 공유했어요.';}
+          }catch(error){$('picker-status').textContent=errorText(error,'이 바인더를 공유할 수 없어요. 공개 상태를 확인해 주세요.');}
+          finally{button.disabled=false;}
+        });
+        item.append(make('span','',cleanText(binder.title,90,'이름 없는 바인더')),button);$('binder-options').append(item);
+      }
+    }catch(error){
+      if(rid===pickerSerial&&version===generation&&$('picker').open){if(membershipLost(error))resetRoom(errorText(error,'입장 연결이 끝났어요.'),true);else $('picker-status').textContent=errorText(error,'바인더 목록을 불러오지 못했어요.');}
+    }
+  });
+  $('withdraw').addEventListener('click',async()=>{
+    try{if(await roomAction('share',{binder_id:null})) $('share-note').textContent='라운지 공유를 해제했어요.';}
+    catch(error){$('share-note').textContent=errorText(error,'공유 해제를 하지 못했어요. 다시 시도해 주세요.');}
+  });
+  function clearImage(){
+    $('page-img').hidden=true;$('page-img').removeAttribute('src');
+    if(imageURL){URL.revokeObjectURL(imageURL);imageURL=null;}
+  }
+  function closeViewer(message){
+    viewSerial++;viewerUser=null;pages=[];clearImage();
+    if($('viewer').open)$('viewer').close();
+    viewerRevision=null;
+    if(message&&playing)$('chat-note').textContent=message;
+  }
+  $('viewer').addEventListener('close',()=>{if(!$('viewer').open){viewSerial++;viewerUser=null;viewerRevision=null;pages=[];clearImage();}});
+  for(const button of document.querySelectorAll('[data-close]')){
+    button.addEventListener('click',button.dataset.close==='picker'?closePicker:()=>closeViewer());
+  }
+  function showPageCount(){
+    $('page-no').textContent=pages.length?(pageIndex+1)+' / '+pages.length:'';
+    $('prev').disabled=pageIndex<=0||!pages.length;$('next').disabled=pageIndex>=pages.length-1;
+  }
+  function validatePath(path) {
+    return typeof path==='string'&&path.length>0&&path.length<600&&!path.startsWith('/')&&!/[\\?#%\x00-\x1F]/.test(path)&&path.split('/').every(token=>token!=='.'&&token!=='..'&&token.length);
+  }
+  async function loadPage(){
+    const page=pages[pageIndex], rid=++viewSerial;
+    clearImage();showPageCount();
+    if(!page){$('viewer-status').textContent='볼 수 있는 페이지가 없어요.';return;}
+    $('viewer-status').textContent='페이지를 불러오는 중이에요.';
+    try{
+      const {data,error}=await client.storage.from('binders').download(page.path);
+      if(rid!==viewSerial||!$('viewer').open)return;
+      if(error||!(data instanceof Blob)||!/^image\/(?:avif|webp|jpeg|png|gif|heic|heif)$/i.test(data.type))throw Error();
+      imageURL=URL.createObjectURL(data);const img=$('page-img');
+      img.alt=(pageIndex+1)+'번째 바인더 페이지';
+      img.onerror=()=>{if(viewSerial===rid){clearImage();$('viewer-status').textContent='이 페이지의 이미지를 표시할 수 없어요.';}};
+      img.src=imageURL;img.hidden=false;$('viewer-status').textContent='읽기 전용';
+    }catch{
+      if(rid===viewSerial&&$('viewer').open)$('viewer-status').textContent='이 페이지를 불러올 수 없어요.';
+    }
+  }
+  async function openViewer(id) {
+    if(!onTable()||!reportedPos||!inTable(reportedPos)||$('viewer').open)return;
+    const peer=members.find(p=>p.id===id&&p.shared&&inTable(p));if(!peer)return;
+    const rid=++viewSerial,version=generation;
+    held.clear();viewerUser=id;viewerRevision=peer.revision;pageIndex=0;pages=[];clearImage();showPageCount();$('viewer-title').textContent='공개 바인더';$('viewer-status').textContent='바인더를 불러오는 중이에요.';$('viewer').showModal();
+    try{
+      const data=await rpc('view',{user_id:id});
+      if(rid!==viewSerial||version!==generation||!$('viewer').open)return;
+      pages=list(data?.pages).filter(page=>validatePath(page?.path)).slice(0,100);
+      $('viewer-title').textContent=cleanText(data?.title,90,'공개 바인더');
+      await loadPage();
+    }catch(error){
+      if(rid===viewSerial&&version===generation&&$('viewer').open)$('viewer-status').textContent=errorText(error,'현재 바인더를 볼 수 없어요. 공유 상태를 다시 확인해 주세요.');
+    }
+  }
+  $('prev').addEventListener('click',()=>{if(pageIndex>0){pageIndex--;loadPage();}});
+  $('next').addEventListener('click',()=>{if(pageIndex<pages.length-1){pageIndex++;loadPage();}});
+  authenticate();
+})();

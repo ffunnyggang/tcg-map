@@ -50,7 +50,7 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 
 /* Isometric view, drawn from the same plane as room presence and permissions. */
 .playfield,.playing .map{background:#2a203b}
-.world{width:1140px;height:780px;background:transparent url("./metamon-lounge-world.svg?v=20261224-iso1") center/100% 100% no-repeat}
+.world{width:1140px;height:780px;background:transparent url("./metamon-lounge-world.svg?v=20261224-depth1") center/100% 100% no-repeat}
 .zone-sign{left:625px;top:446px;background:#63456e;color:#ffe4b4;border:1px solid #b58b9f;border-radius:6px;box-shadow:0 3px #795777;padding:3px 9px;font-size:15px;z-index:2}
 .actor{transform:translate(-50%,-100%);width:max-content}
 .actor:not(.self){transition:top .17s linear,left .17s linear}
@@ -79,3 +79,13 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .joystick-knob{width:43px;height:43px;border:1px solid #f7e0ff;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 30%,#e0baf7,#8c5eb8 80%);box-shadow:0 3px 6px #1e1332a8,inset 0 0 0 5px #56347d3b;transform:translate(var(--joy-x,0px),var(--joy-y,0px));transition:transform .12s ease-out}
 .joystick[data-active="true"] .joystick-knob{transition:none}
 @media(prefers-reduced-motion:reduce){.joystick-knob{transition:none}}
+
+/* Furniture, avatars and speech share the projected world, but speech is above scenery. */
+.scene-prop,.bubbles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bubbles{z-index:2000}
+.bubble-anchor{position:absolute;transform:translateY(-48px);width:0;height:0}
+.bubble-anchor.edge-left .bubble{left:-14px;transform:none}
+.bubble-anchor.edge-right .bubble{left:auto;right:-14px;transform:none}
+.world .zone-sign{z-index:1500}
+.shell.playing{position:fixed;inset:0 0 auto;height:var(--scene-height,100dvh);transform:translateY(var(--scene-pan,0px))}
+.game-dock{position:relative;z-index:5;transform:translateY(calc(-1 * var(--keyboard-inset,0px)))}

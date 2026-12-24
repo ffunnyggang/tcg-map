@@ -102,6 +102,32 @@
   // Camera only changes presentation. RPC and the trading zone use the unchanged 1000 × 600 coordinates.
   let camera={w:0,h:0};
   const world=$('world'), map=$('map');
+  const scenery=[...document.querySelectorAll('.scene-prop')].map(node=>{
+    const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
+    const low=project({x,y:y+h}), high=project({x:x+w,y});
+    return {node,right:x+w,front:y+h,minX:low.x,maxX:high.x,depth:project({x:x+w/2,y:y+h/2}).y};
+  });
+  function orderWorld(){
+    const people=members.map(person=>{
+      const at=person.id===self?pos:person, point=project(at);
+      return {node:actors.get(person.id)?.node,at,point,depth:point.y};
+    }).filter(person=>person.node);
+    const layers=[...scenery,...people].sort((a,b)=>a.depth-b.depth);
+    const incoming=new Map(layers.map(layer=>[layer,0])), outgoing=new Map(layers.map(layer=>[layer,[]]));
+    for(const person of people)for(const prop of scenery){
+      if(person.point.x<prop.minX-19||person.point.x>prop.maxX+19)continue;
+      const inFront=person.at.x>prop.right||person.at.y>prop.front;
+      const [below,above]=inFront?[prop,person]:[person,prop];
+      incoming.set(above,incoming.get(above)+1);
+      outgoing.get(below).push(above);
+    }
+    for(let z=10;layers.length;z++){
+      const i=layers.findIndex(layer=>!incoming.get(layer));
+      const [layer]=layers.splice(i<0?0:i,1);
+      if(layer.node.style.zIndex!==String(z))layer.node.style.zIndex=String(z);
+      for(const above of outgoing.get(layer))incoming.set(above,incoming.get(above)-1);
+    }
+  }
   function positionWorld(){
     if(!playing||!camera.w||!camera.h) return;
     const {w,h}=camera, at=project(pos), scale=Math.max(w/stage.width,h/stage.height,.83);
@@ -121,15 +147,43 @@
     if(clear(bounded(x,y))){target=bounded(x,y);held.clear();}
     map.focus({preventScroll:true});
   });
+  const keyboard=navigator.virtualKeyboard;
+  if(keyboard?.addEventListener){
+    try{keyboard.overlaysContent=true;}catch{/* VisualViewport remains the fallback. */}
+    keyboard.addEventListener('geometrychange',()=>fitKeyboard());
+  }
+  let lockedHeight=0;
   function fitKeyboard(){
-    const viewport=window.visualViewport;
-    if(!viewport)return;
-    const compact=playing&&document.activeElement===$('chat')&&viewport.scale===1&&viewport.height<window.innerHeight-100;
-    $('shell').style.setProperty('--keyboard-height',compact?viewport.height+'px':'100dvh');
-    $('game').classList.toggle('typing',compact);
+    const shell=$('shell'), viewport=window.visualViewport;
+    if(!playing||!lockedHeight)return;
+    const focused=document.activeElement===$('chat');
+    const usable=viewport&&(viewport.scale??1)<1.05;
+    const nativeHeight=keyboard?.boundingRect?.height||0;
+    const inset=Math.max(0,nativeHeight,usable?lockedHeight-viewport.height:0);
+    const open=inset>90;
+    const pan=usable&&open?Math.max(0,viewport.offsetTop||0):0;
+    shell.style.setProperty('--keyboard-inset',open?inset+'px':'0px');
+    shell.style.setProperty('--scene-pan',pan+'px');
+    $('game').classList.toggle('typing',open);
+    if(!focused&&!open){
+      lockedHeight=0;
+      shell.style.removeProperty('--scene-height');
+      shell.style.removeProperty('--keyboard-inset');
+      shell.style.removeProperty('--scene-pan');
+    }
   }
   window.visualViewport?.addEventListener('resize',fitKeyboard);
-  $('chat').addEventListener('blur',()=>{if(playing){fitKeyboard();}});
+  window.visualViewport?.addEventListener('scroll',fitKeyboard);
+  $('chat').addEventListener('focus',()=>{
+    if(!playing)return;
+    if(!lockedHeight){
+      lockedHeight=$('shell').clientHeight;
+      $('shell').style.setProperty('--scene-height',lockedHeight+'px');
+    }
+    fitKeyboard();
+  });
+  $('chat').addEventListener('blur',()=>{fitKeyboard();});
+  window.addEventListener('orientationchange',()=>{if(playing&&document.activeElement===$('chat'))$('chat').blur();});
   function tablePanel(open){
     $('table-panel').hidden=!open;
     $('table-toggle').setAttribute('aria-expanded',String(open));
@@ -144,28 +198,33 @@
     let actor=actors.get(person.id);
     if(!actor) {
       const node=make('div','actor'), sprite=make('span','sprite'),label=make('span','actor-label'),bubble=make('span','bubble');
-      node.setAttribute('aria-hidden','true'); node.append(sprite,label,bubble); $('avatars').append(node);
-      actor={node,sprite,label,bubble}; actors.set(person.id,actor);
+      const anchor=make('div','bubble-anchor');
+      node.setAttribute('aria-hidden','true'); node.append(sprite,label); $('avatars').append(node);
+      anchor.append(bubble);$('bubbles').append(anchor);
+      actor={node,sprite,label,bubble,anchor}; actors.set(person.id,actor);
     }
     const mine=person.id===self, at=mine?pos:person;
     const screen=project(at);
     actor.node.style.left=screen.x+'px';
     actor.node.style.top=screen.y+'px';
     actor.node.classList.toggle('self',mine);
-    actor.node.classList.toggle('edge-left',at.x<205); actor.node.classList.toggle('edge-right',at.x>795);
+    actor.anchor.style.left=screen.x+'px';
+    actor.anchor.style.top=screen.y+'px';
+    actor.anchor.classList.toggle('edge-left',at.x<205);actor.anchor.classList.toggle('edge-right',at.x>795);
     actor.sprite.className='sprite a'+String(person.avatar);
     if(mine){actor.node.classList.toggle('walking',moving);actor.node.classList.toggle('face-left',facing==='left');}
     actor.label.textContent=mine?'나':person.name;
     actor.bubble.textContent=!muted.has(person.id)?messages.get(person.id)||'':'';
     actor.bubble.hidden=!actor.bubble.textContent;
-    actor.node.style.zIndex=String(Math.round(screen.y)+10);
+    actor.anchor.hidden=actor.bubble.hidden;
   }
   function render() {
     if(!playing) return;
     positionWorld();
     const found=new Set();
     for(const person of members){found.add(person.id);drawActor(person);}
-    for(const [id,actor] of actors){if(!found.has(id)){actor.node.remove();actors.delete(id);}}
+    for(const [id,actor] of actors){if(!found.has(id)){actor.node.remove();actor.anchor.remove();actors.delete(id);}}
+    orderWorld();
     // Keep simultaneous nearby messages readable without shifting players or world coordinates.
     const placed=[];
     for(const person of [...members].sort((a,b)=>Number(b.id===self)-Number(a.id===self)||a.y-b.y)){
@@ -175,7 +234,7 @@
       let lift=0;
       while(lift<216&&placed.some(p=>Math.abs(p.x-at.x)<175&&Math.abs(p.y-(at.y-lift))<66))lift+=72;
       actor.bubble.style.setProperty('--lift',lift+'px');
-      actor.node.style.zIndex=String(1100+Math.max(0,600-placed.length));
+      actor.anchor.style.zIndex=String(Math.max(1,200-placed.length));
       placed.push({x:at.x,y:at.y-lift});
     }
     const here=onTable(), confirmedHere=here&&reportedPos&&inTable(reportedPos), same=here?members.filter(p=>p.id!==self&&inTable(p)):[];
@@ -207,8 +266,8 @@
   }
   function resetRoom(message,error=false) {
     stopJoystick();generation++; target=null;moving=false;facing='right';self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
-    $('avatars').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
-    tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');$('shell').style.removeProperty('--keyboard-height');
+    $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
+    tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();

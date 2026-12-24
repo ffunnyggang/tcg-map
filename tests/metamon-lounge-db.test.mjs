@@ -25,6 +25,7 @@ true,false,now(),now());
 `);
 await db.exec(readFileSync(new URL('../supabase/migrations/20261223060407_metamon_lounge.sql',import.meta.url),'utf8'));
 await db.exec(readFileSync(new URL('../supabase/migrations/20261224063500_metamon_avatar_palette.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261224072300_metamon_modular_avatar.sql',import.meta.url),'utf8'));
 async function admin(sql,params){await db.exec('reset role');return db.query(sql,params);}
 async function rpc(user,action,payload={},anon=false){
   await db.exec('reset role');
@@ -43,11 +44,12 @@ await assert.rejects(rpc(a,'join',{code,avatar:1},true),/LOGIN_REQUIRED/);
 await assert.rejects(rpc(a,'join',{code:'bad',avatar:1}),/BAD_CODE/);
 await assert.rejects(rpc(a,'sync',{x:100,y:100}),/REJOIN_REQUIRED/);
 const one=await rpc(a,'join',{code,avatar:1});
-for(const avatar of [-1,768,1000,1.5,'x','007',null]){
+for(const avatar of [-1,2212,9999,10000,1.5,'x','007',null]){
   await assert.rejects(rpc(b,'join',{code,avatar}),/BAD_AVATAR/);
 }
-const two=await rpc(b,'join',{code,avatar:767});
-assert.equal(two.people.find(p=>p.id===two.self).avatar,767);
+for(const avatar of [767,768,771,772]) assert.equal((await rpc(b,'join',{code,avatar})).people.find(p=>p.avatar===avatar).avatar,avatar);
+const two=await rpc(b,'join',{code,avatar:2211});
+assert.equal(two.people.find(p=>p.id===two.self).avatar,2211);
 assert.equal(two.people.find(p=>p.id===one.self).avatar,1);
 assert.notEqual(two.self,b);
 assert.notEqual(one.self,two.self);

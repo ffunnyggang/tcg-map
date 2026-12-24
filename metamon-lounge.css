@@ -96,18 +96,33 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .actor::before{width:35px;height:9px}.actor.self::before{width:39px}
 .shell,.dialog,.dialog *,.shell *{-webkit-user-select:none;user-select:none}
 .shell input,.shell textarea,.shell [contenteditable],.dialog input,.dialog textarea,.dialog [contenteditable]{-webkit-user-select:text;user-select:text}
-.avatar-types{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
-.avatar-types button{min-height:38px;padding:4px 8px;font-size:.87rem}
-.avatar-builder button[aria-pressed="true"]{background:#503770;border-color:#e8ccff;color:#fff8e8}
-.avatar-option{display:grid;justify-items:center;align-content:center;gap:3px;min-height:82px;padding:4px;line-height:1.25}
-.choices .avatar-option .sprite{width:39px;height:51px}
-.avatar-name{font-size:clamp(.64rem,2.5vw,.8rem);white-space:nowrap}
-.palette{display:grid;grid-template-columns:47px minmax(0,1fr);gap:4px;margin-top:9px;align-items:start}
-.palette p{margin:7px 0 0;font-size:.76rem;color:#ddd1ed}
-.swatches{display:flex;gap:3px;flex-wrap:wrap}
-.swatches .avatar-swatch{position:relative;min-width:34px;min-height:34px;padding:3px;font-size:.67rem}
-.avatar-swatch:empty::before{content:"";display:block;margin:auto;width:18px;height:18px;border-radius:50%;border:1px solid #ffffff65;background:var(--swatch)}
-.swatches .avatar-swatch[aria-pressed="true"]{border-color:#ebd4ff;box-shadow:inset 0 0 0 1px #ebd4ff}
+/* Map presets use the 3-column, 4-row TCG MAP sprite sheets. */
+.actor .sprite,.self .sprite{width:52px;height:60px}
+.sprite[data-atlas="true"]{background-size:300% 400%;background-position:0 var(--atlas-y,0%);image-rendering:pixelated}
+.actor[data-direction="right"]{--atlas-y:33.3333%}
+.actor[data-direction="up"]{--atlas-y:66.6667%}
+.actor[data-direction="left"]{--atlas-y:100%}
+.actor .sprite[data-atlas="true"],.actor.self .sprite[data-atlas="true"]{width:60px;height:60px;transform:none}
+.actor.walking .sprite[data-atlas="true"]{animation:map-avatar-step .32s steps(1,end) infinite}
+@keyframes map-avatar-step{
+  0%{background-position:0 var(--atlas-y,0%)}
+  33%{background-position:50% var(--atlas-y,0%)}
+  66%{background-position:100% var(--atlas-y,0%)}
+}
+@media(prefers-reduced-motion:reduce){.actor.walking .sprite[data-atlas="true"]{animation:none}}
+.avatar-stage{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;align-items:center;min-height:104px;margin:6px 0 9px;padding:7px 10px;border:1px solid #56406f;border-radius:14px;background:radial-gradient(ellipse at 20% 70%,#64489666,transparent 65%),#1b142b}
+.avatar-stage>.sprite{width:78px;height:78px;justify-self:center}
+.avatar-stage-copy strong{font-size:.85rem;color:#fff4d4}
+.avatar-stage-copy p{font-size:.73rem;line-height:1.3;margin:2px 0 5px}
+#map-presets{display:flex;gap:4px;flex-wrap:wrap}
+.map-preset{min-height:33px;padding:3px 7px;font-size:.71rem;line-height:1.2}
+#avatar-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:7px}
+.avatar-tab{min-height:41px;padding:5px 2px;font-size:.82rem;white-space:nowrap}
+.avatar-builder button[aria-pressed="true"]{background:#573777;border-color:#e4c4ff;color:#fff7dd}
+#avatar-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.avatar-part{display:grid;align-content:center;justify-items:center;gap:2px;min-height:66px;padding:3px 2px;line-height:1.25}
+.avatar-part .sprite{width:37px;height:37px}
+.avatar-name{font-size:clamp(.62rem,2.7vw,.77rem);overflow-wrap:anywhere;text-align:center}
 #keyboard-close{display:none;width:42px;padding:0;font-size:1.3rem}
 #game.typing .game-dock{position:absolute;inset:auto 0 0;display:block;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left));border-top-width:1px;box-shadow:0 -2px 12px #10091c40}
 #game.typing .game-dock .hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

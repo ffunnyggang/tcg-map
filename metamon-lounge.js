@@ -361,8 +361,6 @@
     styleSprite($('avatar-preview'),selectedAvatar(),draftColors);
   });
   $('avatar-custom-color').addEventListener('change',()=>paintPicker());
-  $('poster-open').addEventListener('click',()=>{$('event-poster').showModal();});
-  $('poster-close').addEventListener('click',()=>{$('event-poster').close();});
   $('entry-close').addEventListener('click',event=>{
     if(!document.referrer||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     try{

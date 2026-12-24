@@ -186,3 +186,20 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 #avatar-palette{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
 .avatar-color{display:flex;align-items:center;gap:4px;padding:3px 7px;font-size:.72rem;min-height:42px}
 .avatar-color span{height:14px;width:14px;border-radius:50%;border:1px solid #f7edffa0;background:var(--swatch)}
+
+/* Full-bleed portrait keeps the original ratio; the CTA is viewport anchored. */
+.shell:not(.playing){padding-bottom:calc(86px + env(safe-area-inset-bottom));--entry-dock-width:488px}
+.welcome .entry-poster{height:auto;aspect-ratio:964/1185;background-size:100% 100%;background-position:center;background-color:#825aaa}
+.welcome .entry-poster:after{display:block;inset:auto 0 -1px;height:19px;background:linear-gradient(180deg,transparent,#22162e)}
+.entry-close{position:fixed;z-index:4;top:max(10px,env(safe-area-inset-top));right:max(12px,calc((100% - var(--entry-dock-width))/2 + 10px),env(safe-area-inset-right));display:grid;place-items:center;width:44px;height:44px;border:1px solid #f6ddff9a;border-radius:50%;background:#251733e8;color:#fff9ff;text-decoration:none;font-size:1.8rem;line-height:1;box-shadow:0 2px 14px #3216336b}
+.entry-close:hover{background:#513568}
+.entry-close:focus-visible{outline:3px solid #fff6a5;outline-offset:2px}
+.entry-dock{position:fixed;z-index:3;inset:auto 0 0;padding:10px max(15px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));background:#21162ef5;border-top:1px solid #634785;box-shadow:0 -6px 20px #130c2166}
+.entry-dock .primary{display:block;max-width:var(--entry-dock-width);margin-inline:auto;min-height:48px}
+@media(max-width:520px){.shell:not(.playing){padding:0 0 calc(82px + env(safe-area-inset-bottom))}.welcome{border:0;border-radius:0}}
+.avatar-free-color{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:2px 10px 2px 5px;margin:6px 0 2px;border:1px solid var(--line);border-radius:12px;background:#322647;font-size:.76rem;cursor:pointer}
+.avatar-free-color[data-active="true"]{border-color:#f0d5ff;background:#583676}
+.avatar-free-color #avatar-custom-color{display:inline-block;width:36px;height:35px;padding:0;margin:0;border:0;background:transparent;cursor:pointer}
+.avatar-part .sprite{width:42px;height:42px}
+#join #code,#setup-profile,#entry-status{scroll-margin-bottom:90px}
+@supports (padding:env(safe-area-inset-top)){.entry-close{top:calc(8px + env(safe-area-inset-top))}}

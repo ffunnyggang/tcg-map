@@ -70,6 +70,20 @@ for(const avatar of [2212,18211]){
 await rpc(a,'leave');
 await assert.rejects(rpc(a,'save_avatar',{avatar:18212}),/BAD_AVATAR/);
 await assert.rejects(rpc(a,'join',{code,avatar:18212}),/BAD_AVATAR/);
+await admin('select 1');
+await db.exec(readFileSync(new URL('../supabase/migrations/20261224082300_metamon_avatar_colors.sql',import.meta.url),'utf8'));
+const colors={hair:'#8b00ff',face:'#7abebe',outfit:'#1094ac'};
+for(const bad of [null,[],{hair:'red'},{face:0},{outfit:null},{skin:'#abcdef'}]){
+  await assert.rejects(rpc(a,'save_avatar',{avatar:18211,colors:bad}),/BAD_AVATAR_COLORS/);
+}
+assert.deepEqual((await rpc(a,'save_avatar',{avatar:18211,colors})).colors,colors);
+assert.deepEqual((await rpc(a,'entry')).colors,colors);
+assert.deepEqual((await rpc(b,'entry')).colors,{});
+const colored=await rpc(a,'join',{code,avatar:18211});
+assert.deepEqual(colored.people.find(p=>p.id===colored.self).colors,colors);
+const witness=await rpc(b,'join',{code,avatar:18210});
+assert.deepEqual(witness.people.find(p=>p.id===colored.self).colors,colors);
+await rpc(a,'leave');await rpc(b,'leave');
 await rpc(a,'save_avatar',{avatar:2211});
 await assert.rejects(db.query('select * from metamon_lounge_internal.avatar_preferences'),/permission denied/);
 await admin("insert into public.profiles(user_id,nickname) values ($1,'테스터 C')",[c]);

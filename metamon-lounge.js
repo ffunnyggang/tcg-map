@@ -86,6 +86,10 @@
     const style=code%8, coat=Math.floor(code/8)%12, head=Math.floor(code/96);
     return [Number(style>=4),head?head%6:style%4,style===3?2:0,coat%6,0];
   }
+  const colorKeys=['hair','face','outfit'];
+  const validColor=value=>typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value);
+  const cleanColors=value=>Object.fromEntries(colorKeys.filter(key=>validColor(value?.[key])).map(key=>[key,value[key].toLowerCase()]));
+  const appearanceKey=(code,colors)=>[code,...colorKeys.map(key=>colors[key]||'')].join(':');
   const parseColor=hex=>hex?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)):null;
   const atlasURL=index=>'./assets/location/'+presets[index]+'.png';
   const canvasFor=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
@@ -130,10 +134,11 @@
     const low=Math.min(1,lum/.52);
     return rgb.map((v,i)=>Math.round(([r,g,b][i])*(1-weight)+(v*low+(255-v)*high)*weight));
   }
-  function renderFrame(ctx,frame,skinMode,hair,top,bottom,base,kit=null){
+  function renderFrame(ctx,frame,skinMode,hair,top,bottom,base,kit=null,faceTint=null){
     const px=ctx.getImageData(frame.left,frame.y,tile,tile), p=px.data;
     const isBack=frame.row===2, isFront=frame.row===0;
     const skinXs=[],skinYs=[];
+    const range=Math.max(1,frame.foot-frame.top);
     for(let i=0;i<p.length;i+=4){
       if(p[i+3]<40)continue;
       const x=(i/4)%tile,y=Math.floor(i/4/tile), height=(y-frame.top)/Math.max(1,frame.foot-frame.top);
@@ -150,16 +155,16 @@
           const h=kit[1];
           // Local head details follow the atlas in all directions, including walking.
           const dir=frame.row===3?-1:1;
-          if(h===2&&height>.12&&height<.31&&(u*dir+height*41)>12)
-            changed=changed.map(v=>Math.round(v*.69));
+          if(h===2&&height>.12&&height<.31&&(u*dir+height*41)>2)
+            changed=changed.map(v=>Math.round(v*.52+15));
           if(h===3&&height>.18&&height<.39&&Math.abs(u)<23&&Math.abs((y+Math.abs(u*.55))%9)<2.5)
             changed=changed.map(v=>Math.round(v*.74+34));
-          if(h===4&&height>.30&&height<.355)changed=spread([233,179,113],r,g,b,.94);
+          if(h===4&&height>.26&&height<.36)changed=spread([233,179,113],r,g,b,.94);
         }
       }else if(skin&&!isBack&&height>.36&&height<.58){
         if(skinMode===1&&x%3<2)changed=[Math.min(255,r+9),Math.max(0,g-11),Math.max(0,b-6)];
-        if(kit&&kit[4]>0){
-          changed=spread(parseColor(palettes[2][kit[4]][1]),r,g,b,.76);
+        if(kit&&(kit[4]>0||faceTint)){
+          changed=spread(faceTint||parseColor(palettes[2][kit[4]][1]),r,g,b,faceTint?.92:.76);
           if(skinMode===1&&x%3<2){changed[0]=Math.min(255,changed[0]+9);changed[1]=Math.max(0,changed[1]-11);}
         }
         if(skinMode===3&&!kit)changed=[Math.max(0,r-21),Math.max(0,g-29),Math.max(0,b-38)];
@@ -167,10 +172,10 @@
         changed=spread(top,r,g,b,.78);
         if(kit){
           const o=kit[5];
-          if(o===1&&Math.floor(height*43)%3===0)changed=changed.map(v=>Math.round(v*.60+85));
-          if(o===2&&Math.abs(u)<2)changed=changed.map(v=>Math.round(v*.52));
-          if(o===3&&height<.625&&Math.abs(u)<9)changed=changed.map(v=>Math.round(v*.56));
-          if(o===4&&((Math.abs(u)>5&&Math.abs(u)<8)||height>.72))changed=changed.map(v=>Math.round(v*.52+30));
+          if(o===1&&Math.floor(height*36)%4<2)changed=changed.map(v=>Math.round(v*.34+143));
+          if(o===2){const open=Math.abs(u)<Math.max(2,(.79-height)*34);changed=open?spread([240,230,216],r,g,b,.90):changed.map(v=>Math.round(v*.64));}
+          if(o===3&&height<.665&&Math.abs(u)<13)changed=changed.map(v=>Math.round(v*.51));
+          if(o===4&&((Math.abs(u)>4&&Math.abs(u)<9)||height>.68))changed=spread([79,99,157],r,g,b,.92);
         }
       }else if(bottom&&height>=.74&&height<.89&&!skin){
         changed=spread(bottom,r,g,b,.79);
@@ -178,19 +183,28 @@
       if(changed)[p[i],p[i+1],p[i+2]]=changed;
     }
     ctx.putImageData(px,frame.left,frame.y);
-    if(isBack||skinXs.length<20||!(skinMode===2||kit&&(skinMode===3||skinMode===4)))return;
+    if(kit)drawStudioLayers(ctx,frame,kit,hair,top,range);
+    if(isBack||skinXs.length<20||!(skinMode===2||kit&&(skinMode===1||skinMode===3||skinMode===4)))return;
     skinXs.sort((a,b)=>a-b);skinYs.sort((a,b)=>a-b);
     const min=skinXs[Math.floor(skinXs.length*.09)],max=skinXs[Math.floor(skinXs.length*.91)];
     const y=frame.y+skinYs[Math.floor(skinYs.length*(isFront?.29:.33))];
     const cx=frame.left+(min+max)/2,radius=Math.max(2.5,Math.min(4.2,(max-min)*.17));
-    const offset=isFront?radius*1.3:0;
-    ctx.save();ctx.lineWidth=1.1;ctx.strokeStyle='#372746';ctx.fillStyle='#ddc5ff32';
+    const offset=isFront?radius*1.4:0;
+    ctx.save();ctx.lineWidth=kit?1.8:1.1;ctx.strokeStyle='#372746';ctx.fillStyle='#d0d9ff60';
+    if(skinMode===1){
+      ctx.fillStyle='#f383a3c4';
+      for(const x of isFront?[cx-7,cx+7]:[cx+(frame.row===1?-2:2)])ctx.fillRect(Math.round(x-2),Math.round(y+3),5,3);
+      ctx.restore();return;
+    }
     if(skinMode===3){
-      ctx.beginPath();ctx.arc(cx+(isFront?0:frame.row===1?3:-3),y+5,2.2,.18,Math.PI-.18);ctx.stroke();ctx.restore();return;
+      const x=cx+(isFront?0:frame.row===1?3:-3);
+      ctx.fillStyle='#613043';ctx.beginPath();ctx.arc(x,y+5,4,.14,Math.PI-.14);ctx.fill();
+      ctx.fillStyle='#fff3e7';ctx.fillRect(Math.round(x-2.5),Math.round(y+5),5,1);
+      ctx.restore();return;
     }
     if(skinMode===4){
       ctx.fillStyle='#8e513e';
-      for(const side of isFront?[-1,1]:[frame.row===1?1:-1])for(let j=0;j<3;j++)
+      for(const side of isFront?[-1,1]:[frame.row===1?1:-1])for(let j=0;j<4;j++)
         ctx.fillRect(Math.round(cx+side*(3+j*1.8)),Math.round(y+3+(j%2)),1,1);
       ctx.restore();return;
     }
@@ -200,16 +214,53 @@
     if(isFront){ctx.beginPath();ctx.moveTo(cx-offset+radius,y);ctx.lineTo(cx+offset-radius,y);ctx.stroke();}
     ctx.restore();
   }
-  function generatedAtlas(code,base,variant){
-    if(atlasCache.has(code))return atlasCache.get(code);
+  // Shape accents use the current frame's head and foot anchors, rather than page coordinates.
+  function drawStudioLayers(ctx,frame,kit,hair,top,range){
+    const [, h,,,,o]=kit;
+    const front=frame.row===0,back=frame.row===2,dir=front||back?1:frame.row===1?1:-1;
+    const ax=frame.left+44,ay=frame.y+frame.top;
+    const ink='#302342',shade='rgb('+hair.map(v=>Math.round(v*.78)).join(',')+')';
+    const lit='rgb('+hair.map(v=>Math.round(v*.69+73)).join(',')+')';
+    const path=(points,fill)=>{
+      ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.stroke();
+    };
+    ctx.save();ctx.beginPath();ctx.rect(frame.left,frame.y,tile,tile);ctx.clip();
+    ctx.translate(ax,ay);ctx.scale(dir,1);ctx.lineJoin='round';ctx.lineWidth=1.25;ctx.strokeStyle=ink;
+    if(h===2){
+      // Side part: diagonal swept fringe extending down one side of the head.
+      path([[-15,range*.25],[-8,range*.13],[2,range*.12],[13,range*.17],[17,range*.32],[8,range*.28],[3,range*.21],[-4,range*.26]],shade);
+      ctx.fillStyle=lit;ctx.fillRect(-7,Math.round(range*.17),8,2);
+    }else if(h===3){
+      // Wave: broad, scalloped silhouette rather than a recolored spike.
+      const y=range*.17;
+      ctx.beginPath();ctx.moveTo(-19,y+8);ctx.quadraticCurveTo(-22,y-7,-12,y-5);ctx.quadraticCurveTo(-9,y-13,0,y-8);
+      ctx.quadraticCurveTo(10,y-14,14,y-5);ctx.quadraticCurveTo(22,y-5,19,y+8);
+      ctx.quadraticCurveTo(16,y+14,11,y+7);ctx.quadraticCurveTo(5,y+12,0,y+6);ctx.quadraticCurveTo(-6,y+11,-12,y+7);ctx.closePath();
+      ctx.fillStyle=shade;ctx.fill();ctx.stroke();ctx.fillStyle=lit;ctx.fillRect(-8,Math.round(y-5),8,2);
+    }else if(h===4){
+      const y=range*.30;
+      path([[-17,y-1],[-8,y+1],[10,y],[17,y-4],[18,y],[11,y+4],[-9,y+5],[-17,y+3]],'#ffd379');
+      if(!back)path([[9,y-2],[11,y-8],[15,y-5],[18,y-9],[20,y-3],[16,y]],'#f794b8');
+    }
+    if(!back){
+      const y=range*.63;
+      if(o===2){path([[-10,y-4],[-3,y-1],[-1,y+8],[-9,y+3]],'#cfcae0');path([[10,y-4],[3,y-1],[1,y+8],[9,y+3]],'#cfcae0');}
+      if(o===3){path([[-12,y-5],[-6,y+6],[0,y+8],[6,y+6],[12,y-5],[7,y-2],[0,y+1],[-7,y-2]],'#656180');ctx.fillStyle='#fcebc5';ctx.fillRect(-4,y+4,2,6);ctx.fillRect(3,y+4,2,6);}
+      if(o===4){ctx.fillStyle='#ffe9a3';ctx.fillRect(-7,y+4,3,3);ctx.fillRect(5,y+4,3,3);}
+    }
+    ctx.restore();
+  }
+  function generatedAtlas(code,base,variant,colors,key){
+    if(atlasCache.has(key))return atlasCache.get(key);
     const pending=loadFrames(base).then(({data,frames})=>{
       const sheet=canvasFor(tile*3,tile*4),ctx=sheet.getContext('2d',{willReadFrequently:!!variant});
       ctx.putImageData(data,0,0);
       if(code>=STUDIO){
         const kit=unpackStudio(code), [, ,hc,f,,o,oc]=kit;
-        const hair=parseColor(palettes[1][hc][1]),top=parseColor(palettes[3][oc][1]);
+        const hair=parseColor(colors.hair||palettes[1][hc][1]),top=parseColor(colors.outfit||palettes[3][oc][1]);
         const bottom=o===4?top.map(v=>Math.round(v*.77)):top.map(v=>Math.round(v*.45+20));
-        for(const frame of frames)renderFrame(ctx,frame,f,hair,top,bottom,base,kit);
+        for(const frame of frames)renderFrame(ctx,frame,f,hair,top,bottom,base,kit,parseColor(colors.face));
       }else if(variant){
         const [sex,h,f,t,b]=variant;
         const hair=parseColor(hairSets[sex][h][1]),top=parseColor(tops[t][1]),bottom=parseColor(bottoms[b][1]);
@@ -218,26 +269,27 @@
       return 'url("'+sheet.toDataURL('image/png')+'")';
     }).catch(()=>null);
     if(atlasCache.size>=48)atlasCache.delete(atlasCache.keys().next().value);
-    atlasCache.set(code,pending);
+    atlasCache.set(key,pending);
     return pending;
   }
-  function styleSprite(sprite,code){
+  function styleSprite(sprite,code,colors={}){
+    const key=appearanceKey(code,colors);
     const preset=code>=STOCK&&code<CUSTOM;
     const variant=preset||code>=STUDIO?null:unpack(code);
     const kit=code>=STUDIO?unpackStudio(code):null;
     const base=kit?kit[0]*2+(kit[1]===1?1:0):preset?code-STOCK:variant[0]*2+hairSets[variant[0]][variant[1]][2];
-    sprite.dataset.avatar=String(code);
+    sprite.dataset.avatar=String(code);sprite.dataset.appearance=key;
     sprite.dataset.atlas='true';
     sprite.dataset.normalized='false';
     sprite.style.setProperty('--avatar','url("'+atlasURL(base)+'")');
     if(typeof Image==='undefined')return;
-    generatedAtlas(code,base,variant).then(uri=>{
-      if(uri&&sprite.dataset.avatar===String(code)){
+    generatedAtlas(code,base,variant,colors,key).then(uri=>{
+      if(uri&&sprite.dataset.appearance===key){
         sprite.style.setProperty('--avatar',uri);sprite.dataset.normalized='true';
       }
     });
   }
-  let parts=[0,0,0,0,0,0,0], pickerTab=0;
+  let parts=[0,0,0,0,0,0,0], pickerTab=0, draftColors={}, savedColors={};
   const selectedAvatar=()=>packStudio(parts);
   const styleSlots=[0,1,3,5];
   const tabButtons=tabs.map((name,index)=>{
@@ -248,7 +300,7 @@
     return button;
   });
   function paintPicker(focusType='',focusIndex=0){
-    styleSprite($('avatar-preview'),selectedAvatar());
+    styleSprite($('avatar-preview'),selectedAvatar(),draftColors);
     $('avatar-preview-label').textContent='내 아바타 미리보기';
     tabButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===pickerTab)));
     const slot=styleSlots[pickerTab], optionList=$('avatar-options'), palette=$('avatar-palette');
@@ -258,25 +310,47 @@
       const button=make('button','avatar-part'),sprite=make('span','sprite'),demo=[...parts];
       button.type='button';
       button.setAttribute('aria-pressed',String(parts[slot]===index));
-      sprite.setAttribute('aria-hidden','true');demo[slot]=index;styleSprite(sprite,packStudio(demo));
+      sprite.setAttribute('aria-hidden','true');demo[slot]=index;styleSprite(sprite,packStudio(demo),draftColors);
       button.append(sprite,make('span','avatar-name',label));
       button.addEventListener('click',()=>{parts[slot]=index;paintPicker('style',index);});
       return button;
     });
     optionList.replaceChildren(...options);
     palette.hidden=pickerTab===0;palette.setAttribute('aria-label',tabs[pickerTab]+' 컬러');
+    const colorKey=colorKeys[pickerTab-1];
+    const freeRow=$('custom-color-row');freeRow.hidden=!colorKey;
+    freeRow.dataset.active=String(!!draftColors[colorKey]);
+    if(colorKey)$('avatar-custom-color').value=draftColors[colorKey]||palettes[pickerTab][parts[slot+1]][1];
     const colors=palettes[pickerTab].map(([label,hex],index)=>{
       const b=make('button','avatar-color'),chip=make('span');
-      b.type='button';b.setAttribute('aria-pressed',String(parts[slot+1]===index));
+      b.type='button';b.setAttribute('aria-pressed',String(!draftColors[colorKey]&&parts[slot+1]===index));
       chip.style.setProperty('--swatch',hex);chip.setAttribute('aria-hidden','true');b.append(chip,make('b',null,label));
-      b.addEventListener('click',()=>{parts[slot+1]=index;paintPicker('color',index);});
+      b.addEventListener('click',()=>{parts[slot+1]=index;delete draftColors[colorKey];paintPicker('color',index);});
       return b;
     });
     palette.replaceChildren(...colors);
     if(focusType)(focusType==='color'?colors:options)[focusIndex]?.focus({preventScroll:true});
   }
+  $('avatar-custom-color').addEventListener('input',event=>{
+    const key=colorKeys[pickerTab-1], value=event.currentTarget.value;
+    if(!key||!validColor(value))return;
+    draftColors={...draftColors,[key]:value.toLowerCase()};
+    $('custom-color-row').dataset.active='true';
+    for(const button of $('avatar-palette').children)button.setAttribute('aria-pressed','false');
+    styleSprite($('avatar-preview'),selectedAvatar(),draftColors);
+  });
+  $('avatar-custom-color').addEventListener('change',()=>paintPicker());
+  $('entry-close').addEventListener('click',event=>{
+    if(!document.referrer||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    try{
+      const prev=new URL(document.referrer);
+      if(prev.origin===location.origin&&prev.pathname!==location.pathname&&history.length>1){
+        event.preventDefault();history.back();
+      }
+    }catch{}
+  });
   let savedAvatar=null, profileNickname='', lobbyReady=false, entrySerial=0;
-  function restoreAvatar(code){parts=fromPrevious(code);}
+  function restoreAvatar(code){parts=fromPrevious(code);draftColors={...savedColors};}
   function paintOwnProfile(data){
     profileNickname=cleanText(data?.nickname,40).trim();
     $('profile-name').textContent=profileNickname||'닉네임 미설정';
@@ -297,10 +371,11 @@
     $('entry-count').textContent=data.count+'/'+data.capacity;
     paintOwnProfile(data.profile);
     const avatar=data.avatar<CUSTOM?packStudio(fromPrevious(data.avatar)):data.avatar;
-    if(initialize||avatar!==savedAvatar&&!$('avatar-dialog').open){
-      savedAvatar=avatar;
+    const colors=cleanColors(data.colors);
+    if(initialize||appearanceKey(avatar,colors)!==appearanceKey(savedAvatar,savedColors)&&!$('avatar-dialog').open){
+      savedAvatar=avatar;savedColors=colors;
       restoreAvatar(savedAvatar);
-      styleSprite($('avatar-compact'),savedAvatar);
+      styleSprite($('avatar-compact'),savedAvatar,savedColors);
     }
   }
   $('edit-avatar').addEventListener('click',()=>{
@@ -311,14 +386,14 @@
   $('cancel-avatar').addEventListener('click',()=>{if(!$('save-avatar').disabled)$('avatar-dialog').close();});
   $('avatar-dialog').addEventListener('cancel',event=>{if($('save-avatar').disabled)event.preventDefault();});
   $('save-avatar').addEventListener('click',async()=>{
-    const button=$('save-avatar'), avatar=selectedAvatar();
+    const button=$('save-avatar'), avatar=selectedAvatar(), colors=cleanColors(draftColors);
     if(button.disabled)return;
     button.disabled=true;++entrySerial;
     $('avatar-status').textContent='저장 중이에요.';
     try{
-      const result=await rpc('save_avatar',{avatar});
-      if(result?.avatar!==avatar)throw Error('bad avatar receipt');
-      savedAvatar=avatar;styleSprite($('avatar-compact'),avatar);
+      const result=await rpc('save_avatar',{avatar,colors});
+      if(result?.avatar!==avatar||appearanceKey(avatar,cleanColors(result.colors))!==appearanceKey(avatar,colors))throw Error('bad avatar receipt');
+      savedAvatar=avatar;savedColors=colors;styleSprite($('avatar-compact'),avatar,savedColors);
       $('avatar-dialog').close();status('아바타를 저장했어요.');
     }catch{ $('avatar-status').textContent='저장하지 못했어요. 다시 시도해 주세요.'; }
     finally{button.disabled=false;}
@@ -392,7 +467,7 @@
     sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
     members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
       id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=MAX_AVATAR?p.avatar:0,
-      x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,revision:cleanText(p.binder_revision,130)||null
+      colors:cleanColors(p.colors),x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,revision:cleanText(p.binder_revision,130)||null
     }));
     const own=members.find(person=>person.id===self);
     if(own) {reportedPos={x:own.x,y:own.y};if(joining)pos={...reportedPos};}
@@ -517,9 +592,10 @@
     actor.anchor.style.left=screen.x+'px';
     actor.anchor.style.top=screen.y+'px';
     actor.anchor.classList.toggle('edge-left',at.x<205);actor.anchor.classList.toggle('edge-right',at.x>795);
-    if(actor.avatar!==person.avatar){
-      styleSprite(actor.sprite,person.avatar);
-      actor.avatar=person.avatar;
+    const look=appearanceKey(person.avatar,person.colors);
+    if(actor.appearance!==look){
+      styleSprite(actor.sprite,person.avatar,person.colors);
+      actor.appearance=look;
     }
     const moved=!!actor.last&&(at.x!==actor.last.x||at.y!==actor.last.y);
     if(mine||moved||!actor.last){
@@ -616,7 +692,7 @@
   function showNicknameNeeded(){
     $('setup-profile').hidden=false;
     status('입장하려면 퍼니핀 MY에서 닉네임을 먼저 설정해 주세요.',true);
-    $('setup-profile').focus({preventScroll:true});
+    $('setup-profile').focus();
   }
   $('login').addEventListener('click',()=>window.FUNY_WEB_AUTH?.goLogin?.(location.href));
   $('retry').addEventListener('click',authenticate);

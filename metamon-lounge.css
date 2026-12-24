@@ -258,3 +258,14 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .playing .header{background:#302042;border-color:#ac7ec6}
 .world-hud>span,.world-hud button{border-color:#ba92cc;background:#3b2856f0}
 .world-hud button[data-inside="true"]{background:#f2d7ff;color:#41265d}
+
+/* Keep every corner of the original poster visible, without covering its lettering. */
+.shell:not(.playing) .welcome{grid-template-rows:auto minmax(0,1fr) auto}
+.entry-top{display:flex;align-items:center;justify-content:space-between;min-height:41px;padding:env(safe-area-inset-top) max(9px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));background:#2f2044;color:#eadcf8;font-size:.68rem;font-weight:800;letter-spacing:.08em}
+.entry-top .entry-close{position:static;flex:none;width:40px;height:40px;border:0;box-shadow:none;background:transparent;font-size:1.55rem}
+.entry-top .entry-close:hover{background:#533a73}
+.welcome .entry-poster{background:linear-gradient(180deg,#524174 0%,#382b52 67%,#22162e 100%)}
+.welcome .entry-poster::after{display:none}
+.entry-poster>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.entry-meta #poster-open{position:static;min-height:29px;padding:3px 8px;background:#38284e}
+@media(max-height:490px){.entry-top{min-height:36px}.entry-top .entry-close{width:36px;height:36px}}

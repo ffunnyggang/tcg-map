@@ -58,7 +58,6 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .sprite,.actor .sprite,.self .sprite{width:38px;height:48px;margin:0;border:0;outline:0;clip-path:none;background:var(--avatar) center bottom/contain no-repeat;filter:drop-shadow(0 2px 1px #4c355766);border-radius:0}
 .choices .sprite{width:35px;height:43px}
 .sprite::before,.sprite::after{content:none}
-.sprite.a0{--avatar:url("./metamon-lounge-avatar-0.svg")}.sprite.a1{--avatar:url("./metamon-lounge-avatar-1.svg")}.sprite.a2{--avatar:url("./metamon-lounge-avatar-2.svg")}.sprite.a3{--avatar:url("./metamon-lounge-avatar-3.svg")}
 .actor::before{content:"";width:28px;height:8px;background:#633f5760;position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);border-radius:50%;z-index:-1}
 .actor.self::before{background:#7448ae55;border:1px solid #fcf2bc;width:32px}
 .actor.face-left{--face:-1}.actor .sprite{transform:scaleX(var(--face,1))}
@@ -89,3 +88,30 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .world .zone-sign{z-index:1500}
 .shell.playing{position:fixed;inset:0 0 auto;height:var(--scene-height,100dvh);transform:translateY(var(--scene-pan,0px))}
 .game-dock{position:relative;z-index:5;transform:translateY(calc(-1 * var(--keyboard-inset,0px)))}
+
+
+/* A larger silhouette, still grounded at the same world position. */
+.actor .sprite,.self .sprite{width:46px;height:60px}
+.bubble-anchor{transform:translateY(-60px)}
+.actor::before{width:35px;height:9px}.actor.self::before{width:39px}
+.shell,.dialog,.dialog *,.shell *{-webkit-user-select:none;user-select:none}
+.shell input,.shell textarea,.shell [contenteditable],.dialog input,.dialog textarea,.dialog [contenteditable]{-webkit-user-select:text;user-select:text}
+.avatar-types{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.avatar-types button{min-height:38px;padding:4px 8px;font-size:.87rem}
+.avatar-builder button[aria-pressed="true"]{background:#503770;border-color:#e8ccff;color:#fff8e8}
+.avatar-option{display:grid;justify-items:center;align-content:center;gap:3px;min-height:82px;padding:4px;line-height:1.25}
+.choices .avatar-option .sprite{width:39px;height:51px}
+.avatar-name{font-size:clamp(.64rem,2.5vw,.8rem);white-space:nowrap}
+.palette{display:grid;grid-template-columns:47px minmax(0,1fr);gap:4px;margin-top:9px;align-items:start}
+.palette p{margin:7px 0 0;font-size:.76rem;color:#ddd1ed}
+.swatches{display:flex;gap:3px;flex-wrap:wrap}
+.swatches .avatar-swatch{position:relative;min-width:34px;min-height:34px;padding:3px;font-size:.67rem}
+.avatar-swatch:empty::before{content:"";display:block;margin:auto;width:18px;height:18px;border-radius:50%;border:1px solid #ffffff65;background:var(--swatch)}
+.swatches .avatar-swatch[aria-pressed="true"]{border-color:#ebd4ff;box-shadow:inset 0 0 0 1px #ebd4ff}
+#keyboard-close{display:none;width:42px;padding:0;font-size:1.3rem}
+#game.typing .game-dock{position:absolute;inset:auto 0 0;display:block;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left));border-top-width:1px;box-shadow:0 -2px 12px #10091c40}
+#game.typing .game-dock .hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#game.typing .game-dock .row{margin:0}
+#game.typing .game-dock input,#game.typing .game-dock button{min-height:42px;padding-top:5px;padding-bottom:5px}
+#game.typing #keyboard-close{display:block}
+#game.typing .world-hud{visibility:hidden}

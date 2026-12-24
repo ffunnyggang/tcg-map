@@ -695,6 +695,40 @@
     if(frame) cancelAnimationFrame(frame); frame=0;
     status(message,error);updateLobby();
   }
+  let resumeTask=null;
+  const canResumeError=error=>/rejoin_required/i.test(String(error?.message||''));
+  function enterWorld(data,message,{focus=true}={}){
+    if(!data||!uuid.test(data.self||''))throw Error('invalid room state');
+    playing=true;pos={...SPAWN};readState(data,{joining:true});reportedPos={...pos};
+    dismissInvite();$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;
+    $('shell').classList.add('playing');resizeWorld();lastSync=performance.now();
+    errorSince=0;status(message);render();if(focus)$('map').focus({preventScroll:true});
+    if(!frame){then=0;frame=requestAnimationFrame(tick);}
+  }
+  async function resumePlaying(){
+    if(!playing||document.hidden||$('leave').disabled||!navigator.onLine)return false;
+    if(resumeTask)return resumeTask;
+    const version=generation;
+    resumeTask=(async()=>{
+      try{
+        const data=await rpc('resume');
+        if(version!==generation||!playing||$('leave').disabled)return false;
+        readState(data,{joining:true});reportedPos={...pos};
+        lastSync=performance.now();errorSince=0;status('라운지에 다시 연결됐어요.');render();
+        return true;
+      }catch(error){
+        if(version!==generation||!playing||$('leave').disabled)return false;
+        if(membershipLost(error)||/room_full|nickname_required/i.test(String(error?.message||''))){
+          resetRoom(errorText(error,'라운지에 다시 입장해 주세요.'),true);
+        }else {
+          lastSync=0;
+          if(!errorSince){errorSince=performance.now();status('연결을 확인하는 중이에요.',true);closeViewer();render();}
+        }
+        return false;
+      }
+    })();
+    try{return await resumeTask;}finally{resumeTask=null;}
+  }
   async function authenticate() {
     lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=true;
     status('로그인 상태를 확인하고 있어요.');
@@ -707,7 +741,15 @@
       if(!session){ $('login').hidden=false; status('퍼니핀 계정으로 로그인한 뒤 입장할 수 있어요.'); return; }
       if(!client?.rpc) throw Error();
       await refreshEntry({initialize:true});
-      lobbyReady=true;$('join').hidden=false;status('');
+      let notice='';
+      if(profileNickname){
+        try{
+          const data=await rpc('resume');
+          enterWorld(data,'라운지로 돌아왔어요.',{focus:false});
+        }catch(error){if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
+      }
+      lobbyReady=true;$('join').hidden=false;
+      if(!playing)status(notice,!!notice);
     } catch { $('retry').hidden=false;status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
   }
   function showNicknameNeeded(){
@@ -752,11 +794,7 @@
     try{
       const data=await rpc('join',{code,avatar});
       if(generation!==version) return;
-      playing=true;pos={...SPAWN};readState(data,{joining:true});reportedPos={...pos};
-      dismissInvite();$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;$('shell').classList.add('playing');resizeWorld();
-      lastSync=performance.now();status('입장했어요. 트레이딩 존에서 만나요!');render();
-      $('map').focus({preventScroll:true});
-      frame=requestAnimationFrame(tick);
+      enterWorld(data,'입장했어요. 트레이딩 존에서 만나요!');
     }catch(error){if(generation===version) {
         const token=String(error?.message||''), message=errorText(error,'입장하지 못했어요. 연결 상태와 입장코드를 확인해 주세요.');
         resetRoom('',false);
@@ -779,7 +817,7 @@
     catch(error){if(version===generation){$('leave').disabled=false;status(errorText(error,'아직 나가지 못했어요. 연결을 확인해 주세요.'),true);}}
   });
   async function sync(now) {
-    if(!playing||actionPending||syncing||$('leave').disabled||!navigator.onLine) return;
+    if(!playing||document.hidden||resumeTask||actionPending||syncing||$('leave').disabled||!navigator.onLine) return;
     const changed=!reportedPos||Math.hypot(pos.x-reportedPos.x,pos.y-reportedPos.y)>=2;
     if(now-lastSync<(changed?360:1700)) return;
     const own={x:Math.round(pos.x),y:Math.round(pos.y)}, version=generation;
@@ -792,6 +830,7 @@
       if(errorSince){errorSince=0;status('라운지에 다시 연결됐어요.');render();}
     }catch(error){
       if(version!==generation) return;
+      if(canResumeError(error)){await resumePlaying();return;}
       if(membershipLost(error)) {resetRoom(errorText(error,'입장 연결이 끝났어요.'),true);return;}
       if(!errorSince){errorSince=performance.now();status('연결이 끊겼어요. 다시 연결하는 중이에요.',true);closeViewer();render();}
     }finally{if(version===generation)syncing=false;}
@@ -833,10 +872,11 @@
   window.addEventListener('keyup',event=>{const dir=motionKey(event);if(dir)held.delete('key:'+dir);});
   window.addEventListener('blur',()=>{held.clear();target=null;stopJoystick();});
   window.addEventListener('offline',()=>{if(playing){errorSince=performance.now();status('인터넷이 끊겼어요. 연결되면 자동으로 다시 연결해요.',true);closeViewer();render();}});
-  window.addEventListener('online',()=>{if(playing)lastSync=0;});
+  window.addEventListener('online',()=>{if(playing)void resumePlaying();});
+  window.addEventListener('pageshow',event=>{if(event.persisted&&playing)void resumePlaying();});
   document.addEventListener('visibilitychange',()=>{
     held.clear();target=null;stopJoystick();
-    if(!document.hidden&&playing){lastSync=0;sync(performance.now());}
+    if(!document.hidden&&playing)void resumePlaying();
   });
   async function roomAction(action,payload) {
     if(!playing||actionPending||$('leave').disabled)return false;
@@ -844,13 +884,14 @@
     actionPending=true;render();
     try{
       // Drain any poll with older state before sending a change.
-      while(syncing&&version===generation)await new Promise(resolve=>setTimeout(resolve,30));
+      while((syncing||resumeTask)&&version===generation)await new Promise(resolve=>setTimeout(resolve,30));
       if(version!==generation||!playing||$('leave').disabled)return false;
       const data=await rpc(action,payload);
       if(version!==generation||!playing||$('leave').disabled)return false;
       readState(data);return true;
     }catch(error){
       if(version!==generation)return false;
+      if(canResumeError(error)){await resumePlaying();return false;}
       if(membershipLost(error)){resetRoom(errorText(error,'입장 연결이 끝났어요.'),true);return false;}
       throw error;
     }finally{if(version===generation){actionPending=false;render();}}

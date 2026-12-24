@@ -32,7 +32,7 @@ const fixture=`
   if(a==='join'){if(d.code!=='0123456789abcdef')return err('BAD_CODE'); active=true;avatar=d.avatar;}
   else if(!active)return err('REJOIN_REQUIRED');
   if(a==='leave'){active=false;return ok({});}
-  if(a==='sync'){x=d.x;y=d.y;}
+  if(a==='sync'){if(window.syncNeedsResume){window.syncNeedsResume=false;return err('REJOIN_REQUIRED');}x=d.x;y=d.y;}
   const here=x>=380&&x<=760&&y>=290&&y<=530;
   if(a==='share')b=d.binder_id;
   if(a==='chat')chat=d.text;
@@ -103,6 +103,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  A.equal(el('avatars').children.find(x=>x.children[1].textContent==='나').children[0].style['--avatar'],el('avatar-preview').style['--avatar']);
  A.equal(el('avatar-preview').dataset.atlas,'true');
  A.match(el('avatar-preview').style['--avatar'],/assets\/location\/female1/);
+ const openCount=window.calls.filter(x=>x[0]==='resume').length;
+ document.hidden=true;await document.fire('visibilitychange');
+ document.hidden=false;await document.fire('visibilitychange');await wait(1);
+ A.equal(window.calls.filter(x=>x[0]==='resume').length,openCount+1);
+ A.equal(el('game').hidden,false);
  A.equal(el('count').textContent,'1명');
  A.match(el('world').style.transform,/scale/);
  A.match(el('zone-label').textContent,/자유 이동/);

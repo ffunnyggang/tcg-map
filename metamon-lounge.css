@@ -47,3 +47,23 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .playfield .pad button[data-dir="right"]{grid-column:3;grid-row:2}
 .bubble{bottom:calc(100% + 7px + var(--lift,0px));word-break:keep-all;font-size:16px}
 .bubble[style]:after{border-top-color:#5c426d}
+
+/* Isometric view, drawn from the same plane as room presence and permissions. */
+.playfield,.playing .map{background:#2a203b}
+.world{width:1140px;height:780px;background:transparent url("./metamon-lounge-world.svg?v=20261224-iso1") center/100% 100% no-repeat}
+.zone-sign{left:625px;top:446px;background:#63456e;color:#ffe4b4;border:1px solid #b58b9f;border-radius:6px;box-shadow:0 3px #795777;padding:3px 9px;font-size:15px;z-index:2}
+.actor{transform:translate(-50%,-100%);width:max-content}
+.actor:not(.self){transition:top .17s linear,left .17s linear}
+.actor-label{position:absolute;top:100%;left:50%;transform:translate(-50%,3px);font-size:12px;white-space:nowrap;max-width:100px}
+.sprite,.actor .sprite,.self .sprite{width:38px;height:48px;margin:0;border:0;outline:0;clip-path:none;background:var(--avatar) center bottom/contain no-repeat;filter:drop-shadow(0 2px 1px #4c355766);border-radius:0}
+.choices .sprite{width:35px;height:43px}
+.sprite::before,.sprite::after{content:none}
+.sprite.a0{--avatar:url("./metamon-lounge-avatar-0.svg")}.sprite.a1{--avatar:url("./metamon-lounge-avatar-1.svg")}.sprite.a2{--avatar:url("./metamon-lounge-avatar-2.svg")}.sprite.a3{--avatar:url("./metamon-lounge-avatar-3.svg")}
+.actor::before{content:"";width:28px;height:8px;background:#633f5760;position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);border-radius:50%;z-index:-1}
+.actor.self::before{background:#7448ae55;border:1px solid #fcf2bc;width:32px}
+.actor.face-left{--face:-1}.actor .sprite{transform:scaleX(var(--face,1))}
+.actor.walking .sprite{animation:step .28s ease-in-out infinite alternate}
+@keyframes step{from{transform:translateY(0) scaleX(var(--face,1)) rotate(-2deg)}to{transform:translateY(-3px) scaleX(var(--face,1)) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.actor.walking .sprite{animation:none}.actor:not(.self){transition:none}}
+.bubble{font-size:15px;max-width:172px;background:#fff4df;border-color:#63496d}
+.playing .map:focus-visible{outline:2px solid #fee7ae75;outline-offset:-2px}

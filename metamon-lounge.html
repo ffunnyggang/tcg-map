@@ -4,34 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>메타몽천재 가상 라운지 | FUNY PIN</title>
-<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-avatar3">
+<title>솔크메크 2026 가상 라운지 | FUNY PIN</title>
+<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-entry1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<script defer src="./metamon-lounge.js?v=20261224-avatar3"></script>
+<script defer src="./metamon-lounge.js?v=20261224-entry1"></script>
 </head>
 <body>
 <main class="shell" id="shell">
-<header class="header"><div><span class="eyebrow">FUNY PIN · 라운지 파일럿</span><h1 id="room-title">메타몽천재 가상 라운지</h1></div><button id="leave" type="button" hidden>나가기</button></header>
-<p id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
-<section id="welcome" class="panel welcome" aria-labelledby="join-title">
-<h2 id="join-title">라운지 입장</h2><p>초대로 받은 코드로 입장하고, 아바타를 골라보세요.</p><p>12월 27일 오프라인 미니 카드쇼 · 실물 확인과 교환은 현장에서</p>
-<button id="login" type="button" hidden>퍼니핀 로그인</button><button id="retry" type="button" hidden>다시 연결</button>
-<form id="join" hidden>
-<label for="code">입장 코드</label><input id="code" required minlength="16" maxlength="80" pattern="[A-Za-z0-9_\-]{16,80}" autocomplete="off" autocapitalize="off" spellcheck="false">
-<fieldset class="avatar-builder"><legend>아바타 꾸미기</legend>
-<div class="avatar-stage">
-  <span id="avatar-preview" class="sprite" role="img" aria-label="현재 아바타 미리보기"></span>
-  <div class="avatar-stage-copy">
-    <strong id="avatar-preview-label" aria-live="polite"></strong>
-    <p>지도 캐릭터를 쓰거나 파츠를 조합해 보세요.</p>
-    <div id="map-presets" role="group" aria-label="TCG MAP 기본 캐릭터"></div>
-  </div>
+<header class="header"><div><span class="eyebrow">FUNY PIN · 라운지 파일럿</span><h1 id="room-title">메타몽천재 첫 번째 팬미팅 - 솔크메크 2026</h1></div><button id="leave" type="button" hidden>나가기</button></header>
+<section id="welcome" class="welcome" aria-labelledby="join-title">
+<div class="entry-poster" aria-hidden="true"></div>
+<div class="entry-content">
+  <div class="entry-meta"><span>FUNY PIN · 가상 라운지</span><span class="entry-count">참여자 <strong id="entry-count">–/100</strong></span></div>
+  <h1 id="join-title">메타몽천재 첫 번째 팬미팅<span> - </span><b>솔크메크 2026</b></h1>
+  <form id="join" novalidate hidden>
+    <div class="entry-identities">
+      <div class="identity"><span class="profile-icon"><span id="profile-fallback" aria-hidden="true"></span><img id="profile-img" alt="" referrerpolicy="no-referrer" hidden></span><div><span class="identity-label">내 프로필</span><strong id="profile-name">닉네임 미설정</strong></div></div>
+      <div class="identity"><span id="avatar-compact" class="sprite" role="img" aria-label="내 아바타"></span><div><span class="identity-label">내 아바타</span><strong>TCG MAP 스타일</strong></div><button id="edit-avatar" type="button">꾸미기</button></div>
+    </div>
+    <a id="setup-profile" href="./my.html" hidden>MY에서 닉네임 설정하기 →</a>
+    <label for="code">입장코드</label>
+    <input id="code" required minlength="16" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="초대받은 코드를 입력해 주세요" enterkeyhint="go">
+    <button class="primary" id="join-button" type="submit">입장하기</button>
+  </form>
+  <p id="entry-status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
+  <button id="login" class="primary" type="button" hidden>퍼니핀 로그인</button>
+  <button id="retry" type="button" hidden>다시 연결</button>
 </div>
-<div id="avatar-tabs" role="group" aria-label="아바타 부위"></div>
-<div id="avatar-options" role="group"></div>
-</fieldset>
-<button class="primary" id="join-button">입장하기</button></form>
 </section>
+<p id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
 <section id="game" aria-label="가상 라운지 게임" hidden>
 <div class="playfield">
 <div id="map" class="map" role="region" aria-label="라운지 지도 · 조이스틱, 바닥 탭, 방향키 또는 WASD로 이동" tabindex="0">
@@ -70,6 +71,23 @@
 </div>
 </section>
 </main>
+<dialog id="avatar-dialog" class="dialog avatar-dialog" aria-labelledby="avatar-title">
+<div class="dialog-head"><h2 id="avatar-title">내 아바타 꾸미기</h2><button id="cancel-avatar" aria-label="닫기" type="button">×</button></div>
+<fieldset class="avatar-builder"><legend class="sr-only">아바타 파츠</legend>
+<div class="avatar-stage">
+  <span id="avatar-preview" class="sprite" role="img" aria-label="현재 아바타 미리보기"></span>
+  <div class="avatar-stage-copy">
+    <strong id="avatar-preview-label" aria-live="polite"></strong>
+    <p>지도 캐릭터를 쓰거나 파츠를 조합해 보세요.</p>
+    <div id="map-presets" role="group" aria-label="TCG MAP 기본 캐릭터"></div>
+  </div>
+</div>
+<div id="avatar-tabs" role="group" aria-label="아바타 부위"></div>
+<div id="avatar-options" role="group"></div>
+</fieldset>
+<p id="avatar-status" class="hint" aria-live="polite"></p>
+<button id="save-avatar" class="primary" type="button">아바타 저장</button>
+</dialog>
 <dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">내 공개 바인더</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
 <dialog id="viewer" class="dialog" aria-labelledby="viewer-title"><div class="dialog-head"><h2 id="viewer-title">공개 바인더</h2><button data-close="viewer" type="button" aria-label="닫기">×</button></div>
 <figure><img id="page-img" alt="" referrerpolicy="no-referrer" hidden><figcaption id="viewer-status" class="hint" role="status"></figcaption></figure>

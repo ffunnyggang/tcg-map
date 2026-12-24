@@ -19,7 +19,7 @@ const fixture=`
 (() => {
  const self='10000000-0000-0000-0000-000000000001',pid='10000000-0000-0000-0000-000000000002',binder='10000000-0000-0000-0000-000000000003';
  let x=130,y=150,avatar=0,b=null,chat='',active=false;
- window.rev='1';window.peerY=360;window.downloads=[];window.calls=[];window.revoked=[];
+ window.profileName='테스터';window.entryAvatar=768;window.rev='1';window.peerY=360;window.downloads=[];window.calls=[];window.revoked=[];
  let revoke=URL.revokeObjectURL.bind(URL);
  URL.revokeObjectURL=u=>{window.revoked.push(u);revoke(u);};
  window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>location.search==="?logout"?null:{},goLogin:()=>window.loginInvoked=true,client:{
@@ -27,6 +27,8 @@ const fixture=`
   if(name!=='metamon_lounge'||p.p_room!=='metamon-20261227')throw Error('route mismatch');
   const a=p.p_action,d=p.p_payload; window.calls.push([a,d]);
   const ok=data=>({data,error:null}), err=message=>({data:null,error:{message}});
+  if(a==='entry')return ok({count:7,capacity:100,avatar:window.entryAvatar,profile:{nickname:window.profileName,avatar_url:null}});
+  if(a==='save_avatar'){window.entryAvatar=d.avatar;return ok({avatar:d.avatar});}
   if(a==='join'){if(d.code!=='0123456789abcdef')return err('BAD_CODE'); active=true;avatar=d.avatar;}
   else if(!active)return err('REJOIN_REQUIRED');
   if(a==='leave'){active=false;return ok({});}
@@ -48,7 +50,7 @@ const document=Object.assign(new Node(),{getElementById:el,createElement:tag=>ne
 const viewport=Object.assign(new Node(),{height:680,offsetTop:0,scale:1});
 const URL={createObjectURL:()=>('blob:test-'+Math.random()),revokeObjectURL:()=>{}};
 const window=Object.assign(new Node(),{visualViewport:viewport}),frames=[];
-const ctx=vm.createContext({window,document,URL,location:{href:'http://lounge.local',search:''},navigator:{onLine:true},Blob,atob,console,performance,FormData:class{get(){return '2'}},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},cancelAnimationFrame(){},setTimeout,clearTimeout});
+const ctx=vm.createContext({window,document,URL,location:{href:'http://lounge.local',search:''},navigator:{onLine:true},Blob,atob,console,performance,FormData:class{get(){return '2'}},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},cancelAnimationFrame(){},setTimeout,clearTimeout,setInterval:()=>0});
 function type(dir){return window.fire('keydown',{key:dir});}
 function stop(dir){return window.fire('keyup',{key:dir});}
 function drawAt(now,count){for(let j=0;j<count;j++) frames.shift()(now+50*j);}
@@ -56,6 +58,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  vm.runInContext(fixture,ctx);vm.runInContext(src,ctx);
  await wait(1);A.equal(el('join').hidden,false);
+ A.equal(el('entry-count').textContent,'7/100');A.equal(el('profile-name').textContent,'테스터');
+ window.profileName='';await window.fire('focus');
+ el('code').value='';await el('join').fire('submit');
+ A.match(el('entry-status').textContent,/닉네임/);A.equal(el('setup-profile').hidden,false);
+ A.equal(window.calls.filter(x=>x[0]==='join').length,0);
+ window.profileName='테스터';await window.fire('focus');
+ A.equal(el('setup-profile').hidden,true);
+ await el('edit-avatar').fire('click');A.equal(el('avatar-dialog').open,true);
  el('code').value='1111111111111111';await el('join').fire('submit');A.match(el('status').textContent,/입장 코드를 확인/);
  A.equal(el('avatar-tabs').children.map(e=>e.textContent).join('/'),'성별/머리/얼굴/상의/하의');
  A.match(el('avatar-preview').style['--avatar'],/assets\/location\/male1/);
@@ -70,6 +80,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  }
  await el('avatar-tabs').children[1].fire('click');
  A.equal(el('avatar-options').children[5].getAttribute('aria-pressed'),'true');
+ await el('save-avatar').fire('click');A.equal(window.entryAvatar,2211);
+ A.equal(el('avatar-dialog').open,false);A.equal(el('avatar-compact').dataset.avatar,'2211');
+ await el('edit-avatar').fire('click');await el('map-presets').children[0].fire('click');
+ await el('cancel-avatar').fire('click');A.equal(window.entryAvatar,2211);
+ await el('edit-avatar').fire('click');A.equal(el('avatar-preview').dataset.avatar,'2211');
+ await el('cancel-avatar').fire('click');
  el('code').value='0123456789abcdef';await el('join').fire('submit');A.equal(el('game').hidden,false);
  A.equal(window.calls.filter(x=>x[0]==='join').at(-1)[1].avatar,2211);
  A.equal(el('avatars').children.find(x=>x.children[1].textContent==='나').children[0].style['--avatar'],el('avatar-preview').style['--avatar']);

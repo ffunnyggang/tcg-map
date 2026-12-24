@@ -78,7 +78,7 @@ await assert.rejects(rpc(a,'resume'),/REJOIN_REQUIRED/);
 await assert.rejects(rpc(a,'resume',{},true),/LOGIN_REQUIRED/);
 const firstResume=await rpc(a,'join',{code,avatar:773});
 const initial=firstResume.people.find(p=>p.id===firstResume.self);
-assert.deepEqual([initial.x,initial.y],[213,535]);
+assert.deepEqual([initial.x,initial.y],[225,475]);
 await move(a,450,370);
 await admin("update metamon_lounge_internal.players set last_seen=now()-interval '29 minutes' where account_id=$1",[a]);
 assert.equal((await rpc(a,'entry')).count,0);

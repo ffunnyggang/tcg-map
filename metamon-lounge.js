@@ -361,6 +361,8 @@
     styleSprite($('avatar-preview'),selectedAvatar(),draftColors);
   });
   $('avatar-custom-color').addEventListener('change',()=>paintPicker());
+  $('poster-open').addEventListener('click',()=>{$('event-poster').showModal();});
+  $('poster-close').addEventListener('click',()=>{$('event-poster').close();});
   $('entry-close').addEventListener('click',event=>{
     if(!document.referrer||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     try{
@@ -660,7 +662,7 @@
     }
     const here=onTable(), confirmedHere=here&&reportedPos&&inTable(reportedPos), same=here?members.filter(p=>p.id!==self&&inTable(p)):[];
     $('count').textContent=members.filter(inTable).length+'명';
-    $('zone-label').textContent=here?'트레이딩 존 안':'자유 이동 · 보라색 러그';
+    $('zone-label').textContent=here?'트레이딩 존 안':'미니 카드쇼 · 자유 이동';
     if($('table-toggle').dataset.inside!==String(here))$('table-toggle').dataset.inside=String(here);
     $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'보라색 러그 위로 이동해 주세요.';
     $('chat').disabled=!reportedPos||!!errorSince;

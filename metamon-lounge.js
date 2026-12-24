@@ -33,6 +33,34 @@
   let actionPending=false, syncing=false, lastSync=0, frame=0, then=0, errorSince=0, rosterKey='', viewSerial=0, pickerSerial=0;
   let pages=[], pageIndex=0, viewerUser=null, viewerRevision=null, imageURL=null, sharedBinder=null;
   const held=new Set(), muted=new Set(), actors=new Map();
+  const joystick=$('joystick'), knob=$('joystick-knob');
+  let dragPointer=null, analog=[0,0];
+  function stopJoystick(){
+    const id=dragPointer;dragPointer=null;analog=[0,0];
+    joystick.dataset.active='false';
+    knob.style.setProperty('--joy-x','0px');knob.style.setProperty('--joy-y','0px');
+    if(id!==null&&joystick.hasPointerCapture?.(id))joystick.releasePointerCapture(id);
+  }
+  function updateJoystick(event){
+    const rect=joystick.getBoundingClientRect(), radius=rect.width*.31;
+    if(!radius)return;
+    const dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+    const dist=Math.hypot(dx,dy),limit=Math.min(dist,radius), length=dist||1;
+    knob.style.setProperty('--joy-x',dx/length*limit+'px');
+    knob.style.setProperty('--joy-y',dy/length*limit+'px');
+    const amount=clamp((dist/radius-.13)/.87,0,1);
+    analog=[amount*dx/length,amount*dy/length];
+  }
+  joystick.addEventListener('pointerdown',event=>{
+    if(!playing||dragPointer!==null||event.button!==0||$('leave').disabled||$('viewer').open||$('picker').open)return;
+    event.preventDefault();dragPointer=event.pointerId;target=null;held.clear();
+    joystick.setPointerCapture(event.pointerId);
+    joystick.dataset.active='true';updateJoystick(event);
+  });
+  joystick.addEventListener('pointermove',event=>{if(event.pointerId===dragPointer)updateJoystick(event);});
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    joystick.addEventListener(type,event=>{if(event.pointerId===dragPointer)stopJoystick();});
+  }
   const status = (message,error=false) => {$('status').textContent=message; $('status').classList.toggle('error',error);};
   const onTable = () => playing && inTable(pos);
   const sharing = () => sharedBinder!==null;
@@ -178,7 +206,7 @@
     }
   }
   function resetRoom(message,error=false) {
-    generation++; target=null;moving=false;facing='right';self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    stopJoystick();generation++; target=null;moving=false;facing='right';self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
     tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');$('shell').style.removeProperty('--keyboard-height');
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
@@ -225,7 +253,7 @@
   });
   $('leave').addEventListener('click',async()=>{
     if(!playing||$('leave').disabled) return;
-    $('leave').disabled=true;held.clear();
+    $('leave').disabled=true;held.clear();stopJoystick();
     const version=generation;
     try{await rpc('leave'); if(version===generation){resetRoom('라운지에서 나왔어요.');$('code').focus();}}
     catch(error){if(version===generation){$('leave').disabled=false;status(errorText(error,'아직 나가지 못했어요. 연결을 확인해 주세요.'),true);}}
@@ -261,6 +289,9 @@
         const norm=Math.hypot(...delta)||1;
         const [dx,dy]=unprojectVector(delta[0]*166*dt/norm,delta[1]*166*dt/norm);
         moving=walk(dx,dy);
+      }else if(dragPointer!==null){
+        const [dx,dy]=unprojectVector(analog[0]*166*dt,analog[1]*166*dt);
+        moving=walk(dx,dy);
       }else if(target&&dt){
         const to=project(target), from=project(pos), dist=Math.hypot(to.x-from.x,to.y-from.y);
         const ratio=dist?Math.min(1,166*dt/dist):1;
@@ -279,19 +310,11 @@
     event.preventDefault();target=null;held.add('key:'+dir);
   });
   window.addEventListener('keyup',event=>{const dir=motionKey(event);if(dir)held.delete('key:'+dir);});
-  window.addEventListener('blur',()=>{held.clear();target=null;});
-  for(const button of document.querySelectorAll('[data-dir]')){
-    const dir=button.dataset.dir;
-    const move=()=>{if(!playing||$('viewer').open||$('picker').open)return;target=null;const [x,y]=vectors[dir];const [dx,dy]=unprojectVector(x*17,y*17);walk(dx,dy);render();};
-    const token=e=>'pointer:'+e.pointerId+':'+dir;
-    button.addEventListener('pointerdown',event=>{if(event.button!==0) return;button.setPointerCapture(event.pointerId); held.add(token(event));move();});
-    for(const type of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(type,event=>held.delete(token(event)));
-    button.addEventListener('click',event=>{if(event.detail===0)move();});
-  }
+  window.addEventListener('blur',()=>{held.clear();target=null;stopJoystick();});
   window.addEventListener('offline',()=>{if(playing){errorSince=performance.now();status('인터넷이 끊겼어요. 연결되면 자동으로 다시 연결해요.',true);closeViewer();render();}});
   window.addEventListener('online',()=>{if(playing)lastSync=0;});
   document.addEventListener('visibilitychange',()=>{
-    held.clear();target=null;
+    held.clear();target=null;stopJoystick();
     if(!document.hidden&&playing){lastSync=0;sync(performance.now());}
   });
   async function roomAction(action,payload) {
@@ -324,7 +347,7 @@
   $('picker').addEventListener('close',()=>{if(!$('picker').open)pickerSerial++;});
   $('binders').addEventListener('click',async()=>{
     if(!playing||$('picker').open)return;
-    held.clear();target=null;
+    held.clear();target=null;stopJoystick();
     const rid=++pickerSerial, version=generation;
     $('binder-options').replaceChildren();$('picker-status').textContent='공개 바인더를 불러오는 중이에요.';$('picker').showModal();
     try{
@@ -396,7 +419,7 @@
     if(!onTable()||!reportedPos||!inTable(reportedPos)||$('viewer').open)return;
     const peer=members.find(p=>p.id===id&&p.shared&&inTable(p));if(!peer)return;
     const rid=++viewSerial,version=generation;
-    held.clear();target=null;viewerUser=id;viewerRevision=peer.revision;pageIndex=0;pages=[];clearImage();showPageCount();$('viewer-title').textContent='공개 바인더';$('viewer-status').textContent='바인더를 불러오는 중이에요.';$('viewer').showModal();
+    held.clear();target=null;stopJoystick();viewerUser=id;viewerRevision=peer.revision;pageIndex=0;pages=[];clearImage();showPageCount();$('viewer-title').textContent='공개 바인더';$('viewer-status').textContent='바인더를 불러오는 중이에요.';$('viewer').showModal();
     try{
       const data=await rpc('view',{user_id:id});
       if(rid!==viewSerial||version!==generation||!$('viewer').open)return;

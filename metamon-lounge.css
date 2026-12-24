@@ -67,3 +67,15 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){.actor.walking .sprite{animation:none}.actor:not(.self){transition:none}}
 .bubble{font-size:15px;max-width:172px;background:#fff4df;border-color:#63496d}
 .playing .map:focus-visible{outline:2px solid #fee7ae75;outline-offset:-2px}
+
+/* Analog input: protect the gesture from scrolling without disabling page zoom. */
+.playfield .control-bar{touch-action:none;left:max(13px,env(safe-area-inset-left));bottom:14px}
+.joystick{position:relative;display:grid;place-items:center;pointer-events:auto;width:116px;height:116px;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #f8d8ff8c;border-radius:50%;background:radial-gradient(circle,#40315bc9 27%,#211531ca 72%);box-shadow:0 4px 12px #180d2985;cursor:grab}
+.joystick:focus-visible{outline:2px solid #ffe1a3;outline-offset:3px}
+.joystick[data-active="true"]{cursor:grabbing;border-color:#eacaff;box-shadow:0 0 0 3px #c497f038,0 4px 12px #180d2985}
+.joystick-track{position:absolute;inset:13px;border:1px solid #eddbfa79;border-radius:50%;pointer-events:none}
+.joystick-track:after,.joystick-track:before{content:"";position:absolute;left:50%;top:50%;width:64%;height:1px;background:#eddbfa4a;transform:translate(-50%,-50%);border-radius:1px}
+.joystick-track:after{transform:translate(-50%,-50%) rotate(90deg)}
+.joystick-knob{width:43px;height:43px;border:1px solid #f7e0ff;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 30%,#e0baf7,#8c5eb8 80%);box-shadow:0 3px 6px #1e1332a8,inset 0 0 0 5px #56347d3b;transform:translate(var(--joy-x,0px),var(--joy-y,0px));transition:transform .12s ease-out}
+.joystick[data-active="true"] .joystick-knob{transition:none}
+@media(prefers-reduced-motion:reduce){.joystick-knob{transition:none}}

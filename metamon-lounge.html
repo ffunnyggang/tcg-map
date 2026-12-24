@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>메타몽천재 가상 라운지 | FUNY PIN</title>
-<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-depth1">
+<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-avatar1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<script defer src="./metamon-lounge.js?v=20261224-depth1"></script>
+<script defer src="./metamon-lounge.js?v=20261224-avatar1"></script>
 </head>
 <body>
 <main class="shell" id="shell">
@@ -18,11 +18,15 @@
 <button id="login" type="button" hidden>퍼니핀 로그인</button><button id="retry" type="button" hidden>다시 연결</button>
 <form id="join" hidden>
 <label for="code">입장 코드</label><input id="code" required minlength="16" maxlength="80" pattern="[A-Za-z0-9_\-]{16,80}" autocomplete="off" autocapitalize="off" spellcheck="false">
-<fieldset><legend>아바타 고르기</legend><div class="choices">
-<label><input type="radio" name="avatar" value="0" checked><span class="sprite a0" aria-hidden="true"></span><span>보라</span></label>
-<label><input type="radio" name="avatar" value="1"><span class="sprite a1" aria-hidden="true"></span><span>민트</span></label>
-<label><input type="radio" name="avatar" value="2"><span class="sprite a2" aria-hidden="true"></span><span>살구</span></label>
-<label><input type="radio" name="avatar" value="3"><span class="sprite a3" aria-hidden="true"></span><span>하늘</span></label></div></fieldset>
+<fieldset class="avatar-builder"><legend>아바타 꾸미기</legend>
+<div class="avatar-types" role="group" aria-label="캐릭터 유형">
+<button id="avatar-men" type="button" aria-pressed="true">남자</button>
+<button id="avatar-women" type="button" aria-pressed="false">여자</button>
+</div>
+<div id="avatar-styles" class="choices" role="group" aria-label="캐릭터 스타일"></div>
+<div class="palette"><p id="coat-label">옷 색</p><div id="coat-colors" class="swatches" role="group" aria-labelledby="coat-label"></div></div>
+<div class="palette"><p id="hair-label">머리 색</p><div id="hair-colors" class="swatches" role="group" aria-labelledby="hair-label"></div></div>
+</fieldset>
 <button class="primary" id="join-button">입장하기</button></form>
 </section>
 <section id="game" aria-label="가상 라운지 게임" hidden>
@@ -59,7 +63,7 @@
 </div>
 <div class="game-dock">
 <p id="chat-note" class="hint" aria-live="polite">말풍선은 가까운 사람에게만 잠시 보여요.</p>
-<form id="chat-form" aria-label="가까운 참가자에게 말풍선 보내기"><div class="row"><input id="chat" aria-label="말풍선 메시지" maxlength="60" enterkeyhint="send" autocomplete="off" placeholder="가까운 사람에게 말 걸기…" disabled><button class="primary" id="send" disabled>보내기</button></div></form>
+<form id="chat-form" aria-label="가까운 참가자에게 말풍선 보내기"><div class="row"><input id="chat" aria-label="말풍선 메시지" maxlength="60" enterkeyhint="send" autocomplete="off" placeholder="가까운 사람에게 말 걸기…" disabled><button class="primary" id="send" disabled>보내기</button><button id="keyboard-close" type="button" aria-label="키패드 닫기" title="키패드 닫기">⌄</button></div></form>
 </div>
 </section>
 </main>

@@ -42,7 +42,7 @@
   // New modular codes append to, rather than reinterpret, server-side legacy IDs.
   const STOCK=768, CUSTOM=772;
   const presets=['male1','male2','female1','female2'];
-  const tabs=['성별','머리','얼굴','상의','하의'];
+  const tabs=['성별','머리','얼굴','의상'];
   const hairSets=[
     [['인디고 스파이크',null,0],['퍼플 볼캡',null,1],['초코 스파이크','#9b624f',0],['민트 스파이크','#4daf9a',0],['실버 볼캡','#a2a5c6',1],['코퍼 볼캡','#d38b67',1]],
     [['로즈 보브',null,0],['라벤더 포니',null,1],['초코 보브','#9a583f',0],['민트 포니','#5bb79d',1],['실버 보브','#a4aaca',0],['코퍼 포니','#dd8764',1]]
@@ -50,7 +50,31 @@
   const faces=[['기본'],['로즈 볼터치'],['둥근 안경'],['따뜻한 얼굴빛']];
   const tops=[['지도 기본',null],['크림','#e8c693'],['민트','#4dc9aa'],['로즈','#e46e97'],['네이비','#5777d5'],['캐러멜','#bd7550']];
   const bottoms=[['지도 기본',null],['슬레이트','#5974a9'],['라벤더','#b47cf0'],['샌드','#bf9666'],['민트','#4da591']];
-  const MAX_AVATAR=CUSTOM+2*6*4*6*5-1;
+  // Compact numeric IDs use 3 independent style/color groups of 20.
+  const STUDIO=2212, MAX_AVATAR=STUDIO+16000-1;
+  const studioNames=[
+    ['남자','여자'],
+    ['스파이크','볼캡','사이드 파트','웨이브','헤어밴드'],
+    ['기본','볼터치','둥근 안경','미소','주근깨'],
+    ['티셔츠','스트라이프','재킷','후디','멜빵']
+  ];
+  const palettes=[
+    [],
+    [['먹색','#4c3e56'],['초콜릿','#805343'],['애쉬','#a8aac2'],['라벤더','#8963c5']],
+    [['밝은 톤','#ffdbad'],['피치 톤','#eeb187'],['웜 톤','#c78660'],['딥 톤','#9b6250']],
+    [['바이올렛','#a582de'],['민트','#63c9b3'],['코랄','#e38696'],['네이비','#6681bf']]
+  ];
+  const packStudio=([sex,h,hc,f,fc,o,oc])=>STUDIO+(((sex*20+h*4+hc)*20+f*4+fc)*20+o*4+oc);
+  const unpackStudio=id=>{
+    const k=id-STUDIO,h=Math.floor(k/400)%20,f=Math.floor(k/20)%20,o=k%20;
+    return [Math.floor(k/8000),Math.floor(h/4),h%4,Math.floor(f/4),f%4,Math.floor(o/4),o%4];
+  };
+  const fromPrevious=id=>{
+    if(id>=STUDIO)return unpackStudio(id);
+    if(id>=STOCK&&id<CUSTOM){const i=id-STOCK;return [i>>1,i%2,i%2?3:0,0,0,0,0];}
+    const [g,h,f,t]=unpack(id);
+    return [g,[0,1,0,2,1,1][h],[0,3,1,2,2,1][h],f===3?0:f,f===3?2:0,0,[0,2,1,2,3,2][t]];
+  };
   const mapFrames=new Map(), atlasCache=new Map();
   const tile=88;
   const pack=([sex,hair,face,top,bottom])=>CUSTOM+((((sex*6+hair)*4+face)*6+top)*5+bottom);
@@ -106,7 +130,7 @@
     const low=Math.min(1,lum/.52);
     return rgb.map((v,i)=>Math.round(([r,g,b][i])*(1-weight)+(v*low+(255-v)*high)*weight));
   }
-  function renderFrame(ctx,frame,skinMode,hair,top,bottom,base){
+  function renderFrame(ctx,frame,skinMode,hair,top,bottom,base,kit=null){
     const px=ctx.getImageData(frame.left,frame.y,tile,tile), p=px.data;
     const isBack=frame.row===2, isFront=frame.row===0;
     const skinXs=[],skinYs=[];
@@ -118,27 +142,58 @@
       const skin=r>145&&g>80&&r>g+8&&g>b+9&&r-b>32;
       if(!isBack&&skin&&height>.32&&height<.57){skinXs.push(x);skinYs.push(y);}
       let changed=null;
+      const u=x-tile/2;
       const hairLimit=isBack?.60:(base===1?.42:base===3?.59:.50);
       if(hair&&height<hairLimit&&!skin&&(hi-lo>21||hi<126)){
-        changed=spread(hair,r,g,b,.79);
+        changed=spread(hair,r,g,b,.83);
+        if(kit){
+          const h=kit[1];
+          // Local head details follow the atlas in all directions, including walking.
+          const dir=frame.row===3?-1:1;
+          if(h===2&&height>.12&&height<.31&&(u*dir+height*41)>12)
+            changed=changed.map(v=>Math.round(v*.69));
+          if(h===3&&height>.18&&height<.39&&Math.abs(u)<23&&Math.abs((y+Math.abs(u*.55))%9)<2.5)
+            changed=changed.map(v=>Math.round(v*.74+34));
+          if(h===4&&height>.30&&height<.355)changed=spread([233,179,113],r,g,b,.94);
+        }
       }else if(skin&&!isBack&&height>.36&&height<.58){
         if(skinMode===1&&x%3<2)changed=[Math.min(255,r+9),Math.max(0,g-11),Math.max(0,b-6)];
-        if(skinMode===3)changed=[Math.max(0,r-21),Math.max(0,g-29),Math.max(0,b-38)];
+        if(kit&&kit[4]>0){
+          changed=spread(parseColor(palettes[2][kit[4]][1]),r,g,b,.76);
+          if(skinMode===1&&x%3<2){changed[0]=Math.min(255,changed[0]+9);changed[1]=Math.max(0,changed[1]-11);}
+        }
+        if(skinMode===3&&!kit)changed=[Math.max(0,r-21),Math.max(0,g-29),Math.max(0,b-38)];
       }else if(top&&height>=.55&&height<.76&&!skin){
-        changed=spread(top,r,g,b, .72);
+        changed=spread(top,r,g,b,.78);
+        if(kit){
+          const o=kit[5];
+          if(o===1&&Math.floor(height*43)%3===0)changed=changed.map(v=>Math.round(v*.60+85));
+          if(o===2&&Math.abs(u)<2)changed=changed.map(v=>Math.round(v*.52));
+          if(o===3&&height<.625&&Math.abs(u)<9)changed=changed.map(v=>Math.round(v*.56));
+          if(o===4&&((Math.abs(u)>5&&Math.abs(u)<8)||height>.72))changed=changed.map(v=>Math.round(v*.52+30));
+        }
       }else if(bottom&&height>=.74&&height<.89&&!skin){
         changed=spread(bottom,r,g,b,.79);
       }
       if(changed)[p[i],p[i+1],p[i+2]]=changed;
     }
     ctx.putImageData(px,frame.left,frame.y);
-    if(skinMode!==2||isBack||skinXs.length<20)return;
+    if(isBack||skinXs.length<20||!(skinMode===2||kit&&(skinMode===3||skinMode===4)))return;
     skinXs.sort((a,b)=>a-b);skinYs.sort((a,b)=>a-b);
     const min=skinXs[Math.floor(skinXs.length*.09)],max=skinXs[Math.floor(skinXs.length*.91)];
     const y=frame.y+skinYs[Math.floor(skinYs.length*(isFront?.29:.33))];
     const cx=frame.left+(min+max)/2,radius=Math.max(2.5,Math.min(4.2,(max-min)*.17));
     const offset=isFront?radius*1.3:0;
     ctx.save();ctx.lineWidth=1.1;ctx.strokeStyle='#372746';ctx.fillStyle='#ddc5ff32';
+    if(skinMode===3){
+      ctx.beginPath();ctx.arc(cx+(isFront?0:frame.row===1?3:-3),y+5,2.2,.18,Math.PI-.18);ctx.stroke();ctx.restore();return;
+    }
+    if(skinMode===4){
+      ctx.fillStyle='#8e513e';
+      for(const side of isFront?[-1,1]:[frame.row===1?1:-1])for(let j=0;j<3;j++)
+        ctx.fillRect(Math.round(cx+side*(3+j*1.8)),Math.round(y+3+(j%2)),1,1);
+      ctx.restore();return;
+    }
     for(const x of isFront?[cx-offset,cx+offset]:[cx+(frame.row===1?1.2:-1.2)]){
       ctx.beginPath();ctx.ellipse(x,y,radius,radius*.82,0,0,2*Math.PI);ctx.fill();ctx.stroke();
     }
@@ -150,7 +205,12 @@
     const pending=loadFrames(base).then(({data,frames})=>{
       const sheet=canvasFor(tile*3,tile*4),ctx=sheet.getContext('2d',{willReadFrequently:!!variant});
       ctx.putImageData(data,0,0);
-      if(variant){
+      if(code>=STUDIO){
+        const kit=unpackStudio(code), [, ,hc,f,,o,oc]=kit;
+        const hair=parseColor(palettes[1][hc][1]),top=parseColor(palettes[3][oc][1]);
+        const bottom=o===4?top.map(v=>Math.round(v*.77)):top.map(v=>Math.round(v*.45+20));
+        for(const frame of frames)renderFrame(ctx,frame,f,hair,top,bottom,base,kit);
+      }else if(variant){
         const [sex,h,f,t,b]=variant;
         const hair=parseColor(hairSets[sex][h][1]),top=parseColor(tops[t][1]),bottom=parseColor(bottoms[b][1]);
         if(f||hair||top||bottom)for(const frame of frames)renderFrame(ctx,frame,f,hair,top,bottom,base);
@@ -163,8 +223,9 @@
   }
   function styleSprite(sprite,code){
     const preset=code>=STOCK&&code<CUSTOM;
-    const variant=preset?null:unpack(code);
-    const base=preset?code-STOCK:variant[0]*2+hairSets[variant[0]][variant[1]][2];
+    const variant=preset||code>=STUDIO?null:unpack(code);
+    const kit=code>=STUDIO?unpackStudio(code):null;
+    const base=kit?kit[0]*2+(kit[1]===1?1:0):preset?code-STOCK:variant[0]*2+hairSets[variant[0]][variant[1]][2];
     sprite.dataset.avatar=String(code);
     sprite.dataset.atlas='true';
     sprite.dataset.normalized='false';
@@ -176,9 +237,9 @@
       }
     });
   }
-  let parts=[0,0,0,0,0], preset=0, pickerTab=0;
-  const selectedAvatar=()=>preset===null?pack(parts):STOCK+preset;
-  const options=()=>[['남자','여자'].map(x=>[x]),hairSets[parts[0]],faces,tops,bottoms][pickerTab];
+  let parts=[0,0,0,0,0,0,0], pickerTab=0;
+  const selectedAvatar=()=>packStudio(parts);
+  const styleSlots=[0,1,3,5];
   const tabButtons=tabs.map((name,index)=>{
     const button=make('button','avatar-tab',name);
     button.type='button';
@@ -186,40 +247,36 @@
     $('avatar-tabs').append(button);
     return button;
   });
-  function paintPicker(restoreOption=null){
+  function paintPicker(focusType='',focusIndex=0){
     styleSprite($('avatar-preview'),selectedAvatar());
-    $('avatar-preview-label').textContent=preset===null?'직접 꾸민 캐릭터':'TCG MAP 기본 '+(preset%2+1);
+    $('avatar-preview-label').textContent='내 아바타 미리보기';
     tabButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===pickerTab)));
-    $('avatar-options').setAttribute('aria-label',tabs[pickerTab]+' 선택');
-    const controls=options().map(([label],index)=>{
-      const button=make('button','avatar-part'), sprite=make('span','sprite');
+    const slot=styleSlots[pickerTab], optionList=$('avatar-options'), palette=$('avatar-palette');
+    optionList.dataset.gender=String(pickerTab===0);
+    optionList.setAttribute('aria-label',tabs[pickerTab]+' 스타일');
+    const options=studioNames[pickerTab].map((label,index)=>{
+      const button=make('button','avatar-part'),sprite=make('span','sprite'),demo=[...parts];
       button.type='button';
-      button.setAttribute('aria-pressed',String(parts[pickerTab]===index&&(preset===null||pickerTab===0)));
-      sprite.setAttribute('aria-hidden','true');
-      const demo=[...parts];demo[pickerTab]=index;
-      styleSprite(sprite,pickerTab===0?STOCK+index*2:pack(demo));
+      button.setAttribute('aria-pressed',String(parts[slot]===index));
+      sprite.setAttribute('aria-hidden','true');demo[slot]=index;styleSprite(sprite,packStudio(demo));
       button.append(sprite,make('span','avatar-name',label));
-      button.addEventListener('click',()=>{
-        if(pickerTab===0){if(parts[0]!==index){parts[0]=index;if(preset!==null){preset=index*2;parts=[index,0,0,0,0]}}}
-        else{parts[pickerTab]=index;preset=null;}
-        paintPicker(index);
-      });
+      button.addEventListener('click',()=>{parts[slot]=index;paintPicker('style',index);});
       return button;
     });
-    $('avatar-options').replaceChildren(...controls);
-    $('map-presets').replaceChildren(...[0,1].map(index=>{
-      const button=make('button','map-preset','지도 기본 '+(index+1));button.type='button';
-      button.setAttribute('aria-pressed',String(preset===parts[0]*2+index));
-      button.addEventListener('click',()=>{preset=parts[0]*2+index;parts=[parts[0],index,0,0,0];paintPicker();$('map-presets').children[index].focus({preventScroll:true})});
-      return button;
-    }));
-    if(restoreOption!==null)controls[restoreOption]?.focus({preventScroll:true});
+    optionList.replaceChildren(...options);
+    palette.hidden=pickerTab===0;palette.setAttribute('aria-label',tabs[pickerTab]+' 컬러');
+    const colors=palettes[pickerTab].map(([label,hex],index)=>{
+      const b=make('button','avatar-color'),chip=make('span');
+      b.type='button';b.setAttribute('aria-pressed',String(parts[slot+1]===index));
+      chip.style.setProperty('--swatch',hex);chip.setAttribute('aria-hidden','true');b.append(chip,make('b',null,label));
+      b.addEventListener('click',()=>{parts[slot+1]=index;paintPicker('color',index);});
+      return b;
+    });
+    palette.replaceChildren(...colors);
+    if(focusType)(focusType==='color'?colors:options)[focusIndex]?.focus({preventScroll:true});
   }
   let savedAvatar=null, profileNickname='', lobbyReady=false, entrySerial=0;
-  function restoreAvatar(code){
-    preset=code< CUSTOM ? code-STOCK : null;
-    parts=preset===null?unpack(code):[Math.floor(preset/2),preset%2,0,0,0];
-  }
+  function restoreAvatar(code){parts=fromPrevious(code);}
   function paintOwnProfile(data){
     profileNickname=cleanText(data?.nickname,40).trim();
     $('profile-name').textContent=profileNickname||'닉네임 미설정';
@@ -239,8 +296,9 @@
        !Number.isInteger(data?.avatar)||data.avatar<STOCK||data.avatar>MAX_AVATAR) throw Error('invalid entry');
     $('entry-count').textContent=data.count+'/'+data.capacity;
     paintOwnProfile(data.profile);
-    if(initialize||data.avatar!==savedAvatar&&!$('avatar-dialog').open){
-      savedAvatar=data.avatar;
+    const avatar=data.avatar<CUSTOM?packStudio(fromPrevious(data.avatar)):data.avatar;
+    if(initialize||avatar!==savedAvatar&&!$('avatar-dialog').open){
+      savedAvatar=avatar;
       restoreAvatar(savedAvatar);
       styleSprite($('avatar-compact'),savedAvatar);
     }

@@ -19,7 +19,7 @@ const fixture=`
 (() => {
  const self='10000000-0000-0000-0000-000000000001',pid='10000000-0000-0000-0000-000000000002',binder='10000000-0000-0000-0000-000000000003';
  let x=130,y=150,avatar=0,b=null,chat='',active=false;
- window.profileName='테스터';window.entryAvatar=768;window.rev='1';window.peerY=360;window.downloads=[];window.calls=[];window.revoked=[];
+ window.profileName='테스터';window.entryAvatar=768;window.entryColors={};window.rev='1';window.peerY=360;window.downloads=[];window.calls=[];window.revoked=[];
  let revoke=URL.revokeObjectURL.bind(URL);
  URL.revokeObjectURL=u=>{window.revoked.push(u);revoke(u);};
  window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>location.search==="?logout"?null:{},goLogin:()=>window.loginInvoked=true,client:{
@@ -27,8 +27,8 @@ const fixture=`
   if(name!=='metamon_lounge'||p.p_room!=='metamon-20261227')throw Error('route mismatch');
   const a=p.p_action,d=p.p_payload; window.calls.push([a,d]);
   const ok=data=>({data,error:null}), err=message=>({data:null,error:{message}});
-  if(a==='entry')return ok({count:7,capacity:100,avatar:window.entryAvatar,profile:{nickname:window.profileName,avatar_url:null}});
-  if(a==='save_avatar'){window.entryAvatar=d.avatar;return ok({avatar:d.avatar});}
+  if(a==='entry')return ok({count:7,capacity:100,avatar:window.entryAvatar,colors:window.entryColors,profile:{nickname:window.profileName,avatar_url:null}});
+  if(a==='save_avatar'){window.entryAvatar=d.avatar;window.entryColors=d.colors;return ok({avatar:d.avatar,colors:d.colors});}
   if(a==='join'){if(d.code!=='0123456789abcdef')return err('BAD_CODE'); active=true;avatar=d.avatar;}
   else if(!active)return err('REJOIN_REQUIRED');
   if(a==='leave'){active=false;return ok({});}
@@ -38,7 +38,7 @@ const fixture=`
   if(a==='chat')chat=d.text;
   if(a==='mine')return ok({binders:[{id:binder,title:'<img src=no> 내 바인더'}],shared_binder:b});
   if(a==='view')return here&&d.user_id===pid?ok({title:'<svg onload=bad()> 상대 바인더',pages:[{path:'user/binder/01.png'},{path:'user/binder/02.png'},{path:'../skip'},{path:'user/binder/%2e%2e/rejected.jpg'}]}):err('TABLE_REQUIRED');
-  return ok({self,room_title:'메타몽 천재 테스트',shared_binder:b,people:[{id:self,name:'나',avatar,x,y,shared:here&&!!b},{id:pid,name:'<img src=x> 참가자',x:555,y:window.peerY,avatar:3,shared:here,binder_revision:here?window.rev:null}],bubbles:chat?[{id:self,body:chat}]:[]});
+  return ok({self,room_title:'메타몽 천재 테스트',shared_binder:b,people:[{id:self,name:'나',avatar,colors:window.entryColors,x,y,shared:here&&!!b},{id:pid,name:'<img src=x> 참가자',x:555,y:window.peerY,avatar:3,shared:here,binder_revision:here?window.rev:null}],bubbles:chat?[{id:self,body:chat}]:[]});
  }, storage:{from:bucket=>({download:async path=>{if(bucket!=='binders')throw Error('bucket'); window.downloads.push(path); await new Promise(r=>setTimeout(r,100));return {data:new Blob([Uint8Array.from(atob('YQ=='),c=>c.charCodeAt(0))],{type:'image/png'}),error:null};}})}
  }};
 })();
@@ -80,7 +80,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    A.equal(el('avatar-options').children[4].getAttribute('aria-pressed'),'true');
    A.equal(el('avatar-palette').children[3].getAttribute('aria-pressed'),'true');
  }
+ el('avatar-custom-color').value='#123456';
+ await el('avatar-custom-color').fire('input');
+ A.equal(el('custom-color-row').dataset.active,'true');
+ A.equal(el('avatar-palette').children[3].getAttribute('aria-pressed'),'false');
  await el('save-avatar').fire('click');A.equal(window.entryAvatar,18211);
+ A.equal(window.entryColors.outfit,'#123456');
+ A.match(el('avatar-compact').dataset.appearance,/#123456/);
  A.equal(el('avatar-dialog').open,false);A.equal(el('avatar-compact').dataset.avatar,'18211');
  await el('edit-avatar').fire('click');await el('avatar-options').children[0].fire('click');
  await el('cancel-avatar').fire('click');A.equal(window.entryAvatar,18211);

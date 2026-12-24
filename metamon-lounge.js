@@ -28,6 +28,100 @@
   const clamp = (value,low,high) => Math.min(high,Math.max(low,value));
   const inTable = ({x,y}) => x >= edges.left && x <= edges.right && y >= edges.top && y <= edges.bottom;
   const make = (tag,cls,content) => {const element=document.createElement(tag); if(cls) element.className=cls; if(content!==undefined) element.textContent=content; return element;};
+  // The small integer encodes a style plus independently picked outfit and hair palettes.
+  const clothes=[
+    ['기본',null],['라벤더','#a980df'],['민트','#54bd9f'],['산호','#ef7b72'],['하늘','#6baee6'],['레몬','#e9c466'],
+    ['인디고','#6568b7'],['청록','#3d9791'],['체리','#c85372'],['크림','#eee1c3'],['차콜','#565265'],['오렌지','#e39458']
+  ];
+  const hair=[['기본',null],['흑갈색','#30262c'],['밤색','#6d4337'],['구리색','#a95c3f'],['금발','#d4a864'],['은빛','#bcbaca'],['보라','#785ab2'],['청록','#458f93']];
+  const styles=[
+    ['웨이브','#9570ce','#372944','#f4c297'],['볼캡','#65ad94','#503c35','#c88e67'],
+    ['가르마','#d67f64','#5b3c33','#f0bb92'],['안경','#6d9dd5','#322d41','#d9a27f'],
+    ['보브','#a16abc','#4b313a','#f3c3a2'],['포니테일','#4c9d9b','#6c433b','#e5ab82'],
+    ['땋은 머리','#cc748f','#362b36','#c38a67'],['베레모','#8094cb','#51405c','#f4c7a3']
+  ];
+  const MAX_AVATAR=styles.length*clothes.length*hair.length-1;
+  const avatarCache=new Map();
+  const avatarCode=(style,shirt,head)=>style+styles.length*(shirt+clothes.length*head);
+  const rgb=(color,toward,factor)=>'#'+[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*(1-factor)+toward*factor).toString(16).padStart(2,'0')).join('');
+  function avatarGraphic(code){
+    if(avatarCache.has(code))return avatarCache.get(code);
+    const style=code%8, shirt=Math.floor(code/8)%clothes.length, head=Math.floor(code/(8*clothes.length));
+    const [,base,defaultHair,skin]=styles[style];
+    const coat=clothes[shirt][1]||base, cap=rgb(coat,255,.25), shade=rgb(coat,0,.22), dark=hair[head][1]||defaultHair, shine=rgb(dark,255,.22), blush=rgb(skin,70,.20);
+    const back=[
+      '', '', '', '',
+      '<path fill="'+dark+'" d="M9 24Q7 6 24 5q17 0 16 19l2 15-12 2H11Z"/>',
+      '<path fill="'+dark+'" d="M31 14q21-1 14 17l-6 5q3-9-6-14Z"/><path fill="'+cap+'" d="m35 15 5 2-2 4-5-2Z"/>',
+      '<path fill="'+dark+'" d="M10 19 7 38l6 6 5-8-2-15m21-2 4 19-6 6-5-8 2-15"/>',
+      '<path fill="'+dark+'" d="M12 22 8 36l9 4 15-2 8 1-3-20Z"/>'
+    ][style];
+    const fringe=[
+      '<path d="M10 24Q6 9 17 7q3-6 10-3 12-2 12 13l-2 7-5-9-6 6-1-5-8 6-3-4Z"/>',
+      '<path d="M11 17h26l1 9-5-2-1-6-17 3-2 5Z"/>',
+      '<path d="M10 22Q7 6 23 6q15-2 16 12l-2 6q-7-1-11-12-3 9-16 10Z"/>',
+      '<path d="M10 24q-2-12 3-15l8-4 3 2 8-1q9 3 6 17l-4-2-1-7q-11 8-18 3l-2 8Z"/>',
+      '<path d="M10 28 9 16Q10 5 24 5q14 0 15 13l-2 11-3-11-6 3 1-5-6 6-8-2-2 9Z"/>',
+      '<path d="M10 23Q8 6 24 6q14 0 14 15l-5 1-2-8q-7 6-16 5l-3 6Z"/>',
+      '<path d="M10 25q-3-10 3-16 9-7 21 0l4 14-5-4-9-6-8 8-2 5Z"/>',
+      '<path d="M10 25 9 16l9-5 18-1 3 14-5 3-2-11-4 5-12-3-3 9Z"/>'
+    ][style];
+    const extras=[
+      '<path d="m19 42 5 4 5-4m-5 4v10" fill="none" stroke="'+cap+'"/><path d="M30 49h5v3h-5z" fill="'+cap+'"/>',
+      '<path d="M8 15Q10 4 23 4q12 0 15 11l7 4H8Z" fill="'+coat+'"/><path d="M9 16h29l6 3H9Z" fill="'+shade+'"/><path d="M23 7h5v5h-5z" fill="'+cap+'"/><path d="m16 46 9 4 8-4" fill="none" stroke="'+cap+'"/>',
+      '<path d="m19 41 5 5-5 3-4-5m14-3-5 5 5 3 4-5" fill="'+cap+'"/><path d="M24 47v12" fill="none"/>',
+      '<path d="M13 24h9v8h-9zm14 0h9v8h-9zm-5 3h5" fill="none"/><path d="M17 49h9v7h-9Z" fill="'+cap+'"/>',
+      '<path d="m16 44 8 5 9-5-3 8H19Z" fill="'+cap+'"/><path d="m32 16 4 3-1 2-4-3Z" fill="'+cap+'"/>',
+      '<path d="M16 45h17l-1 5H17Z" fill="'+cap+'"/><path d="M23 52h3v6h-3z" fill="'+cap+'"/><path d="M34 32h3v4h-3z" fill="#fdd285"/>',
+      '<path d="M9 38h6v3H9zm25 0h6v3h-6z" fill="'+cap+'"/><path d="M21 50h12v6H21Z" fill="'+cap+'"/>',
+      '<path d="M9 14Q10 4 25 4q11 0 15 9l-5 5-26-1Z" fill="'+coat+'"/><path d="M11 14l24 2 4-3" fill="none" stroke="'+cap+'"/><path d="m17 43 15 1-2 5-10-1 2 11-5-2Z" fill="'+cap+'"/>'
+    ][style];
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64"><g stroke="#30283d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">'+back+
+      '<path d="M15 51h18l2 9-9 1-2-3-2 3-9-1Z" fill="#454054"/><path d="M13 59h9v3H12zm13 0h9l1 3H26z" fill="#292638"/>'+
+      '<path d="M18 40h12l8 5 3 8-6 3-3-7 1 9H15l1-9-4 7-6-3 3-8Z" fill="'+coat+'"/>'+
+      '<path d="M15 55h18l1 3H14Z" fill="'+shade+'" stroke="none"/><path d="m8 52 5 2-1 4-5-2m28-2 5-2 1 4-5 2" fill="'+skin+'"/>'+
+      '<path d="M19 34h10v8l-5 3-5-3Z" fill="'+blush+'"/><path d="M12 24q-5-4-5 3 0 4 5 5m24-8q5-4 5 3 0 4-5 5" fill="'+skin+'"/>'+
+      '<path d="M11 17q2-11 13-11t13 11v12q-1 10-13 11-11-1-13-11Z" fill="'+skin+'"/><path d="M12 30q3 8 12 8 8 0 12-8-1 9-12 10-10-1-12-10" fill="'+blush+'" stroke="none"/>'+
+      '<g fill="'+dark+'">'+fringe+'</g><path d="M15 12q4-4 8-4" fill="none" stroke="'+shine+'"/>'+
+      '<path d="M17 25v2m14-2v2" stroke="#312939" stroke-width="2"/><path d="M22 32q2 2 4 0" fill="none" stroke="#71505a"/>'+
+      '<path d="M13 30h3m16 0h3" stroke="#e3777e" opacity=".65"/>'+extras+'</g></svg>';
+    const uri='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+    avatarCache.set(code,uri);
+    return uri;
+  }
+  let chosenStyle=0, chosenCoat=0, chosenHair=0;
+  const stylesButtons=styles.map(([name],index)=>{
+    const button=make('button','avatar-option'), sprite=make('span','sprite');
+    button.type='button';sprite.setAttribute('aria-hidden','true');button.append(sprite,make('span','avatar-name',name));
+    button.addEventListener('click',()=>selectStyle(index));$('avatar-styles').append(button);
+    return {button,sprite};
+  });
+  function paletteButtons(id,colors,select){
+    return colors.map(([name,color],index)=>{
+      const button=make('button','avatar-swatch');button.type='button';
+      button.setAttribute('aria-label',name);button.title=name;
+      if(color)button.style.setProperty('--swatch',color);else button.textContent='기본';
+      button.addEventListener('click',()=>{select(index);updateAvatarPicker()});$(id).append(button);
+      return button;
+    });
+  }
+  const coatButtons=paletteButtons('coat-colors',clothes,index=>{chosenCoat=index});
+  const hairButtons=paletteButtons('hair-colors',hair,index=>{chosenHair=index});
+  function selectStyle(index){chosenStyle=index;updateAvatarPicker()}
+  $('avatar-men').addEventListener('click',()=>{if(chosenStyle>=4)selectStyle(0)});
+  $('avatar-women').addEventListener('click',()=>{if(chosenStyle<4)selectStyle(4)});
+  function updateAvatarPicker(){
+    $('avatar-men').setAttribute('aria-pressed',String(chosenStyle<4));
+    $('avatar-women').setAttribute('aria-pressed',String(chosenStyle>=4));
+    stylesButtons.forEach(({button,sprite},index)=>{
+      button.hidden=Math.floor(index/4)!==Math.floor(chosenStyle/4);
+      button.setAttribute('aria-pressed',String(index===chosenStyle));
+      if(!button.hidden)sprite.style.setProperty('--avatar',avatarGraphic(avatarCode(index,chosenCoat,chosenHair)));
+    });
+    coatButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===chosenCoat)));
+    hairButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===chosenHair)));
+  }
+  updateAvatarPicker();
   const list = value => Array.isArray(value) ? value : [];
   let generation=0, client, self, pos={...SPAWN}, members=[], messages=new Map(), playing=false, reportedPos=null, lastChat=0;
   let actionPending=false, syncing=false, lastSync=0, frame=0, then=0, errorSince=0, rosterKey='', viewSerial=0, pickerSerial=0;
@@ -75,6 +169,7 @@
     if(/rejoin_required|not_joined|not joined|membership_required|join_required|session_expired|expired/.test(token)) return '입장 연결이 끝났어요. 다시 입장해 주세요.';
     if(/outside_window|room_closed|closed|not open/.test(token)) return '지금은 라운지 입장 시간이 아니에요.';
     if(/bad_code|invalid_code|invalid code|wrong.code/.test(token)) return '초대로 받은 입장 코드를 확인해 주세요.';
+    if(token.includes('bad_avatar')) return '아바타 설정을 불러오지 못했어요. 페이지를 새로고침해 주세요.';
     if(token.includes('room_full')) return '라운지가 꽉 찼어요. 잠시 후 다시 입장해 주세요.';
     if(token.includes('login_required')) return '퍼니핀 로그인이 필요해요.';
     if(token.includes('access_denied')) return '이 라운지에 입장할 수 없어요.';
@@ -89,7 +184,7 @@
     self=data.self;
     sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
     members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
-      id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)?clamp(p.avatar,0,3):0,
+      id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=MAX_AVATAR?p.avatar:0,
       x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,revision:cleanText(p.binder_revision,130)||null
     }));
     const own=members.find(person=>person.id===self);
@@ -100,7 +195,7 @@
     render();
   }
   // Camera only changes presentation. RPC and the trading zone use the unchanged 1000 × 600 coordinates.
-  let camera={w:0,h:0};
+  let camera={w:0,h:0}, keyboardInset=0;
   const world=$('world'), map=$('map');
   const scenery=[...document.querySelectorAll('.scene-prop')].map(node=>{
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
@@ -115,7 +210,7 @@
     const layers=[...scenery,...people].sort((a,b)=>a.depth-b.depth);
     const incoming=new Map(layers.map(layer=>[layer,0])), outgoing=new Map(layers.map(layer=>[layer,[]]));
     for(const person of people)for(const prop of scenery){
-      if(person.point.x<prop.minX-19||person.point.x>prop.maxX+19)continue;
+      if(person.point.x<prop.minX-24||person.point.x>prop.maxX+24)continue;
       const inFront=person.at.x>prop.right||person.at.y>prop.front;
       const [below,above]=inFront?[prop,person]:[person,prop];
       incoming.set(above,incoming.get(above)+1);
@@ -130,9 +225,13 @@
   }
   function positionWorld(){
     if(!playing||!camera.w||!camera.h) return;
-    const {w,h}=camera, at=project(pos), scale=Math.max(w/stage.width,h/stage.height,.83);
+    const {w,h}=camera, at=project(pos);
+    const visible=keyboardInset?Math.min(h,Math.max(1,h-keyboardInset-52)):h;
+    const scale=Math.max(w/stage.width,visible/stage.height,keyboardInset ? .66 : .83);
     const x=clamp(w/2-at.x*scale,Math.min(0,w-stage.width*scale),0);
-    const y=clamp(h*.54-at.y*scale,Math.min(0,h-stage.height*scale),0);
+    // The app shell stays still; the game camera alone reframes the scene above the composer.
+    const targetY=keyboardInset?Math.max(visible*.63,68):h*.54;
+    const y=keyboardInset?targetY-at.y*scale:clamp(targetY-at.y*scale,Math.min(0,h-stage.height*scale),0);
     world.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
   }
   function resizeWorld(){camera={w:map.clientWidth,h:map.clientHeight};positionWorld();}
@@ -165,6 +264,7 @@
     shell.style.setProperty('--keyboard-inset',open?inset+'px':'0px');
     shell.style.setProperty('--scene-pan',pan+'px');
     $('game').classList.toggle('typing',open);
+    keyboardInset=open?inset:0;resizeWorld();
     if(!focused&&!open){
       lockedHeight=0;
       shell.style.removeProperty('--scene-height');
@@ -183,6 +283,7 @@
     fitKeyboard();
   });
   $('chat').addEventListener('blur',()=>{fitKeyboard();});
+  $('keyboard-close').addEventListener('click',()=>{$('chat').blur();});
   window.addEventListener('orientationchange',()=>{if(playing&&document.activeElement===$('chat'))$('chat').blur();});
   function tablePanel(open){
     $('table-panel').hidden=!open;
@@ -211,7 +312,10 @@
     actor.anchor.style.left=screen.x+'px';
     actor.anchor.style.top=screen.y+'px';
     actor.anchor.classList.toggle('edge-left',at.x<205);actor.anchor.classList.toggle('edge-right',at.x>795);
-    actor.sprite.className='sprite a'+String(person.avatar);
+    if(actor.avatar!==person.avatar){
+      actor.sprite.style.setProperty('--avatar',avatarGraphic(person.avatar));
+      actor.avatar=person.avatar;
+    }
     if(mine){actor.node.classList.toggle('walking',moving);actor.node.classList.toggle('face-left',facing==='left');}
     actor.label.textContent=mine?'나':person.name;
     actor.bubble.textContent=!muted.has(person.id)?messages.get(person.id)||'':'';
@@ -267,7 +371,7 @@
   function resetRoom(message,error=false) {
     stopJoystick();generation++; target=null;moving=false;facing='right';self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
-    tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan'])$('shell').style.removeProperty(name);
+    tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;keyboardInset=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
@@ -292,7 +396,7 @@
   $('retry').addEventListener('click',authenticate);
   $('join').addEventListener('submit',async event=>{
     event.preventDefault(); if($('join-button').disabled||playing) return;
-    const code=$('code').value.trim(), avatar=Number(new FormData(event.currentTarget).get('avatar'));
+    const code=$('code').value.trim(), avatar=avatarCode(chosenStyle,chosenCoat,chosenHair);
     if(!/^[A-Za-z0-9_-]{16,80}$/.test(code)) {status('입장 코드를 입력해 주세요.',true);return;}
     const version=++generation;
     $('join-button').disabled=true;status('라운지 입장 중이에요.');

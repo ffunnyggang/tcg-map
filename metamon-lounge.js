@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const ROOM = 'metamon-20261227';
   const DEFAULT_TITLE = '메타몽천재 첫 번째 팬미팅 - 솔크메크 2026';
-  const SPAWN = {x:213,y:535};
+  const SPAWN = {x:225,y:475};
   const edges = {left:380,right:760,top:290,bottom:530};
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};

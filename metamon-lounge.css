@@ -173,3 +173,16 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .avatar-dialog #save-avatar{width:100%;min-height:44px;margin-top:4px}
 .avatar-dialog .dialog-head button{min-width:42px}
 @media(max-height:685px) and (max-width:520px){.entry-poster{height:clamp(150px,27vh,182px)}}
+
+/* Fit the complete poster within narrow and short viewports. */
+.welcome .entry-poster{height:clamp(152px,39vh,330px);height:clamp(152px,39svh,330px);background-size:contain;background-position:center;background-color:#3c2a54}
+.welcome .entry-poster:after{display:none}
+.welcome .entry-content{padding-top:11px}
+#avatar-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#avatar-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+#avatar-options[data-gender="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#avatar-options .avatar-part{padding-inline:1px}
+#avatar-options .avatar-name{white-space:normal;word-break:keep-all;line-height:1.2;min-height:1.2em}
+#avatar-palette{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.avatar-color{display:flex;align-items:center;gap:4px;padding:3px 7px;font-size:.72rem;min-height:42px}
+.avatar-color span{height:14px;width:14px;border-radius:50%;border:1px solid #f7edffa0;background:var(--swatch)}

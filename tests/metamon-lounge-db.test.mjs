@@ -55,6 +55,22 @@ await assert.rejects(rpc(a,'entry',{},true),/LOGIN_REQUIRED/);
 await assert.rejects(rpc(a,'save_avatar',{avatar:9999}),/BAD_AVATAR/);
 await rpc(a,'save_avatar',{avatar:2211});
 assert.equal((await rpc(a,'entry')).avatar,2211);
+await admin('select 1');
+await db.exec(readFileSync(new URL('../supabase/migrations/20261224081200_metamon_avatar_studio.sql',import.meta.url),'utf8'));
+assert.equal((await rpc(a,'entry')).avatar,2211);
+const fresh='77a00000-0000-4000-8000-000000000008';
+await admin('insert into auth.users values ($1)',[fresh]);
+assert.ok((await rpc(fresh,'entry')).avatar>=2212);
+for(const avatar of [2212,18211]){
+  await rpc(a,'save_avatar',{avatar});
+  assert.equal((await rpc(a,'entry')).avatar,avatar);
+  const entered=await rpc(a,'join',{code,avatar});
+  assert.equal(entered.people.find(p=>p.id===entered.self).avatar,avatar);
+}
+await rpc(a,'leave');
+await assert.rejects(rpc(a,'save_avatar',{avatar:18212}),/BAD_AVATAR/);
+await assert.rejects(rpc(a,'join',{code,avatar:18212}),/BAD_AVATAR/);
+await rpc(a,'save_avatar',{avatar:2211});
 await assert.rejects(db.query('select * from metamon_lounge_internal.avatar_preferences'),/permission denied/);
 await admin("insert into public.profiles(user_id,nickname) values ($1,'테스터 C')",[c]);
 await admin("insert into auth.users select md5('capacity-fixture-'||i)::uuid from generate_series(1,100) i");
@@ -70,7 +86,7 @@ await assert.rejects(rpc(a,'join',{code,avatar:1},true),/LOGIN_REQUIRED/);
 await assert.rejects(rpc(a,'join',{code:'bad',avatar:1}),/BAD_CODE/);
 await assert.rejects(rpc(a,'sync',{x:100,y:100}),/REJOIN_REQUIRED/);
 const one=await rpc(a,'join',{code,avatar:1});
-for(const avatar of [-1,2212,9999,10000,1.5,'x','007',null]){
+for(const avatar of [-1,18212,19999,20000,1.5,'x','007',null]){
   await assert.rejects(rpc(b,'join',{code,avatar}),/BAD_AVATAR/);
 }
 for(const avatar of [767,768,771,772]) assert.equal((await rpc(b,'join',{code,avatar})).people.find(p=>p.avatar===avatar).avatar,avatar);

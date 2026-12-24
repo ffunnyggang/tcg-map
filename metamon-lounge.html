@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>솔크메크 2026 가상 라운지 | FUNY PIN</title>
-<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-studio1">
+<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-finish1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<script defer src="./metamon-lounge.js?v=20261224-studio1"></script>
+<script defer src="./metamon-lounge.js?v=20261224-finish1"></script>
 </head>
 <body>
 <main class="shell" id="shell">
 <header class="header"><div><span class="eyebrow">FUNY PIN · 라운지 파일럿</span><h1 id="room-title">메타몽천재 첫 번째 팬미팅 - 솔크메크 2026</h1></div><button id="leave" type="button" hidden>나가기</button></header>
 <section id="welcome" class="welcome" aria-labelledby="join-title">
+<a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기">×</a>
 <div class="entry-poster" aria-hidden="true"></div>
 <div class="entry-content">
   <div class="entry-meta"><span>FUNY PIN · 가상 라운지</span><span class="entry-count">참여자 <strong id="entry-count">–/100</strong></span></div>
@@ -25,7 +26,7 @@
     <a id="setup-profile" href="./my.html" hidden>MY에서 닉네임 설정하기 →</a>
     <label for="code">입장코드</label>
     <input id="code" required minlength="16" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="초대받은 코드를 입력해 주세요" enterkeyhint="go">
-    <button class="primary" id="join-button" type="submit">입장하기</button>
+    <div class="entry-dock"><button class="primary" id="join-button" type="submit">입장하기</button></div>
   </form>
   <p id="entry-status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
   <button id="login" class="primary" type="button" hidden>퍼니핀 로그인</button>
@@ -84,6 +85,7 @@
 <div id="avatar-tabs" role="group" aria-label="아바타 부위"></div>
 <div id="avatar-options" role="group"></div>
 <div id="avatar-palette" role="group"></div>
+<label id="custom-color-row" class="avatar-free-color" hidden><input type="color" id="avatar-custom-color" aria-label="자유 컬러"><span>자유 선택</span></label>
 </fieldset>
 <p id="avatar-status" class="hint" aria-live="polite"></p>
 <button id="save-avatar" class="primary" type="button">아바타 저장</button>

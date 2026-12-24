@@ -3,14 +3,14 @@
   const $ = id => document.getElementById(id);
   const ROOM = 'metamon-20261227';
   const DEFAULT_TITLE = '메타몽천재 첫 번째 팬미팅 - 솔크메크 2026';
-  const SPAWN = {x:130,y:150};
+  const SPAWN = {x:225,y:475};
   const edges = {left:380,right:760,top:290,bottom:530};
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   const stage={width:1140,height:780};
   const project=({x,y})=>({x:333+.76*x-.43*y,y:130+.27*x+.56*y});
   const unprojectVector=(x,y)=>[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
-  const obstacles=[[246,87,457,167],[639,90,856,174],[82,363,207,433],[861,350,968,422],[506,369,644,432]];
+  const obstacles=[[246,87,457,167],[639,90,856,174],[82,363,207,433],[861,350,968,422],[506,369,644,432],[422,21,612,89],[801,221,935,284],[384,197,509,253]];
   const clear=({x,y})=>!obstacles.some(([a,b,c,d])=>x>a-7&&x<c+7&&y>b-7&&y<d+7);
   const bounded=(x,y)=>({x:clamp(x,20,980),y:clamp(y,48,568)});
   let target=null, moving=false, facing='down', stride=0;
@@ -449,7 +449,7 @@
     analog=[amount*dx/length,amount*dy/length];
   }
   joystick.addEventListener('pointerdown',event=>{
-    if(!playing||dragPointer!==null||event.button!==0||$('leave').disabled||$('viewer').open||$('picker').open)return;
+    if(!playing||dragPointer!==null||event.button!==0||$('leave').disabled||boothDialog.open||$('viewer').open||$('picker').open)return;
     event.preventDefault();dragPointer=event.pointerId;target=null;held.clear();
     joystick.setPointerCapture(event.pointerId);
     joystick.dataset.active='true';updateJoystick(event);
@@ -505,6 +505,39 @@
     const low=project({x,y:y+h}), high=project({x:x+w,y});
     return {node,right:x+w,front:y+h,minX:low.x,maxX:high.x,depth:project({x:x+w/2,y:y+h/2}).y};
   });
+  const boothDialog=$('booth-dialog');
+  const booths=scenery.filter(p=>p.node.dataset.booth).map(({node})=>{
+    const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
+    return {name:node.dataset.booth,kind:node.dataset.kind,photo:node.dataset.photo,x,front:y+h,w};
+  });
+  function nearbyBooth(){
+    if(!playing||boothDialog.open||$('game').classList.contains?.('typing')||!$('table-panel').hidden)return null;
+    const close=booths.filter(b=>pos.x>=b.x-12&&pos.x<=b.x+b.w+12&&pos.y>=b.front+2&&pos.y<=b.front+73);
+    return close.sort((a,b)=>Math.hypot(pos.x-a.x-a.w/2,(pos.y-a.front)*1.5)-Math.hypot(pos.x-b.x-b.w/2,(pos.y-b.front)*1.5))[0]||null;
+  }
+  function paintBooths(){
+    const booth=nearbyBooth();
+    $('booth-prompt').hidden=!booth;
+    if(booth)$('booth-prompt-name').textContent=booth.name;
+  }
+  $('booth-open').addEventListener('click',()=>{
+    const booth=nearbyBooth();if(!booth)return;
+    held.clear();target=null;stopJoystick();
+    $('booth-title').textContent=booth.name;
+    $('booth-kicker').textContent=booth.kind==='promo'?'솔크메크 2026 · 한정 프로모':'솔크메크 2026 · 미니 카드쇼';
+    const content=$('booth-content');content.replaceChildren();
+    if(booth.kind==='promo'){
+      const unavailable=()=>content.replaceChildren(make('p','hint','프로모 카드 실물 사진은 준비 중이에요.'));
+      if(/^\.\/assets\/[a-z0-9_./-]+\.(?:png|webp|jpe?g)$/i.test(booth.photo||'')&&!booth.photo.includes('..')){
+        const photo=make('img');photo.alt='솔크메크 2026 현장 배포 프로모 카드';
+        photo.addEventListener('error',unavailable,{once:true});photo.src=booth.photo;content.append(photo);
+      }else unavailable();
+    }
+    boothDialog.showModal();
+    paintBooths();
+  });
+  $('booth-close').addEventListener('click',()=>boothDialog.close());
+  boothDialog.addEventListener('close',()=>{paintBooths();if(!$('booth-prompt').hidden)$('booth-open').focus({preventScroll:true});});
   function orderWorld(){
     const people=members.map(person=>{
       const at=person.id===self?pos:person, point=project(at);
@@ -537,7 +570,7 @@
   if(typeof ResizeObserver==='function')new ResizeObserver(resizeWorld).observe(map);
   window.addEventListener('resize',resizeWorld);
   map.addEventListener('click',event=>{
-    if(!playing||$('leave').disabled||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
+    if(!playing||$('leave').disabled||boothDialog.open||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
     const rect=world.getBoundingClientRect(), sc=rect.width/stage.width;
     if(!sc)return;
     const [x,y]=unprojectVector((event.clientX-rect.left)/sc-333,(event.clientY-rect.top)/sc-130);
@@ -590,11 +623,12 @@
     $('table-panel').hidden=!open;
     $('table-toggle').setAttribute('aria-expanded',String(open));
     if(!open&&playing)$('table-toggle').focus({preventScroll:true});
+    paintBooths();
   }
   $('table-toggle').addEventListener('click',()=>tablePanel($('table-panel').hidden));
   $('table-close').addEventListener('click',()=>tablePanel(false));
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&playing&&!$('table-panel').hidden&&!$('viewer').open&&!$('picker').open){event.preventDefault();tablePanel(false);}
+    if(event.key==='Escape'&&playing&&!boothDialog.open&&!$('table-panel').hidden&&!$('viewer').open&&!$('picker').open){event.preventDefault();tablePanel(false);}
   });
   function drawActor(person) {
     let actor=actors.get(person.id);
@@ -640,6 +674,7 @@
     actor.anchor.hidden=actor.bubble.hidden;
   }
   function render() {
+    paintBooths();
     if(!playing) return;
     positionWorld();
     const found=new Set();
@@ -692,6 +727,7 @@
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
+    if(boothDialog.open)boothDialog.close();paintBooths();
     if(frame) cancelAnimationFrame(frame); frame=0;
     status(message,error);updateLobby();
   }
@@ -841,7 +877,7 @@
     then=now;
     const wasMoving=moving;
     moving=false;
-    if(!$('leave').disabled&&!$('viewer').open&&!$('picker').open){
+    if(!$('leave').disabled&&!boothDialog.open&&!$('viewer').open&&!$('picker').open){
       if(held.size){
         target=null;
         const dirs=[...new Set([...held].map(key=>key.split(':').at(-1)))], delta=dirs.reduce(([x,y],dir)=>[x+vectors[dir][0],y+vectors[dir][1]],[0,0]);
@@ -866,7 +902,7 @@
   function motionKey(event) { return keyDirections[event.key] || keyDirections[event.key.toLowerCase()]; }
   window.addEventListener('keydown',event=>{
     const dir=motionKey(event);
-    if(!playing||!dir||event.ctrlKey||event.metaKey||event.altKey||$('picker').open||$('viewer').open||event.target?.closest('input,textarea,button,[contenteditable],select,a'))return;
+    if(!playing||!dir||event.ctrlKey||event.metaKey||event.altKey||boothDialog.open||$('picker').open||$('viewer').open||event.target?.closest('input,textarea,button,[contenteditable],select,a'))return;
     event.preventDefault();target=null;held.add('key:'+dir);
   });
   window.addEventListener('keyup',event=>{const dir=motionKey(event);if(dir)held.delete('key:'+dir);});

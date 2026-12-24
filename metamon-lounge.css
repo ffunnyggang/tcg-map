@@ -50,7 +50,7 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 
 /* Isometric view, drawn from the same plane as room presence and permissions. */
 .playfield,.playing .map{background:#2a203b}
-.world{width:1140px;height:780px;background:transparent url("./metamon-lounge-world.svg?v=20261224-depth1") center/100% 100% no-repeat}
+.world{width:1140px;height:780px;background:transparent url("./metamon-lounge-world.svg?v=20261224-fair1") center/100% 100% no-repeat}
 .zone-sign{left:625px;top:446px;background:#63456e;color:#ffe4b4;border:1px solid #b58b9f;border-radius:6px;box-shadow:0 3px #795777;padding:3px 9px;font-size:15px;z-index:2}
 .actor{transform:translate(-50%,-100%);width:max-content}
 .actor:not(.self){transition:top .17s linear,left .17s linear}
@@ -240,3 +240,21 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
   #join-title span{position:static;width:auto;height:auto;clip-path:none}
   .entry-close{width:38px;height:38px;font-size:1.6rem}
 }
+
+/* Edge-to-edge thumbnail, the full poster remains available on demand. */
+.welcome .entry-poster{position:relative;background-size:cover;background-position:center 30%}
+#poster-open{position:absolute;z-index:1;left:clamp(10px,3vw,18px);bottom:9px;min-height:34px;padding:4px 9px;font-size:.72rem;color:#fff7e1;background:#2e1d46ed;border-color:#efe1ff90}
+.poster-dialog{max-width:min(540px,calc(100vw - 24px))}
+.poster-dialog img{max-height:calc(100dvh - 96px);max-width:100%;margin-top:7px}
+.entry-identities{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:0;padding:0 7px}
+.identity{gap:clamp(4px,1.3vw,7px);min-width:0;min-height:51px}
+.identity:first-child{padding-right:6px}
+.identity+.identity{border-top:0;border-left:1px solid #573d69;padding-left:7px}
+.identity strong{font-size:clamp(.67rem,2.9vw,.82rem)}
+.identity button{min-height:40px;padding:3px clamp(4px,1.8vw,9px);font-size:.72rem;flex:none;white-space:nowrap}
+.profile-icon,#avatar-compact{width:31px;height:31px;flex:none}
+.zone-sign{left:645px;top:447px;background:#4f346edb;color:#ffe8b5;box-shadow:0 2px #754f90;border-color:#eac0df;font-size:15px}
+.playfield,.playing .map{background:#332347}
+.playing .header{background:#302042;border-color:#ac7ec6}
+.world-hud>span,.world-hud button{border-color:#ba92cc;background:#3b2856f0}
+.world-hud button[data-inside="true"]{background:#f2d7ff;color:#41265d}

@@ -1,7 +1,7 @@
 const path=require('node:path');
 const A=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
 class Node{
- constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={};this.events={};this.attrs={};this.classList={toggle:()=>{}};this.hidden=false;this.value='';this.textContent='';}
+ constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={setProperty:(k,v)=>{this.style[k]=v},removeProperty:k=>{delete this.style[k]}};this.clientWidth=390;this.clientHeight=680;this.events={};this.attrs={};this.classList={toggle:()=>{},add:()=>{},remove:()=>{}};this.hidden=false;this.value='';this.textContent='';}
  addEventListener(key,fn){(this.events[key]??=[]).push(fn);}
  async fire(type,props={}){return Promise.all((this.events[type]||[]).map(fn=>fn({type,target:this,currentTarget:this,preventDefault(){},...props})));}
  append(...children){for(const c of children){this.children.push(c);c.parent=this;}}
@@ -58,7 +58,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  el('code').value='1111111111111111';await el('join').fire('submit');A.match(el('status').textContent,/입장 코드를 확인/);
  el('code').value='0123456789abcdef';await el('join').fire('submit');A.equal(el('game').hidden,false);
  A.equal(el('avatars').children.find(x=>x.children[1].textContent==='나').children[0].className,'sprite a2');
- A.equal(el('count').textContent,'0명');
+ A.equal(el('count').textContent,'1명');
+ A.match(el('world').style.transform,/scale/);
+ A.match(el('zone-label').textContent,/자유 이동/);
+ await el('table-toggle').fire('click');A.equal(el('table-panel').hidden,false);
+ A.equal(el('table-toggle').getAttribute('aria-expanded'),'true');
+ await el('table-close').fire('click');A.equal(el('table-panel').hidden,true);
+ await el('table-toggle').fire('click');
  el('chat').value='<img src=x>';await el('chat-form').fire('submit');
  A.equal(el('avatars').children.find(x=>x.children[1].textContent==='나').children[2].textContent,'<img src=x>');
  await el('binders').fire('click');await el('binder-options').querySelectorAll('button')[0].fire('click');
@@ -67,6 +73,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await type('ArrowRight');drawAt(2200,31);await stop('ArrowRight');await wait(1);
  await type('ArrowDown');drawAt(3800,19);await stop('ArrowDown');await wait(1);drawAt(4800,1);await wait(1);
  A.equal(el('count').textContent,'2명');
+ A.match(el('zone-label').textContent,/트레이딩 존 안/);
+ A.match(el('world').style.transform,/translate\(-[1-9]/);
  await el('people').querySelectorAll('button')[0].fire('click');A.equal(el('page-no').textContent,'1 / 2');A.match(el('viewer-title').textContent,/<svg/);A.match(el('page-img').src,/blob:test/);
  const first=el('page-img').src;await el('next').fire('click');await wait(150);A.equal(el('page-no').textContent,'2 / 2');A.ok(window.revoked.includes(first));
  window.rev='2';drawAt(7000,1);await wait(1);A.equal(el('viewer').open,false);A.equal(el('page-img').src,null);

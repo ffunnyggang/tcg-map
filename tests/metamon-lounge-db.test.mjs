@@ -24,6 +24,7 @@ insert into public.binder_publications values ('${book}','${b}','샘플 바인�
 true,false,now(),now());
 `);
 await db.exec(readFileSync(new URL('../supabase/migrations/20261223060407_metamon_lounge.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261224063500_metamon_avatar_palette.sql',import.meta.url),'utf8'));
 async function admin(sql,params){await db.exec('reset role');return db.query(sql,params);}
 async function rpc(user,action,payload={},anon=false){
   await db.exec('reset role');
@@ -42,7 +43,12 @@ await assert.rejects(rpc(a,'join',{code,avatar:1},true),/LOGIN_REQUIRED/);
 await assert.rejects(rpc(a,'join',{code:'bad',avatar:1}),/BAD_CODE/);
 await assert.rejects(rpc(a,'sync',{x:100,y:100}),/REJOIN_REQUIRED/);
 const one=await rpc(a,'join',{code,avatar:1});
-const two=await rpc(b,'join',{code,avatar:2});
+for(const avatar of [-1,768,1000,1.5,'x','007',null]){
+  await assert.rejects(rpc(b,'join',{code,avatar}),/BAD_AVATAR/);
+}
+const two=await rpc(b,'join',{code,avatar:767});
+assert.equal(two.people.find(p=>p.id===two.self).avatar,767);
+assert.equal(two.people.find(p=>p.id===one.self).avatar,1);
 assert.notEqual(two.self,b);
 assert.notEqual(one.self,two.self);
 await assert.rejects(rpc(c,'join',{code,avatar:0}),/ROOM_FULL/);
@@ -85,4 +91,4 @@ await assert.rejects(rpc(a,'mine'),/REJOIN_REQUIRED/);
 await admin('update metamon_lounge_internal.rooms set enabled=false where slug=$1',[room]);
 await assert.rejects(rpc(a,'join',{code,avatar:1}),/ROOM_CLOSED/);
 await db.close();
-console.log('PASS: auth, invite, capacity, host visibility, public binder opt-in, same-table gating, consent revocation, proximity chat, mute/block, ban, leave, expiry, room closed');
+console.log('PASS: legacy and expanded avatar IDs, invalid IDs, auth, invite, capacity, host visibility, public binder opt-in, same-table gating, consent revocation, proximity chat, mute/block, ban, leave, expiry, room closed');

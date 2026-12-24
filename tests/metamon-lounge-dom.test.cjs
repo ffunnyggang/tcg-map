@@ -11,7 +11,7 @@ class Node{
  removeAttribute(k){delete this.attrs[k];if(k==='src')this.src=null;}
  getAttribute(k){return this.attrs[k];}
  querySelectorAll(tag){return this.children.flatMap(x=>[...(x.tag===tag?[x]:[]),...x.querySelectorAll(tag)]);}
- closest(tag){return null;} focus(){} setPointerCapture(){}
+ closest(tag){return null;} focus(){} setPointerCapture(){} getBoundingClientRect(){return {left:0,top:0,width:116,height:116};}
  showModal(){this.open=true;} close(){this.open=false;this.fire('close');}
 }
 const html=fs.readFileSync(path.join(__dirname,'../metamon-lounge.html'),'utf8'), src=fs.readFileSync(path.join(__dirname,'../metamon-lounge.js'),'utf8');
@@ -43,8 +43,7 @@ const fixture=`
 `;
 const nodes=new Map([...html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)].map(([,tag,id])=>[id,new Node(tag)]));
 const el=id=>nodes.get(id);
-const pad=['up','down','left','right'].map(dir=>Object.assign(new Node('button'),{dataset:{dir}}));
-const document=Object.assign(new Node(),{getElementById:el,createElement:tag=>new Node(tag),querySelectorAll:s=>s==='[data-dir]'?pad:[],hidden:false});
+const document=Object.assign(new Node(),{getElementById:el,createElement:tag=>new Node(tag),querySelectorAll:()=>[],hidden:false});
 const URL={createObjectURL:()=>('blob:test-'+Math.random()),revokeObjectURL:()=>{}};
 const window=new Node(),frames=[];
 const ctx=vm.createContext({window,document,URL,location:{href:'http://lounge.local',search:''},navigator:{onLine:true},Blob,atob,console,performance,FormData:class{get(){return '2'}},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},cancelAnimationFrame(){},setTimeout,clearTimeout});
@@ -83,7 +82,24 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await el('people').querySelectorAll('button')[0].fire('click');A.equal(el('page-no').textContent,'1 / 2');A.match(el('viewer-title').textContent,/<svg/);A.match(el('page-img').src,/blob:test/);
  const first=el('page-img').src;await el('next').fire('click');await wait(150);A.equal(el('page-no').textContent,'2 / 2');A.ok(window.revoked.includes(first));
  window.rev='2';drawAt(7400,1);await wait(1);A.equal(el('viewer').open,false);A.equal(el('page-img').src,null);
- await pad[3].fire('pointerdown',{pointerId:8,button:0});await pad[3].fire('pointerup',{pointerId:8});
+ const stick=el('joystick'), knob=el('joystick-knob');
+ const p0=[parseFloat(from.style.left),parseFloat(from.style.top)];
+ await stick.fire('pointerdown',{pointerId:8,button:0,clientX:58,clientY:58});
+ drawAt(7600,3);
+ A.deepEqual([parseFloat(from.style.left),parseFloat(from.style.top)],p0,'dead zone does not move');
+ await stick.fire('pointermove',{pointerId:8,clientX:81,clientY:72});
+ drawAt(7800,3);
+ const p1=[parseFloat(from.style.left),parseFloat(from.style.top)];
+ A.ok(p1[0]>p0[0]&&p1[1]>p0[1],'arbitrary diagonal moves on both screen axes');
+ A.ok(Math.abs((p1[1]-p0[1])/(p1[0]-p0[0])-14/23)<.015,'direction is analog, not snapped to 45 degrees');
+ await stick.fire('pointerup',{pointerId:8});
+ drawAt(8050,3);
+ A.deepEqual([parseFloat(from.style.left),parseFloat(from.style.top)],p1,'release stops movement');
+ A.equal(knob.style['--joy-x'],'0px');A.equal(knob.style['--joy-y'],'0px');
+ await stick.fire('pointerdown',{pointerId:9,button:0,clientX:20,clientY:48});
+ await stick.fire('lostpointercapture',{pointerId:9});
+ drawAt(8400,2);
+ A.deepEqual([parseFloat(from.style.left),parseFloat(from.style.top)],p1,'lost pointer releases the joystick');
  await el('leave').fire('click');A.equal(el('game').hidden,true);
- console.log('PASS DOM + RPC fixture: incorrect/correct code, avatar, nearby chat outside table, no HTML injection, share and withdraw outside table, keyboard reaches roster, pagination and path rejection, blob revoke on page switch and share revision, touch pointer, leave.');
+ console.log('PASS DOM + RPC fixture: incorrect/correct code, avatar, nearby chat outside table, no HTML injection, share and withdraw outside table, keyboard reaches roster, pagination and path rejection, blob revoke on page switch and share revision, analog joystick dead zone, unsnapped diagonal, release and lost capture, leave.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

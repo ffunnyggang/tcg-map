@@ -717,33 +717,65 @@
   }
   $('login').addEventListener('click',()=>window.FUNY_WEB_AUTH?.goLogin?.(location.href));
   $('retry').addEventListener('click',authenticate);
-  $('join').addEventListener('submit',async event=>{
-    event.preventDefault(); if($('join-button').disabled||playing) return;
+  const inviteDialog=$('invite-dialog'), inviteCode=$('code'), inviteSubmit=$('invite-submit');
+  function inviteStatus(message,error=false){
+    $('invite-status').textContent=message;
+    $('invite-status').classList.toggle('error',error);
+  }
+  function dismissInvite(){
+    if(inviteDialog.open)inviteDialog.close();
+    inviteCode.value='';inviteCode.removeAttribute('aria-invalid');inviteStatus('');
+  }
+  function toggleInviteBusy(busy){
+    inviteSubmit.disabled=busy;inviteCode.readOnly=busy;
+    $('invite-close').disabled=busy;$('join-button').disabled=busy;
+  }
+  $('join-button').addEventListener('click',()=>{
+    if(!lobbyReady||playing||inviteDialog.open)return;
     if(!profileNickname){showNicknameNeeded();return;}
-    const code=$('code').value.trim(), avatar=savedAvatar;
-    if(!/^[A-Za-z0-9_-]{16,80}$/.test(code)) {status('초대받은 입장코드를 확인해 주세요.',true);$('code').focus();return;}
+    status('');inviteStatus('');inviteDialog.showModal();inviteCode.focus();
+  });
+  $('invite-close').addEventListener('click',()=>{if(!inviteSubmit.disabled)dismissInvite();});
+  inviteDialog.addEventListener('cancel',event=>{
+    event.preventDefault();if(!inviteSubmit.disabled)dismissInvite();
+  });
+  inviteCode.addEventListener('input',()=>{if(!inviteSubmit.disabled){inviteCode.removeAttribute('aria-invalid');inviteStatus('');}});
+  $('invite-form').addEventListener('submit',async event=>{
+    event.preventDefault(); if(inviteSubmit.disabled||playing||!inviteDialog.open||!lobbyReady) return;
+    if(!profileNickname){dismissInvite();showNicknameNeeded();return;}
+    const code=inviteCode.value.trim(), avatar=savedAvatar;
+    if(!/^[A-Za-z0-9_-]{16,80}$/.test(code)){
+      inviteCode.setAttribute('aria-invalid','true');inviteStatus('초대받은 입장코드를 확인해 주세요.',true);inviteCode.focus();return;
+    }
     const version=++generation;
-    $('join-button').disabled=true;status('라운지 입장 중이에요.');
+    toggleInviteBusy(true);inviteStatus('라운지 입장 중이에요.');
     try{
       const data=await rpc('join',{code,avatar});
       if(generation!==version) return;
       playing=true;pos={...SPAWN};readState(data,{joining:true});reportedPos={...pos};
-      $('code').value='';$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;$('shell').classList.add('playing');resizeWorld();
+      dismissInvite();$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;$('shell').classList.add('playing');resizeWorld();
       lastSync=performance.now();status('입장했어요. 트레이딩 존에서 만나요!');render();
       $('map').focus({preventScroll:true});
       frame=requestAnimationFrame(tick);
     }catch(error){if(generation===version) {
-        resetRoom(errorText(error,'입장하지 못했어요. 연결 상태와 입장 코드를 확인해 주세요.'),true);
-        if(/nickname_required/i.test(error?.message||'')){profileNickname='';$('profile-name').textContent='닉네임 미설정';showNicknameNeeded();}
-        if(/login_required/i.test(error?.message||'')){lobbyReady=false;$('join').hidden=true;$('login').hidden=false;}
+        const token=String(error?.message||''), message=errorText(error,'입장하지 못했어요. 연결 상태와 입장코드를 확인해 주세요.');
+        resetRoom('',false);
+        if(/nickname_required/i.test(token)){
+          dismissInvite();profileNickname='';$('profile-name').textContent='닉네임 미설정';showNicknameNeeded();
+        }else if(/login_required/i.test(token)){
+          dismissInvite();lobbyReady=false;$('join').hidden=true;$('login').hidden=false;status(message,true);
+        }else {
+          if(/bad_code|invalid_code/i.test(token))inviteCode.setAttribute('aria-invalid','true');
+          inviteStatus(message,true);inviteCode.focus();
+        }
       }}
-    finally{if(generation===version)$('join-button').disabled=false;}
+    finally{toggleInviteBusy(false);}
   });
   $('leave').addEventListener('click',async()=>{
     if(!playing||$('leave').disabled) return;
     $('leave').disabled=true;held.clear();stopJoystick();
     const version=generation;
-    try{await rpc('leave'); if(version===generation){resetRoom('라운지에서 나왔어요.');$('code').focus();}}
+    try{await rpc('leave'); if(version===generation){resetRoom('라운지에서 나왔어요.');$('join-button').focus();}}
     catch(error){if(version===generation){$('leave').disabled=false;status(errorText(error,'아직 나가지 못했어요. 연결을 확인해 주세요.'),true);}}
   });
   async function sync(now) {

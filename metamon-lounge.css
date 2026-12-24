@@ -134,3 +134,42 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 #game.typing .game-dock input,#game.typing .game-dock button{height:42px;min-height:42px;line-height:1.2;padding-top:5px;padding-bottom:5px}
 #game.typing #keyboard-close{display:block}
 
+
+/* Event entry card. Gameplay, its map and keyboard layout remain independent. */
+.shell:not(.playing){width:min(100%,512px);max-width:none;padding:clamp(10px,2.5vw,24px) 12px 24px}
+.shell:not(.playing)>.header,.shell:not(.playing)>#status{display:none}
+.welcome{max-width:none;position:relative;overflow:hidden;isolation:isolate;border:1px solid #6f528a;border-radius:24px;background:#22162e;box-shadow:0 16px 58px #0b0615a8}
+.entry-poster{height:clamp(172px,49vw,269px);position:relative;background:#6e4897 url("./metamon-lounge-poster.webp?v=1") center 28%/cover no-repeat}
+.entry-poster:after{content:"";position:absolute;inset:auto 0 0;height:21%;background:linear-gradient(transparent,#22162e);pointer-events:none}
+.entry-content{padding:0 clamp(15px,4.5vw,26px) calc(16px + env(safe-area-inset-bottom));position:relative}
+.entry-meta{display:flex;justify-content:space-between;align-items:center;color:#ede0fd;font-size:.69rem;font-weight:750;gap:6px;letter-spacing:.055em}
+.entry-count{flex:none;border:1px solid #72558b;background:#352442;border-radius:30px;padding:4px 9px;letter-spacing:0;color:#eaddf4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.entry-count strong{color:#fff7be}
+#join-title{margin:7px 0 13px;font-size:clamp(1.10rem,4.7vw,1.62rem);line-height:1.32;word-break:keep-all}
+#join-title b{display:block;color:#ead1ff;font-size:1.21em}
+#join-title span,.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.entry-identities{border:1px solid #624774;border-radius:15px;padding:0 11px;background:#2b1d37;margin-bottom:10px}
+.identity{min-height:51px;display:flex;gap:9px;align-items:center}
+.identity+.identity{border-top:1px solid #573d69}
+.identity>div{flex:1;min-width:0}
+.identity-label,.identity strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.identity-label{color:#cbb7df;font-size:.68rem}
+.identity strong{font-size:.82rem}
+.profile-icon{position:relative;width:36px;height:36px;border-radius:50%;overflow:hidden;background:#46315f;flex:none}
+.profile-icon span{position:absolute;inset:0}
+.profile-icon span:before,.profile-icon span:after{content:"";position:absolute;background:#cdb5eb;left:50%;transform:translateX(-50%);border-radius:50%}
+.profile-icon span:before{width:10px;height:10px;top:7px}
+.profile-icon span:after{width:20px;height:13px;top:19px}
+.profile-icon img{display:block;position:relative;width:100%;height:100%;object-fit:cover}
+.identity button{min-height:42px;padding:4px 11px;font-size:.76rem}
+#avatar-compact{width:36px;height:36px;flex:none}
+#join label[for=code]{font-size:.8rem}
+#join input{font-size:16px;margin:4px 0 8px;min-height:44px}
+#join-button,.entry-content>#login{min-height:44px}
+#setup-profile{display:block;width:fit-content;margin:0 0 7px;color:#e7caff;font-weight:700;font-size:.8rem}
+.entry-content .status{margin:7px 0 4px;min-height:0;font-size:.76rem}
+.entry-content .status:empty{margin:0}
+.avatar-dialog .avatar-builder{border:0;margin:7px 0 0;padding:0;min-width:0}
+.avatar-dialog #save-avatar{width:100%;min-height:44px;margin-top:4px}
+.avatar-dialog .dialog-head button{min-width:42px}
+@media(max-height:685px) and (max-width:520px){.entry-poster{height:clamp(150px,27vh,182px)}}

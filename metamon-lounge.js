@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const ROOM = 'metamon-20261227';
-  const DEFAULT_TITLE = '메타몽천재 가상 라운지';
+  const DEFAULT_TITLE = '메타몽천재 첫 번째 팬미팅 - 솔크메크 2026';
   const SPAWN = {x:130,y:150};
   const edges = {left:380,right:760,top:290,bottom:530};
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
@@ -215,7 +215,62 @@
     }));
     if(restoreOption!==null)controls[restoreOption]?.focus({preventScroll:true});
   }
-  paintPicker();
+  let savedAvatar=null, profileNickname='', lobbyReady=false, entrySerial=0;
+  function restoreAvatar(code){
+    preset=code< CUSTOM ? code-STOCK : null;
+    parts=preset===null?unpack(code):[Math.floor(preset/2),preset%2,0,0,0];
+  }
+  function paintOwnProfile(data){
+    profileNickname=cleanText(data?.nickname,40).trim();
+    $('profile-name').textContent=profileNickname||'닉네임 미설정';
+    if(profileNickname)$('setup-profile').hidden=true;
+    const image=$('profile-img'), raw=data?.avatar_url;
+    let src='';
+    try{if(typeof raw==='string'&&raw.trim()&&raw.length<=2048){const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin)src=u.href;}}catch{}
+    if(!src){image.hidden=true;image.removeAttribute('src');}
+    else if(image.getAttribute('src')!==src){image.hidden=false;image.setAttribute('src',src);}
+  }
+  $('profile-img').addEventListener('error',()=>{$('profile-img').hidden=true;});
+  async function refreshEntry({initialize=false}={}){
+    const request=++entrySerial;
+    const data=await rpc('entry');
+    if(request!==entrySerial||playing)return;
+    if(!Number.isInteger(data?.count)||!Number.isInteger(data?.capacity)||
+       !Number.isInteger(data?.avatar)||data.avatar<STOCK||data.avatar>MAX_AVATAR) throw Error('invalid entry');
+    $('entry-count').textContent=data.count+'/'+data.capacity;
+    paintOwnProfile(data.profile);
+    if(initialize||data.avatar!==savedAvatar&&!$('avatar-dialog').open){
+      savedAvatar=data.avatar;
+      restoreAvatar(savedAvatar);
+      styleSprite($('avatar-compact'),savedAvatar);
+    }
+  }
+  $('edit-avatar').addEventListener('click',()=>{
+    if(savedAvatar===null)return;
+    restoreAvatar(savedAvatar);pickerTab=0;paintPicker();
+    $('avatar-status').textContent='';$('avatar-dialog').showModal();
+  });
+  $('cancel-avatar').addEventListener('click',()=>{if(!$('save-avatar').disabled)$('avatar-dialog').close();});
+  $('avatar-dialog').addEventListener('cancel',event=>{if($('save-avatar').disabled)event.preventDefault();});
+  $('save-avatar').addEventListener('click',async()=>{
+    const button=$('save-avatar'), avatar=selectedAvatar();
+    if(button.disabled)return;
+    button.disabled=true;++entrySerial;
+    $('avatar-status').textContent='저장 중이에요.';
+    try{
+      const result=await rpc('save_avatar',{avatar});
+      if(result?.avatar!==avatar)throw Error('bad avatar receipt');
+      savedAvatar=avatar;styleSprite($('avatar-compact'),avatar);
+      $('avatar-dialog').close();status('아바타를 저장했어요.');
+    }catch{ $('avatar-status').textContent='저장하지 못했어요. 다시 시도해 주세요.'; }
+    finally{button.disabled=false;}
+  });
+  function updateLobby(){
+    if(lobbyReady&&!playing&&!document.hidden&&!$('save-avatar').disabled)refreshEntry().catch(()=>{});
+  }
+  setInterval(updateLobby,15000);
+  window.addEventListener('pageshow',updateLobby);
+  window.addEventListener('focus',updateLobby);
   const list = value => Array.isArray(value) ? value : [];
   let generation=0, client, self, pos={...SPAWN}, members=[], messages=new Map(), playing=false, reportedPos=null, lastChat=0;
   let actionPending=false, syncing=false, lastSync=0, frame=0, then=0, errorSince=0, rosterKey='', viewSerial=0, pickerSerial=0;
@@ -249,7 +304,7 @@
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
     joystick.addEventListener(type,event=>{if(event.pointerId===dragPointer)stopJoystick();});
   }
-  const status = (message,error=false) => {$('status').textContent=message; $('status').classList.toggle('error',error);};
+  const status = (message,error=false) => { for(const id of ['status','entry-status']){const node=$(id);node.textContent=message;node.classList.toggle('error',error);} };
   const onTable = () => playing && inTable(pos);
   const sharing = () => sharedBinder!==null;
   async function rpc(action,payload={}) {
@@ -483,10 +538,10 @@
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
     if(frame) cancelAnimationFrame(frame); frame=0;
-    status(message,error);
+    status(message,error);updateLobby();
   }
   async function authenticate() {
-    $('retry').hidden=true; $('login').hidden=true; $('join').hidden=true;
+    lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=true;
     status('로그인 상태를 확인하고 있어요.');
     const auth=window.FUNY_WEB_AUTH;
     try {
@@ -496,15 +551,22 @@
       const session=await auth.getSession();
       if(!session){ $('login').hidden=false; status('퍼니핀 계정으로 로그인한 뒤 입장할 수 있어요.'); return; }
       if(!client?.rpc) throw Error();
-      $('join').hidden=false;status('입장 코드와 아바타를 선택해 주세요.');
+      await refreshEntry({initialize:true});
+      lobbyReady=true;$('join').hidden=false;status('');
     } catch { $('retry').hidden=false;status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
+  }
+  function showNicknameNeeded(){
+    $('setup-profile').hidden=false;
+    status('입장하려면 퍼니핀 MY에서 닉네임을 먼저 설정해 주세요.',true);
+    $('setup-profile').focus({preventScroll:true});
   }
   $('login').addEventListener('click',()=>window.FUNY_WEB_AUTH?.goLogin?.(location.href));
   $('retry').addEventListener('click',authenticate);
   $('join').addEventListener('submit',async event=>{
     event.preventDefault(); if($('join-button').disabled||playing) return;
-    const code=$('code').value.trim(), avatar=selectedAvatar();
-    if(!/^[A-Za-z0-9_-]{16,80}$/.test(code)) {status('입장 코드를 입력해 주세요.',true);return;}
+    if(!profileNickname){showNicknameNeeded();return;}
+    const code=$('code').value.trim(), avatar=savedAvatar;
+    if(!/^[A-Za-z0-9_-]{16,80}$/.test(code)) {status('초대받은 입장코드를 확인해 주세요.',true);$('code').focus();return;}
     const version=++generation;
     $('join-button').disabled=true;status('라운지 입장 중이에요.');
     try{
@@ -517,7 +579,8 @@
       frame=requestAnimationFrame(tick);
     }catch(error){if(generation===version) {
         resetRoom(errorText(error,'입장하지 못했어요. 연결 상태와 입장 코드를 확인해 주세요.'),true);
-        if(String(error?.message||'').toLowerCase().includes('login_required')){$('join').hidden=true;$('login').hidden=false;}
+        if(/nickname_required/i.test(error?.message||'')){profileNickname='';$('profile-name').textContent='닉네임 미설정';showNicknameNeeded();}
+        if(/login_required/i.test(error?.message||'')){lobbyReady=false;$('join').hidden=true;$('login').hidden=false;}
       }}
     finally{if(generation===version)$('join-button').disabled=false;}
   });

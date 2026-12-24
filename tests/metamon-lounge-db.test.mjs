@@ -14,10 +14,10 @@ create function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
 create table public.binders(id uuid primary key,user_id uuid);
 create table public.binder_publications(id uuid primary key, user_id uuid,title text,pages jsonb,is_public bool,hidden bool,published_at timestamptz,updated_at timestamptz);
-create table public.profiles(user_id uuid primary key,nickname text);
+create table public.profiles(user_id uuid primary key,nickname text,avatar_url text);
 create table public.community_user_blocks(blocker_user_id uuid,blocked_user_id uuid);
 insert into auth.users values ('${a}'),('${b}'),('${c}');
-insert into public.profiles values ('${a}','테스터 A'),('${b}','테스터 B');
+insert into public.profiles(user_id,nickname) values ('${a}','테스터 A'),('${b}','테스터 B');
 insert into public.binders values ('${book}','${b}');
 insert into public.binder_publications values ('${book}','${b}','샘플 바인더',
 '[{"id":"good","path":"${b}/${book}/sample.jpg"},{"id":"foreign","path":"${a}/${book}/private.jpg"}]',
@@ -40,6 +40,32 @@ const move=async(user,x,y)=>{
 };
 await assert.rejects(rpc(a,'join',{code,avatar:1}),/ROOM_CLOSED/);
 await admin("insert into metamon_lounge_internal.rooms values ($1,'stage',sha256(convert_to($2,'UTF8')),now()-interval '1 hour',now()+interval '1 hour',true,2)",[room,code]);
+await admin("update public.profiles set avatar_url='https://lounge.example/test.png' where user_id=$1",[a]);
+const before=await admin("select enabled,opens_at,closes_at,encode(code_hash,'hex') as invite from metamon_lounge_internal.rooms where slug=$1",[room]);
+await db.exec(readFileSync(new URL('../supabase/migrations/20261224075200_metamon_entry_lobby.sql',import.meta.url),'utf8'));
+const after=await admin("select enabled,opens_at,closes_at,encode(code_hash,'hex') as invite from metamon_lounge_internal.rooms where slug=$1",[room]);
+assert.deepEqual(after.rows,before.rows);
+const entry=await rpc(a,'entry');
+assert.equal(entry.capacity,100);assert.equal(entry.count,0);assert.ok(entry.avatar>=772&&entry.avatar<=2211);
+assert.equal(entry.profile.nickname,'테스터 A');assert.equal(entry.profile.avatar_url,'https://lounge.example/test.png');
+assert.equal((await rpc(a,'entry')).avatar,entry.avatar);
+assert.equal((await rpc(c,'entry')).profile,null);
+await assert.rejects(rpc(c,'join',{code,avatar:772}),/NICKNAME_REQUIRED/);
+await assert.rejects(rpc(a,'entry',{},true),/LOGIN_REQUIRED/);
+await assert.rejects(rpc(a,'save_avatar',{avatar:9999}),/BAD_AVATAR/);
+await rpc(a,'save_avatar',{avatar:2211});
+assert.equal((await rpc(a,'entry')).avatar,2211);
+await assert.rejects(db.query('select * from metamon_lounge_internal.avatar_preferences'),/permission denied/);
+await admin("insert into public.profiles(user_id,nickname) values ($1,'테스터 C')",[c]);
+await admin("insert into auth.users select md5('capacity-fixture-'||i)::uuid from generate_series(1,100) i");
+await admin("insert into metamon_lounge_internal.players(room,account_id,avatar,last_seen) select $1,md5('capacity-fixture-'||i)::uuid,772,now() from generate_series(1,100) i",[room]);
+assert.equal((await rpc(a,'entry')).count,100);
+await assert.rejects(rpc(a,'join',{code,avatar:772}),/ROOM_FULL/);
+await admin("update metamon_lounge_internal.players set last_seen=now()-interval '20 sec' where account_id=md5('capacity-fixture-1')::uuid");
+assert.equal((await rpc(a,'entry')).count,99);
+assert.equal((await rpc(a,'join',{code,avatar:772})).people.length,100);
+await admin("delete from metamon_lounge_internal.players where room=$1",[room]);
+await admin("update metamon_lounge_internal.rooms set capacity=2 where slug=$1",[room]);
 await assert.rejects(rpc(a,'join',{code,avatar:1},true),/LOGIN_REQUIRED/);
 await assert.rejects(rpc(a,'join',{code:'bad',avatar:1}),/BAD_CODE/);
 await assert.rejects(rpc(a,'sync',{x:100,y:100}),/REJOIN_REQUIRED/);
@@ -92,5 +118,7 @@ await admin("update metamon_lounge_internal.players set last_seen=now()-interval
 await assert.rejects(rpc(a,'mine'),/REJOIN_REQUIRED/);
 await admin('update metamon_lounge_internal.rooms set enabled=false where slug=$1',[room]);
 await assert.rejects(rpc(a,'join',{code,avatar:1}),/ROOM_CLOSED/);
+assert.equal((await rpc(a,'entry')).count,0);
+assert.equal((await rpc(a,'entry')).avatar,2211);
 await db.close();
 console.log('PASS: legacy and expanded avatar IDs, invalid IDs, auth, invite, capacity, host visibility, public binder opt-in, same-table gating, consent revocation, proximity chat, mute/block, ban, leave, expiry, room closed');

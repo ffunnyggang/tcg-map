@@ -203,3 +203,40 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .avatar-part .sprite{width:42px;height:42px}
 #join #code,#setup-profile,#entry-status{scroll-margin-bottom:90px}
 @supports (padding:env(safe-area-inset-top)){.entry-close{top:calc(8px + env(safe-area-inset-top))}}
+
+/* Size the poster from the space left after the complete entry form and CTA. */
+body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
+.shell:not(.playing){
+  height:100vh;height:100dvh;min-height:360px;max-width:512px;
+  padding:0 0 calc(69px + env(safe-area-inset-bottom));
+}
+.shell:not(.playing) .welcome{
+  height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  border-block:0;border-radius:0;
+}
+.welcome .entry-poster{
+  aspect-ratio:auto;min-height:0;height:auto;
+  background-size:contain;background-position:center;
+  background-color:#36244c;
+}
+.welcome .entry-poster:after{
+  height:min(18px,13%);
+  background:linear-gradient(180deg,transparent,#22162e);
+}
+.welcome .entry-content{padding:8px clamp(13px,4vw,23px) 8px}
+#join-title{margin:6px 0 9px}
+.entry-identities{margin-bottom:7px}
+.identity{min-height:45px}
+.identity button{min-height:40px}
+#join input{margin:3px 0 2px}
+.entry-content .status{margin-block:4px 0}
+.entry-content .status:empty{margin:0}
+@media(max-height:490px){
+  .entry-identities{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+  .identity+.identity{border-top:0;border-left:1px solid #573d69;padding-left:7px}
+  .identity{gap:5px}
+  #join-title{font-size:1rem}
+  #join-title b{display:inline;font-size:1em}
+  #join-title span{position:static;width:auto;height:auto;clip-path:none}
+  .entry-close{width:38px;height:38px;font-size:1.6rem}
+}

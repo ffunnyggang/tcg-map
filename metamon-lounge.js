@@ -91,36 +91,57 @@
   const cleanColors=value=>Object.fromEntries(colorKeys.filter(key=>validColor(value?.[key])).map(key=>[key,value[key].toLowerCase()]));
   const appearanceKey=(code,colors)=>[code,...colorKeys.map(key=>colors[key]||'')].join(':');
   const parseColor=hex=>hex?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)):null;
+  // The 844 × 1125 sources have uneven gutters. Measure each sprite, not a 3 × 4 grid.
+  const sourceBounds=[
+    [[90,28,263,281],[337,28,510,281],[587,28,762,281],
+     [86,303,269,549],[337,303,525,548],[582,300,772,548],
+     [84,567,256,817],[337,566,509,817],[589,563,761,818],
+     [70,845,256,1093],[322,845,509,1093],[587,845,762,1093]],
+    [[85,26,267,282],[336,26,515,281],[588,25,768,281],
+     [81,300,267,553],[331,300,516,553],[590,300,775,553],
+     [82,570,260,820],[338,572,512,820],[586,570,763,819],
+     [72,833,261,1093],[331,833,517,1093],[586,833,772,1093]],
+    [[67,32,263,288],[323,32,520,288],[585,32,782,288],
+     [77,296,261,549],[336,296,515,548],[595,296,778,551],
+     [71,563,255,813],[325,563,517,813],[590,564,781,811],
+     [71,821,253,1078],[331,821,512,1080],[595,821,776,1078]],
+    [[83,26,293,285],[329,26,539,285],[577,26,787,285],
+     [57,299,270,553],[311,298,528,551],[569,301,783,551],
+     [57,577,252,815],[314,579,511,815],[572,577,768,816],
+     [73,841,283,1093],[322,840,536,1093],[580,840,789,1093]],
+  ];
   const atlasURL=index=>'./assets/location/'+presets[index]+'.png';
   const canvasFor=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
-  function quantile(hist,total,ratio){
-    let n=0;for(let i=0;i<hist.length;i++){n+=hist[i];if(n>=total*ratio)return i;}
-    return hist.length-1;
-  }
   function loadFrames(index){
     if(mapFrames.has(index))return mapFrames.get(index);
     const pending=new Promise((resolve,reject)=>{
       const img=new Image();
       img.onerror=()=>reject(Error('Image unavailable'));
       img.onload=()=>{try{
-        const ctx=canvasFor(96,96).getContext('2d',{willReadFrequently:true});
-        const atlas=canvasFor(tile*3,tile*4), out=atlas.getContext('2d',{willReadFrequently:true}), frames=[];
-        ctx.imageSmoothingEnabled=false;out.imageSmoothingEnabled=false;
+        const atlas=canvasFor(tile*3,tile*4),out=atlas.getContext('2d',{willReadFrequently:true}),frames=[];
+        out.imageSmoothingEnabled=false;
+        const known=img.naturalWidth===844&&img.naturalHeight===1125;
+        const bounds=known?sourceBounds[index]:Array.from({length:12},(_,i)=>{
+          const c=i%3,r=Math.floor(i/3);
+          return [Math.round(c*img.naturalWidth/3),Math.round(r*img.naturalHeight/4),
+            Math.round((c+1)*img.naturalWidth/3),Math.round((r+1)*img.naturalHeight/4)];
+        });
+        // Use one scale for all directions/steps of this avatar. Reserve top space
+        // for the native hair as well as the custom silhouette; pin feet to a baseline.
+        const longest=Math.max(...bounds.map(b=>b[3]-b[1]));
+        const widest=Math.max(...bounds.map(b=>b[2]-b[0]));
+        const scale=Math.min((tile-14)/longest,(tile-12)/widest);
         for(let r=0;r<4;r++)for(let c=0;c<3;c++){
-          const sx=Math.round(c*img.naturalWidth/3), sy=Math.round(r*img.naturalHeight/4);
-          const sw=Math.round((c+1)*img.naturalWidth/3)-sx, sh=Math.round((r+1)*img.naturalHeight/4)-sy;
-          ctx.clearRect(0,0,96,96);ctx.drawImage(img,sx,sy,sw,sh,0,0,96,96);
-          const rgba=ctx.getImageData(0,0,96,96).data;
-          const hx=new Uint16Array(96),hy=new Uint16Array(96);let count=0;
-          for(let i=3;i<rgba.length;i+=4)if(rgba[i]>170){const k=(i-3)/4;hx[k%96]++;hy[Math.floor(k/96)]++;count++;}
-          if(!count)throw Error('Missing atlas frame');
-          const cx=(quantile(hx,count,.06)+quantile(hx,count,.94))/2;
-          const top=quantile(hy,count,.012),foot=quantile(hy,count,.992);
-          const dx=Math.round(tile/2-cx),dy=tile-6-foot;
-          const left=c*tile, y=r*tile;
+          const [x0,y0,x1,y1]=bounds[r*3+c];
+          const left=c*tile,y=r*tile,foot=tile-5;
+          const w=Math.round((x1-x0)*scale),h=Math.round((y1-y0)*scale);
+          const pad=known?2:0, edge=known?1:0;
+          const baseX=left+Math.round((tile-w)/2), top=foot-h;
           out.save();out.beginPath();out.rect(left,y,tile,tile);out.clip();
-          out.drawImage(ctx.canvas,left+dx,y+dy);out.restore();
-          frames.push({left,y,top:top+dy,foot:foot+dy,row:r});
+          out.drawImage(img,x0-pad,y0-pad,x1-x0+2*pad,y1-y0+2*pad,
+            baseX-edge,y+top-edge,w+2*edge,h+2*edge);
+          out.restore();
+          frames.push({left,y,top,foot,row:r});
         }
         resolve({data:out.getImageData(0,0,atlas.width,atlas.height),frames});
       }catch(e){reject(e)}};

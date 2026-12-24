@@ -282,3 +282,23 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .welcome .entry-meta{justify-content:flex-end}
 .welcome .entry-identities{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:520px){.welcome .entry-poster{max-height:calc(100vw * 1.229253112)}}
+
+/* Compact entry: a centered title/count row and a separate invitation dialog. */
+.entry-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;margin:3px 0 11px}
+.entry-heading #join-title{margin:0}
+.entry-heading .entry-count{justify-self:end}
+.welcome .entry-content{padding-top:8px}
+.welcome .entry-identities .identity{min-height:62px;gap:clamp(5px,1.5vw,9px)}
+.welcome .profile-icon,.welcome #avatar-compact{width:37px;height:37px}
+.welcome .identity-label{font-size:.74rem}
+.welcome .identity button{min-height:42px}
+.welcome .entry-poster::after{display:block;inset:auto 0 -1px;height:min(36px,19%);background:linear-gradient(180deg,#22162e00 0%,#22162e45 45%,#22162e 100%);pointer-events:none}
+.invite-dialog{width:min(410px,calc(100% - 26px));padding:15px;overscroll-behavior:contain}
+.invite-dialog .dialog-head button{min-width:42px}
+.invite-dialog #code{font-size:16px;min-height:46px;margin:8px 0 0;scroll-margin:0}
+.invite-dialog #invite-submit{width:100%;min-height:44px;margin-top:8px}
+.invite-dialog #invite-status:empty{display:none}
+.invite-dialog #invite-status.error{color:#ffc0ce}
+.invite-dialog #code[aria-invalid="true"]{border-color:#e88da9}
+.invite-dialog #invite-status{margin-top:8px}
+@media(max-height:460px){.welcome .entry-identities .identity{min-height:54px}}

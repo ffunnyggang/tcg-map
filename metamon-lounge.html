@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>솔크메크 2026 가상 라운지 | FUNY PIN</title>
-<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-edge1">
+<link rel="stylesheet" href="./metamon-lounge.css?v=20261224-gate1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<script defer src="./metamon-lounge.js?v=20261224-edge1"></script>
+<script defer src="./metamon-lounge.js?v=20261224-gate1"></script>
 </head>
 <body>
 <main class="shell" id="shell">
@@ -16,18 +16,18 @@
 <a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기">×</a>
 <div class="entry-poster"><img src="./metamon-lounge-poster.webp?v=1" width="964" height="1185" alt="메타몽천재 첫 번째 팬미팅 솔크메크 2026, 12월 27일" fetchpriority="high"></div>
 <div class="entry-content">
-  <div class="entry-meta"><span class="entry-count">참여자 <strong id="entry-count">–/100</strong></span></div>
-  <h1 id="join-title">메타몽천재 첫 번째 팬미팅<span> - </span><b>솔크메크 2026</b></h1>
-  <form id="join" novalidate hidden>
+  <div class="entry-heading">
+    <h1 id="join-title">메타몽천재 첫 번째 팬미팅<span> - </span><b>솔크메크 2026</b></h1>
+    <span class="entry-count">참여자 <strong id="entry-count">–/100</strong></span>
+  </div>
+  <div id="join" hidden>
     <div class="entry-identities">
       <div class="identity"><span class="profile-icon"><span id="profile-fallback" aria-hidden="true"></span><img id="profile-img" alt="" referrerpolicy="no-referrer" hidden></span><div><span class="identity-label">내 프로필</span><strong id="profile-name">닉네임 미설정</strong></div></div>
       <div class="identity"><span id="avatar-compact" class="sprite" role="img" aria-label="내 아바타"></span><div><span class="identity-label">내 아바타</span></div><button id="edit-avatar" type="button">꾸미기</button></div>
     </div>
     <a id="setup-profile" href="./my.html" hidden>MY에서 닉네임 설정하기 →</a>
-    <label for="code">입장코드</label>
-    <input id="code" required minlength="16" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="초대받은 코드를 입력해 주세요" enterkeyhint="go">
-    <div class="entry-dock"><button class="primary" id="join-button" type="submit">입장하기</button></div>
-  </form>
+    <div class="entry-dock"><button class="primary" id="join-button" type="button" aria-haspopup="dialog" aria-controls="invite-dialog">입장하기</button></div>
+  </div>
   <p id="entry-status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
   <button id="login" class="primary" type="button" hidden>퍼니핀 로그인</button>
   <button id="retry" type="button" hidden>다시 연결</button>
@@ -72,6 +72,15 @@
 </div>
 </section>
 </main>
+<dialog id="invite-dialog" class="dialog invite-dialog" aria-labelledby="invite-title">
+<div class="dialog-head"><h2 id="invite-title">입장코드 입력</h2><button id="invite-close" type="button" aria-label="입장코드 팝업 닫기">×</button></div>
+<p id="invite-help" class="hint">초대받은 입장코드를 입력해 주세요.</p>
+<form id="invite-form" novalidate>
+<input id="code" aria-label="입장코드" aria-describedby="invite-help invite-status" required minlength="16" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="입장코드" enterkeyhint="go" autofocus>
+<p id="invite-status" class="hint" role="status" aria-live="polite"></p>
+<button id="invite-submit" class="primary" type="submit">입장하기</button>
+</form>
+</dialog>
 <dialog id="avatar-dialog" class="dialog avatar-dialog" aria-labelledby="avatar-title">
 <div class="dialog-head"><h2 id="avatar-title">내 아바타 꾸미기</h2><button id="cancel-avatar" aria-label="닫기" type="button">×</button></div>
 <fieldset class="avatar-builder"><legend class="sr-only">아바타 파츠</legend>

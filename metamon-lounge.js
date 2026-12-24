@@ -13,18 +13,24 @@
   const obstacles=[[246,87,457,167],[639,90,856,174],[82,363,207,433],[861,350,968,422],[506,369,644,432]];
   const clear=({x,y})=>!obstacles.some(([a,b,c,d])=>x>a-7&&x<c+7&&y>b-7&&y<d+7);
   const bounded=(x,y)=>({x:clamp(x,20,980),y:clamp(y,48,568)});
-  let target=null, moving=false, facing='down';
+  let target=null, moving=false, facing='down', stride=0;
   function screenDirection(before,after,previous='down'){
     const a=project(before),b=project(after),dx=b.x-a.x,dy=b.y-a.y;
     if(Math.hypot(dx,dy)<.7)return previous;
-    return Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+    const leaningHorizontal=previous==='left'||previous==='right';
+    const horizontal=Math.abs(dx)>Math.abs(dy)*(leaningHorizontal?.82:1.22);
+    return horizontal?(dx<0?'left':'right'):(dy<0?'up':'down');
   }
   function walk(dx,dy){
     if(!dx&&!dy)return false;
     const all=bounded(pos.x+dx,pos.y+dy), horizontal=bounded(pos.x+dx,pos.y), vertical=bounded(pos.x,pos.y+dy);
     const next=clear(all)?all:clear(horizontal)&&horizontal.x!==pos.x?horizontal:clear(vertical)?vertical:pos;
     const changed=next.x!==pos.x||next.y!==pos.y;
-    if(changed)facing=screenDirection(pos,next,facing);
+    if(changed){
+      facing=screenDirection(pos,next,facing);
+      const before=project(pos),after=project(next);
+      stride=(stride+Math.hypot(after.x-before.x,after.y-before.y))%56;
+    }
     pos=next;return changed;
   }
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -38,15 +44,15 @@
   const presets=['male1','male2','female1','female2'];
   const tabs=['성별','머리','얼굴','상의','하의'];
   const hairSets=[
-    [['인디고 스파이크','#384286',0],['퍼플 볼캡','#30293b',1],['초코 가르마','#593b36',2],['민트 웨이브','#378582',3],['실버 투블럭','#7b7b9a',4],['코퍼 컬','#ad5e42',5]],
-    [['로즈 보브','#dc617e',0],['라벤더 포니','#a078df',1],['초코 롱헤어','#523544',2],['민트 번','#358c82',3],['실버 보브','#8b89a5',4],['코퍼 브레이드','#b86246',5]]
+    [['인디고 스파이크',null,0],['퍼플 볼캡',null,1],['초코 스파이크','#9b624f',0],['민트 스파이크','#4daf9a',0],['실버 볼캡','#a2a5c6',1],['코퍼 볼캡','#d38b67',1]],
+    [['로즈 보브',null,0],['라벤더 포니',null,1],['초코 보브','#9a583f',0],['민트 포니','#5bb79d',1],['실버 보브','#a4aaca',0],['코퍼 포니','#dd8764',1]]
   ];
-  const faces=[['반짝 눈','#524397'],['활짝 웃음','#a25953'],['둥근 안경','#386690'],['윙크','#427e70']];
-  const tops=[['라벤더 후디','#8050dd'],['크림 재킷','#efdfc8'],['민트 스웨트셔츠','#42ae9d'],['로즈 카디건','#d95d82'],['네이비 바시티','#3b5192'],['캐러멜 니트','#b5744d']];
-  const bottoms=[['차콜 데님','#414163'],['슬레이트 쇼츠','#52678a'],['라벤더 스커트','#9a68cd'],['샌드 카고','#b39271'],['민트 조거','#498c7c']];
+  const faces=[['기본'],['로즈 볼터치'],['둥근 안경'],['따뜻한 얼굴빛']];
+  const tops=[['지도 기본',null],['크림','#e8c693'],['민트','#4dc9aa'],['로즈','#e46e97'],['네이비','#5777d5'],['캐러멜','#bd7550']];
+  const bottoms=[['지도 기본',null],['슬레이트','#5974a9'],['라벤더','#b47cf0'],['샌드','#bf9666'],['민트','#4da591']];
   const MAX_AVATAR=CUSTOM+2*6*4*6*5-1;
-  const paletteCache=new Map();
-  const colorMix=(color,toward,weight)=>'#'+[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*(1-weight)+toward*weight).toString(16).padStart(2,'0')).join('');
+  const mapFrames=new Map(), atlasCache=new Map();
+  const tile=88;
   const pack=([sex,hair,face,top,bottom])=>CUSTOM+((((sex*6+hair)*4+face)*6+top)*5+bottom);
   function unpack(code){
     if(code>=CUSTOM){
@@ -56,92 +62,119 @@
     const style=code%8, coat=Math.floor(code/8)%12, head=Math.floor(code/96);
     return [Number(style>=4),head?head%6:style%4,style===3?2:0,coat%6,0];
   }
-  function avatarGraphic(code){
-    if(paletteCache.has(code))return paletteCache.get(code);
-    const [sex,h,f,t,b]=unpack(code);
-    const [,hair,shape]=hairSets[sex][h], [,iris]=faces[f], [,shirt]=tops[t], [,pants]=bottoms[b];
-    const skin='#ffd49e', blush='#f69d77', outline='#231c35';
-    const shine=colorMix(hair,255,.27), shadow=colorMix(hair,0,.30);
-    const trim=colorMix(shirt,255,.38), hem=colorMix(shirt,0,.22), fold=colorMix(pants,255,.20);
-    const back=sex?[
-      'M13 20Q12 6 31 6q21 0 20 18l4 17q-10 8-19 1H17q-9-1-8-7Z',
-      'M42 15Q43 0 51 5q13 5 10 25l-3 10q-5 7-12 2 8-10 2-20Z',
-      'M13 23Q13 5 33 5q19 1 20 21l2 16-10 4-27-1-10-5Z',
-      'M18 11q-1-10 9-10t10 9l-5 7-11-1Z',
-      'M12 17 24 6l20 3 8 13 1 15-10 5-28-2-5-9Z',
-      'M15 22 8 37l5 7-3 4 7 6 6-11-4-19m29 0 8 12-5 8 4 4-7 7-6-12 3-20'
-    ][shape]:'';
-    const cut=(sex?[
-      'M12 29Q8 18 17 10l7-4q9-6 20 1 13 6 9 19l-6 9-2-13-5 8-1-12q-7 13-15 7l2-6-8 8-2 9Z',
-      'M13 29Q8 17 18 9q16-12 31 1l4 13-5 12-4-12-4 6q-7-1-13-11l-9 11-2 7Z',
-      'M11 27q-1-10 6-17 9-9 22-5 17 5 15 24l-7 10 1-14q-8 0-15-13-7 11-14 12l-1 14Z',
-      'M13 27Q11 6 33 7q20 1 19 20l-5 7-4-11-8 3 2-8-15 9-2 7Z',
-      'M12 28q-3-17 12-23 15-7 28 9l3 13-7 8-3-11-10 1 1-7-12 7-4 9Z',
-      'M11 29q0-13 8-19 16-12 30 1l5 15-8 6-7-10-7 5-4-8-9 8-3 9Z'
-    ]:[
-      'M11 27 7 21l8-7-4-3 13-3-2-6 12 3 8-4-2 7 12 6 4 7-5 10-9-8-6 9-5-13-8 11-3-7-5 11Z',
-      'M11 28l-1-12 10-8 21 2 11 11-3 11-6-7-5 6-6-10-10 10-4-6-3 6Z',
-      'M12 29Q5 15 20 7q19-9 30 6 6 9 1 17l-7-6-2-8-5 10-8-1 1-11-8 9-7 9Z',
-      'M12 27Q8 21 14 12l9-8 7 2 6-3 8 5 7 10 2 9-6 7-4-12-11 4-4-9-11 11-3 5Z',
-      'M11 30 8 17 18 8l13 1 10-7 10 11 3 12-7 6-5-8-11 5-4-10-7 8-4 7Z',
-      'M12 28Q5 22 11 16q-2-9 10-8 4-9 13-3 9-4 13 5 11 1 8 12l-7 10-3-9-8 6-4-11-8 7-6-2-3 10Z'
-    ])[shape];
-    const bottomShape=[
-      'M20 56h25l1 9-9 3-5-7-4 7-9-3Z',
-      'M20 55h25v9l-10 1-3-5-4 5-10-1Z',
-      'M22 54h20l7 11-12 3-16-2-5-3Z',
-      'M19 55h27l1 12-10 2-4-8-3 8-11-2Z',
-      'M20 56h25l1 10-8 3-6-8-4 8-8-3Z'
-    ][b];
-    const topShape=[
-      'M24 44h16l13 7-4 9-7-4v6H22v-6l-7 4-4-9Z',
-      'M24 44h16l13 8-5 8-6-4 1 6H21l1-6-6 4-5-8Z',
-      'M24 44h16l12 6-2 10-8-4v6H22v-6l-8 4-2-10Z',
-      'M24 44h16l11 7-3 10-6-5v6H20l2-6-7 5-3-10Z',
-      'M24 44h16l13 8-4 8-7-4v6H22v-6l-8 4-3-8Z',
-      'M24 44h16l12 7-4 9-6-4 1 6H21l1-6-7 4-3-9Z'
-    ][t];
-    const lines=[
-      'M23 46l9 6 9-6m-9 6v9m-6-1 2-4m10 4-2-4',
-      'M22 46l9 9 11-9m-10 8v8m-8-4h5m7 0h5',
-      'M25 45q7 10 14 0m-9 11h5',
-      'M23 46l9 9 9-9m-9 9v6m4-5v1m0 2v1',
-      'M24 46l8 5 8-5m-8 5v10m-15-5 2-3m26 0 2 3',
-      'M25 46h14m-14 5v8m4-7v8m5-8v8m4-9v8'
-    ][t];
-    const eyes=([17,44].map(x=>`<path d="M${x} 29h7v9l-6 1-2-3Z" fill="${outline}" stroke="none"/><path d="M${x+1} 33h5v5h-5Z" fill="${iris}" stroke="none"/><path d="M${x+1} 30h3v3h-3Z" fill="#fff9f4" stroke="none"/>`));
-    const expression=[
-      eyes.join('')+'<path d="M29 41q3 3 6 0" fill="none"/>',
-      '<path d="M16 35q4-6 8 0m20 0q4-6 8 0" fill="none" stroke-width="2"/><path d="M28 39q4 8 8 0Z" fill="#e97282"/>',
-      eyes.join('')+'<path d="M13 28h13l1 2-1 9H13Zm28 0h13v11H41l-1-9Zm-14 4q6-4 13 0" fill="none" stroke="#5b3c71"/><path d="M29 42h6" fill="none"/>',
-      eyes[0]+'<path d="m43 34 7-3m-7 3 8 1m-21 7 5-1" fill="none" stroke-width="1.8"/>'
-    ][f];
-    const accessory=!sex&&shape===1
-      ?`<path d="M12 16Q10 4 28 3q17-4 23 10l-2 8-14-1-16 2-13-2 1-3Z" fill="#844fe4"/><path d="M20 6h14q10 2 9 13l-24-1Z" fill="#fff4fa"/><path d="m27 8 3 2 3-2 2 3-5 4-5-4Z" fill="#9c5bed" stroke="none"/>`
-      :sex&&[0,1,3,5].includes(shape)?`<path d="M43 10h4v3h4v4h-3v4h-5v-3h-4v-5h4Z" fill="#fff7ee"/><path d="M44 14h4v4h-4Z" fill="#f6bd51" stroke="none"/>`:'';
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 76"><g stroke="${outline}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="${back}" fill="${shadow}"/>
-      <path d="M22 61h8l-1 9h-7Zm14 0h8l1 9h-8Z" fill="${b===1||b===2?skin:pants}"/>
-      <path d="${bottomShape}" fill="${pants}"/><path d="M23 62h5m10 0h5" stroke="${fold}" fill="none"/>
-      <path d="M22 68h7v6H18v-3Zm15 0h7l4 3v3H37Z" fill="${trim}"/><path d="M20 72h7m12 0h7" stroke="#fff6ee"/>
-      <path d="${topShape}" fill="${shirt}"/><path d="M21 59h22v3H21Z" fill="${hem}" stroke="none"/>
-      <path d="${lines}" stroke="${trim}" fill="none"/><path d="M13 55l7 2-2 5-5-1-2-3Zm32 2 7-2 2 4-3 2-5 1Z" fill="${skin}"/>
-      <path d="M29 39h6v8l-3 2-3-2Z" fill="${blush}"/>
-      <path d="M14 25q-7-2-6 4 0 5 7 6m34-10q7-2 6 4 0 5-7 6" fill="${skin}"/>
-      <path d="M12 19Q17 9 32 10q18 0 20 10v13l-3 7-8 4-10 2-11-3-7-6-2-6Z" fill="${skin}"/>
-      <path d="m14 35 5 3 10 4h10l10-5-2 4-16 4-12-4Z" fill="#faaa80" stroke="none"/>
-      <path d="${cut}" fill="${hair}"/><path d="m15 19 5-6 8-4 3 1-8 4-3 6Zm25-8 5 2 4 5-3 1-3-4Z" fill="${shine}" stroke="none"/>
-      <path d="m15 37 6 1m22 0 6-1" stroke="${blush}" stroke-width="2.3"/>
-      ${expression}${accessory}</g></svg>`;
-    const uri='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
-    if(paletteCache.size>=80)paletteCache.delete(paletteCache.keys().next().value);
-    paletteCache.set(code,uri);
-    return uri;
+  const parseColor=hex=>hex?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)):null;
+  const atlasURL=index=>'./assets/location/'+presets[index]+'.png';
+  const canvasFor=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+  function quantile(hist,total,ratio){
+    let n=0;for(let i=0;i<hist.length;i++){n+=hist[i];if(n>=total*ratio)return i;}
+    return hist.length-1;
+  }
+  function loadFrames(index){
+    if(mapFrames.has(index))return mapFrames.get(index);
+    const pending=new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onerror=()=>reject(Error('Image unavailable'));
+      img.onload=()=>{try{
+        const ctx=canvasFor(96,96).getContext('2d',{willReadFrequently:true});
+        const atlas=canvasFor(tile*3,tile*4), out=atlas.getContext('2d',{willReadFrequently:true}), frames=[];
+        ctx.imageSmoothingEnabled=false;out.imageSmoothingEnabled=false;
+        for(let r=0;r<4;r++)for(let c=0;c<3;c++){
+          const sx=Math.round(c*img.naturalWidth/3), sy=Math.round(r*img.naturalHeight/4);
+          const sw=Math.round((c+1)*img.naturalWidth/3)-sx, sh=Math.round((r+1)*img.naturalHeight/4)-sy;
+          ctx.clearRect(0,0,96,96);ctx.drawImage(img,sx,sy,sw,sh,0,0,96,96);
+          const rgba=ctx.getImageData(0,0,96,96).data;
+          const hx=new Uint16Array(96),hy=new Uint16Array(96);let count=0;
+          for(let i=3;i<rgba.length;i+=4)if(rgba[i]>170){const k=(i-3)/4;hx[k%96]++;hy[Math.floor(k/96)]++;count++;}
+          if(!count)throw Error('Missing atlas frame');
+          const cx=(quantile(hx,count,.06)+quantile(hx,count,.94))/2;
+          const top=quantile(hy,count,.012),foot=quantile(hy,count,.992);
+          const dx=Math.round(tile/2-cx),dy=tile-6-foot;
+          const left=c*tile, y=r*tile;
+          out.save();out.beginPath();out.rect(left,y,tile,tile);out.clip();
+          out.drawImage(ctx.canvas,left+dx,y+dy);out.restore();
+          frames.push({left,y,top:top+dy,foot:foot+dy,row:r});
+        }
+        resolve({data:out.getImageData(0,0,atlas.width,atlas.height),frames});
+      }catch(e){reject(e)}};
+      img.src=atlasURL(index);
+    }).catch(e=>{mapFrames.delete(index);throw e});
+    mapFrames.set(index,pending);return pending;
+  }
+  function spread(rgb,r,g,b,weight){
+    const lum=(r*.30+g*.57+b*.13)/255;
+    const high=Math.min(1,Math.max(0,(lum-.45)*.83));
+    const low=Math.min(1,lum/.52);
+    return rgb.map((v,i)=>Math.round(([r,g,b][i])*(1-weight)+(v*low+(255-v)*high)*weight));
+  }
+  function renderFrame(ctx,frame,skinMode,hair,top,bottom,base){
+    const px=ctx.getImageData(frame.left,frame.y,tile,tile), p=px.data;
+    const isBack=frame.row===2, isFront=frame.row===0;
+    const skinXs=[],skinYs=[];
+    for(let i=0;i<p.length;i+=4){
+      if(p[i+3]<40)continue;
+      const x=(i/4)%tile,y=Math.floor(i/4/tile), height=(y-frame.top)/Math.max(1,frame.foot-frame.top);
+      const r=p[i],g=p[i+1],b=p[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+      if(hi<57)continue; // keep the original outline and dark folds
+      const skin=r>145&&g>80&&r>g+8&&g>b+9&&r-b>32;
+      if(!isBack&&skin&&height>.32&&height<.57){skinXs.push(x);skinYs.push(y);}
+      let changed=null;
+      const hairLimit=isBack?.60:(base===1?.42:base===3?.59:.50);
+      if(hair&&height<hairLimit&&!skin&&(hi-lo>21||hi<126)){
+        changed=spread(hair,r,g,b,.79);
+      }else if(skin&&!isBack&&height>.36&&height<.58){
+        if(skinMode===1&&x%3<2)changed=[Math.min(255,r+9),Math.max(0,g-11),Math.max(0,b-6)];
+        if(skinMode===3)changed=[Math.max(0,r-21),Math.max(0,g-29),Math.max(0,b-38)];
+      }else if(top&&height>=.55&&height<.76&&!skin){
+        changed=spread(top,r,g,b, .72);
+      }else if(bottom&&height>=.74&&height<.89&&!skin){
+        changed=spread(bottom,r,g,b,.79);
+      }
+      if(changed)[p[i],p[i+1],p[i+2]]=changed;
+    }
+    ctx.putImageData(px,frame.left,frame.y);
+    if(skinMode!==2||isBack||skinXs.length<20)return;
+    skinXs.sort((a,b)=>a-b);skinYs.sort((a,b)=>a-b);
+    const min=skinXs[Math.floor(skinXs.length*.09)],max=skinXs[Math.floor(skinXs.length*.91)];
+    const y=frame.y+skinYs[Math.floor(skinYs.length*(isFront?.29:.33))];
+    const cx=frame.left+(min+max)/2,radius=Math.max(2.5,Math.min(4.2,(max-min)*.17));
+    const offset=isFront?radius*1.3:0;
+    ctx.save();ctx.lineWidth=1.1;ctx.strokeStyle='#372746';ctx.fillStyle='#ddc5ff32';
+    for(const x of isFront?[cx-offset,cx+offset]:[cx+(frame.row===1?1.2:-1.2)]){
+      ctx.beginPath();ctx.ellipse(x,y,radius,radius*.82,0,0,2*Math.PI);ctx.fill();ctx.stroke();
+    }
+    if(isFront){ctx.beginPath();ctx.moveTo(cx-offset+radius,y);ctx.lineTo(cx+offset-radius,y);ctx.stroke();}
+    ctx.restore();
+  }
+  function generatedAtlas(code,base,variant){
+    if(atlasCache.has(code))return atlasCache.get(code);
+    const pending=loadFrames(base).then(({data,frames})=>{
+      const sheet=canvasFor(tile*3,tile*4),ctx=sheet.getContext('2d',{willReadFrequently:!!variant});
+      ctx.putImageData(data,0,0);
+      if(variant){
+        const [sex,h,f,t,b]=variant;
+        const hair=parseColor(hairSets[sex][h][1]),top=parseColor(tops[t][1]),bottom=parseColor(bottoms[b][1]);
+        if(f||hair||top||bottom)for(const frame of frames)renderFrame(ctx,frame,f,hair,top,bottom,base);
+      }
+      return 'url("'+sheet.toDataURL('image/png')+'")';
+    }).catch(()=>null);
+    if(atlasCache.size>=48)atlasCache.delete(atlasCache.keys().next().value);
+    atlasCache.set(code,pending);
+    return pending;
   }
   function styleSprite(sprite,code){
-    const preset=code>=STOCK && code<CUSTOM;
-    sprite.dataset.atlas=String(preset);
-    sprite.style.setProperty('--avatar',preset?'url("./assets/location/'+presets[code-STOCK]+'.png")':avatarGraphic(code));
+    const preset=code>=STOCK&&code<CUSTOM;
+    const variant=preset?null:unpack(code);
+    const base=preset?code-STOCK:variant[0]*2+hairSets[variant[0]][variant[1]][2];
+    sprite.dataset.avatar=String(code);
+    sprite.dataset.atlas='true';
+    sprite.dataset.normalized='false';
+    sprite.style.setProperty('--avatar','url("'+atlasURL(base)+'")');
+    if(typeof Image==='undefined')return;
+    generatedAtlas(code,base,variant).then(uri=>{
+      if(uri&&sprite.dataset.avatar===String(code)){
+        sprite.style.setProperty('--avatar',uri);sprite.dataset.normalized='true';
+      }
+    });
   }
   let parts=[0,0,0,0,0], preset=0, pickerTab=0;
   const selectedAvatar=()=>preset===null?pack(parts):STOCK+preset;
@@ -177,7 +210,7 @@
     $('map-presets').replaceChildren(...[0,1].map(index=>{
       const button=make('button','map-preset','지도 기본 '+(index+1));button.type='button';
       button.setAttribute('aria-pressed',String(preset===parts[0]*2+index));
-      button.addEventListener('click',()=>{preset=parts[0]*2+index;parts=[parts[0],index,0,index===1?1:0,0];paintPicker();$('map-presets').children[index].focus({preventScroll:true})});
+      button.addEventListener('click',()=>{preset=parts[0]*2+index;parts=[parts[0],index,0,0,0];paintPicker();$('map-presets').children[index].focus({preventScroll:true})});
       return button;
     }));
     if(restoreOption!==null)controls[restoreOption]?.focus({preventScroll:true});
@@ -256,7 +289,7 @@
     render();
   }
   // Camera only changes presentation. RPC and the trading zone use the unchanged 1000 × 600 coordinates.
-  let camera={w:0,h:0}, keyboardInset=0;
+  let camera={w:0,h:0};
   const world=$('world'), map=$('map');
   const scenery=[...document.querySelectorAll('.scene-prop')].map(node=>{
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
@@ -286,13 +319,9 @@
   }
   function positionWorld(){
     if(!playing||!camera.w||!camera.h) return;
-    const {w,h}=camera, at=project(pos);
-    const visible=keyboardInset?Math.min(h,Math.max(1,h-keyboardInset-52)):h;
-    const scale=Math.max(w/stage.width,visible/stage.height,keyboardInset ? .66 : .83);
+    const {w,h}=camera, at=project(pos), scale=Math.max(w/stage.width,h/stage.height,.83);
     const x=clamp(w/2-at.x*scale,Math.min(0,w-stage.width*scale),0);
-    // The app shell stays still; the game camera alone reframes the scene above the composer.
-    const targetY=keyboardInset?Math.max(visible*.63,68):h*.54;
-    const y=keyboardInset?targetY-at.y*scale:clamp(targetY-at.y*scale,Math.min(0,h-stage.height*scale),0);
+    const y=clamp(h*.54-at.y*scale,Math.min(0,h-stage.height*scale),0);
     world.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
   }
   function resizeWorld(){camera={w:map.clientWidth,h:map.clientHeight};positionWorld();}
@@ -325,12 +354,13 @@
     shell.style.setProperty('--keyboard-inset',open?inset+'px':'0px');
     shell.style.setProperty('--scene-pan',pan+'px');
     $('game').classList.toggle('typing',open);
-    keyboardInset=open?inset:0;resizeWorld();
+    if(open){held.clear();target=null;stopJoystick();}
     if(!focused&&!open){
       lockedHeight=0;
       shell.style.removeProperty('--scene-height');
       shell.style.removeProperty('--keyboard-inset');
       shell.style.removeProperty('--scene-pan');
+      shell.style.removeProperty('--rest-dock-height');
     }
   }
   window.visualViewport?.addEventListener('resize',fitKeyboard);
@@ -340,6 +370,7 @@
     if(!lockedHeight){
       lockedHeight=$('shell').clientHeight;
       $('shell').style.setProperty('--scene-height',lockedHeight+'px');
+      $('shell').style.setProperty('--rest-dock-height',$('chat-dock').getBoundingClientRect().height+'px');
     }
     fitKeyboard();
   });
@@ -383,7 +414,15 @@
       actor.node.dataset.direction=actor.direction;
       actor.node.classList.toggle('face-left',actor.direction==='left');
     }
-    actor.node.classList.toggle('walking',mine&&moving);
+    if(mine){
+      const frame=moving?[0,1,2,1][Math.floor(stride/14)]:0;
+      if(frame!==actor.spriteFrame){actor.spriteFrame=frame;actor.sprite.style.setProperty('--atlas-frame',frame*50+'%');}
+      actor.node.classList.toggle('walking',moving);
+    }else if(moved){
+      actor.node.classList.add('remote-walking');
+      clearTimeout(actor.stepUntil);
+      actor.stepUntil=setTimeout(()=>actor.node.classList.remove('remote-walking'),340);
+    }
     actor.last=at;
     actor.label.textContent=mine?'나':person.name;
     actor.bubble.textContent=!muted.has(person.id)?messages.get(person.id)||'':'';
@@ -395,7 +434,7 @@
     positionWorld();
     const found=new Set();
     for(const person of members){found.add(person.id);drawActor(person);}
-    for(const [id,actor] of actors){if(!found.has(id)){actor.node.remove();actor.anchor.remove();actors.delete(id);}}
+    for(const [id,actor] of actors){if(!found.has(id)){clearTimeout(actor.stepUntil);actor.node.remove();actor.anchor.remove();actors.delete(id);}}
     orderWorld();
     // Keep simultaneous nearby messages readable without shifting players or world coordinates.
     const placed=[];
@@ -437,9 +476,9 @@
     }
   }
   function resetRoom(message,error=false) {
-    stopJoystick();generation++; target=null;moving=false;facing='down';self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    stopJoystick();generation++; target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
-    tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;keyboardInset=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan'])$('shell').style.removeProperty(name);
+    tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan','--rest-dock-height'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
@@ -530,6 +569,7 @@
         if(!moving||ratio===1)target=null;
       }
     }
+    if(!moving&&wasMoving)stride=0;
     if(moving||wasMoving)render();
     sync(now);
     frame=requestAnimationFrame(tick);

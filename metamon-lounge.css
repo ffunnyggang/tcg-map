@@ -98,18 +98,20 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .shell input,.shell textarea,.shell [contenteditable],.dialog input,.dialog textarea,.dialog [contenteditable]{-webkit-user-select:text;user-select:text}
 /* Map presets use the 3-column, 4-row TCG MAP sprite sheets. */
 .actor .sprite,.self .sprite{width:52px;height:60px}
-.sprite[data-atlas="true"]{background-size:300% 400%;background-position:0 var(--atlas-y,0%);image-rendering:pixelated}
+.sprite[data-atlas="true"]{background-size:300% 400%;background-position:var(--atlas-frame,0%) var(--atlas-y,0%);image-rendering:pixelated}
 .actor[data-direction="right"]{--atlas-y:33.3333%}
 .actor[data-direction="up"]{--atlas-y:66.6667%}
 .actor[data-direction="left"]{--atlas-y:100%}
 .actor .sprite[data-atlas="true"],.actor.self .sprite[data-atlas="true"]{width:60px;height:60px;transform:none}
-.actor.walking .sprite[data-atlas="true"]{animation:map-avatar-step .32s steps(1,end) infinite}
+.actor.walking .sprite[data-atlas="true"]{animation:none}
+.actor.remote-walking .sprite[data-atlas="true"]{animation:map-avatar-step .34s steps(1,end) infinite}
+.actor:not(.self){transition:top .31s linear,left .31s linear}
 @keyframes map-avatar-step{
   0%{background-position:0 var(--atlas-y,0%)}
-  33%{background-position:50% var(--atlas-y,0%)}
-  66%{background-position:100% var(--atlas-y,0%)}
+  25%,75%{background-position:50% var(--atlas-y,0%)}
+  50%{background-position:100% var(--atlas-y,0%)}
 }
-@media(prefers-reduced-motion:reduce){.actor.walking .sprite[data-atlas="true"]{animation:none}}
+@media(prefers-reduced-motion:reduce){.actor.remote-walking .sprite[data-atlas="true"]{animation:none}.actor:not(.self){transition:none}.actor .sprite[data-atlas="true"]{--atlas-frame:0%!important}}
 .avatar-stage{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;align-items:center;min-height:104px;margin:6px 0 9px;padding:7px 10px;border:1px solid #56406f;border-radius:14px;background:radial-gradient(ellipse at 20% 70%,#64489666,transparent 65%),#1b142b}
 .avatar-stage>.sprite{width:78px;height:78px;justify-self:center}
 .avatar-stage-copy strong{font-size:.85rem;color:#fff4d4}
@@ -124,9 +126,11 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .avatar-part .sprite{width:37px;height:37px}
 .avatar-name{font-size:clamp(.62rem,2.7vw,.77rem);overflow-wrap:anywhere;text-align:center}
 #keyboard-close{display:none;width:42px;padding:0;font-size:1.3rem}
-#game.typing .game-dock{position:absolute;inset:auto 0 0;display:block;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left));border-top-width:1px;box-shadow:0 -2px 12px #10091c40}
+/* Preserve the dock's original flex footprint so opening the keyboard never re-lays out the map. */
+#game.typing .game-dock{position:relative;display:block;flex:0 0 var(--rest-dock-height);height:var(--rest-dock-height);padding:0;border:0;background:transparent;pointer-events:none}
+#game.typing #chat-form{position:absolute;inset:auto 0 0;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left));border-top:1px solid #795896;background:#21182f;box-shadow:0 -2px 12px #10091c40;pointer-events:auto}
 #game.typing .game-dock .hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #game.typing .game-dock .row{margin:0}
 #game.typing .game-dock input,#game.typing .game-dock button{height:42px;min-height:42px;line-height:1.2;padding-top:5px;padding-bottom:5px}
 #game.typing #keyboard-close{display:block}
-#game.typing .world-hud{visibility:hidden}
+

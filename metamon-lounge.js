@@ -226,7 +226,7 @@
   function positionWorld(){
     if(!playing||!camera.w||!camera.h) return;
     const {w,h}=camera, at=project(pos);
-    const visible=keyboardInset?Math.min(h,Math.max(1,h-keyboardInset-49)):h;
+    const visible=keyboardInset?Math.min(h,Math.max(1,h-keyboardInset-52)):h;
     const scale=Math.max(w/stage.width,visible/stage.height,keyboardInset ? .66 : .83);
     const x=clamp(w/2-at.x*scale,Math.min(0,w-stage.width*scale),0);
     // The app shell stays still; the game camera alone reframes the scene above the composer.

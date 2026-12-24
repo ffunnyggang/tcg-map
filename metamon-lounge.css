@@ -50,7 +50,7 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 
 /* Isometric view, drawn from the same plane as room presence and permissions. */
 .playfield,.playing .map{background:#2a203b}
-.world{width:1140px;height:780px;background:transparent url("./metamon-lounge-world.svg?v=20261224-fair1") center/100% 100% no-repeat}
+.world{width:1140px;height:780px;background:transparent url("./metamon-lounge-world.svg?v=20261224-showroom1") center/100% 100% no-repeat}
 .zone-sign{left:625px;top:446px;background:#63456e;color:#ffe4b4;border:1px solid #b58b9f;border-radius:6px;box-shadow:0 3px #795777;padding:3px 9px;font-size:15px;z-index:2}
 .actor{transform:translate(-50%,-100%);width:max-content}
 .actor:not(.self){transition:top .17s linear,left .17s linear}
@@ -302,3 +302,16 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .invite-dialog #code[aria-invalid="true"]{border-color:#e88da9}
 .invite-dialog #invite-status{margin-top:8px}
 @media(max-height:460px){.welcome .entry-identities .identity{min-height:54px}}
+
+/* Main stage lettering is the existing banner graphic, projected on the back wall. */
+.stage-banner{position:absolute;left:610px;top:123px;width:212px;height:112px;transform-origin:top left;transform:matrix(.76,.27,0,1,0,0);padding:4px;border:2px solid #f4daaa;border-radius:7px;background:#493362;box-shadow:0 4px 10px #5b3e6c60;z-index:4;pointer-events:none}
+.stage-banner img{display:block;width:100%;height:100%;object-fit:contain}
+.booth-prompt{position:absolute;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:16px;max-width:calc(100% - 133px);display:flex;align-items:center;gap:8px;padding:4px 5px 4px 10px;background:#2b1b4590;border:1px solid #eed2fc9c;border-radius:14px;color:#fff6e3}
+.booth-prompt span{font-size:.76rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.booth-prompt button{min-height:42px;white-space:nowrap;padding:4px 9px;font-size:.76rem;background:#edcef8;border:0;color:#3b2354;font-weight:850}
+.booth-prompt button:hover:not(:disabled){background:#ffedff}
+#game.typing .booth-prompt{visibility:hidden}
+.booth-dialog{max-width:min(460px,calc(100vw - 28px))}
+.booth-dialog .dialog-head button{min-width:42px}
+.booth-dialog .booth-content{min-height:105px;display:grid;place-items:center}
+.booth-dialog .booth-content img{max-width:100%;max-height:63dvh;width:auto;height:auto;object-fit:contain;border-radius:9px;margin:9px 0}

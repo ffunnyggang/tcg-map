@@ -34,7 +34,7 @@
     if(token.includes('room_full')) return '라운지가 꽉 찼어요. 잠시 후 다시 입장해 주세요.';
     if(token.includes('login_required')) return '퍼니핀 로그인이 필요해요.';
     if(token.includes('access_denied')) return '이 라운지에 입장할 수 없어요.';
-    if(token.includes('table_required')) return '트레이드 테이블 위에서 다시 시도해 주세요.';
+    if(token.includes('table_required')) return '트레이딩 존 위에서 다시 시도해 주세요.';
     if(token.includes('bad_message')) return '연락처나 링크 없이 60자 이내로 입력해 주세요.';
     if(/chat_slow_down|rate_limit|too fast|cooldown/.test(token)) return '잠시 기다렸다가 다시 시도해 주세요.';
     return fallback;
@@ -55,6 +55,38 @@
     if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
     render();
   }
+  // Camera only changes presentation. RPC and the trading zone use the unchanged 1000 × 600 coordinates.
+  let camera={w:0,h:0};
+  const world=$('world'), map=$('map');
+  function positionWorld(){
+    if(!playing||!camera.w||!camera.h) return;
+    const {w,h}=camera, scale=Math.max(w/1000,h/600,.73);
+    const x=clamp(w/2-pos.x*scale,Math.min(0,w-1000*scale),0);
+    const y=clamp(h/2-pos.y*scale,Math.min(0,h-600*scale),0);
+    world.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+  }
+  function resizeWorld(){camera={w:map.clientWidth,h:map.clientHeight};positionWorld();}
+  if(typeof ResizeObserver==='function')new ResizeObserver(resizeWorld).observe(map);
+  window.addEventListener('resize',resizeWorld);
+  function fitKeyboard(){
+    const viewport=window.visualViewport;
+    if(!viewport)return;
+    const compact=playing&&document.activeElement===$('chat')&&viewport.scale===1&&viewport.height<window.innerHeight-100;
+    $('shell').style.setProperty('--keyboard-height',compact?viewport.height+'px':'100dvh');
+    $('game').classList.toggle('typing',compact);
+  }
+  window.visualViewport?.addEventListener('resize',fitKeyboard);
+  $('chat').addEventListener('blur',()=>{if(playing){fitKeyboard();}});
+  function tablePanel(open){
+    $('table-panel').hidden=!open;
+    $('table-toggle').setAttribute('aria-expanded',String(open));
+    if(!open&&playing)$('table-toggle').focus({preventScroll:true});
+  }
+  $('table-toggle').addEventListener('click',()=>tablePanel($('table-panel').hidden));
+  $('table-close').addEventListener('click',()=>tablePanel(false));
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&playing&&!$('table-panel').hidden&&!$('viewer').open&&!$('picker').open){event.preventDefault();tablePanel(false);}
+  });
   function drawActor(person) {
     let actor=actors.get(person.id);
     if(!actor) {
@@ -63,8 +95,8 @@
       actor={node,sprite,label,bubble}; actors.set(person.id,actor);
     }
     const mine=person.id===self, at=mine?pos:person;
-    actor.node.style.left=clamp(at.x/10,2.5,97.5)+'%';
-    actor.node.style.top=clamp(at.y/6,10,96)+'%';
+    actor.node.style.left=at.x+'px';
+    actor.node.style.top=at.y+'px';
     actor.node.classList.toggle('self',mine);
     actor.node.classList.toggle('edge-left',at.x<205); actor.node.classList.toggle('edge-right',at.x>795);
     actor.sprite.className='sprite a'+String(person.avatar);
@@ -75,12 +107,27 @@
   }
   function render() {
     if(!playing) return;
+    positionWorld();
     const found=new Set();
     for(const person of members){found.add(person.id);drawActor(person);}
     for(const [id,actor] of actors){if(!found.has(id)){actor.node.remove();actors.delete(id);}}
+    // Keep simultaneous nearby messages readable without shifting players or world coordinates.
+    const placed=[];
+    for(const person of [...members].sort((a,b)=>Number(b.id===self)-Number(a.id===self)||a.y-b.y)){
+      const actor=actors.get(person.id);
+      if(!actor||actor.bubble.hidden)continue;
+      const at=person.id===self?pos:person;
+      let lift=0;
+      while(lift<216&&placed.some(p=>Math.abs(p.x-at.x)<175&&Math.abs(p.y-(at.y-lift))<66))lift+=72;
+      actor.bubble.style.setProperty('--lift',lift+'px');
+      actor.node.style.zIndex=String(1100+Math.max(0,600-placed.length));
+      placed.push({x:at.x,y:at.y-lift});
+    }
     const here=onTable(), confirmedHere=here&&reportedPos&&inTable(reportedPos), same=here?members.filter(p=>p.id!==self&&inTable(p)):[];
-    $('count').textContent=(here?1+same.length:0)+'명';
-    $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'트레이드 테이블 위로 이동해 주세요.';
+    $('count').textContent=members.filter(inTable).length+'명';
+    $('zone-label').textContent=here?'트레이딩 존 안':'자유 이동 · 보라색 러그로';
+    if($('table-toggle').dataset.inside!==String(here))$('table-toggle').dataset.inside=String(here);
+    $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'보라색 러그 위로 이동해 주세요.';
     $('chat').disabled=!reportedPos||!!errorSince;
     $('send').disabled=$('chat').disabled||actionPending;
     $('binders').disabled=actionPending;
@@ -106,6 +153,7 @@
   function resetRoom(message,error=false) {
     generation++; self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
+    tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');$('shell').style.removeProperty('--keyboard-height');
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
@@ -138,8 +186,8 @@
       const data=await rpc('join',{code,avatar});
       if(generation!==version) return;
       playing=true;pos={...SPAWN};readState(data,{joining:true});reportedPos={...pos};
-      $('code').value='';$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;
-      lastSync=performance.now();status('입장했어요. 트레이드 테이블에서 만나요!');render();
+      $('code').value='';$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;$('shell').classList.add('playing');resizeWorld();
+      lastSync=performance.now();status('입장했어요. 트레이딩 존에서 만나요!');render();
       $('map').focus({preventScroll:true});
       frame=requestAnimationFrame(tick);
     }catch(error){if(generation===version) {
@@ -246,7 +294,7 @@
       if(rid!==pickerSerial||version!==generation||!$('picker').open)return;
       const binders=list(data?.binders).filter(b=>uuid.test(b?.id||'')).slice(0,100);
       if(typeof data?.shared_binder!=='undefined'){sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null; render();}
-      $('picker-status').textContent=binders.length?'트레이드 테이블의 다른 참가자가 볼 수 있어요.':'공개 중인 바인더가 없어요. 퍼니핀에서 먼저 공개한 뒤 다시 와 주세요.';
+      $('picker-status').textContent=binders.length?'트레이딩 존의 다른 참가자가 볼 수 있어요.':'공개 중인 바인더가 없어요. 퍼니핀에서 먼저 공개한 뒤 다시 와 주세요.';
       for(const binder of binders){
         const item=make('li'),button=make('button','','공유');
         button.type='button';button.setAttribute('aria-label',cleanText(binder.title,90,'이름 없는 바인더')+' 공유');

@@ -318,7 +318,7 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .shell:not(.playing){padding:0;min-height:330px}
 .shell:not(.playing) .welcome{border:0;background:#332143}
 .welcome .entry-poster,.welcome .entry-poster:hover:not(:disabled){
-  display:block;position:relative;inset:auto;z-index:auto;width:100%;max-height:calc(min(100vw,512px) * 1.229253112 + 22px);margin:0;padding:0;border:0;border-radius:0;
+  display:block;position:relative;inset:auto;z-index:auto;flex:0 1 calc(100% - 190px);width:100%;max-height:calc(min(100vw,512px) * 1.229253112 + 22px);margin:0;padding:0;border:0;border-radius:0;
   background:#4d3868;cursor:zoom-in
 }
 .welcome .entry-poster>img{height:auto;min-height:0;object-fit:initial}

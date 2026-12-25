@@ -315,3 +315,60 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .booth-dialog .dialog-head button{min-width:42px}
 .booth-dialog .booth-content{min-height:105px;display:grid;place-items:center}
 .booth-dialog .booth-content img{max-width:100%;max-height:63dvh;width:auto;height:auto;object-fit:contain;border-radius:9px;margin:9px 0}
+
+/* The entrance artwork and information sheet are separate from the game. */
+.shell:not(.playing){padding:0;min-height:330px}
+.shell:not(.playing) .welcome{border:0;background:#332143}
+.welcome .entry-poster,.welcome .entry-poster:hover:not(:disabled){
+  display:block;width:100%;max-height:none;margin:0;padding:0;border:0;border-radius:0;
+  background:#4d3868;cursor:zoom-in
+}
+.welcome .entry-poster>img{height:100%;min-height:100%;object-fit:cover;object-position:center top}
+.welcome .entry-poster::after{height:30%;background:linear-gradient(transparent,#21162d88)}
+.welcome .entry-poster:focus-visible{outline-offset:-4px}
+.welcome .entry-close,.welcome .entry-share{
+  position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));
+  display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;
+  border:1px solid #fff7;border-radius:50%;background:#1b1229c9;color:#fff;
+  box-shadow:0 3px 12px #160a2654;backdrop-filter:blur(9px)
+}
+.welcome .entry-close{left:max(14px,env(safe-area-inset-left));right:auto}
+.welcome .entry-share{right:max(14px,env(safe-area-inset-right))}
+.welcome .entry-close:hover,.welcome .entry-share:hover:not(:disabled){background:#332044}
+.welcome .entry-content{
+  color-scheme:light;z-index:1;margin-top:-22px;border-radius:28px 28px 0 0;
+  padding:9px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));
+  background:#fffbff;color:#251730;box-shadow:0 -6px 24px #160c2638
+}
+.entry-sheet-handle{display:block;width:34px;height:4px;margin:0 auto 12px;border-radius:10px;background:#c4b9cd}
+.welcome .entry-heading{margin:0 0 12px;gap:7px}
+.welcome #join-title{font-size:clamp(.98rem,4.1vw,1.32rem)}
+.welcome #join-title b{color:#533385}
+.welcome .entry-count{background:#f0e7fa;border-color:#ddcfed;color:#52396e}
+.welcome .entry-count strong{color:#3d2461}
+.welcome .entry-identities{background:#f8f2fc;border-color:#e4d9ed;margin-bottom:9px}
+.welcome .identity + .identity{border-left-color:#e4d9ed}
+.welcome .identity-label{color:#644e74}
+.welcome .identity button,.welcome #retry{color:#43256a;background:#eee2fa;border-color:#deceed}
+.welcome .identity button:hover:not(:disabled),.welcome #retry:hover:not(:disabled){background:#e4d2f4}
+.welcome #setup-profile{color:#5f3693}
+.welcome .entry-content .status{color:#655571}
+.welcome .entry-content .status.error{color:#a32346}
+.welcome .entry-dock{
+  position:static;display:grid;gap:6px;padding:9px 0 calc(12px + env(safe-area-inset-bottom));
+  border:0;background:none;box-shadow:none
+}
+.welcome .entry-dock:has(> :not([hidden])){border-top:1px solid #eee6f4}
+.welcome .entry-dock .primary{width:100%;min-height:46px;background:#57328c;color:#fff}
+.welcome .entry-dock .primary:hover:not(:disabled){background:#43266e}
+.welcome .entry-share-notice{position:absolute;z-index:3;top:calc(64px + env(safe-area-inset-top));right:14px;margin:0;padding:6px 10px;border-radius:11px;background:#241537;color:#fff;font-size:.75rem}
+#poster-dialog{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;background:#0f0b17;color:#fff;overflow:hidden
+}
+#poster-dialog[open]{display:grid;place-items:center}
+#poster-dialog::backdrop{background:#0f0b17}
+#poster-full{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+#poster-close{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));width:44px;min-height:44px;padding:0;border-color:#ffffff75;border-radius:50%;background:#1b1229e8;color:#fff;font-size:1.7rem;line-height:1}
+#entry-share-dialog label{display:block;margin:9px 0 5px;color:var(--dim);font-size:.85rem}
+#entry-share-url{font-size:16px}

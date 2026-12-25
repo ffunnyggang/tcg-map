@@ -243,7 +243,6 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 
 /* Edge-to-edge thumbnail, the full poster remains available on demand. */
 .welcome .entry-poster{position:relative;background-size:cover;background-position:center 30%}
-#poster-open{position:absolute;z-index:1;left:clamp(10px,3vw,18px);bottom:9px;min-height:34px;padding:4px 9px;font-size:.72rem;color:#fff7e1;background:#2e1d46ed;border-color:#efe1ff90}
 .poster-dialog{max-width:min(540px,calc(100vw - 24px))}
 .poster-dialog img{max-height:calc(100dvh - 96px);max-width:100%;margin-top:7px}
 .entry-identities{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:0;padding:0 7px}
@@ -267,7 +266,6 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .welcome .entry-poster{background:linear-gradient(180deg,#524174 0%,#382b52 67%,#22162e 100%)}
 .welcome .entry-poster::after{display:none}
 .entry-poster>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
-.entry-meta #poster-open{position:static;min-height:29px;padding:3px 8px;background:#38284e}
 @media(max-height:490px){.entry-top{min-height:36px}.entry-top .entry-close{width:36px;height:36px}}
 
 
@@ -320,10 +318,10 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .shell:not(.playing){padding:0;min-height:330px}
 .shell:not(.playing) .welcome{border:0;background:#332143}
 .welcome .entry-poster,.welcome .entry-poster:hover:not(:disabled){
-  display:block;position:relative;inset:auto;z-index:auto;width:100%;max-height:none;margin:0;padding:0;border:0;border-radius:0;
+  display:block;position:relative;inset:auto;z-index:auto;width:100%;max-height:calc(min(100vw,512px) * 1.229253112 + 22px);margin:0;padding:0;border:0;border-radius:0;
   background:#4d3868;cursor:zoom-in
 }
-.welcome .entry-poster>img{height:100%;min-height:100%;object-fit:cover;object-position:center top}
+.welcome .entry-poster>img{height:auto;min-height:0;object-fit:initial}
 .welcome .entry-poster::after{height:30%;background:linear-gradient(transparent,#21162d88)}
 .welcome .entry-poster:focus-visible{outline-offset:-4px}
 .welcome .entry-close,.welcome .entry-share{
@@ -336,7 +334,7 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .welcome .entry-share{right:max(14px,env(safe-area-inset-right))}
 .welcome .entry-close:hover,.welcome .entry-share:hover:not(:disabled){background:#332044}
 .welcome .entry-content{
-  color-scheme:light;z-index:1;margin-top:-22px;border-radius:28px 28px 0 0;
+  color-scheme:light;display:flex;flex:1 0 auto;flex-direction:column;z-index:1;margin-top:-22px;border-radius:28px 28px 0 0;
   padding:9px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));
   background:#fffbff;color:#251730;box-shadow:0 -6px 24px #160c2638
 }
@@ -355,7 +353,7 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .welcome .entry-content .status{color:#655571}
 .welcome .entry-content .status.error{color:#a32346}
 .welcome .entry-dock{
-  position:static;display:grid;gap:6px;padding:9px 0 calc(12px + env(safe-area-inset-bottom));
+  position:static;display:grid;gap:6px;margin-top:auto;padding:9px 0 calc(12px + env(safe-area-inset-bottom));
   border:0;background:none;box-shadow:none
 }
 .welcome .entry-dock:has(> :not([hidden])){border-top:1px solid #eee6f4}

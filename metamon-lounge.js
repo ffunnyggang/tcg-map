@@ -370,6 +370,37 @@
       }
     }catch{}
   });
+  const posterDialog=$('poster-dialog'), posterOpen=$('poster-open'), posterFull=$('poster-full');
+  posterOpen.addEventListener('click',()=>{
+    if(!posterFull.hasAttribute('src'))posterFull.src=posterOpen.querySelector('img').src;
+    posterDialog.showModal();
+  });
+  $('poster-close').addEventListener('click',()=>posterDialog.close());
+  const linkDialog=$('entry-share-dialog'), linkInput=$('entry-share-url');
+  $('entry-share-close').addEventListener('click',()=>linkDialog.close());
+  let shareNoticeTimeout=0;
+  $('entry-share').addEventListener('click',async()=>{
+    const url=new URL('./metamon-lounge.html',location.href).href;
+    try{
+      if(typeof navigator.share==='function'){
+        await navigator.share({title:$('join-title').textContent.trim(),url});
+        return;
+      }
+    }catch(error){if(error?.name==='AbortError')return;}
+    try{
+      await navigator.clipboard.writeText(url);
+      const notice=$('entry-share-notice');
+      notice.textContent='라운지 링크를 복사했어요.';
+      notice.hidden=false;
+      clearTimeout(shareNoticeTimeout);
+      shareNoticeTimeout=setTimeout(()=>{notice.hidden=true;},2600);
+    }catch{
+      linkInput.value=url;
+      linkDialog.showModal();
+      linkInput.focus();
+      linkInput.select();
+    }
+  });
   let savedAvatar=null, profileNickname='', lobbyReady=false, entrySerial=0;
   function restoreAvatar(code){parts=fromPrevious(code);draftColors={...savedColors};}
   function paintOwnProfile(data){
@@ -766,7 +797,7 @@
     try{return await resumeTask;}finally{resumeTask=null;}
   }
   async function authenticate() {
-    lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=true;
+    lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=$('join-button').hidden=true;
     status('로그인 상태를 확인하고 있어요.');
     const auth=window.FUNY_WEB_AUTH;
     try {
@@ -784,7 +815,7 @@
           enterWorld(data,'라운지로 돌아왔어요.',{focus:false});
         }catch(error){if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
       }
-      lobbyReady=true;$('join').hidden=false;
+      lobbyReady=true;$('join').hidden=$('join-button').hidden=false;
       if(!playing)status(notice,!!notice);
     } catch { $('retry').hidden=false;status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
   }
@@ -837,7 +868,7 @@
         if(/nickname_required/i.test(token)){
           dismissInvite();profileNickname='';$('profile-name').textContent='닉네임 미설정';showNicknameNeeded();
         }else if(/login_required/i.test(token)){
-          dismissInvite();lobbyReady=false;$('join').hidden=true;$('login').hidden=false;status(message,true);
+          dismissInvite();lobbyReady=false;$('join').hidden=$('join-button').hidden=true;$('login').hidden=false;status(message,true);
         }else {
           if(/bad_code|invalid_code/i.test(token))inviteCode.setAttribute('aria-invalid','true');
           inviteStatus(message,true);inviteCode.focus();

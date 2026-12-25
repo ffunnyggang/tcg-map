@@ -502,6 +502,7 @@
     const token=String(error?.message||'').toLowerCase();
     if(/rejoin_required|not_joined|not joined|membership_required|join_required|session_expired|expired/.test(token)) return '입장 연결이 끝났어요. 다시 입장해 주세요.';
     if(/outside_window|room_closed|closed|not open/.test(token)) return '지금은 라운지 입장 시간이 아니에요.';
+    if(token.includes('join_rate_limited')) return '입장코드를 여러 번 시도했어요. 잠시 후 다시 시도해 주세요.';
     if(/bad_code|invalid_code|invalid code|wrong.code/.test(token)) return '초대로 받은 입장 코드를 확인해 주세요.';
     if(token.includes('bad_avatar')) return '아바타 설정을 불러오지 못했어요. 페이지를 새로고침해 주세요.';
     if(token.includes('room_full')) return '라운지가 꽉 찼어요. 잠시 후 다시 입장해 주세요.';
@@ -853,13 +854,14 @@
     event.preventDefault(); if(inviteSubmit.disabled||playing||!inviteDialog.open||!lobbyReady) return;
     if(!profileNickname){dismissInvite();showNicknameNeeded();return;}
     const code=inviteCode.value.trim(), avatar=savedAvatar;
-    if(!/^[A-Za-z0-9_-]{16,80}$/.test(code)){
+    if(!/^(?:[0-9]{6}|[A-Za-z0-9_-]{16,80})$/.test(code)){
       inviteCode.setAttribute('aria-invalid','true');inviteStatus('초대받은 입장코드를 확인해 주세요.',true);inviteCode.focus();return;
     }
     const version=++generation;
     toggleInviteBusy(true);inviteStatus('라운지 입장 중이에요.');
     try{
       const data=await rpc('join',{code,avatar});
+      if(data?.join_error==='BAD_CODE'||data?.join_error==='JOIN_RATE_LIMITED') throw Error(data.join_error);
       if(generation!==version) return;
       enterWorld(data,'입장했어요. 트레이딩 존에서 만나요!');
     }catch(error){if(generation===version) {

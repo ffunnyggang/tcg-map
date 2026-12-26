@@ -1,8 +1,21 @@
 {
   "source": "Pokamo public cafe",
-  "updatedAt": "2026-12-26T09:59:10.960500+00:00",
+  "updatedAt": "2026-12-26T16:25:24.917629+00:00",
   "count": 60,
   "items": [
+    {
+      "category": "자유 게시판",
+      "title": "카드수집하고있습니다!",
+      "author": "오궁",
+      "publishedAt": "2026-12-26T15:33:34.578682Z",
+      "excerpt": "카드수집하고있습니다!",
+      "image": null,
+      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/카드수집하고있습니다-P5bY97vd",
+      "views": 12,
+      "likes": 1,
+      "comments": 0,
+      "popularityScore": 3.12
+    },
     {
       "category": "자유 게시판",
       "title": "투자가치가 있다는게 마음에 들어요!",
@@ -11,10 +24,10 @@
       "excerpt": "투자가치가 있다는게 마음에 들어요!",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/투자가치가-있다는게-마음에-들어요-PmvwbV7d",
-      "views": 4,
+      "views": 6,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.04
+      "popularityScore": 3.06
     },
     {
       "category": "카드거래",
@@ -37,10 +50,10 @@
       "excerpt": "딸아이 크리스마스 선물로 좋아 하겠죠?^^ 30주년 27종 다모았다!! 30주년 피카츄도 다모으고 내년에는 엄마아빠 말 잘 듣길~~;;",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/99766fe4-5196-41dd-a1cc-ff1b52602b11.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/메리크리스마스-입니다-ArnrGv8A",
-      "views": 46,
+      "views": 53,
       "likes": 3,
       "comments": 1,
-      "popularityScore": 11.46
+      "popularityScore": 11.53
     },
     {
       "category": "자유 게시판",
@@ -50,10 +63,10 @@
       "excerpt": "판매합니다 아무거나 사시면 럭키 카드 선착순 1분에게 원하시면 드립니다! 미스터리팩은 1.5만원이고요 일판 ar 3개, rr 2개 확정입니다! 당근에서 이 글을 확인해보세요! https://www.daangn.com/articles/1312633260?share=true 여기로 연락주셔",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/0028e55c-e653-49cc-b42a-ad794abbb1c3.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/제-물건들-한번-구경이라도-하고-가주세요-AL1QgWyP",
-      "views": 59,
+      "views": 61,
       "likes": 4,
       "comments": 0,
-      "popularityScore": 12.59
+      "popularityScore": 12.61
     },
     {
       "category": "자유 게시판",
@@ -115,10 +128,10 @@
       "excerpt": "와 이거27종은 언제 모을까요?;;;; 30주년피카츄 30마리도 힘들었는데 30주년 2팩 주는거에서 뮤츠 나왔네요 ^^",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/a4be4f91-39c5-4985-9c5b-8d7e3188ad88.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/끝이-없네요-ㅎㅎ-AqqQM0oA",
-      "views": 68,
+      "views": 71,
       "likes": 2,
       "comments": 0,
-      "popularityScore": 6.68
+      "popularityScore": 6.71
     },
     {
       "category": "카드거래",
@@ -128,10 +141,10 @@
       "excerpt": "사진에서 30주년 한글판만 빼고 다있습니다. 개별도 판매합니다. 궁금하신거 문의주세여~~",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/관심있으신분-연락주세요-PxqXkWkd",
-      "views": 6,
+      "views": 7,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.06
+      "popularityScore": 0.07
     },
     {
       "category": "자유 게시판",
@@ -154,10 +167,10 @@
       "excerpt": "이런건 얼마에 팔리나요? 아무나 구매해주세요….ㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/17976479922889b375ad49d8959926d424429952597a748ac1fffde3db0b79f188054fb5350fa0.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬카드-판매-dyJ4Yl0j",
-      "views": 318,
+      "views": 334,
       "likes": 4,
       "comments": 0,
-      "popularityScore": 15.18
+      "popularityScore": 15.34
     },
     {
       "category": "자유 게시판",
@@ -180,23 +193,10 @@
       "excerpt": "박스들로 psa10등급 카드 교환 받아요 !-! 다찔려주세요 !!!!",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/179742560812128e9866dc10765e5e0a566e443c010fcfd054510c095ef13981eb22f139a29430.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/박스들로-등카-교환구해요-PBzo4v1P",
-      "views": 22,
+      "views": 23,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.22
-    },
-    {
-      "category": "자유 게시판",
-      "title": "안녕하세요 처음으로 가입하게되었습니다.",
-      "author": "나이키",
-      "publishedAt": "2026-12-15T01:48:05.151936Z",
-      "excerpt": "안녕하세요 처음으로 가입하게되었습니다.",
-      "image": "https://img.kr.gcp-karroter.net/community/community/20261215/bb45b164-fd5e-4f9d-b16c-e8e7da6abd75.jpeg?service=community",
-      "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/안녕하세요-처음으로-가입하게되었습니다-dQzwob2j",
-      "views": 23,
-      "likes": 2,
-      "comments": 0,
-      "popularityScore": 6.23
+      "popularityScore": 3.23
     },
     {
       "category": "카드거래",
@@ -206,10 +206,10 @@
       "excerpt": "교환이나 판매 원합니다!! 가격은 정확힌 몰라서 제시해주세요. 팬텀 좋아합니다.!",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/179709669038128d4d6ca605126d18aa603c9ce4cc5f68837c9f574e59d4f9388bf88d374db4b0.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/교환이나-판매-원합니다-PN2LX9vP",
-      "views": 41,
+      "views": 42,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.41
+      "popularityScore": 0.42
     },
     {
       "category": "카드거래",
@@ -245,10 +245,10 @@
       "excerpt": "스칼렛 바이올렛 피카츄 프로모카드에요 관심있으신분 상품한번 봐주세용",
       "image": null,
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/스칼렛-바이올렛-피카츄-프로모카드-팔아요-PwnmwKkA",
-      "views": 27,
+      "views": 28,
       "likes": 0,
       "comments": 0,
-      "popularityScore": 0.27
+      "popularityScore": 0.28
     },
     {
       "category": "카드거래",
@@ -258,10 +258,10 @@
       "excerpt": "31만원으로 팔아요. 배송 빠르고 안전하게 보내드려요. gs편의점 택배로 보내드려요. (택배비 미포함, 택배비 2,000원) 서비스 많이 드려요.",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/ee3a9fd4-9c70-4551-8aae-391b284a5678.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/PSA-10-일판-유나가바-피카츄-팔아요-Povll77A",
-      "views": 21,
+      "views": 22,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.21
+      "popularityScore": 3.22
     },
     {
       "category": "카드거래",
@@ -297,10 +297,10 @@
       "excerpt": "오모차랜드 와서 뜯자마자 🎉 기분좋그등요 🎉🎉",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202612/d29182bb-b291-4c4d-9a2f-72d1c66d4420.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/오모차랜드-자판기😆-Pnn0DqVP",
-      "views": 26,
+      "views": 27,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.26
+      "popularityScore": 3.27
     },
     {
       "category": "카드거래",
@@ -336,10 +336,10 @@
       "excerpt": "킵해야하는거죠???",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/17958773379020df79f71cc8b92dabfe120c4b790b30c2c76e2839acc93e7d948c61f5591ae100.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/레드컬렉션-dzrl1lyd",
-      "views": 65,
+      "views": 66,
       "likes": 1,
       "comments": 4,
-      "popularityScore": 11.65
+      "popularityScore": 11.66
     },
     {
       "category": "카드 자랑",
@@ -414,10 +414,10 @@
       "excerpt": "잼민이들 미안..형이 다 먹었다ㅜ",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/1794980092483b95ed681df62dd663e6cc7fc2d48ed5003e427b41adca66546645b8aaa7dee940.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/30주년-6팩-사서-나온-결과물-ㄹㅈㄷㅋㅋ-PN2Y9D2P",
-      "views": 188,
+      "views": 189,
       "likes": 2,
       "comments": 3,
-      "popularityScore": 13.879999999999999
+      "popularityScore": 13.89
     },
     {
       "category": "카드 자랑",
@@ -440,10 +440,10 @@
       "excerpt": "이거 살려는데 정품 맞을까요? 하자는 1,2번째 사진에 보이는것처럼 오른쪽 위에 기스?눌림 있습니다. 상태는 abcd중에 어느정도 될까요?psa보내면 몇 나올까요? 시세는 어느정도일까요?",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202611/2413c822-aead-49a2-99ae-081beae9fdc8.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/포켓몬카드-일판-우산-민화-진가품-및-시세-알려주세요-P5aWJ4bP",
-      "views": 57,
+      "views": 58,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.57
+      "popularityScore": 3.58
     },
     {
       "category": "카드 자랑",
@@ -622,10 +622,10 @@
       "excerpt": "홍대에 오픈한 24시간 무인 카드샵 TCG서울 다녀왔습니다! 👀 최근 저희 깽퐌커플은 오리파를 조금 자제하고 있었지만… 눈앞에 있으니 또 그냥 지나치기가 쉽지 않습니다 🤣 🔥 결국 저희도 못 참고 구매했습니다 결국 저희도 구경만 하고 나오지는 못했습니다 PSA 등급카드 오리파에 도전하고",
       "image": "https://img.kr.gcp-karroter.net/community_cafe/etc/202609/17907788217833cd5eddc813e76dbbaa258eef7b242f64294b641c2cc50d76646202a09e7b9470.webp?service=community",
       "url": "https://cafe.daangn.com/pokamo-pokesm-1/posts/24시간-무인카드샵-오리파-첫-도전-PV2Xz5aP",
-      "views": 86,
+      "views": 88,
       "likes": 1,
       "comments": 0,
-      "popularityScore": 3.86
+      "popularityScore": 3.88
     },
     {
       "category": "카드깡/카드샵 후기",

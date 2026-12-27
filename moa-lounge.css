@@ -1,7 +1,7 @@
 /* Only this venue opts into these overrides. Metamon's deployed files are unchanged. */
 .moa-lounge{--bg:#233033;--panel:#344044;--ink:#f4f3e8;--line:#576960;--accent:#cee0cb}
 .moa-lounge .playfield,.moa-lounge .playing .map{background:#293239}
-.moa-lounge .world{width:1160px;height:750px;background:transparent url("./assets/moa-lounge-floor.svg?v=20261228-moa1") center/100% 100% no-repeat}
+.moa-lounge .world{width:1392px;height:900px;background:transparent url("./assets/moa-lounge-floor.svg?v=20261228-moa-space2") center/100% 100% no-repeat}
 .moa-lounge .welcome .entry-poster,.moa-lounge .welcome .entry-poster:hover:not(:disabled){background:#293239;max-height:none}
 .moa-lounge .welcome .entry-poster>img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .moa-lounge .welcome .entry-poster::after{background:linear-gradient(transparent,#29323988)}
@@ -10,3 +10,6 @@
 .moa-lounge .entry-dock{background:#f0f1e8}.moa-lounge .entry-dock .primary{background:#36594b;color:#fff;border-color:#36594b}
 .moa-lounge .booth-content:empty{display:none}.moa-lounge .booth-content p{margin:0;line-height:1.6}
 @media(max-width:520px){.moa-lounge .welcome .entry-poster{min-height:clamp(188px,42svh,390px)}}
+
+.moa-lounge #table-toggle[data-inside="true"]{border-color:#abd1b4;background:#335849;color:#f2fff2}
+.moa-lounge #binders:disabled{opacity:.55}

@@ -4,13 +4,13 @@
   const ROOM = 'moa-wangsimni';
   const DEFAULT_TITLE = '왕십리 모아카드샵 가상 라운지';
   const SPAWN = {x:425,y:546};
-  const edges = {left:380,right:760,top:290,bottom:530};
+  const tradeTables=[[1,315,195],[2,315,302],[3,541,195],[4,541,302],[5,765,195],[6,765,302]];
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-  const stage={width:1160,height:750};
-  const project=({x,y})=>({x:345+.76*x-.43*y,y:145+.27*x+.56*y});
+  const stage={width:1392,height:900};
+  const project=({x,y})=>({x:1.2*(345+.76*x-.43*y),y:1.2*(145+.27*x+.56*y)});
   const unprojectVector=(x,y)=>[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
-  const obstacles=[[22,196,65,375],[271,16,553,54],[624,16,913,54],[942,65,982,161],[944,201,982,286],[944,313,982,417],[735,408,866,445],[654,489,688,579],[123,420,213,578],[247,145,383,245],[247,252,383,352],[473,145,609,245],[473,252,609,352],[697,145,833,245],[697,252,833,352],[80,396,109,424],[601,556,627,585]];
+  const obstacles=[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[738.93,409.11,862.07,443.89],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
   // Match the angled rear wall and the entrance-side notch from the plan.
   const clear=({x,y})=> (y>=154-.676*x) && !(x>689&&y>444) && !obstacles.some(([a,b,c,d])=>x>a-6&&x<c+6&&y>b-6&&y<d+6);
   const bounded=(x,y)=>({x:clamp(x,18,983),y:clamp(y,48,574)});
@@ -37,7 +37,15 @@
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const cleanText = (value,max,fallback='') => typeof value === 'string' ? value.slice(0,max) || fallback : fallback;
   const clamp = (value,low,high) => Math.min(high,Math.max(low,value));
-  const inTable = ({x,y}) => x >= edges.left && x <= edges.right && y >= edges.top && y <= edges.bottom;
+  const tableAt = point => {
+    if(!point)return 0;
+    const {x,y}=point;
+    let winner=0,distance=Infinity;
+    for(const [id,cx,cy] of tradeTables){const dx=x-cx,dy=y-cy, d=dx*dx+dy*dy;
+      if(Math.abs(dx)<=91&&Math.abs(dy)<=61&&d<distance){winner=id;distance=d;}}
+    return winner;
+  };
+  const inTable = point => tableAt(point)!==0;
   const make = (tag,cls,content) => {const element=document.createElement(tag); if(cls) element.className=cls; if(content!==undefined) element.textContent=content; return element;};
   // The original TCG MAP sprite atlases are reused for the four map presets.
   // New modular codes append to, rather than reinterpret, server-side legacy IDs.
@@ -527,7 +535,7 @@
     if(own) {reportedPos={x:own.x,y:own.y};if(joining)pos={...reportedPos};}
     messages=new Map(list(data.bubbles).filter(b=>uuid.test(b?.id||'')&&typeof b.body==='string').slice(0,100).map(b=>[b.id,cleanText(b.body,120)]));
     $('room-title').textContent=cleanText(data.room_title,90,DEFAULT_TITLE);
-    if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
+    if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&tableAt(p)===tableAt(pos)&&inTable(pos)&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
     render();
   }
   // Camera only changes presentation. RPC and the trading zone use the unchanged 1000 × 600 coordinates.
@@ -558,7 +566,7 @@
     held.clear();target=null;stopJoystick();
     $('booth-title').textContent=booth.name;
     $('booth-kicker').textContent='모아카드샵 · 매장 안내';
-    const guide={"box":"입구를 지나 왼쪽 벽에 있는 박스 제품 진열장이에요. 표시된 박스는 가상 공간의 연출이며 실제 재고는 매장에서 확인해 주세요.","single":"카드를 한 장씩 살펴볼 수 있는 싱글카드 진열장이에요. 가상 진열은 실제 재고나 가격을 보여주지 않아요.","consign":"오른쪽 벽에 위탁 진열장이 두 곳 있어요. 위탁 상담과 실제 판매는 카운터에서 확인해 주세요.","binder":"매장 안쪽에는 바인더 모음이 있어요. 온라인에서는 중앙 트레이딩 존에서 참가자가 공유한 공개 바인더를 열어볼 수 있어요.","counter":"입구 왼쪽은 카운터예요. 상품이나 매장 이용에 관한 문의는 현장에서 직원에게 해 주세요."};
+    const guide={"box":"입구를 지나 왼쪽 벽에 있는 박스 제품 진열장이에요. 표시된 박스는 가상 공간의 연출이며 실제 재고는 매장에서 확인해 주세요.","single":"카드를 한 장씩 살펴볼 수 있는 싱글카드 진열장이에요. 가상 진열은 실제 재고나 가격을 보여주지 않아요.","consign":"오른쪽 벽에 위탁 진열장이 두 곳 있어요. 위탁 상담과 실제 판매는 카운터에서 확인해 주세요.","binder":"매장 안쪽에는 바인더 모음이 있어요. 온라인에서는 테이블 근처에서 참가자가 공유한 공개 바인더를 열어볼 수 있어요.","counter":"입구 왼쪽은 카운터예요. 상품이나 매장 이용에 관한 문의는 현장에서 직원에게 해 주세요."};
     $('booth-content').replaceChildren(make('p','hint',guide[booth.kind]||'자세한 사항은 매장에서 확인해 주세요.'));
     boothDialog.showModal();
     paintBooths();
@@ -600,7 +608,7 @@
     if(!playing||$('leave').disabled||boothDialog.open||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
     const rect=world.getBoundingClientRect(), sc=rect.width/stage.width;
     if(!sc)return;
-    const [x,y]=unprojectVector((event.clientX-rect.left)/sc-345,(event.clientY-rect.top)/sc-145);
+    const [x,y]=unprojectVector((event.clientX-rect.left)/(sc*1.2)-345,(event.clientY-rect.top)/(sc*1.2)-145);
     if(x<18||x>982||y<44||y>575)return;
     if(clear(bounded(x,y))){target=bounded(x,y);held.clear();}
     map.focus({preventScroll:true});
@@ -720,14 +728,18 @@
       actor.anchor.style.zIndex=String(Math.max(1,200-placed.length));
       placed.push({x:at.x,y:at.y-lift});
     }
-    const here=onTable(), confirmedHere=here&&reportedPos&&inTable(reportedPos), same=here?members.filter(p=>p.id!==self&&inTable(p)):[];
-    $('count').textContent=members.filter(inTable).length+'명';
+    const zone=tableAt(pos), here=!!zone, confirmedHere=here&&tableAt(reportedPos)===zone, same=here?members.filter(p=>p.id!==self&&tableAt(p)===zone):[];
+    $('trade-label').textContent=here?'테이블 '+zone+' · 바인더':'트레이딩 존';
+    $('table-title').textContent=here?'테이블 '+zone:'트레이딩 존';
+    if(!confirmedHere&&$('picker').open)closePicker();
+    if(viewerUser&&(!confirmedHere||!same.some(p=>p.id===viewerUser&&p.shared)))closeViewer('테이블을 나가 바인더 보기를 닫았어요.');
+    $('count').textContent=(here?members.filter(p=>tableAt(p)===zone).length:members.filter(inTable).length)+'명';
     $('zone-label').textContent=here?'트레이딩 존 안':'모아카드샵 · 자유 이동';
     if($('table-toggle').dataset.inside!==String(here))$('table-toggle').dataset.inside=String(here);
-    $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'중앙 통로의 트레이딩 존으로 이동해 주세요.';
+    $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'테이블 가까이 다가가면 바인더를 공유할 수 있어요.';
     $('chat').disabled=!reportedPos||!!errorSince;
     $('send').disabled=$('chat').disabled||actionPending;
-    $('binders').disabled=actionPending;
+    $('binders').disabled=actionPending||!confirmedHere;
     $('withdraw').hidden=!sharing();
     $('withdraw').disabled=actionPending;
     if(viewerUser&&!here) closeViewer('테이블을 나가서 보기를 닫았어요.');
@@ -972,7 +984,7 @@
   const closePicker=()=>{pickerSerial++; if($('picker').open)$('picker').close();};
   $('picker').addEventListener('close',()=>{if(!$('picker').open)pickerSerial++;});
   $('binders').addEventListener('click',async()=>{
-    if(!playing||$('picker').open)return;
+    if(!playing||!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos)||$('picker').open)return;
     held.clear();target=null;stopJoystick();
     const rid=++pickerSerial, version=generation;
     $('binder-options').replaceChildren();$('picker-status').textContent='공개 바인더를 불러오는 중이에요.';$('picker').showModal();
@@ -986,7 +998,7 @@
         const item=make('li'),button=make('button','','공유');
         button.type='button';button.setAttribute('aria-label',cleanText(binder.title,90,'이름 없는 바인더')+' 공유');
         button.addEventListener('click',async()=>{
-          if(actionPending)return;
+          if(actionPending||!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos))return;
           button.disabled=true;
           try{
             if(await roomAction('share',{binder_id:binder.id})){closePicker();$('share-note').textContent='이 라운지의 테이블에 바인더를 공유했어요.';}
@@ -1042,8 +1054,8 @@
     }
   }
   async function openViewer(id) {
-    if(!onTable()||!reportedPos||!inTable(reportedPos)||$('viewer').open)return;
-    const peer=members.find(p=>p.id===id&&p.shared&&inTable(p));if(!peer)return;
+    if(!onTable()||tableAt(reportedPos)!==tableAt(pos)||$('viewer').open)return;
+    const peer=members.find(p=>p.id===id&&p.shared&&tableAt(p)===tableAt(pos));if(!peer)return;
     const rid=++viewSerial,version=generation;
     held.clear();target=null;stopJoystick();viewerUser=id;viewerRevision=peer.revision;pageIndex=0;pages=[];clearImage();showPageCount();$('viewer-title').textContent='공개 바인더';$('viewer-status').textContent='바인더를 불러오는 중이에요.';$('viewer').showModal();
     try{

@@ -729,9 +729,8 @@
       placed.push({x:at.x,y:at.y-lift});
     }
     const zone=tableAt(pos), here=!!zone, confirmedHere=here&&tableAt(reportedPos)===zone, same=here?members.filter(p=>p.id!==self&&tableAt(p)===zone):[];
-    $('trade-label').textContent=here?'테이블 '+zone:'트레이딩 존';
+    $('trade-label').textContent=here?'테이블 '+zone+' · 바인더':'트레이딩 존';
     $('table-title').textContent=here?'테이블 '+zone:'트레이딩 존';
-    $('binders').disabled=!confirmedHere;
     if(!confirmedHere&&$('picker').open)closePicker();
     if(viewerUser&&(!confirmedHere||!same.some(p=>p.id===viewerUser&&p.shared)))closeViewer('테이블을 나가 바인더 보기를 닫았어요.');
     $('count').textContent=(here?members.filter(p=>tableAt(p)===zone).length:members.filter(inTable).length)+'명';
@@ -740,7 +739,7 @@
     $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'테이블 가까이 다가가면 바인더를 공유할 수 있어요.';
     $('chat').disabled=!reportedPos||!!errorSince;
     $('send').disabled=$('chat').disabled||actionPending;
-    $('binders').disabled=actionPending;
+    $('binders').disabled=actionPending||!confirmedHere;
     $('withdraw').hidden=!sharing();
     $('withdraw').disabled=actionPending;
     if(viewerUser&&!here) closeViewer('테이블을 나가서 보기를 닫았어요.');

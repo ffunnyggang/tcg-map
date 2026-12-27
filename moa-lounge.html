@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>왕십리 모아카드샵 가상 라운지 | FUNY PIN</title>
+<link rel="stylesheet" href="./metamon-lounge.css?v=20261226-cleanfloor1">
+<script defer src="./web-auth.js?v=20261018-web-auth10"></script>
+<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa1">
+<script defer src="./moa-lounge.js?v=20261228-moa1"></script>
+</head>
+<body class="moa-lounge">
+<main class="shell" id="shell">
+<header class="header"><div><span class="eyebrow">FUNY PIN · 매장 라운지</span><h1 id="room-title">왕십리 모아카드샵 가상 라운지</h1></div><button id="leave" type="button" hidden>나가기</button></header>
+<section id="welcome" class="welcome" aria-labelledby="join-title">
+<a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기">×</a>
+<button id="entry-share" class="entry-share" type="button" aria-label="라운지 링크 공유하기" title="공유하기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4m-9 4H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button>
+<button type="button" class="entry-poster" id="poster-open" aria-label="매장 배치도 전체 화면으로 보기" aria-haspopup="dialog" aria-controls="poster-dialog"><img src="./assets/moa-lounge-overview.svg?v=20261228-moa1" width="1160" height="750" alt="" fetchpriority="high"></button>
+<p id="entry-share-notice" class="entry-share-notice" role="status" hidden></p>
+<div class="entry-content"><span class="entry-sheet-handle" aria-hidden="true"></span>
+  <div class="entry-heading">
+    <h1 id="join-title">왕십리 모아카드샵<b> 가상 라운지</b></h1>
+    <span class="entry-count">참여자 <strong id="entry-count">–/24</strong></span>
+  </div>
+  <div id="join" hidden>
+    <div class="entry-identities">
+      <div class="identity"><span class="profile-icon"><span id="profile-fallback" aria-hidden="true"></span><img id="profile-img" alt="" referrerpolicy="no-referrer" hidden></span><div><span class="identity-label">내 프로필</span><strong id="profile-name">닉네임 미설정</strong></div></div>
+      <div class="identity"><span id="avatar-compact" class="sprite" role="img" aria-label="내 아바타"></span><div><span class="identity-label">내 아바타</span></div><button id="edit-avatar" type="button">꾸미기</button></div>
+    </div>
+    <a id="setup-profile" href="./my.html" hidden>MY에서 닉네임 설정하기 →</a>
+  </div>
+  <p id="entry-status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
+  <div class="entry-dock"><button class="primary" id="join-button" type="button" aria-haspopup="dialog" aria-controls="invite-dialog" hidden>입장하기</button>
+  <button id="login" class="primary" type="button" hidden>퍼니핀 로그인</button>
+  <button id="retry" type="button" hidden>다시 연결</button></div>
+</div>
+</section>
+<p id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
+<section id="game" aria-label="가상 라운지 게임" hidden>
+<div class="playfield">
+<div id="map" class="map" role="region" aria-label="라운지 지도 · 조이스틱, 바닥 탭, 방향키 또는 WASD로 이동" tabindex="0">
+<div id="world" class="world">
+<svg class="scene-prop" data-id="rack-box" data-bounds="22,196,43,179" data-booth="박스제품 진열장" data-kind="box" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-box"/></svg>
+<svg class="scene-prop" data-id="rack-bevel" data-bounds="39,112,200,35" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-bevel"/></svg>
+<svg class="scene-prop" data-id="rack-n1" data-bounds="271,16,282,38" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-n1"/></svg>
+<svg class="scene-prop" data-id="rack-n2" data-bounds="624,16,289,38" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-n2"/></svg>
+<svg class="scene-prop" data-id="rack-e1" data-bounds="942,65,40,96" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-e1"/></svg>
+<svg class="scene-prop" data-id="rack-e2" data-bounds="944,201,38,85" data-booth="위탁 진열장" data-kind="consign" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-e2"/></svg>
+<svg class="scene-prop" data-id="rack-e3" data-bounds="944,313,38,104" data-booth="위탁 진열장" data-kind="consign" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-e3"/></svg>
+<svg class="scene-prop" data-id="rack-binder" data-bounds="735,408,131,37" data-booth="바인더 모음" data-kind="binder" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-binder"/></svg>
+<svg class="scene-prop" data-id="rack-entry" data-bounds="654,489,34,90" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#rack-entry"/></svg>
+<svg class="scene-prop" data-id="cashier" data-bounds="123,420,90,158" data-booth="카운터" data-kind="counter" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#cashier"/></svg>
+<svg class="scene-prop" data-id="table-1" data-bounds="260,145,110,100" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#table-1"/></svg>
+<svg class="scene-prop" data-id="table-2" data-bounds="260,252,110,100" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#table-2"/></svg>
+<svg class="scene-prop" data-id="table-3" data-bounds="486,145,110,100" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#table-3"/></svg>
+<svg class="scene-prop" data-id="table-4" data-bounds="486,252,110,100" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#table-4"/></svg>
+<svg class="scene-prop" data-id="table-5" data-bounds="710,145,110,100" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#table-5"/></svg>
+<svg class="scene-prop" data-id="table-6" data-bounds="710,252,110,100" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#table-6"/></svg>
+<svg class="scene-prop" data-id="plant-left" data-bounds="80,396,29,28" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#plant-left"/></svg>
+<svg class="scene-prop" data-id="plant-right" data-bounds="601,556,26,29" aria-hidden="true" viewBox="0 0 1160 750"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa1#plant-right"/></svg>
+<div id="avatars" class="avatars"></div><div id="bubbles" class="bubbles" aria-hidden="true"></div>
+</div></div>
+<div class="world-hud"><span id="zone-label">입구 라운지</span><button id="table-toggle" type="button" aria-expanded="false" aria-controls="table-panel">트레이딩 존 <strong id="count">0명</strong></button></div>
+<div class="booth-prompt" id="booth-prompt" hidden><span id="booth-prompt-name"></span><button type="button" id="booth-open" aria-haspopup="dialog">자세히 보기</button></div>
+<div class="control-bar">
+<div id="joystick" class="joystick" role="group" tabindex="0" aria-label="360도 이동 조이스틱" aria-description="터치하거나 마우스로 끌어 이동합니다. 키보드는 방향키 또는 WASD를 사용하세요.">
+<span class="joystick-track" aria-hidden="true"></span><span id="joystick-knob" class="joystick-knob" aria-hidden="true"></span>
+</div>
+</div>
+<aside id="table-panel" class="panel side" aria-labelledby="table-title" hidden>
+<div class="side-title"><h2 id="table-title">트레이딩 존</h2><button type="button" id="table-close" aria-label="트레이딩 존 패널 닫기">×</button></div>
+<p id="table-status" class="hint">중앙 통로의 트레이딩 존으로 이동해 주세요.</p><ul id="people" class="people"></ul>
+<p class="hint">공유한 바인더는 같은 존의 참가자만 열어볼 수 있어요. 실물 교환과 결제는 오프라인에서 진행해 주세요.</p>
+<div class="binder-actions"><button id="binders" type="button">내 바인더 공유</button><button id="withdraw" type="button" hidden>공유 해제</button></div><p id="share-note" class="hint" aria-live="polite"></p>
+</aside>
+</div>
+<div class="game-dock" id="chat-dock">
+<p id="chat-note" class="hint" aria-live="polite">말풍선은 가까운 사람에게만 잠시 보여요.</p>
+<form id="chat-form" aria-label="가까운 참가자에게 말풍선 보내기"><div class="row"><input id="chat" aria-label="말풍선 메시지" maxlength="60" enterkeyhint="send" autocomplete="off" placeholder="가까운 사람에게 말 걸기…" disabled><button class="primary" id="send" disabled>보내기</button><button id="keyboard-close" type="button" aria-label="키패드 닫기" title="키패드 닫기">⌄</button></div></form>
+</div>
+</section>
+</main>
+<dialog id="poster-dialog" class="poster-dialog" aria-label="매장 배치도 전체 화면">
+<button id="poster-close" type="button" aria-label="배치도 닫기" autofocus>×</button>
+<img id="poster-full" width="1160" height="750" alt="왕십리 모아카드샵 매장 배치도.">
+</dialog>
+<dialog id="entry-share-dialog" class="dialog" aria-labelledby="entry-share-title">
+<div class="dialog-head"><h2 id="entry-share-title">라운지 링크 공유</h2><button id="entry-share-close" type="button" aria-label="링크 공유 닫기">×</button></div>
+<label for="entry-share-url">아래 링크를 복사해 공유해 주세요.</label>
+<input id="entry-share-url" readonly>
+</dialog>
+<dialog id="booth-dialog" class="dialog booth-dialog" aria-labelledby="booth-title">
+<div class="dialog-head"><div><span class="eyebrow" id="booth-kicker">모아카드샵 · 매장 안내</span><h2 id="booth-title">매장 안내</h2></div><button id="booth-close" type="button" aria-label="매장 안내 닫기" autofocus>×</button></div>
+<div class="booth-content" id="booth-content"></div>
+</dialog>
+<dialog id="invite-dialog" class="dialog invite-dialog" aria-labelledby="invite-title">
+<div class="dialog-head"><h2 id="invite-title">입장코드 입력</h2><button id="invite-close" type="button" aria-label="입장코드 팝업 닫기">×</button></div>
+<p id="invite-help" class="hint">초대받은 입장코드를 입력해 주세요.</p>
+<form id="invite-form" novalidate>
+<input id="code" aria-label="입장코드" aria-describedby="invite-help invite-status" required minlength="16" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="입장코드" enterkeyhint="go" autofocus>
+<p id="invite-status" class="hint" role="status" aria-live="polite"></p>
+<button id="invite-submit" class="primary" type="submit">입장하기</button>
+</form>
+</dialog>
+<dialog id="avatar-dialog" class="dialog avatar-dialog" aria-labelledby="avatar-title">
+<div class="dialog-head"><h2 id="avatar-title">내 아바타 꾸미기</h2><button id="cancel-avatar" aria-label="닫기" type="button">×</button></div>
+<fieldset class="avatar-builder"><legend class="sr-only">아바타 파츠</legend>
+<div class="avatar-stage">
+  <span id="avatar-preview" class="sprite" role="img" aria-label="현재 아바타 미리보기"></span>
+  <div class="avatar-stage-copy">
+    <strong id="avatar-preview-label" aria-live="polite"></strong>
+    <p>스타일과 컬러를 각각 골라보세요.</p>
+  </div>
+</div>
+<div id="avatar-tabs" role="group" aria-label="아바타 부위"></div>
+<div id="avatar-options" role="group"></div>
+<div id="avatar-palette" role="group"></div>
+<label id="custom-color-row" class="avatar-free-color" hidden><input type="color" id="avatar-custom-color" aria-label="자유 컬러"><span>자유 선택</span></label>
+</fieldset>
+<p id="avatar-status" class="hint" aria-live="polite"></p>
+<button id="save-avatar" class="primary" type="button">아바타 저장</button>
+</dialog>
+<dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">내 공개 바인더</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
+<dialog id="viewer" class="dialog" aria-labelledby="viewer-title"><div class="dialog-head"><h2 id="viewer-title">공개 바인더</h2><button data-close="viewer" type="button" aria-label="닫기">×</button></div>
+<figure><img id="page-img" alt="" referrerpolicy="no-referrer" hidden><figcaption id="viewer-status" class="hint" role="status"></figcaption></figure>
+<div class="pages"><button type="button" id="prev">이전</button><span id="page-no"></span><button type="button" id="next">다음</button></div></dialog>
+<noscript>라운지에 입장하려면 자바스크립트를 켜 주세요.</noscript>
+</body></html>

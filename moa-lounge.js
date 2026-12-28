@@ -604,14 +604,7 @@
     }
     if(Object.keys(next).length===Object.keys(fixtureNames).length&&Object.keys(next).every(k=>next[k]===fixtureNames[k]))return;
     fixtureNames=next;
-    const nodes=[];
-    for(const booth of booths){
-      const name=fixtureNames[booth.id];if(!name)continue;
-      const tag=make('span','moa-fixture-label',name);tag.dataset.fixture=booth.id;
-      const point=project({x:booth.x+booth.w/2,y:booth.y+booth.h/2});
-      tag.style.left=point.x+'px';tag.style.top=(point.y-58)+'px';nodes.push(tag);
-    }
-    $('moa-fixture-labels').replaceChildren(...nodes);
+    paintBooths();
     if(display&&boothDialog.open)$('booth-title').textContent=fixtureName(display);
     if(!inquiryDialog.open&&display)$('moa-inquiry-place').textContent=fixtureName(display);
   }
@@ -666,7 +659,7 @@
       const row=await shopRpc('set-details',booth.id,{name,description:$('moa-fixture-description').value,notice:$('moa-fixture-notice').value});
       if(!playing||!row?.name)throw Error();
       fixtureDetails[booth.id]=row;
-      applyFixtureNames({...fixtureNames,[booth.id]:row.name});paintBooths();
+      applyFixtureNames({...fixtureNames,[booth.id]:row.name});
       if(v!==galleryVersion)return;
       $('moa-fixture-edit').open=false;
       renderDetails();displayNotice('moa-fixture-status','진열장 정보를 저장했어요.');

@@ -551,7 +551,8 @@
   const boothDialog=$('booth-dialog');
   const booths=scenery.filter(p=>p.node.dataset.booth).map(({node})=>{
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
-    return {id:node.dataset.id,name:node.dataset.booth,kind:node.dataset.kind,x,y,w,h};
+    const sign=node.querySelector('[data-fixture-sign]');
+    return {id:node.dataset.id,name:node.dataset.booth,kind:node.dataset.kind,x,y,w,h,sign,originalSign:sign?.textContent||''};
   });
   function nearbyBooth(){
     if(!playing||boothDialog.open||$('game').classList.contains?.('typing')||!$('table-panel').hidden)return null;
@@ -604,6 +605,22 @@
     }
     if(Object.keys(next).length===Object.keys(fixtureNames).length&&Object.keys(next).every(k=>next[k]===fixtureNames[k]))return;
     fixtureNames=next;
+    for(const booth of booths){
+      const sign=booth.sign, label=next[booth.id]||booth.originalSign;
+      if(!sign||sign.textContent===label)continue;
+      sign.removeAttribute('textLength');
+      sign.removeAttribute('lengthAdjust');
+      sign.textContent=label;
+      if(label!==booth.originalSign){
+        requestAnimationFrame(()=>{
+          if(sign.textContent!==label||typeof sign.getComputedTextLength!=='function')return;
+          if(sign.getComputedTextLength()>142){
+            sign.setAttribute('textLength','142');
+            sign.setAttribute('lengthAdjust','spacingAndGlyphs');
+          }
+        });
+      }
+    }
     paintBooths();
     if(display&&boothDialog.open)$('booth-title').textContent=fixtureName(display);
     if(!inquiryDialog.open&&display)$('moa-inquiry-place').textContent=fixtureName(display);

@@ -726,6 +726,197 @@
       return {thumb,photo};
     }finally{URL.revokeObjectURL(src);}
   }
+  let counterPosts=[],counterAdmin=false,counterBusy=false,counterLimit=20,counterDraft=null;
+  const counterKind=k=>k==='event'?'이벤트':'공지사항';
+  const counterVisible=()=>boothDialog.open&&display?.kind==='counter';
+  async function counterRpc(action,payload={}){
+    const result=await client.rpc('moa_lounge_counter',{p_action:action,p_payload:payload});
+    if(result.error)throw result.error;
+    return result.data;
+  }
+  function counterError(error,fallback){
+    const token=String(error?.message||'');
+    if(token.includes('MOA_COUNTER_LIMIT'))return '공지·이벤트는 유형별로 최대 '+counterLimit+'개까지 등록할 수 있어요.';
+    if(token.includes('MOA_COUNTER_MISSING'))return '이미 삭제된 글이에요. 카운터를 다시 열어 주세요.';
+    return shopError(error,fallback);
+  }
+  function externalCounterLink(label,url){
+    try{
+      const href=new URL(url);
+      if(href.protocol!=='https:'||href.username||href.password)return null;
+      const a=make('a','moa-counter-link',label);
+      a.href=href.href;a.target='_blank';a.rel='noopener noreferrer';return a;
+    }catch{return null;}
+  }
+  function paintCounterShop(shop){
+    const box=$('moa-counter-shop');box.replaceChildren();
+    if(!shop){box.append(make('p','hint','등록된 매장 정보를 불러오지 못했어요.'));return;}
+    const facts=make('dl','moa-counter-facts');
+    const mins=Number(shop.walk_minutes);
+    const access=shop.station+(Number.isFinite(mins)&&mins>0?' 도보 '+mins+'분':'');
+    for(const [label,value] of [['주소',shop.address],['영업시간',shop.hours],['휴무',shop.closed],['교통',shop.station?access:''],['전화',shop.phone],['취급 TCG',list(shop.tcg).join(' · ')]])if(value){
+      facts.append(make('dt','',label),make('dd','',String(value)));
+    }
+    box.append(facts);
+    if(list(shop.features).length){
+      const tags=make('div','moa-counter-tags');
+      for(const entry of list(shop.features))tags.append(make('span','',String(entry)));
+      box.append(tags);
+    }
+    const links=make('div','moa-counter-links');
+    const detail=make('a','moa-counter-link','퍼니핀 매장 상세');
+    detail.href='/shops.html#/shop/KR-SEO-007';detail.target='_blank';detail.rel='noopener noreferrer';links.append(detail);
+    for(const [label,url] of [['네이버 지도',shop.naver_map],['구글 지도',shop.google_map],['인스타그램',shop.instagram]])if(url){
+      const link=externalCounterLink(label,url);if(link)links.append(link);
+    }
+    box.append(links);
+  }
+  function formatCounterDate(value){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return '';
+    const date=new Date(value+'T00:00:00+09:00');
+    return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeZone:'Asia/Seoul'}).format(date);
+  }
+  function paintCounterPosts(){
+    for(const k of ['notice','event']){
+      const host=$('moa-counter-'+k+'-list'), items=counterPosts.filter(x=>x?.kind===k&&uuid.test(x.id||''));
+      host.replaceChildren();
+      const add=$('moa-counter-'+k+'-add');
+      add.hidden=!counterAdmin;
+      add.disabled=counterBusy;
+      if(!items.length)host.append(make('li','hint','등록된 '+counterKind(k)+(k==='event'?'가':'이')+' 없어요.'));
+      for(const post of items){
+        const li=make('li','moa-counter-post');
+        const header=make('div','moa-counter-post-head');
+        header.append(make('h4','',String(post.title||'')));
+        const date=formatCounterDate(post.event_on);
+        if(date)header.append(make('small','','일정 · '+date));
+        li.append(header);
+        if(post.body)li.append(make('p','moa-detail-copy',String(post.body)));
+        const src=safeJpeg(post.thumb);
+        if(src){
+          const open=make('button','moa-counter-thumb');
+          open.type='button';open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-label',String(post.title)+' 이미지 전체 화면');
+          const image=make('img');image.src=src;image.alt='';image.loading='lazy';
+          open.append(image);open.addEventListener('click',()=>void viewCounterPhoto(post));li.append(open);
+        }
+        if(counterAdmin){
+          const actions=make('div','moa-reply-buttons');
+          const edit=make('button','','수정'), remove=make('button','','삭제');
+          edit.type=remove.type='button';edit.disabled=remove.disabled=counterBusy;
+          edit.setAttribute('aria-label',String(post.title)+' 수정');
+          remove.setAttribute('aria-label',String(post.title)+' 삭제');
+          edit.addEventListener('click',()=>showCounterEditor(k,post));
+          remove.addEventListener('click',()=>{if(!counterBusy&&window.confirm('이 '+counterKind(k)+' 글을 삭제할까요?'))void deleteCounterPost(post);});
+          actions.append(edit,remove);li.append(actions);
+        }
+        host.append(li);
+      }
+    }
+  }
+  async function viewCounterPhoto(post){
+    if(!counterVisible())return;
+    const v=++photoVersion,image=$('moa-photo-full');
+    image.hidden=true;image.removeAttribute('src');image.alt=String(post.title)+' 이미지';
+    displayNotice('moa-photo-status','사진을 불러오는 중이에요.');
+    if(!photoDialog.open)photoDialog.showModal();
+    try{
+      const data=await counterRpc('photo',{id:post.id});
+      if(v!==photoVersion||!photoDialog.open)return;
+      const src=safeJpeg(data?.photo);if(!src)throw Error();
+      image.src=src;image.hidden=false;displayNotice('moa-photo-status','');
+    }catch(error){if(v===photoVersion)displayNotice('moa-photo-status',counterError(error,'사진을 불러오지 못했어요.'),true);}
+  }
+  function acceptCounter(data){
+    counterAdmin=data?.admin===true;
+    counterLimit=Number(data?.limit)||20;
+    counterPosts=list(data?.posts);
+    paintCounterShop(data?.shop);
+    paintCounterPosts();
+  }
+  async function loadCounter(version){
+    counterPosts=[];counterAdmin=false;counterBusy=false;counterDraft=null;
+    $('moa-counter-form').hidden=true;
+    for(const id of ['moa-counter-shop','moa-counter-notice-list','moa-counter-event-list'])$(id).replaceChildren();
+    for(const k of ['notice','event'])$('moa-counter-'+k+'-add').hidden=true;
+    displayNotice('moa-counter-status','매장 정보를 불러오는 중이에요.');
+    try{
+      const info=await counterRpc('list');
+      if(version!==galleryVersion||!counterVisible())return;
+      acceptCounter(info);displayNotice('moa-counter-status','');
+    }catch(error){
+      if(version===galleryVersion&&counterVisible())displayNotice('moa-counter-status',counterError(error,'매장 정보를 불러오지 못했어요. 카운터를 다시 열어 주세요.'),true);
+    }
+  }
+  function showCounterEditor(kind,post=null){
+    if(!counterVisible()||!counterAdmin||counterBusy)return;
+    if(!post&&counterPosts.filter(x=>x.kind===kind).length>=counterLimit){
+      displayNotice('moa-counter-status','유형별로 최대 '+counterLimit+'개까지 등록할 수 있어요.',true);return;
+    }
+    counterDraft={kind,id:post?.id||newId(),hasPhoto:!!safeJpeg(post?.thumb),mode:'keep',file:null};
+    $('moa-counter-form-title').textContent=counterKind(kind)+(post?' 수정':' 등록');
+    $('moa-counter-title').value=post?.title||'';
+    $('moa-counter-text').value=post?.body||'';
+    $('moa-counter-date').value=post?.event_on||'';
+    $('moa-counter-date-wrap').hidden=kind!=='event';
+    $('moa-counter-image-clear').hidden=!counterDraft.hasPhoto;
+    $('moa-counter-image-status').textContent=counterDraft.hasPhoto?'등록된 이미지가 있어요.':'이미지를 추가할 수 있어요.';
+    displayNotice('moa-counter-status','');displayNotice('moa-counter-edit-status','');
+    $('moa-counter-form').hidden=false;$('moa-counter-title').focus();
+  }
+  function closeCounterEditor(){
+    if(counterBusy)return;
+    counterDraft=null;$('moa-counter-form').hidden=true;
+  }
+  for(const k of ['notice','event'])$('moa-counter-'+k+'-add').addEventListener('click',()=>showCounterEditor(k));
+  $('moa-counter-cancel').addEventListener('click',()=>{
+    const kind=counterDraft?.kind;closeCounterEditor();if(kind&&!counterBusy)$('moa-counter-'+kind+'-add').focus();
+  });
+  for(const [input,button] of [['moa-counter-camera-input','moa-counter-camera'],['moa-counter-library-input','moa-counter-library']]){
+    $(button).addEventListener('click',()=>$(input).click());
+    $(input).addEventListener('change',()=>{
+      const file=$(input).files?.[0];$(input).value='';
+      if(!file||!counterDraft||counterBusy)return;
+      counterDraft.mode='replace';counterDraft.file=file;
+      $('moa-counter-image-clear').hidden=false;
+      $('moa-counter-image-status').textContent='새 이미지를 선택했어요.';
+    });
+  }
+  $('moa-counter-image-clear').addEventListener('click',()=>{
+    if(!counterDraft||counterBusy)return;
+    counterDraft.mode=counterDraft.hasPhoto?'remove':'keep';counterDraft.file=null;
+    $('moa-counter-image-clear').hidden=true;
+    $('moa-counter-image-status').textContent=counterDraft.hasPhoto?'저장하면 기존 이미지가 삭제돼요.':'이미지를 추가할 수 있어요.';
+  });
+  $('moa-counter-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!counterVisible()||!counterAdmin||counterBusy||!counterDraft)return;
+    const title=$('moa-counter-title').value.trim();
+    if(!title){displayNotice('moa-counter-edit-status','제목을 입력해 주세요.',true);return;}
+    const v=galleryVersion,draft=counterDraft;
+    const payload={id:draft.id,kind:draft.kind,title,body:$('moa-counter-text').value,event_on:draft.kind==='event'?$('moa-counter-date').value:null,image_mode:draft.mode};
+    counterBusy=true;$('moa-counter-save').disabled=true;
+    displayNotice('moa-counter-edit-status','저장하는 중이에요.');
+    try{
+      if(draft.mode==='replace')Object.assign(payload,await preparePhoto(draft.file));
+      if(v!==galleryVersion||!counterVisible())return;
+      const data=await counterRpc('save',payload);
+      if(v!==galleryVersion||!counterVisible())return;
+      counterDraft=null;$('moa-counter-form').hidden=true;
+      acceptCounter(data);displayNotice('moa-counter-status',counterKind(draft.kind)+' 글을 저장했어요.');
+    }catch(error){if(v===galleryVersion&&counterVisible())displayNotice('moa-counter-edit-status',counterError(error,draft.mode==='replace'?'글을 저장하지 못했어요. 이미지 형식이나 용량을 확인해 주세요.':'글을 저장하지 못했어요. 다시 시도해 주세요.'),true);}
+    finally{if(v===galleryVersion){counterBusy=false;$('moa-counter-save').disabled=false;paintCounterPosts();}}
+  });
+  async function deleteCounterPost(post){
+    if(!counterVisible()||!counterAdmin||counterBusy)return;
+    const v=galleryVersion;counterBusy=true;paintCounterPosts();displayNotice('moa-counter-status','삭제하는 중이에요.');
+    try{
+      const info=await counterRpc('delete',{id:post.id});
+      if(v!==galleryVersion||!counterVisible())return;
+      if(counterDraft?.id===post.id){counterDraft=null;$('moa-counter-form').hidden=true;}
+      acceptCounter(info);displayNotice('moa-counter-status','글을 삭제했어요.');
+    }catch(error){if(v===galleryVersion)displayNotice('moa-counter-status',counterError(error,'글을 삭제하지 못했어요.'),true);}
+    finally{if(v===galleryVersion){counterBusy=false;paintCounterPosts();}}
+  }
   function renderGallery(){
     const root=$('moa-gallery');root.replaceChildren();
     $('moa-photo-tools').hidden=!galleryAdmin||display?.kind==='counter';
@@ -764,6 +955,12 @@
   async function loadDisplay(booth){
     const v=++galleryVersion;
     display=booth;gallery=[];galleryAdmin=false;galleryBusy=true;
+    $('moa-rack-photos').hidden=booth.kind==='counter';
+    $('moa-counter-pane').hidden=booth.kind!=='counter';
+    $('moa-fixture-edit-toggle').setAttribute('aria-label',booth.kind==='counter'?'카운터 안내 편집':'진열장 정보 편집');
+    $('moa-fixture-edit-toggle').title=$('moa-fixture-edit-toggle').getAttribute('aria-label');
+    $('moa-counter-save').disabled=false;
+    if(booth.kind==='counter')void loadCounter(v);
     setFixtureEditor(false);$('moa-fixture-save').disabled=false;
     displayNotice('moa-fixture-status','');renderDetails();void refreshDetails();
     renderGallery();displayNotice('moa-gallery-status',booth.kind==='counter'?'':'사진을 불러오는 중이에요.');

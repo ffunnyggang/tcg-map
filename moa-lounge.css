@@ -13,3 +13,32 @@
 
 .moa-lounge #table-toggle[data-inside="true"]{border-color:#abd1b4;background:#335849;color:#f2fff2}
 .moa-lounge #binders:disabled{opacity:.55}
+/* MOA display detail: equal squares stay separate from the uncropped full image. */
+.moa-lounge [id^="moa-"][hidden]{display:none!important}
+.moa-lounge .booth-dialog{width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 36px);overflow:auto}
+.moa-gallery-area{margin-block:14px}
+.moa-gallery-area:has(.moa-gallery:empty) .moa-gallery{display:none}
+.moa-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;list-style:none;padding:0;margin:10px 0}
+.moa-photo-tile{min-width:0;max-width:190px}
+.moa-lounge button.moa-thumb{display:block;width:100%;aspect-ratio:1;padding:0;overflow:hidden;border-radius:12px;background:#293a35}
+.moa-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.moa-photo-actions,.moa-photo-tools,.moa-booth-actions,.moa-inbox-pagination{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.moa-photo-actions{gap:3px;margin-top:4px}
+.moa-photo-actions button{padding:5px 7px;min-height:32px}
+.moa-booth-actions,.moa-inbox-pagination{justify-content:flex-end;margin-top:12px}
+.moa-booth-actions button,.moa-photo-tools button{min-height:40px}
+.moa-lounge .moa-photo-dialog{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#070e0c;color:#fff}
+.moa-photo-dialog[open]{display:grid;place-items:center}
+.moa-photo-dialog img{width:100%;height:100%;min-height:0;max-height:100dvh;object-fit:contain}
+.moa-photo-dialog button{position:absolute;z-index:1;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:1.3rem;line-height:1;min-width:44px;min-height:44px;background:#152221eb;color:#fff}
+.moa-photo-dialog p{position:absolute;bottom:20px;padding-inline:12px;text-align:center}
+#moa-gallery-status:empty,#moa-photo-status:empty,#moa-inquiry-status:empty,#moa-inbox-status:empty{display:none}
+#moa-inquiry-form{display:grid;gap:9px}
+#moa-inquiry-body{box-sizing:border-box;width:100%;min-height:115px;resize:vertical;padding:12px;border:1px solid #53695f;border-radius:10px;background:#162520;color:#fff;font:inherit;font-size:16px;user-select:text}
+.moa-inquiry-meta{display:flex;justify-content:space-between;gap:8px;color:#b3c9bf;font-size:.82rem}
+#moa-inquiry-count{white-space:nowrap}
+.moa-lounge .moa-inquiry-dialog,.moa-lounge .moa-inbox-dialog{width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 36px);overflow:auto}
+#moa-inbox-list{list-style:none;padding:0;margin:0}
+.moa-inbox-entry{padding:12px 0;border-bottom:1px solid #ffffff30}
+.moa-inbox-entry small{display:block;color:#b3c9bf;margin-block:2px 6px}
+.moa-inbox-entry p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}

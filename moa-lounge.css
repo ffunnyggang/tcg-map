@@ -54,3 +54,10 @@
 .moa-reply-add{margin-top:10px}
 .moa-thread-reply p{font-size:.95rem}
 .moa-entry-inquiry-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.moa-entry-inquiry-actions:not(:has(button:not([hidden]))){display:none}
+.moa-lounge .moa-binder-actions{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.moa-lounge .moa-binder-actions>button,.moa-binder-shelf{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 8px;font-size:.82rem;line-height:1.25;text-align:center}
+.moa-switch-indicator{min-width:2.25em;padding:.26rem .31rem;border-radius:999px;background:#222f29;color:#e1e9e4;font-size:.68rem;font-weight:800}
+#binders[aria-checked="true"] .moa-switch-indicator{background:#b5d8a5;color:#17321b}
+.moa-binder-shelf{border:1px solid #688675;border-radius:12px;background:#294439;color:#f4fbf3;font-weight:700;text-decoration:none}
+.moa-binder-shelf:hover,.moa-binder-shelf:focus-visible{background:#375648;text-decoration:underline}
+#share-note:empty{display:none}

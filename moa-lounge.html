@@ -7,8 +7,8 @@
 <title>왕십리 모아카드샵 가상 라운지 | FUNY PIN</title>
 <link rel="stylesheet" href="./metamon-lounge.css?v=20261226-cleanfloor1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-space2">
-<script defer src="./moa-lounge.js?v=20261228-moa-space2"></script>
+<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-shop1">
+<script defer src="./moa-lounge.js?v=20261228-moa-shop1"></script>
 </head>
 <body class="moa-lounge">
 <main class="shell" id="shell">
@@ -33,7 +33,7 @@
   <p id="entry-status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
   <div class="entry-dock"><button class="primary" id="join-button" type="button" aria-haspopup="dialog" aria-controls="invite-dialog" hidden>입장하기</button>
   <button id="login" class="primary" type="button" hidden>퍼니핀 로그인</button>
-  <button id="retry" type="button" hidden>다시 연결</button></div>
+  <button id="retry" type="button" hidden>다시 연결</button><button id="moa-entry-inbox" type="button" hidden aria-haspopup="dialog">문의 관리</button></div>
 </div>
 </section>
 <p id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
@@ -93,6 +93,44 @@
 <dialog id="booth-dialog" class="dialog booth-dialog" aria-labelledby="booth-title">
 <div class="dialog-head"><div><span class="eyebrow" id="booth-kicker">모아카드샵 · 매장 안내</span><h2 id="booth-title">매장 안내</h2></div><button id="booth-close" type="button" aria-label="매장 안내 닫기" autofocus>×</button></div>
 <div class="booth-content" id="booth-content"></div>
+<section class="moa-gallery-area" aria-label="진열장 사진">
+<p class="hint" id="moa-gallery-note">사진은 등록 시점 기준이며 현재 매장 재고와 다를 수 있어요.</p>
+<ul id="moa-gallery" class="moa-gallery"></ul>
+<div id="moa-photo-tools" class="moa-photo-tools" hidden>
+<span class="hint" id="moa-gallery-count">0 / 8</span>
+<button type="button" id="moa-camera">사진 촬영</button>
+<button type="button" id="moa-library">사진 보관함</button>
+<input id="moa-camera-input" type="file" accept="image/*" capture="environment" hidden>
+<input id="moa-library-input" type="file" accept="image/*" hidden>
+</div>
+<p class="hint" id="moa-gallery-status" role="status"></p>
+</section>
+<div class="moa-booth-actions">
+<button type="button" id="moa-admin-inbox" aria-haspopup="dialog" hidden>문의 관리</button>
+<button type="button" id="moa-inquire" class="primary" aria-haspopup="dialog">문의하기</button>
+</div>
+</dialog>
+<dialog id="moa-photo-dialog" class="moa-photo-dialog" aria-label="진열장 사진 전체 화면">
+<button id="moa-photo-close" type="button" aria-label="사진 닫기" autofocus>×</button>
+<img id="moa-photo-full" alt="진열장 사진" hidden>
+<p id="moa-photo-status" role="status"></p>
+</dialog>
+<dialog id="moa-inquiry-dialog" class="dialog moa-inquiry-dialog" aria-labelledby="moa-inquiry-title">
+<div class="dialog-head"><h2 id="moa-inquiry-title">문의하기</h2><button type="button" id="moa-inquiry-close" aria-label="문의 닫기" autofocus>×</button></div>
+<p class="hint" id="moa-inquiry-place"></p>
+<form id="moa-inquiry-form">
+<label for="moa-inquiry-body">문의 내용</label>
+<textarea id="moa-inquiry-body" name="body" maxlength="500" rows="5" required placeholder="궁금한 점을 적어 주세요."></textarea>
+<div class="moa-inquiry-meta"><span>관리자만 확인할 수 있어요. 연락처 등 개인정보는 적지 마세요.</span><span id="moa-inquiry-count">0 / 500</span></div>
+<p id="moa-inquiry-status" role="status"></p>
+<button id="moa-inquiry-send" class="primary" type="submit">문의 등록</button>
+</form>
+</dialog>
+<dialog id="moa-inbox-dialog" class="dialog moa-inbox-dialog" aria-labelledby="moa-inbox-title">
+<div class="dialog-head"><h2 id="moa-inbox-title">모아카드샵 문의 관리</h2><button type="button" id="moa-inbox-close" aria-label="문의 관리 닫기" autofocus>×</button></div>
+<p id="moa-inbox-status" role="status"></p>
+<ul id="moa-inbox-list"></ul>
+<div class="moa-inbox-pagination"><button type="button" id="moa-inbox-prev" disabled>이전</button><button type="button" id="moa-inbox-next" disabled>다음</button></div>
 </dialog>
 <dialog id="invite-dialog" class="dialog invite-dialog" aria-labelledby="invite-title">
 <div class="dialog-head"><h2 id="invite-title">입장코드 입력</h2><button id="invite-close" type="button" aria-label="입장코드 팝업 닫기">×</button></div>

@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const ROOM = 'moa-wangsimni';
-  const DEFAULT_TITLE = '왕십리 모아카드샵 가상 라운지';
+  const DEFAULT_TITLE = '왕십리 모아카드샵';
   const SPAWN = {x:425,y:546};
   const tradeTables=[[1,315,195],[2,315,302],[3,541,195],[4,541,302],[5,765,195],[6,765,302]];
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
@@ -468,7 +468,7 @@
   const list = value => Array.isArray(value) ? value : [];
   let generation=0, client, self, pos={...SPAWN}, members=[], messages=new Map(), playing=false, reportedPos=null, lastChat=0;
   let actionPending=false, syncing=false, lastSync=0, frame=0, then=0, errorSince=0, rosterKey='', viewSerial=0, pickerSerial=0;
-  let pages=[], pageIndex=0, viewerUser=null, viewerRevision=null, imageURL=null, sharedBinder=null;
+  let pages=[], pageIndex=0, viewerUser=null, viewerRevision=null, imageURL=null, sharedBinder=null, shareEnabled=false;
   const held=new Set(), muted=new Set(), actors=new Map();
   const joystick=$('joystick'), knob=$('joystick-knob');
   let dragPointer=null, analog=[0,0];
@@ -500,7 +500,6 @@
   }
   const status = (message,error=false) => { for(const id of ['status','entry-status']){const node=$(id);node.textContent=message;node.classList.toggle('error',error);} };
   const onTable = () => playing && inTable(pos);
-  const sharing = () => sharedBinder!==null;
   async function rpc(action,payload={}) {
     if(!client || typeof client.rpc !== 'function') throw Error('라운지에 연결할 수 없어요.');
     const result=await client.rpc('metamon_lounge',{p_room:ROOM,p_action:action,p_payload:payload});
@@ -527,6 +526,7 @@
     if(!data||!uuid.test(data.self||'')) throw Error('invalid room state');
     self=data.self;
     sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
+    shareEnabled=typeof data.share_enabled==='boolean'?data.share_enabled:sharedBinder!==null;
     members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
       id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=MAX_AVATAR?p.avatar:0,
       colors:cleanColors(p.colors),x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,revision:cleanText(p.binder_revision,130)||null
@@ -534,7 +534,7 @@
     const own=members.find(person=>person.id===self);
     if(own) {reportedPos={x:own.x,y:own.y};if(joining)pos={...reportedPos};}
     messages=new Map(list(data.bubbles).filter(b=>uuid.test(b?.id||'')&&typeof b.body==='string').slice(0,100).map(b=>[b.id,cleanText(b.body,120)]));
-    $('room-title').textContent=cleanText(data.room_title,90,DEFAULT_TITLE);
+    $('room-title').textContent=cleanText(data.room_title,90,DEFAULT_TITLE).replace(/\s*가상 라운지\s*$/,'')||DEFAULT_TITLE;
     if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&tableAt(p)===tableAt(pos)&&inTable(pos)&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
     render();
   }
@@ -1073,9 +1073,17 @@
     $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'테이블 가까이 다가가면 바인더를 공유할 수 있어요.';
     $('chat').disabled=!reportedPos||!!errorSince;
     $('send').disabled=$('chat').disabled||actionPending;
-    $('binders').disabled=actionPending||!confirmedHere;
-    $('withdraw').hidden=!sharing();
-    $('withdraw').disabled=actionPending;
+    const shareSwitch=$('binders');
+    const shareState=String(shareEnabled);
+    if(shareSwitch.getAttribute('aria-checked')!==shareState){
+      shareSwitch.setAttribute('aria-checked',shareState);
+      $('binder-switch-label').textContent=shareEnabled?'ON':'OFF';
+    }
+    shareSwitch.disabled=actionPending||!!errorSince||(!shareEnabled&&!confirmedHere);
+    const shareHint=shareEnabled
+      ? (confirmedHere&&sharedBinder?'같은 테이블 참가자에게 공유 중이에요.':'공유는 잠시 멈췄어요. 테이블에 들어가면 다시 시작돼요.')
+      : (confirmedHere?'ON을 눌러 공유할 공개 바인더를 선택하세요.':'테이블 가까이 가면 공유를 켤 수 있어요.');
+    if($('binder-share-state').textContent!==shareHint)$('binder-share-state').textContent=shareHint;
     if(viewerUser&&!here) closeViewer('테이블을 나가서 보기를 닫았어요.');
     const key=JSON.stringify([!!confirmedHere,same.map(p=>[p.id,p.name,p.shared,muted.has(p.id)])]);
     if(key===rosterKey) return;
@@ -1094,7 +1102,7 @@
     }
   }
   function resetRoom(message,error=false) {
-    stopJoystick();generation++; fixtureDetails=Object.create(null); target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    stopJoystick();generation++; fixtureDetails=Object.create(null); target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; shareEnabled=false; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
     tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan','--rest-dock-height'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
@@ -1323,7 +1331,14 @@
   const closePicker=()=>{pickerSerial++; if($('picker').open)$('picker').close();};
   $('picker').addEventListener('close',()=>{if(!$('picker').open)pickerSerial++;});
   $('binders').addEventListener('click',async()=>{
-    if(!playing||!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos)||$('picker').open)return;
+    if(!playing||actionPending||errorSince)return;
+    $('share-note').textContent='';
+    if(shareEnabled){
+      try{await roomAction('share',{binder_id:null});}
+      catch(error){$('share-note').textContent=errorText(error,'공유를 끄지 못했어요. 다시 시도해 주세요.');}
+      return;
+    }
+    if(!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos)||$('picker').open)return;
     held.clear();target=null;stopJoystick();
     const rid=++pickerSerial, version=generation;
     $('binder-options').replaceChildren();$('picker-status').textContent='공개 바인더를 불러오는 중이에요.';$('picker').showModal();
@@ -1331,7 +1346,6 @@
       const data=await rpc('mine');
       if(rid!==pickerSerial||version!==generation||!$('picker').open)return;
       const binders=list(data?.binders).filter(b=>uuid.test(b?.id||'')).slice(0,100);
-      if(typeof data?.shared_binder!=='undefined'){sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null; render();}
       $('picker-status').textContent=binders.length?'트레이딩 존의 다른 참가자가 볼 수 있어요.':'공개 중인 바인더가 없어요. 퍼니핀에서 먼저 공개한 뒤 다시 와 주세요.';
       for(const binder of binders){
         const item=make('li'),button=make('button','','공유');
@@ -1340,7 +1354,7 @@
           if(actionPending||!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos))return;
           button.disabled=true;
           try{
-            if(await roomAction('share',{binder_id:binder.id})){closePicker();$('share-note').textContent='이 라운지의 테이블에 바인더를 공유했어요.';}
+            if(await roomAction('share',{binder_id:binder.id}))closePicker();
           }catch(error){$('picker-status').textContent=errorText(error,'이 바인더를 공유할 수 없어요. 공개 상태를 확인해 주세요.');}
           finally{button.disabled=false;}
         });
@@ -1349,10 +1363,6 @@
     }catch(error){
       if(rid===pickerSerial&&version===generation&&$('picker').open){if(membershipLost(error))resetRoom(errorText(error,'입장 연결이 끝났어요.'),true);else $('picker-status').textContent=errorText(error,'바인더 목록을 불러오지 못했어요.');}
     }
-  });
-  $('withdraw').addEventListener('click',async()=>{
-    try{if(await roomAction('share',{binder_id:null})) $('share-note').textContent='라운지 공유를 해제했어요.';}
-    catch(error){$('share-note').textContent=errorText(error,'공유 해제를 하지 못했어요. 다시 시도해 주세요.');}
   });
   function clearImage(){
     $('page-img').hidden=true;$('page-img').removeAttribute('src');

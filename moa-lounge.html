@@ -7,12 +7,12 @@
 <title>왕십리 모아카드샵 가상 라운지 | FUNY PIN</title>
 <link rel="stylesheet" href="./metamon-lounge.css?v=20261226-cleanfloor1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-details1">
-<script defer src="./moa-lounge.js?v=20261228-moa-details1"></script>
+<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-share1">
+<script defer src="./moa-lounge.js?v=20261228-moa-share1"></script>
 </head>
 <body class="moa-lounge">
 <main class="shell" id="shell">
-<header class="header"><div><span class="eyebrow">FUNY PIN · 매장 라운지</span><h1 id="room-title">왕십리 모아카드샵 가상 라운지</h1></div><button id="leave" type="button" hidden>나가기</button></header>
+<header class="header"><div><span class="eyebrow">FUNY PIN · 매장 라운지</span><h1 id="room-title">왕십리 모아카드샵</h1></div><button id="leave" type="button" hidden>나가기</button></header>
 <section id="welcome" class="welcome" aria-labelledby="join-title">
 <a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기">×</a>
 <button id="entry-share" class="entry-share" type="button" aria-label="라운지 링크 공유하기" title="공유하기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4m-9 4H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button>
@@ -20,7 +20,7 @@
 <p id="entry-share-notice" class="entry-share-notice" role="status" hidden></p>
 <div class="entry-content"><span class="entry-sheet-handle" aria-hidden="true"></span>
   <div class="entry-heading">
-    <h1 id="join-title">왕십리 모아카드샵<b> 가상 라운지</b></h1>
+    <h1 id="join-title">왕십리 모아카드샵</h1>
     <span class="entry-count">참여자 <strong id="entry-count">–/24</strong></span>
   </div>
   <div id="join" hidden>
@@ -72,7 +72,10 @@
 <div class="side-title"><h2 id="table-title">트레이딩 존</h2><button type="button" id="table-close" aria-label="트레이딩 존 패널 닫기">×</button></div>
 <p id="table-status" class="hint">테이블 가까이 다가가면 바인더를 공유할 수 있어요.</p><ul id="people" class="people"></ul>
 <p class="hint">공유한 바인더는 같은 존의 참가자만 열어볼 수 있어요. 실물 교환과 결제는 오프라인에서 진행해 주세요.</p>
-<div class="binder-actions"><button id="binders" type="button" disabled>내 바인더 공유</button><button id="withdraw" type="button" hidden>공유 해제</button></div><p id="share-note" class="hint" aria-live="polite"></p>
+<div class="binder-actions moa-binder-actions">
+<button id="binders" type="button" role="switch" aria-checked="false" aria-labelledby="binder-share-label" aria-describedby="binder-share-state" disabled><span id="binder-share-label">내 바인더 공유</span><span class="moa-switch-indicator" id="binder-switch-label" aria-hidden="true">OFF</span></button>
+<a class="moa-binder-shelf" href="/binder.html?view=mine&amp;nativeHeader=1" target="_blank" rel="noopener noreferrer">내 바인더 보관함</a>
+</div><p id="binder-share-state" class="hint" role="status"></p><p id="share-note" class="hint" aria-live="polite"></p>
 </aside>
 </div>
 <div class="game-dock" id="chat-dock">
@@ -171,7 +174,7 @@
 <p id="avatar-status" class="hint" aria-live="polite"></p>
 <button id="save-avatar" class="primary" type="button">아바타 저장</button>
 </dialog>
-<dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">내 공개 바인더</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
+<dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">공유할 바인더 선택</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
 <dialog id="viewer" class="dialog" aria-labelledby="viewer-title"><div class="dialog-head"><h2 id="viewer-title">공개 바인더</h2><button data-close="viewer" type="button" aria-label="닫기">×</button></div>
 <figure><img id="page-img" alt="" referrerpolicy="no-referrer" hidden><figcaption id="viewer-status" class="hint" role="status"></figcaption></figure>
 <div class="pages"><button type="button" id="prev">이전</button><span id="page-no"></span><button type="button" id="next">다음</button></div></dialog>

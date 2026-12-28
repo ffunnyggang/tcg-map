@@ -61,3 +61,9 @@
 .moa-binder-shelf{border:1px solid #688675;border-radius:12px;background:#294439;color:#f4fbf3;font-weight:700;text-decoration:none}
 .moa-binder-shelf:hover,.moa-binder-shelf:focus-visible{background:#375648;text-decoration:underline}
 #share-note:empty{display:none}
+#moa-fixture-labels{position:absolute;inset:0;z-index:1800;pointer-events:none}
+.moa-fixture-label{position:absolute;transform:translate(-50%,-100%);display:block;width:max-content;max-width:180px;padding:5px 9px;border-radius:8px;border:1px solid #a8c6b5;background:#1b3029ef;color:#fff;font-size:19px;font-weight:750;line-height:1.15;text-align:center;overflow-wrap:anywhere;box-shadow:0 3px 7px #10181160}
+.moa-lounge .moa-share-switch{min-width:56px;min-height:39px;font-weight:750}
+.moa-lounge .moa-share-switch[aria-checked="true"]{background:#b5d8a5;color:#17321b}
+.moa-lounge #moa-viewer-selector{display:grid;gap:5px;margin:8px 0;font-size:.86rem}
+.moa-lounge #moa-viewer-selector select{width:100%;min-height:40px;padding:7px 10px;background:#243b31;color:#fff;border:1px solid #7c9a89;border-radius:8px;font:inherit}

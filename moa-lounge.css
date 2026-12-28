@@ -45,7 +45,6 @@
 .moa-detail-copy{white-space:pre-wrap;overflow-wrap:anywhere}
 .moa-fixture-notice,.moa-fixture-edit,.moa-thread-reply{padding:12px;border-radius:10px;border:1px solid #56736566;background:#20342c;margin-top:10px}
 .moa-fixture-notice strong,.moa-thread-reply strong{font-size:.9rem}
-.moa-fixture-edit summary{cursor:pointer;font-weight:700}
 #moa-fixture-form,.moa-thread-reply-form{display:grid;gap:8px;margin-top:10px}
 #moa-fixture-form input,#moa-fixture-form textarea,.moa-thread-reply-form textarea{width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #567365;padding:9px;background:#15251e;color:#fff;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
 #moa-fixture-form label{font-size:.87rem}
@@ -65,3 +64,9 @@
 .moa-lounge .moa-share-switch[aria-checked="true"]{background:#b5d8a5;color:#17321b}
 .moa-lounge #moa-viewer-selector{display:grid;gap:5px;margin:8px 0;font-size:.86rem}
 .moa-lounge #moa-viewer-selector select{width:100%;min-height:40px;padding:7px 10px;background:#243b31;color:#fff;border:1px solid #7c9a89;border-radius:8px;font:inherit}
+
+.moa-booth-title-row{display:flex;align-items:center;gap:6px;min-width:0}
+.moa-booth-title-row #booth-title{min-width:0;overflow-wrap:anywhere}
+.moa-lounge .booth-dialog .moa-fixture-edit-toggle{display:grid;place-items:center;flex:none;width:42px;min-height:42px;padding:0;border:1px solid transparent;background:transparent;color:#cee0cb;line-height:1}
+.moa-lounge .booth-dialog .moa-fixture-edit-toggle:hover,.moa-lounge .booth-dialog .moa-fixture-edit-toggle[aria-expanded="true"]{background:#294438;border-color:#567365}
+.moa-lounge .booth-dialog .moa-fixture-edit-toggle:focus-visible{outline:2px solid #cee0cb;outline-offset:2px}

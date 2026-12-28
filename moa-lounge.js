@@ -643,9 +643,7 @@
       const note=make('aside','moa-fixture-notice');
       note.append(make('strong','','안내사항'),make('p','moa-detail-copy',row.notice));content.append(note);
     }
-    const open=$('moa-fixture-edit').open;
-    $('moa-fixture-edit').hidden=!galleryAdmin;
-    if(!open){
+    if($('moa-fixture-edit').hidden){
       $('moa-fixture-name').value=name;
       $('moa-fixture-description').value=summary;
       $('moa-fixture-notice').value=row?.notice||'';
@@ -664,6 +662,17 @@
     })();
     try{await detailsRequest;}finally{detailsRequest=null;}
   }
+  function setFixtureEditor(open){
+    $('moa-fixture-edit').hidden=!open;
+    $('moa-fixture-edit-toggle').setAttribute('aria-expanded',String(open));
+  }
+  $('moa-fixture-edit-toggle').addEventListener('click',()=>{
+    if(!display||!galleryAdmin||$('moa-fixture-save').disabled)return;
+    const open=$('moa-fixture-edit').hidden;
+    if(open){renderDetails();displayNotice('moa-fixture-status','');}
+    setFixtureEditor(open);
+    if(open)$('moa-fixture-name').focus();
+  });
   $('moa-fixture-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const submit=$('moa-fixture-save');
@@ -678,9 +687,9 @@
       fixtureDetails[booth.id]=row;
       applyFixtureNames({...fixtureNames,[booth.id]:row.name});
       if(v!==galleryVersion)return;
-      $('moa-fixture-edit').open=false;
+      setFixtureEditor(false);
       renderDetails();displayNotice('moa-fixture-status','진열장 정보를 저장했어요.');
-      $('moa-fixture-edit').querySelector('summary').focus();
+      $('moa-fixture-edit-toggle').focus();
     }catch(error){if(v===galleryVersion)displayNotice('moa-fixture-status',shopError(error,'진열장 정보를 저장하지 못했어요.'),true);}
     finally{if(v===galleryVersion)submit.disabled=false;}
   });
@@ -721,7 +730,8 @@
     const root=$('moa-gallery');root.replaceChildren();
     $('moa-photo-tools').hidden=!galleryAdmin||display?.kind==='counter';
     $('moa-admin-inbox').hidden=!galleryAdmin;
-    $('moa-fixture-edit').hidden=!galleryAdmin;
+    $('moa-fixture-edit-toggle').hidden=!galleryAdmin;
+    if(!galleryAdmin)setFixtureEditor(false);
     $('moa-gallery-note').hidden=display?.kind==='counter';
     $('moa-gallery-count').textContent=gallery.length+' / '+galleryLimit;
     for(const id of ['moa-camera','moa-library'])$(id).disabled=galleryBusy||gallery.length>=galleryLimit;
@@ -754,7 +764,7 @@
   async function loadDisplay(booth){
     const v=++galleryVersion;
     display=booth;gallery=[];galleryAdmin=false;galleryBusy=true;
-    $('moa-fixture-edit').open=false;$('moa-fixture-save').disabled=false;
+    setFixtureEditor(false);$('moa-fixture-save').disabled=false;
     displayNotice('moa-fixture-status','');renderDetails();void refreshDetails();
     renderGallery();displayNotice('moa-gallery-status',booth.kind==='counter'?'':'사진을 불러오는 중이에요.');
     try{

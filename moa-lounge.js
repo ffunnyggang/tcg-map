@@ -1,18 +1,21 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const ROOM = 'moa-wangsimni';
-  const DEFAULT_TITLE = '왕십리 모아카드샵';
-  const SPAWN = {x:425,y:546};
-  const tradeTables=[[1,315,195],[2,315,302],[3,541,195],[4,541,302],[5,765,195],[6,765,302]];
+  const collecton=document.body.dataset.venue==='collecton';
+  const ROOM = collecton ? 'collecton-daerim' : 'moa-wangsimni';
+  const venueTitle=collecton?'대림 콜렉트ON':'모아카드샵';
+  const shopId=collecton?'KR-SEO-004':'KR-SEO-007';
+  const DEFAULT_TITLE = collecton ? venueTitle : '왕십리 모아카드샵';
+  const SPAWN = collecton ? {x:760,y:555} : {x:425,y:546};
+  const tradeTables=collecton?[[1,500,290]]:[[1,315,195],[2,315,302],[3,541,195],[4,541,302],[5,765,195],[6,765,302]];
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   const stage={width:1392,height:900};
   const project=({x,y})=>({x:1.2*(345+.76*x-.43*y),y:1.2*(145+.27*x+.56*y)});
   const unprojectVector=(x,y)=>[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
-  const obstacles=[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
+  const obstacles=collecton?[[20,100,72,190],[20,206,72,296],[20,312,72,402],[20,418,72,508],[928,120,980,219],[928,240,980,339],[928,360,980,459],[110,25,450,77],[550,25,850,77],[200,490,315,556],[478,458,675,535],[478,535,518,575],[350,235,650,345],[365,195,635,220],[365,360,635,385]]:[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
   // Match the angled rear wall and the entrance-side notch from the plan.
-  const clear=({x,y})=> (y>=154-.676*x) && !(x>689&&y>444) && !obstacles.some(([a,b,c,d])=>x>a-6&&x<c+6&&y>b-6&&y<d+6);
+  const clear=({x,y})=> (collecton || ((y>=154-.676*x) && !(x>689&&y>444))) && !obstacles.some(([a,b,c,d])=>x>a-6&&x<c+6&&y>b-6&&y<d+6);
   const bounded=(x,y)=>({x:clamp(x,18,983),y:clamp(y,48,574)});
   let target=null, moving=false, facing='down', stride=0;
   function screenDirection(before,after,previous='down'){
@@ -42,7 +45,7 @@
     const {x,y}=point;
     let winner=0,distance=Infinity;
     for(const [id,cx,cy] of tradeTables){const dx=x-cx,dy=y-cy, d=dx*dx+dy*dy;
-      if(Math.abs(dx)<=91&&Math.abs(dy)<=61&&d<distance){winner=id;distance=d;}}
+      if(Math.abs(dx)<=(collecton?205:91)&&Math.abs(dy)<=(collecton?133:61)&&d<distance){winner=id;distance=d;}}
     return winner;
   };
   const inTable = point => tableAt(point)!==0;
@@ -389,7 +392,7 @@
   $('entry-share-close').addEventListener('click',()=>linkDialog.close());
   let shareNoticeTimeout=0;
   $('entry-share').addEventListener('click',async()=>{
-    const url=new URL('./moa-lounge.html',location.href).href;
+    const url=new URL(collecton?'./collecton-lounge.html':'./moa-lounge.html',location.href).href;
     try{
       if(typeof navigator.share==='function'){
         await navigator.share({title:$('join-title').textContent.trim(),url});
@@ -575,7 +578,7 @@
   const photoDialog=$('moa-photo-dialog'), inquiryDialog=$('moa-inquiry-dialog'), inboxDialog=$('moa-inbox-dialog');
   let display=null, gallery=[], galleryLimit=8, galleryAdmin=false, galleryBusy=false, galleryVersion=0, photoVersion=0;
   let inquiryFixture=null, inquiryId=null, inboxOffset=0, inboxVersion=0;
-  const fixtureLabels={'rack-box':'박스 제품 진열장','rack-bevel':'싱글카드 진열장 1','rack-n1':'싱글카드 진열장 2','rack-n2':'싱글카드 진열장 3','rack-e1':'싱글카드 진열장 4','rack-e2':'위탁 진열장 1','rack-e3':'위탁 진열장 2','rack-entry':'싱글카드 진열장 5','cashier':'카운터'};
+  const fixtureLabels=collecton?Object.fromEntries(booths.map(b=>[b.id,b.name])):{'rack-box':'박스 제품 진열장','rack-bevel':'싱글카드 진열장 1','rack-n1':'싱글카드 진열장 2','rack-n2':'싱글카드 진열장 3','rack-e1':'싱글카드 진열장 4','rack-e2':'위탁 진열장 1','rack-e3':'위탁 진열장 2','rack-entry':'싱글카드 진열장 5','cashier':'카운터'};
   const displayNotice=(id,message,error=false)=>{
     $(id).textContent=message;$(id).classList.toggle('error',error);
   };
@@ -591,7 +594,7 @@
     return fallback;
   }
   async function shopRpc(action,fixture=null,payload={}){
-    const result=await client.rpc('moa_lounge_shop',{p_action:action,p_fixture:fixture,p_payload:payload});
+    const result=await client.rpc(collecton?'collecton_lounge_shop':'moa_lounge_shop',{p_action:action,p_fixture:fixture,p_payload:payload});
     if(result.error)throw result.error;
     return result.data;
   }
@@ -730,7 +733,7 @@
   const counterKind=k=>k==='event'?'이벤트':'공지사항';
   const counterVisible=()=>boothDialog.open&&display?.kind==='counter';
   async function counterRpc(action,payload={}){
-    const result=await client.rpc('moa_lounge_counter',{p_action:action,p_payload:payload});
+    const result=await client.rpc(collecton?'collecton_lounge_counter':'moa_lounge_counter',{p_action:action,p_payload:payload});
     if(result.error)throw result.error;
     return result.data;
   }
@@ -765,7 +768,7 @@
     }
     const links=make('div','moa-counter-links');
     const detail=make('a','moa-counter-link','퍼니핀 매장 상세');
-    detail.href='/shops.html#/shop/KR-SEO-007';detail.target='_blank';detail.rel='noopener noreferrer';links.append(detail);
+    detail.href='/shops.html#/shop/'+shopId;detail.target='_blank';detail.rel='noopener noreferrer';links.append(detail);
     for(const [label,url] of [['네이버 지도',shop.naver_map],['구글 지도',shop.google_map],['인스타그램',shop.instagram]])if(url){
       const link=externalCounterLink(label,url);if(link)links.append(link);
     }
@@ -1134,7 +1137,7 @@
   for(const id of ['moa-admin-inbox','moa-entry-inbox','moa-my-inbox','moa-entry-my-inbox']){
     $(id).addEventListener('click',()=>{
       inboxMode=id.includes('my-inbox')?'mine':'admin';
-      $('moa-inbox-title').textContent=inboxMode==='admin'?'모아카드샵 통합 문의 관리':'내 문의';
+      $('moa-inbox-title').textContent=inboxMode==='admin'?venueTitle+' 통합 문의 관리':'내 문의';
       $('moa-inbox-scope').textContent=inboxMode==='admin'?'이 라운지의 진열장·카운터 문의를 한곳에서 확인해요.':'내가 남긴 문의와 관리자 답글만 보여요.';
       inboxDialog.showModal();void loadInbox(0);
     });
@@ -1307,7 +1310,7 @@
     refreshBinderSwitches(confirmedHere);
     if(viewerUser&&(!confirmedHere||!same.some(p=>p.id===viewerUser&&p.shared)))closeViewer('테이블을 나가 바인더 보기를 닫았어요.');
     $('count').textContent=(here?members.filter(p=>tableAt(p)===zone).length:members.filter(inTable).length)+'명';
-    $('zone-label').textContent=here?'트레이딩 존 안':'모아카드샵 · 자유 이동';
+    $('zone-label').textContent=here?'트레이딩 존 안':venueTitle+' · 자유 이동';
     if($('table-toggle').dataset.inside!==String(here))$('table-toggle').dataset.inside=String(here);
     $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'테이블 가까이 다가가면 바인더를 공유할 수 있어요.';
     $('chat').disabled=!reportedPos||!!errorSince;

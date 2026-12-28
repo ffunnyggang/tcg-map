@@ -468,7 +468,8 @@
   const list = value => Array.isArray(value) ? value : [];
   let generation=0, client, self, pos={...SPAWN}, members=[], messages=new Map(), playing=false, reportedPos=null, lastChat=0;
   let actionPending=false, syncing=false, lastSync=0, frame=0, then=0, errorSince=0, rosterKey='', viewSerial=0, pickerSerial=0;
-  let pages=[], pageIndex=0, viewerUser=null, viewerRevision=null, imageURL=null, sharedBinder=null, shareEnabled=false;
+  let pages=[], pageIndex=0, viewerUser=null, viewerRevision=null, imageURL=null, sharedBinder=null, shareIds=[];
+  const validShareIds=value=>[...new Set(list(value).filter(id=>typeof id==='string'&&uuid.test(id)))].slice(0,30);
   const held=new Set(), muted=new Set(), actors=new Map();
   const joystick=$('joystick'), knob=$('joystick-knob');
   let dragPointer=null, analog=[0,0];
@@ -526,10 +527,11 @@
     if(!data||!uuid.test(data.self||'')) throw Error('invalid room state');
     self=data.self;
     sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
-    shareEnabled=typeof data.share_enabled==='boolean'?data.share_enabled:sharedBinder!==null;
+    shareIds=Array.isArray(data.share_ids)?validShareIds(data.share_ids):(sharedBinder?[sharedBinder]:[]);
+    if(data.fixture_names&&typeof data.fixture_names==='object')applyFixtureNames(data.fixture_names);
     members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
       id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=MAX_AVATAR?p.avatar:0,
-      colors:cleanColors(p.colors),x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,revision:cleanText(p.binder_revision,130)||null
+      colors:cleanColors(p.colors),x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,binderCount:Number.isInteger(p.binder_count)?p.binder_count:(p.shared?1:0),revision:cleanText(p.binder_revision,130)||null
     }));
     const own=members.find(person=>person.id===self);
     if(own) {reportedPos={x:own.x,y:own.y};if(joining)pos={...reportedPos};}
@@ -592,8 +594,27 @@
     if(result.error)throw result.error;
     return result.data;
   }
-  let fixtureDetails=Object.create(null), detailsRequest=null;
-  const fixtureName=booth=>fixtureDetails[booth.id]?.name||fixtureLabels[booth.id]||booth.name;
+  let fixtureDetails=Object.create(null), fixtureNames=Object.create(null), detailsRequest=null;
+  const fixtureName=booth=>fixtureNames[booth.id]||fixtureDetails[booth.id]?.name||fixtureLabels[booth.id]||booth.name;
+  function applyFixtureNames(values){
+    const next=Object.create(null);
+    for(const booth of booths){
+      const name=cleanText(values?.[booth.id],60);
+      if(name)next[booth.id]=name;
+    }
+    if(Object.keys(next).length===Object.keys(fixtureNames).length&&Object.keys(next).every(k=>next[k]===fixtureNames[k]))return;
+    fixtureNames=next;
+    const nodes=[];
+    for(const booth of booths){
+      const name=fixtureNames[booth.id];if(!name)continue;
+      const tag=make('span','moa-fixture-label',name);tag.dataset.fixture=booth.id;
+      const point=project({x:booth.x+booth.w/2,y:booth.y+booth.h/2});
+      tag.style.left=point.x+'px';tag.style.top=(point.y-58)+'px';nodes.push(tag);
+    }
+    $('moa-fixture-labels').replaceChildren(...nodes);
+    if(display&&boothDialog.open)$('booth-title').textContent=fixtureName(display);
+    if(!inquiryDialog.open&&display)$('moa-inquiry-place').textContent=fixtureName(display);
+  }
   const defaultGuide={
     box:'입구를 지나 왼쪽 벽에 있는 박스 제품 진열장이에요. 표시된 박스는 가상 공간의 연출이며 실제 재고는 매장에서 확인해 주세요.',
     single:'카드를 한 장씩 살펴볼 수 있는 싱글카드 진열장이에요. 가상 진열은 실제 재고나 가격을 보여주지 않아요.',
@@ -645,6 +666,7 @@
       const row=await shopRpc('set-details',booth.id,{name,description:$('moa-fixture-description').value,notice:$('moa-fixture-notice').value});
       if(!playing||!row?.name)throw Error();
       fixtureDetails[booth.id]=row;
+      applyFixtureNames({...fixtureNames,[booth.id]:row.name});paintBooths();
       if(v!==galleryVersion)return;
       $('moa-fixture-edit').open=false;
       renderDetails();displayNotice('moa-fixture-status','진열장 정보를 저장했어요.');
@@ -1065,7 +1087,7 @@
     const zone=tableAt(pos), here=!!zone, confirmedHere=here&&tableAt(reportedPos)===zone, same=here?members.filter(p=>p.id!==self&&tableAt(p)===zone):[];
     $('trade-label').textContent=here?'테이블 '+zone+' · 바인더':'트레이딩 존';
     $('table-title').textContent=here?'테이블 '+zone:'트레이딩 존';
-    if(!confirmedHere&&$('picker').open)closePicker();
+    refreshBinderSwitches(confirmedHere);
     if(viewerUser&&(!confirmedHere||!same.some(p=>p.id===viewerUser&&p.shared)))closeViewer('테이블을 나가 바인더 보기를 닫았어요.');
     $('count').textContent=(here?members.filter(p=>tableAt(p)===zone).length:members.filter(inTable).length)+'명';
     $('zone-label').textContent=here?'트레이딩 존 안':'모아카드샵 · 자유 이동';
@@ -1074,25 +1096,22 @@
     $('chat').disabled=!reportedPos||!!errorSince;
     $('send').disabled=$('chat').disabled||actionPending;
     const shareSwitch=$('binders');
-    const shareState=String(shareEnabled);
-    if(shareSwitch.getAttribute('aria-checked')!==shareState){
-      shareSwitch.setAttribute('aria-checked',shareState);
-      $('binder-switch-label').textContent=shareEnabled?'ON':'OFF';
-    }
-    shareSwitch.disabled=actionPending||!!errorSince||(!shareEnabled&&!confirmedHere);
-    const shareHint=shareEnabled
-      ? (confirmedHere&&sharedBinder?'같은 테이블 참가자에게 공유 중이에요.':'공유는 잠시 멈췄어요. 테이블에 들어가면 다시 시작돼요.')
-      : (confirmedHere?'ON을 눌러 공유할 공개 바인더를 선택하세요.':'테이블 가까이 가면 공유를 켤 수 있어요.');
+    const shareCount=shareIds.length, shareLabel=shareCount+'개 ON';
+    if($('binder-switch-label').textContent!==shareLabel)$('binder-switch-label').textContent=shareLabel;
+    shareSwitch.disabled=actionPending||!!errorSince||(!shareCount&&!confirmedHere);
+    const shareHint=shareCount
+      ? (confirmedHere&&sharedBinder?'같은 테이블 참가자에게 '+shareCount+'개를 공유 중이에요.':'공유는 잠시 멈췄어요. 테이블에 들어가면 다시 시작돼요.')
+      : (confirmedHere?'내 바인더 공유에서 바인더별로 ON/OFF를 설정하세요.':'테이블 가까이 가면 공유를 켤 수 있어요.');
     if($('binder-share-state').textContent!==shareHint)$('binder-share-state').textContent=shareHint;
     if(viewerUser&&!here) closeViewer('테이블을 나가서 보기를 닫았어요.');
-    const key=JSON.stringify([!!confirmedHere,same.map(p=>[p.id,p.name,p.shared,muted.has(p.id)])]);
+    const key=JSON.stringify([!!confirmedHere,same.map(p=>[p.id,p.name,p.shared,p.binderCount,muted.has(p.id)])]);
     if(key===rosterKey) return;
     rosterKey=key;
     $('people').replaceChildren();
     for(const person of same){
       const item=make('li'), name=make('span','',person.name);item.append(name);
       if(person.shared){
-        const see=make('button','','바인더 보기');
+        const see=make('button','',person.binderCount>1?'바인더 보기 ('+person.binderCount+')':'바인더 보기');
         see.type='button';see.disabled=!confirmedHere;see.addEventListener('click',()=>openViewer(person.id));item.append(see);
       }
       const mute=make('button','',muted.has(person.id)?'말풍선 표시':'말풍선 숨기기');
@@ -1102,7 +1121,7 @@
     }
   }
   function resetRoom(message,error=false) {
-    stopJoystick();generation++; fixtureDetails=Object.create(null); target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; shareEnabled=false; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    stopJoystick();generation++; fixtureDetails=Object.create(null);applyFixtureNames({}); target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; shareIds=[]; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
     tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan','--rest-dock-height'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
@@ -1330,36 +1349,39 @@
   });
   const closePicker=()=>{pickerSerial++; if($('picker').open)$('picker').close();};
   $('picker').addEventListener('close',()=>{if(!$('picker').open)pickerSerial++;});
-  $('binders').addEventListener('click',async()=>{
-    if(!playing||actionPending||errorSince)return;
-    $('share-note').textContent='';
-    if(shareEnabled){
-      try{await roomAction('share',{binder_id:null});}
-      catch(error){$('share-note').textContent=errorText(error,'공유를 끄지 못했어요. 다시 시도해 주세요.');}
-      return;
+  function refreshBinderSwitches(confirmedHere){
+    if(!$('picker').open)return;
+    for(const b of $('binder-options').querySelectorAll('[data-binder-id]')){
+      const enabled=shareIds.includes(b.dataset.binderId);
+      b.setAttribute('aria-checked',String(enabled));b.textContent=enabled?'ON':'OFF';
+      b.disabled=actionPending||!!errorSince||(!enabled&&!confirmedHere);
     }
-    if(!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos)||$('picker').open)return;
+  }
+  $('binders').addEventListener('click',async()=>{
+    if(!playing||actionPending||errorSince||$('picker').open)return;
     held.clear();target=null;stopJoystick();
     const rid=++pickerSerial, version=generation;
     $('binder-options').replaceChildren();$('picker-status').textContent='공개 바인더를 불러오는 중이에요.';$('picker').showModal();
     try{
       const data=await rpc('mine');
       if(rid!==pickerSerial||version!==generation||!$('picker').open)return;
-      const binders=list(data?.binders).filter(b=>uuid.test(b?.id||'')).slice(0,100);
-      $('picker-status').textContent=binders.length?'트레이딩 존의 다른 참가자가 볼 수 있어요.':'공개 중인 바인더가 없어요. 퍼니핀에서 먼저 공개한 뒤 다시 와 주세요.';
+      const binders=list(data?.binders).filter(b=>uuid.test(b?.id||'')).slice(0,30);
+      if(Array.isArray(data?.share_ids))shareIds=validShareIds(data.share_ids);
+      $('picker-status').textContent=binders.length?'공개 바인더마다 공유를 켜고 끌 수 있어요. ON인 바인더는 같은 테이블에서만 보여요.':'공개 중인 바인더가 없어요. 퍼니핀에서 공개한 뒤 다시 와 주세요.';
       for(const binder of binders){
-        const item=make('li'),button=make('button','','공유');
-        button.type='button';button.setAttribute('aria-label',cleanText(binder.title,90,'이름 없는 바인더')+' 공유');
+        const title=cleanText(binder.title,90,'이름 없는 바인더');
+        const item=make('li'),button=make('button','moa-share-switch','OFF');
+        button.type='button';button.setAttribute('role','switch');button.dataset.binderId=binder.id;
+        button.setAttribute('aria-label',title+' 공유');
         button.addEventListener('click',async()=>{
-          if(actionPending||!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos))return;
-          button.disabled=true;
-          try{
-            if(await roomAction('share',{binder_id:binder.id}))closePicker();
-          }catch(error){$('picker-status').textContent=errorText(error,'이 바인더를 공유할 수 없어요. 공개 상태를 확인해 주세요.');}
-          finally{button.disabled=false;}
+          const enabled=!shareIds.includes(binder.id);
+          if(actionPending||errorSince||(enabled&&(!tableAt(pos)||tableAt(reportedPos)!==tableAt(pos))))return;
+          try{await roomAction('share',{binder_id:binder.id,enabled});}
+          catch(error){if($('picker').open)$('picker-status').textContent=errorText(error,'공유 설정을 저장하지 못했어요. 이 바인더의 공개 상태를 확인해 주세요.');}
         });
-        item.append(make('span','',cleanText(binder.title,90,'이름 없는 바인더')),button);$('binder-options').append(item);
+        item.append(make('span','',title),button);$('binder-options').append(item);
       }
+      render();
     }catch(error){
       if(rid===pickerSerial&&version===generation&&$('picker').open){if(membershipLost(error))resetRoom(errorText(error,'입장 연결이 끝났어요.'),true);else $('picker-status').textContent=errorText(error,'바인더 목록을 불러오지 못했어요.');}
     }
@@ -1402,21 +1424,41 @@
       if(rid===viewSerial&&$('viewer').open)$('viewer-status').textContent='이 페이지를 불러올 수 없어요.';
     }
   }
-  async function openViewer(id) {
-    if(!onTable()||tableAt(reportedPos)!==tableAt(pos)||$('viewer').open)return;
-    const peer=members.find(p=>p.id===id&&p.shared&&tableAt(p)===tableAt(pos));if(!peer)return;
-    const rid=++viewSerial,version=generation;
-    held.clear();target=null;stopJoystick();viewerUser=id;viewerRevision=peer.revision;pageIndex=0;pages=[];clearImage();showPageCount();$('viewer-title').textContent='공개 바인더';$('viewer-status').textContent='바인더를 불러오는 중이에요.';$('viewer').showModal();
+  async function selectViewerBinder(binderId=null){
+    if(!viewerUser||!$('viewer').open||!onTable()||tableAt(reportedPos)!==tableAt(pos))return;
+    const id=viewerUser,rid=++viewSerial,version=generation;
+    pageIndex=0;pages=[];clearImage();showPageCount();
+    const menu=$('moa-viewer-select');menu.disabled=true;
+    $('viewer-status').textContent='바인더를 불러오는 중이에요.';
     try{
-      const data=await rpc('view',{user_id:id});
+      const data=await rpc('view',binderId?{user_id:id,binder_id:binderId}:{user_id:id});
       if(rid!==viewSerial||version!==generation||!$('viewer').open)return;
+      const options=list(data?.binders).filter(x=>uuid.test(x?.id||'')).slice(0,30);
+      menu.replaceChildren(...options.map(b=>{
+        const option=make('option','',cleanText(b.title,90,'이름 없는 바인더'));option.value=b.id;return option;
+      }));
+      if(data?.binder_id)menu.value=data.binder_id;
+      $('moa-viewer-selector').hidden=options.length<2;
+      menu.disabled=options.length<2;
       pages=list(data?.pages).filter(page=>validatePath(page?.path)).slice(0,100);
       $('viewer-title').textContent=cleanText(data?.title,90,'공개 바인더');
       await loadPage();
     }catch(error){
-      if(rid===viewSerial&&version===generation&&$('viewer').open)$('viewer-status').textContent=errorText(error,'현재 바인더를 볼 수 없어요. 공유 상태를 다시 확인해 주세요.');
+      if(rid===viewSerial&&version===generation&&$('viewer').open){
+        menu.disabled=menu.options.length<2;
+        $('viewer-status').textContent=errorText(error,'현재 바인더를 볼 수 없어요. 공유 상태를 다시 확인해 주세요.');
+      }
     }
   }
+  async function openViewer(id) {
+    if(!onTable()||tableAt(reportedPos)!==tableAt(pos)||$('viewer').open)return;
+    const peer=members.find(p=>p.id===id&&p.shared&&tableAt(p)===tableAt(pos));if(!peer)return;
+    held.clear();target=null;stopJoystick();viewerUser=id;viewerRevision=peer.revision;
+    $('moa-viewer-selector').hidden=true;$('moa-viewer-select').replaceChildren();
+    $('viewer-title').textContent='공개 바인더';$('viewer').showModal();
+    await selectViewerBinder();
+  }
+  $('moa-viewer-select').addEventListener('change',event=>void selectViewerBinder(event.target.value));
   $('prev').addEventListener('click',()=>{if(pageIndex>0){pageIndex--;loadPage();}});
   $('next').addEventListener('click',()=>{if(pageIndex<pages.length-1){pageIndex++;loadPage();}});
   authenticate();

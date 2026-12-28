@@ -7,8 +7,8 @@
 <title>왕십리 모아카드샵 가상 라운지 | FUNY PIN</title>
 <link rel="stylesheet" href="./metamon-lounge.css?v=20261226-cleanfloor1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-share1">
-<script defer src="./moa-lounge.js?v=20261228-moa-share1"></script>
+<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-multishare1">
+<script defer src="./moa-lounge.js?v=20261228-moa-multishare1"></script>
 </head>
 <body class="moa-lounge">
 <main class="shell" id="shell">
@@ -59,7 +59,7 @@
 <svg class="scene-prop" data-id="table-6" data-bounds="719.17,260.33,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#table-6"/></svg>
 <svg class="scene-prop" data-id="plant-left" data-bounds="80.87,396.84,27.26,26.32" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#plant-left"/></svg>
 <svg class="scene-prop" data-id="plant-right" data-bounds="601.78,556.87,24.44,27.26" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#plant-right"/></svg>
-<div id="avatars" class="avatars"></div><div id="bubbles" class="bubbles" aria-hidden="true"></div>
+<div id="moa-fixture-labels" aria-hidden="true"></div><div id="avatars" class="avatars"></div><div id="bubbles" class="bubbles" aria-hidden="true"></div>
 </div></div>
 <div class="world-hud"><span id="zone-label">입구 라운지</span><button id="table-toggle" type="button" aria-expanded="false" aria-controls="table-panel"><span id="trade-label">트레이딩 존</span> <strong id="count">0명</strong></button></div>
 <div class="booth-prompt" id="booth-prompt" hidden><span id="booth-prompt-name"></span><button type="button" id="booth-open" aria-haspopup="dialog">자세히 보기</button></div>
@@ -73,7 +73,7 @@
 <p id="table-status" class="hint">테이블 가까이 다가가면 바인더를 공유할 수 있어요.</p><ul id="people" class="people"></ul>
 <p class="hint">공유한 바인더는 같은 존의 참가자만 열어볼 수 있어요. 실물 교환과 결제는 오프라인에서 진행해 주세요.</p>
 <div class="binder-actions moa-binder-actions">
-<button id="binders" type="button" role="switch" aria-checked="false" aria-labelledby="binder-share-label" aria-describedby="binder-share-state" disabled><span id="binder-share-label">내 바인더 공유</span><span class="moa-switch-indicator" id="binder-switch-label" aria-hidden="true">OFF</span></button>
+<button id="binders" type="button" aria-haspopup="dialog" aria-controls="picker" aria-describedby="binder-share-state" disabled><span id="binder-share-label">내 바인더 공유</span><span class="moa-switch-indicator" id="binder-switch-label" aria-hidden="true">0개 ON</span></button>
 <a class="moa-binder-shelf" href="/binder.html?view=mine&amp;nativeHeader=1" target="_blank" rel="noopener noreferrer">내 바인더 보관함</a>
 </div><p id="binder-share-state" class="hint" role="status"></p><p id="share-note" class="hint" aria-live="polite"></p>
 </aside>
@@ -174,8 +174,9 @@
 <p id="avatar-status" class="hint" aria-live="polite"></p>
 <button id="save-avatar" class="primary" type="button">아바타 저장</button>
 </dialog>
-<dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">공유할 바인더 선택</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
+<dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">내 바인더 공유</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
 <dialog id="viewer" class="dialog" aria-labelledby="viewer-title"><div class="dialog-head"><h2 id="viewer-title">공개 바인더</h2><button data-close="viewer" type="button" aria-label="닫기">×</button></div>
+<label id="moa-viewer-selector" hidden for="moa-viewer-select">공유 바인더 선택<select id="moa-viewer-select"></select></label>
 <figure><img id="page-img" alt="" referrerpolicy="no-referrer" hidden><figcaption id="viewer-status" class="hint" role="status"></figcaption></figure>
 <div class="pages"><button type="button" id="prev">이전</button><span id="page-no"></span><button type="button" id="next">다음</button></div></dialog>
 <noscript>라운지에 입장하려면 자바스크립트를 켜 주세요.</noscript>

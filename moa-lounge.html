@@ -7,8 +7,8 @@
 <title>왕십리 모아카드샵 가상 라운지 | FUNY PIN</title>
 <link rel="stylesheet" href="./metamon-lounge.css?v=20261226-cleanfloor1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-shop1">
-<script defer src="./moa-lounge.js?v=20261228-moa-shop1"></script>
+<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-details1">
+<script defer src="./moa-lounge.js?v=20261228-moa-details1"></script>
 </head>
 <body class="moa-lounge">
 <main class="shell" id="shell">
@@ -16,7 +16,7 @@
 <section id="welcome" class="welcome" aria-labelledby="join-title">
 <a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기">×</a>
 <button id="entry-share" class="entry-share" type="button" aria-label="라운지 링크 공유하기" title="공유하기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4m-9 4H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button>
-<button type="button" class="entry-poster" id="poster-open" aria-label="매장 배치도 전체 화면으로 보기" aria-haspopup="dialog" aria-controls="poster-dialog"><img src="./assets/moa-lounge-overview.svg?v=20261228-moa-space2" width="1392" height="900" alt="" fetchpriority="high"></button>
+<button type="button" class="entry-poster" id="poster-open" aria-label="매장 배치도 전체 화면으로 보기" aria-haspopup="dialog" aria-controls="poster-dialog"><img src="./assets/moa-lounge-overview.svg?v=20261228-moa-details1" width="1392" height="900" alt="" fetchpriority="high"></button>
 <p id="entry-share-notice" class="entry-share-notice" role="status" hidden></p>
 <div class="entry-content"><span class="entry-sheet-handle" aria-hidden="true"></span>
   <div class="entry-heading">
@@ -31,9 +31,10 @@
     <a id="setup-profile" href="./my.html" hidden>MY에서 닉네임 설정하기 →</a>
   </div>
   <p id="entry-status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
+  <div class="moa-entry-inquiry-actions"><button id="moa-entry-inbox" type="button" hidden aria-haspopup="dialog">문의 관리</button><button id="moa-entry-my-inbox" type="button" hidden aria-haspopup="dialog">내 문의</button></div>
   <div class="entry-dock"><button class="primary" id="join-button" type="button" aria-haspopup="dialog" aria-controls="invite-dialog" hidden>입장하기</button>
   <button id="login" class="primary" type="button" hidden>퍼니핀 로그인</button>
-  <button id="retry" type="button" hidden>다시 연결</button><button id="moa-entry-inbox" type="button" hidden aria-haspopup="dialog">문의 관리</button></div>
+  <button id="retry" type="button" hidden>다시 연결</button></div>
 </div>
 </section>
 <p id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
@@ -41,24 +42,23 @@
 <div class="playfield">
 <div id="map" class="map" role="region" aria-label="라운지 지도 · 조이스틱, 바닥 탭, 방향키 또는 WASD로 이동" tabindex="0">
 <div id="world" class="world">
-<svg class="scene-prop" data-id="rack-box" data-bounds="23.29,201.37,40.42,168.26" data-booth="박스제품 진열장" data-kind="box" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-box"/></svg>
-<svg class="scene-prop" data-id="rack-bevel" data-bounds="39,112,200,35" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-bevel"/></svg>
-<svg class="scene-prop" data-id="rack-n1" data-bounds="279.46,17.14,265.08,35.72" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-n1"/></svg>
-<svg class="scene-prop" data-id="rack-n2" data-bounds="632.67,17.14,271.66,35.72" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-n2"/></svg>
-<svg class="scene-prop" data-id="rack-e1" data-bounds="943.2,67.88,37.6,90.24" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-e1"/></svg>
-<svg class="scene-prop" data-id="rack-e2" data-bounds="945.14,203.55,35.72,79.9" data-booth="위탁 진열장" data-kind="consign" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-e2"/></svg>
-<svg class="scene-prop" data-id="rack-e3" data-bounds="945.14,316.12,35.72,97.76" data-booth="위탁 진열장" data-kind="consign" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-e3"/></svg>
-<svg class="scene-prop" data-id="rack-binder" data-bounds="738.93,409.11,123.14,34.78" data-booth="바인더 모음" data-kind="binder" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-binder"/></svg>
-<svg class="scene-prop" data-id="rack-entry" data-bounds="655.02,491.7,31.96,84.6" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#rack-entry"/></svg>
-<svg class="scene-prop" data-id="cashier" data-bounds="128.85,430.27,78.3,137.46" data-booth="카운터" data-kind="counter" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#cashier"/></svg>
-<svg class="scene-prop" data-id="table-1" data-bounds="269.17,153.34,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#table-1"/></svg>
-<svg class="scene-prop" data-id="table-2" data-bounds="269.17,260.33,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#table-2"/></svg>
-<svg class="scene-prop" data-id="table-3" data-bounds="495.17,153.34,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#table-3"/></svg>
-<svg class="scene-prop" data-id="table-4" data-bounds="495.17,260.33,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#table-4"/></svg>
-<svg class="scene-prop" data-id="table-5" data-bounds="719.17,153.34,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#table-5"/></svg>
-<svg class="scene-prop" data-id="table-6" data-bounds="719.17,260.33,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#table-6"/></svg>
-<svg class="scene-prop" data-id="plant-left" data-bounds="80.87,396.84,27.26,26.32" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#plant-left"/></svg>
-<svg class="scene-prop" data-id="plant-right" data-bounds="601.78,556.87,24.44,27.26" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-space2#plant-right"/></svg>
+<svg class="scene-prop" data-id="rack-box" data-bounds="23.29,201.37,40.42,168.26" data-booth="박스제품 진열장" data-kind="box" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-box"/></svg>
+<svg class="scene-prop" data-id="rack-bevel" data-bounds="39,112,200,35" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-bevel"/></svg>
+<svg class="scene-prop" data-id="rack-n1" data-bounds="279.46,17.14,265.08,35.72" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-n1"/></svg>
+<svg class="scene-prop" data-id="rack-n2" data-bounds="632.67,17.14,271.66,35.72" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-n2"/></svg>
+<svg class="scene-prop" data-id="rack-e1" data-bounds="943.2,67.88,37.6,90.24" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-e1"/></svg>
+<svg class="scene-prop" data-id="rack-e2" data-bounds="945.14,203.55,35.72,79.9" data-booth="위탁 진열장" data-kind="consign" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-e2"/></svg>
+<svg class="scene-prop" data-id="rack-e3" data-bounds="945.14,316.12,35.72,97.76" data-booth="위탁 진열장" data-kind="consign" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-e3"/></svg>
+<svg class="scene-prop" data-id="rack-entry" data-bounds="655.02,491.7,31.96,84.6" data-booth="싱글카드 진열장" data-kind="single" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#rack-entry"/></svg>
+<svg class="scene-prop" data-id="cashier" data-bounds="128.85,430.27,78.3,137.46" data-booth="카운터" data-kind="counter" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#cashier"/></svg>
+<svg class="scene-prop" data-id="table-1" data-bounds="269.17,153.34,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#table-1"/></svg>
+<svg class="scene-prop" data-id="table-2" data-bounds="269.17,260.33,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#table-2"/></svg>
+<svg class="scene-prop" data-id="table-3" data-bounds="495.17,153.34,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#table-3"/></svg>
+<svg class="scene-prop" data-id="table-4" data-bounds="495.17,260.33,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#table-4"/></svg>
+<svg class="scene-prop" data-id="table-5" data-bounds="719.17,153.34,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#table-5"/></svg>
+<svg class="scene-prop" data-id="table-6" data-bounds="719.17,260.33,91.66,83.33" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#table-6"/></svg>
+<svg class="scene-prop" data-id="plant-left" data-bounds="80.87,396.84,27.26,26.32" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#plant-left"/></svg>
+<svg class="scene-prop" data-id="plant-right" data-bounds="601.78,556.87,24.44,27.26" aria-hidden="true" viewBox="0 0 1392 900"><use href="./assets/moa-lounge-fixtures.svg?v=20261228-moa-details1#plant-right"/></svg>
 <div id="avatars" class="avatars"></div><div id="bubbles" class="bubbles" aria-hidden="true"></div>
 </div></div>
 <div class="world-hud"><span id="zone-label">입구 라운지</span><button id="table-toggle" type="button" aria-expanded="false" aria-controls="table-panel"><span id="trade-label">트레이딩 존</span> <strong id="count">0명</strong></button></div>
@@ -93,6 +93,16 @@
 <dialog id="booth-dialog" class="dialog booth-dialog" aria-labelledby="booth-title">
 <div class="dialog-head"><div><span class="eyebrow" id="booth-kicker">모아카드샵 · 매장 안내</span><h2 id="booth-title">매장 안내</h2></div><button id="booth-close" type="button" aria-label="매장 안내 닫기" autofocus>×</button></div>
 <div class="booth-content" id="booth-content"></div>
+<details id="moa-fixture-edit" class="moa-fixture-edit" hidden>
+<summary>진열장 정보 편집</summary>
+<form id="moa-fixture-form">
+<label for="moa-fixture-name">진열장 이름</label><input type="text" id="moa-fixture-name" maxlength="60" required>
+<label for="moa-fixture-description">설명</label><textarea id="moa-fixture-description" rows="3" maxlength="400"></textarea>
+<label for="moa-fixture-notice">안내사항</label><textarea id="moa-fixture-notice" rows="3" maxlength="300"></textarea>
+<button class="primary" type="submit" id="moa-fixture-save">정보 저장</button>
+</form>
+</details>
+<p class="hint" id="moa-fixture-status" role="status"></p>
 <section class="moa-gallery-area" aria-label="진열장 사진">
 <p class="hint" id="moa-gallery-note">사진은 등록 시점 기준이며 현재 매장 재고와 다를 수 있어요.</p>
 <ul id="moa-gallery" class="moa-gallery"></ul>
@@ -107,6 +117,7 @@
 </section>
 <div class="moa-booth-actions">
 <button type="button" id="moa-admin-inbox" aria-haspopup="dialog" hidden>문의 관리</button>
+<button type="button" id="moa-my-inbox" aria-haspopup="dialog">내 문의</button>
 <button type="button" id="moa-inquire" class="primary" aria-haspopup="dialog">문의하기</button>
 </div>
 </dialog>
@@ -121,13 +132,14 @@
 <form id="moa-inquiry-form">
 <label for="moa-inquiry-body">문의 내용</label>
 <textarea id="moa-inquiry-body" name="body" maxlength="500" rows="5" required placeholder="궁금한 점을 적어 주세요."></textarea>
-<div class="moa-inquiry-meta"><span>관리자만 확인할 수 있어요. 연락처 등 개인정보는 적지 마세요.</span><span id="moa-inquiry-count">0 / 500</span></div>
+<div class="moa-inquiry-meta"><span>관리자만 확인할 수 있어요. 답글은 ‘내 문의’에서 확인하세요. 연락처는 적지 마세요.</span><span id="moa-inquiry-count">0 / 500</span></div>
 <p id="moa-inquiry-status" role="status"></p>
 <button id="moa-inquiry-send" class="primary" type="submit">문의 등록</button>
 </form>
 </dialog>
 <dialog id="moa-inbox-dialog" class="dialog moa-inbox-dialog" aria-labelledby="moa-inbox-title">
 <div class="dialog-head"><h2 id="moa-inbox-title">모아카드샵 문의 관리</h2><button type="button" id="moa-inbox-close" aria-label="문의 관리 닫기" autofocus>×</button></div>
+<p id="moa-inbox-scope" class="hint"></p>
 <p id="moa-inbox-status" role="status"></p>
 <ul id="moa-inbox-list"></ul>
 <div class="moa-inbox-pagination"><button type="button" id="moa-inbox-prev" disabled>이전</button><button type="button" id="moa-inbox-next" disabled>다음</button></div>

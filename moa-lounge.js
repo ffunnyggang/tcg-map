@@ -10,7 +10,7 @@
   const stage={width:1392,height:900};
   const project=({x,y})=>({x:1.2*(345+.76*x-.43*y),y:1.2*(145+.27*x+.56*y)});
   const unprojectVector=(x,y)=>[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
-  const obstacles=[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[738.93,409.11,862.07,443.89],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
+  const obstacles=[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
   // Match the angled rear wall and the entrance-side notch from the plan.
   const clear=({x,y})=> (y>=154-.676*x) && !(x>689&&y>444) && !obstacles.some(([a,b,c,d])=>x>a-6&&x<c+6&&y>b-6&&y<d+6);
   const bounded=(x,y)=>({x:clamp(x,18,983),y:clamp(y,48,574)});
@@ -559,15 +559,11 @@
   function paintBooths(){
     const booth=nearbyBooth();
     $('booth-prompt').hidden=!booth;
-    if(booth)$('booth-prompt-name').textContent=booth.name;
+    if(booth)$('booth-prompt-name').textContent=fixtureName(booth);
   }
   $('booth-open').addEventListener('click',()=>{
     const booth=nearbyBooth();if(!booth)return;
     held.clear();target=null;stopJoystick();
-    $('booth-title').textContent=booth.name;
-    $('booth-kicker').textContent='모아카드샵 · 매장 안내';
-    const guide={"box":"입구를 지나 왼쪽 벽에 있는 박스 제품 진열장이에요. 표시된 박스는 가상 공간의 연출이며 실제 재고는 매장에서 확인해 주세요.","single":"카드를 한 장씩 살펴볼 수 있는 싱글카드 진열장이에요. 가상 진열은 실제 재고나 가격을 보여주지 않아요.","consign":"오른쪽 벽에 위탁 진열장이 두 곳 있어요. 위탁 상담과 실제 판매는 카운터에서 확인해 주세요.","binder":"매장 안쪽에는 바인더 모음이 있어요. 온라인에서는 테이블 근처에서 참가자가 공유한 공개 바인더를 열어볼 수 있어요.","counter":"입구 왼쪽은 카운터예요. 상품이나 매장 이용에 관한 문의는 현장에서 직원에게 해 주세요."};
-    $('booth-content').replaceChildren(make('p','hint',guide[booth.kind]||'자세한 사항은 매장에서 확인해 주세요.'));
     boothDialog.showModal();
     void loadDisplay(booth);
     paintBooths();
@@ -576,7 +572,7 @@
   const photoDialog=$('moa-photo-dialog'), inquiryDialog=$('moa-inquiry-dialog'), inboxDialog=$('moa-inbox-dialog');
   let display=null, gallery=[], galleryLimit=8, galleryAdmin=false, galleryBusy=false, galleryVersion=0, photoVersion=0;
   let inquiryFixture=null, inquiryId=null, inboxOffset=0, inboxVersion=0;
-  const fixtureLabels={'rack-box':'박스 제품 진열장','rack-bevel':'싱글카드 진열장 1','rack-n1':'싱글카드 진열장 2','rack-n2':'싱글카드 진열장 3','rack-e1':'싱글카드 진열장 4','rack-e2':'위탁 진열장 1','rack-e3':'위탁 진열장 2','rack-binder':'바인더 모음','rack-entry':'싱글카드 진열장 5','cashier':'카운터'};
+  const fixtureLabels={'rack-box':'박스 제품 진열장','rack-bevel':'싱글카드 진열장 1','rack-n1':'싱글카드 진열장 2','rack-n2':'싱글카드 진열장 3','rack-e1':'싱글카드 진열장 4','rack-e2':'위탁 진열장 1','rack-e3':'위탁 진열장 2','rack-entry':'싱글카드 진열장 5','cashier':'카운터'};
   const displayNotice=(id,message,error=false)=>{
     $(id).textContent=message;$(id).classList.toggle('error',error);
   };
@@ -585,6 +581,8 @@
     if(s.includes('MOA_SESSION_REQUIRED'))return '라운지에 다시 입장한 뒤 시도해 주세요.';
     if(s.includes('MOA_ADMIN_REQUIRED'))return '등록된 관리자 계정만 사용할 수 있어요.';
     if(s.includes('MOA_PHOTO_LIMIT'))return '이 진열장에는 사진을 최대 8장까지 등록할 수 있어요.';
+    if(s.includes('MOA_REPLY_LIMIT'))return '문의 하나에 답글을 최대 30개까지 등록할 수 있어요.';
+    if(s.includes('MOA_REPLY_MISSING'))return '이미 삭제된 답글이에요. 문의 목록을 다시 열어 주세요.';
     if(s.includes('MOA_PHOTO_MISSING'))return '이미 삭제된 사진이에요. 진열장을 다시 열어 확인해 주세요.';
     if(s.includes('MOA_INQUIRY_RATE'))return '문의는 20초에 한 번, 하루 최대 10건까지 등록할 수 있어요.';
     return fallback;
@@ -594,6 +592,66 @@
     if(result.error)throw result.error;
     return result.data;
   }
+  let fixtureDetails=Object.create(null), detailsRequest=null;
+  const fixtureName=booth=>fixtureDetails[booth.id]?.name||fixtureLabels[booth.id]||booth.name;
+  const defaultGuide={
+    box:'입구를 지나 왼쪽 벽에 있는 박스 제품 진열장이에요. 표시된 박스는 가상 공간의 연출이며 실제 재고는 매장에서 확인해 주세요.',
+    single:'카드를 한 장씩 살펴볼 수 있는 싱글카드 진열장이에요. 가상 진열은 실제 재고나 가격을 보여주지 않아요.',
+    consign:'오른쪽 벽에 위탁 진열장이 두 곳 있어요. 위탁 상담과 실제 판매는 카운터에서 확인해 주세요.',
+    counter:'입구 왼쪽은 카운터예요. 상품이나 매장 이용에 관해 문의할 수 있어요.'
+  };
+  function renderDetails(){
+    if(!display)return;
+    const row=fixtureDetails[display.id], name=fixtureName(display);
+    $('booth-title').textContent=name;
+    const summary=row?.description??defaultGuide[display.kind]??'';
+    const content=$('booth-content');
+    content.replaceChildren();
+    if(summary)content.append(make('p','hint moa-detail-copy',summary));
+    if(row?.notice){
+      const note=make('aside','moa-fixture-notice');
+      note.append(make('strong','','안내사항'),make('p','moa-detail-copy',row.notice));content.append(note);
+    }
+    const open=$('moa-fixture-edit').open;
+    $('moa-fixture-edit').hidden=!galleryAdmin;
+    if(!open){
+      $('moa-fixture-name').value=name;
+      $('moa-fixture-description').value=summary;
+      $('moa-fixture-notice').value=row?.notice||'';
+    }
+  }
+  async function refreshDetails(){
+    if(detailsRequest)return detailsRequest;
+    const v=generation;
+    detailsRequest=(async()=>{
+      try{
+        const data=await shopRpc('details');
+        if(!playing||v!==generation)return;
+        fixtureDetails=Object.assign(Object.create(null),data||{});
+        renderDetails();paintBooths();
+      }catch{ /* The original room guide remains available if details cannot load. */ }
+    })();
+    try{await detailsRequest;}finally{detailsRequest=null;}
+  }
+  $('moa-fixture-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const submit=$('moa-fixture-save');
+    if(!display||!galleryAdmin||submit.disabled)return;
+    const booth=display, v=galleryVersion;
+    const name=$('moa-fixture-name').value.trim();
+    if(!name){displayNotice('moa-fixture-status','진열장 이름을 입력해 주세요.',true);return;}
+    submit.disabled=true;displayNotice('moa-fixture-status','저장하는 중이에요.');
+    try{
+      const row=await shopRpc('set-details',booth.id,{name,description:$('moa-fixture-description').value,notice:$('moa-fixture-notice').value});
+      if(!playing||!row?.name)throw Error();
+      fixtureDetails[booth.id]=row;
+      if(v!==galleryVersion)return;
+      $('moa-fixture-edit').open=false;
+      renderDetails();displayNotice('moa-fixture-status','진열장 정보를 저장했어요.');
+      $('moa-fixture-edit').querySelector('summary').focus();
+    }catch(error){if(v===galleryVersion)displayNotice('moa-fixture-status',shopError(error,'진열장 정보를 저장하지 못했어요.'),true);}
+    finally{if(v===galleryVersion)submit.disabled=false;}
+  });
   const newId=()=>{
     if(globalThis.crypto.randomUUID)return globalThis.crypto.randomUUID();
     const b=globalThis.crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
@@ -631,6 +689,7 @@
     const root=$('moa-gallery');root.replaceChildren();
     $('moa-photo-tools').hidden=!galleryAdmin||display?.kind==='counter';
     $('moa-admin-inbox').hidden=!galleryAdmin;
+    $('moa-fixture-edit').hidden=!galleryAdmin;
     $('moa-gallery-note').hidden=display?.kind==='counter';
     $('moa-gallery-count').textContent=gallery.length+' / '+galleryLimit;
     for(const id of ['moa-camera','moa-library'])$(id).disabled=galleryBusy||gallery.length>=galleryLimit;
@@ -663,6 +722,8 @@
   async function loadDisplay(booth){
     const v=++galleryVersion;
     display=booth;gallery=[];galleryAdmin=false;galleryBusy=true;
+    $('moa-fixture-edit').open=false;$('moa-fixture-save').disabled=false;
+    displayNotice('moa-fixture-status','');renderDetails();void refreshDetails();
     renderGallery();displayNotice('moa-gallery-status',booth.kind==='counter'?'':'사진을 불러오는 중이에요.');
     try{
       const data=await shopRpc('list',booth.id);
@@ -720,7 +781,7 @@
   const inquiryInput=$('moa-inquiry-body'), inquirySend=$('moa-inquiry-send');
   $('moa-inquire').addEventListener('click',()=>{
     if(!display)return;
-    inquiryFixture=display.id;inquiryId=newId();$('moa-inquiry-place').textContent=fixtureLabels[display.id]||display.name;
+    inquiryFixture=display.id;inquiryId=newId();$('moa-inquiry-place').textContent=fixtureName(display);
     inquiryInput.value='';inquiryInput.disabled=false;inquirySend.hidden=false;inquirySend.disabled=false;
     $('moa-inquiry-count').textContent='0 / 500';
     displayNotice('moa-inquiry-status','');inquiryDialog.showModal();
@@ -737,37 +798,112 @@
       if(inquiryId!==id||!inquiryDialog.open)return;
       if(!data?.ok)throw Error();
       inquiryInput.value='';$('moa-inquiry-count').textContent='0 / 500';inquirySend.hidden=true;
-      displayNotice('moa-inquiry-status','문의가 등록됐어요. 문의 내용은 관리자만 볼 수 있어요.');
+      displayNotice('moa-inquiry-status','문의가 등록됐어요. 답글은 ‘내 문의’에서 확인할 수 있어요.');
       $('moa-inquiry-close').focus();
     }catch(error){if(inquiryId===id&&inquiryDialog.open){
       inquiryInput.disabled=false;inquirySend.disabled=false;displayNotice('moa-inquiry-status',shopError(error,'문의를 등록하지 못했어요. 다시 시도해 주세요.'),true);
     }}
   });
-  async function loadInbox(offset){
-    const v=++inboxVersion;
+  let inboxMode='admin',replyBusy=false,replyEditor=null;
+  const formatInquiryTime=value=>{
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('ko-KR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Seoul'}).format(date);
+  };
+  function clearReplyEditor(){
+    if(replyEditor){replyEditor.remove();replyEditor=null;}
+  }
+  async function saveReply(action,entry,id,body,button,notice){
+    if(replyBusy)return;
+    const v=inboxVersion;
+    replyBusy=true;button.disabled=true;
+    displayNotice(notice,'저장하는 중이에요.');
+    try{
+      const data=await shopRpc(action,null,{thread:entry.id,id,body});
+      if(!data?.ok)throw Error();
+      if(v!==inboxVersion||!inboxDialog.open)return;
+      await loadInbox(inboxOffset,'변경을 저장했어요.');
+      if(inboxDialog.open)$('moa-inbox-close').focus();
+    }catch(error){
+      if(v===inboxVersion)displayNotice(notice,shopError(error,'답글 변경을 저장하지 못했어요. 다시 시도해 주세요.'),true);
+    }finally{replyBusy=false;if(button.isConnected)button.disabled=false;}
+  }
+  function openReplyEditor(entry,host,reply){
+    if(replyBusy)return;
+    clearReplyEditor();
+    const form=make('form','moa-thread-reply-form');
+    const input=make('textarea');input.maxLength=500;input.rows=3;input.required=true;input.value=reply?.body||'';
+    input.setAttribute('aria-label',reply?'수정할 관리자 답글':'관리자 답글');
+    const bar=make('div','moa-reply-buttons');
+    const cancel=make('button','','취소');cancel.type='button';
+    const submit=make('button','primary',reply?'수정 저장':'답글 등록');submit.type='submit';
+    const notice=make('p','hint');notice.id='moa-reply-status';notice.setAttribute('role','status');
+    bar.append(cancel,submit);form.append(input,bar,notice);
+    host.append(form);replyEditor=form;input.focus();
+    cancel.addEventListener('click',()=>{if(!replyBusy){clearReplyEditor();host.querySelector('button')?.focus();}});
+    let replyId=reply?.id||newId();
+    input.addEventListener('input',()=>{if(!reply)replyId=newId();});
+    form.addEventListener('submit',event=>{
+      event.preventDefault();if(replyBusy)return;
+      const body=input.value.trim();if(!body){displayNotice('moa-reply-status','답글 내용을 입력해 주세요.',true);return;}
+      input.disabled=true;
+      void saveReply(reply?'edit-reply':'add-reply',entry,replyId,body,submit,'moa-reply-status').finally(()=>{if(input.isConnected)input.disabled=false;});
+    });
+  }
+  function renderThread(entry){
+    const li=make('li','moa-inbox-entry'),staff=inboxMode==='admin';
+    const when=formatInquiryTime(entry.submitted_at);
+    li.append(make('strong','',entry.fixture_name||'매장 문의'),
+      make('small','',(staff?String(entry.nickname||'수집가')+' · ':'')+when),
+      make('p','',String(entry.body||'')));
+    const replies=Array.isArray(entry.replies)?entry.replies:[];
+    for(const reply of replies){
+      const row=make('div','moa-thread-reply');
+      row.append(make('strong','','관리자 답글'),make('small','',formatInquiryTime(reply.created_at)+(reply.edited_at?' · 수정됨':'')),make('p','',String(reply.body||'')));
+      if(staff){
+        const actions=make('div','moa-reply-buttons');
+        const edit=make('button','','수정');edit.type='button';edit.setAttribute('aria-label','관리자 답글 수정');
+        const remove=make('button','','삭제');remove.type='button';remove.setAttribute('aria-label','관리자 답글 삭제');
+        edit.addEventListener('click',()=>openReplyEditor(entry,row,reply));
+        remove.addEventListener('click',()=>{
+          if(!replyBusy&&window.confirm('이 답글을 삭제할까요?'))void saveReply('delete-reply',entry,reply.id,'',remove,'moa-inbox-status');
+        });
+        actions.append(edit,remove);row.append(actions);
+      }
+      li.append(row);
+    }
+    if(staff){
+      const add=make('button','moa-reply-add','답글 쓰기');add.type='button';
+      add.addEventListener('click',()=>openReplyEditor(entry,li,null));li.append(add);
+    }else if(!replies.length)li.append(make('small','hint','아직 답글이 없어요.'));
+    return li;
+  }
+  async function loadInbox(offset,notice=''){
+    const v=++inboxVersion,mode=inboxMode;
+    clearReplyEditor();
     $('moa-inbox-list').replaceChildren();$('moa-inbox-next').disabled=$('moa-inbox-prev').disabled=true;
     displayNotice('moa-inbox-status','문의를 불러오는 중이에요.');
     try{
-      const data=await shopRpc('inbox',null,{offset});
+      const data=await shopRpc(mode==='admin'?'threads':'my-threads',null,{offset});
       if(v!==inboxVersion||!inboxDialog.open)return;
       const items=Array.isArray(data?.items)?data.items:[];
       inboxOffset=offset;
       $('moa-inbox-prev').disabled=offset===0;$('moa-inbox-next').disabled=items.length<31;
-      displayNotice('moa-inbox-status',items.length?'':'등록된 문의가 없어요.');
-      for(const entry of items.slice(0,30)){
-        const li=make('li','moa-inbox-entry');
-        const date=new Date(entry.submitted_at);
-        const time=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('ko-KR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Seoul'}).format(date);
-        li.append(make('strong','',fixtureLabels[entry.fixture]||'매장 문의'),make('small','',String(entry.nickname||'수집가')+' · '+time),make('p','',String(entry.body||'')));
-        $('moa-inbox-list').append(li);
-      }
+      displayNotice('moa-inbox-status',items.length?notice:'등록된 문의가 없어요.');
+      $('moa-inbox-list').append(...items.slice(0,30).map(renderThread));
     }catch(error){if(v===inboxVersion)displayNotice('moa-inbox-status',shopError(error,'문의 목록을 불러오지 못했어요.'),true);}
   }
-  for(const id of ['moa-admin-inbox','moa-entry-inbox'])$(id).addEventListener('click',()=>{inboxDialog.showModal();void loadInbox(0);});
-  $('moa-inbox-prev').addEventListener('click',()=>void loadInbox(Math.max(0,inboxOffset-30)));
-  $('moa-inbox-next').addEventListener('click',()=>void loadInbox(inboxOffset+30));
+  for(const id of ['moa-admin-inbox','moa-entry-inbox','moa-my-inbox','moa-entry-my-inbox']){
+    $(id).addEventListener('click',()=>{
+      inboxMode=id.includes('my-inbox')?'mine':'admin';
+      $('moa-inbox-title').textContent=inboxMode==='admin'?'모아카드샵 통합 문의 관리':'내 문의';
+      $('moa-inbox-scope').textContent=inboxMode==='admin'?'이 라운지의 진열장·카운터 문의를 한곳에서 확인해요.':'내가 남긴 문의와 관리자 답글만 보여요.';
+      inboxDialog.showModal();void loadInbox(0);
+    });
+  }
+  $('moa-inbox-prev').addEventListener('click',()=>{if(!replyBusy)void loadInbox(Math.max(0,inboxOffset-30));});
+  $('moa-inbox-next').addEventListener('click',()=>{if(!replyBusy)void loadInbox(inboxOffset+30);});
   $('moa-inbox-close').addEventListener('click',()=>inboxDialog.close());
-  inboxDialog.addEventListener('close',()=>{inboxVersion++;$('moa-inbox-list').replaceChildren();});
+  inboxDialog.addEventListener('close',()=>{inboxVersion++;clearReplyEditor();$('moa-inbox-list').replaceChildren();});
   boothDialog.addEventListener('close',()=>{galleryVersion++;display=null;gallery=[];galleryAdmin=false;$('moa-gallery').replaceChildren();});
   $('booth-close').addEventListener('click',()=>boothDialog.close());
   boothDialog.addEventListener('close',()=>{paintBooths();if(!$('booth-prompt').hidden)$('booth-open').focus({preventScroll:true});});
@@ -958,7 +1094,7 @@
     }
   }
   function resetRoom(message,error=false) {
-    stopJoystick();generation++; target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    stopJoystick();generation++; fixtureDetails=Object.create(null); target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
     tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan','--rest-dock-height'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
@@ -974,6 +1110,7 @@
   function enterWorld(data,message,{focus=true,fresh=false}={}){
     if(!data||!uuid.test(data.self||''))throw Error('invalid room state');
     playing=true;pos={...SPAWN};readState(data,{joining:true});reportedPos={...pos};if(fresh)pos={...SPAWN};
+    void refreshDetails();
     dismissInvite();$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;
     $('shell').classList.add('playing');resizeWorld();lastSync=performance.now();
     errorSince=0;status(message);render();if(focus)$('map').focus({preventScroll:true});
@@ -1004,7 +1141,7 @@
     try{return await resumeTask;}finally{resumeTask=null;}
   }
   async function authenticate() {
-    $('moa-entry-inbox').hidden=true;
+    $('moa-entry-inbox').hidden=true;$('moa-entry-my-inbox').hidden=true;
     lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=$('join-button').hidden=true;
     status('로그인 상태를 확인하고 있어요.');
     const auth=window.FUNY_WEB_AUTH;
@@ -1015,6 +1152,7 @@
       const session=await auth.getSession();
       if(!session){ $('login').hidden=false; status('퍼니핀 계정으로 로그인한 뒤 입장할 수 있어요.'); return; }
       if(!client?.rpc) throw Error();
+      $('moa-entry-my-inbox').hidden=false;
       shopRpc('role').then(data=>{$('moa-entry-inbox').hidden=data?.admin!==true;}).catch(()=>{});
       await refreshEntry({initialize:true});
       let notice='';

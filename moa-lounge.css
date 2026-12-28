@@ -93,3 +93,8 @@
 #moa-counter-form label{font-size:.87rem}
 #moa-counter-form label small,#moa-counter-image-status{color:#b9d0c2}
 #moa-counter-status:empty,#moa-counter-edit-status:empty{display:none}
+
+/* Show beta alongside the title without changing the title replaced by room state. */
+.moa-lounge .moa-title-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;min-width:0}
+.moa-lounge .moa-title-line h1{min-width:0}
+.moa-lounge .moa-beta-badge{display:inline-flex;align-items:center;flex:none;white-space:nowrap;border:1px solid #b3c7ae;border-radius:999px;background:#dcebd5;color:#254b36;padding:3px 7px;font-size:.64rem;font-weight:850;letter-spacing:.055em;line-height:1.1}

@@ -7,8 +7,8 @@
 <title>왕십리 모아카드샵 가상 라운지 | FUNY PIN</title>
 <link rel="stylesheet" href="./metamon-lounge.css?v=20261226-cleanfloor1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-editicon1">
-<script defer src="./moa-lounge.js?v=20261228-moa-editicon1"></script>
+<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-counter1">
+<script defer src="./moa-lounge.js?v=20261228-moa-counter1"></script>
 </head>
 <body class="moa-lounge">
 <main class="shell" id="shell">
@@ -16,7 +16,7 @@
 <section id="welcome" class="welcome" aria-labelledby="join-title">
 <a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기">×</a>
 <button id="entry-share" class="entry-share" type="button" aria-label="라운지 링크 공유하기" title="공유하기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4m-9 4H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button>
-<button type="button" class="entry-poster" id="poster-open" aria-label="매장 배치도 전체 화면으로 보기" aria-haspopup="dialog" aria-controls="poster-dialog"><img src="./assets/moa-lounge-overview.svg?v=20261228-moa-details1" width="1392" height="900" alt="" fetchpriority="high"></button>
+<button type="button" class="entry-poster" id="poster-open" aria-label="매장 배치도 전체 화면으로 보기" aria-haspopup="dialog" aria-controls="poster-dialog"><img src="./assets/moa-lounge-overview.svg?v=20261228-moa-entrydoor1" width="1392" height="900" alt="" fetchpriority="high"></button>
 <p id="entry-share-notice" class="entry-share-notice" role="status" hidden></p>
 <div class="entry-content"><span class="entry-sheet-handle" aria-hidden="true"></span>
   <div class="entry-heading">
@@ -105,7 +105,7 @@
 </form>
 </div>
 <p class="hint" id="moa-fixture-status" role="status"></p>
-<section class="moa-gallery-area" aria-label="진열장 사진">
+<section class="moa-gallery-area" id="moa-rack-photos" aria-label="진열장 사진">
 <p class="hint" id="moa-gallery-note">사진은 등록 시점 기준이며 현재 매장 재고와 다를 수 있어요.</p>
 <ul id="moa-gallery" class="moa-gallery"></ul>
 <div id="moa-photo-tools" class="moa-photo-tools" hidden>
@@ -117,13 +117,42 @@
 </div>
 <p class="hint" id="moa-gallery-status" role="status"></p>
 </section>
+<section id="moa-counter-pane" aria-label="카운터 매장 정보" hidden>
+<h3>매장 정보</h3>
+<div id="moa-counter-shop"></div>
+<p class="hint" id="moa-counter-status" role="status"></p>
+<form id="moa-counter-form" hidden>
+<h3 id="moa-counter-form-title">새 글 등록</h3>
+<label for="moa-counter-title">제목</label><input type="text" id="moa-counter-title" maxlength="80" required>
+<label for="moa-counter-text">내용 <small>(선택)</small></label><textarea id="moa-counter-text" maxlength="800" rows="4"></textarea>
+<div id="moa-counter-date-wrap" hidden><label for="moa-counter-date">이벤트 날짜 <small>(선택)</small></label><input type="date" id="moa-counter-date"></div>
+<div class="moa-counter-upload">
+<button type="button" id="moa-counter-camera">사진 촬영</button>
+<button type="button" id="moa-counter-library">사진 보관함</button>
+<button type="button" id="moa-counter-image-clear" hidden>이미지 제거</button>
+<input type="file" id="moa-counter-camera-input" accept="image/*" capture="environment" hidden>
+<input type="file" id="moa-counter-library-input" accept="image/*" hidden>
+</div>
+<p class="hint" id="moa-counter-image-status"></p>
+<p class="hint" id="moa-counter-edit-status" role="status"></p>
+<div class="moa-reply-buttons"><button type="button" id="moa-counter-cancel">취소</button><button type="submit" class="primary" id="moa-counter-save">저장</button></div>
+</form>
+<section class="moa-counter-category" aria-labelledby="moa-counter-notice-title">
+<div class="moa-counter-section-head"><h3 id="moa-counter-notice-title">매장 공지사항</h3><button type="button" id="moa-counter-notice-add" hidden>공지 등록</button></div>
+<ul id="moa-counter-notice-list"></ul>
+</section>
+<section class="moa-counter-category" aria-labelledby="moa-counter-event-title">
+<div class="moa-counter-section-head"><h3 id="moa-counter-event-title">이벤트</h3><button type="button" id="moa-counter-event-add" hidden>이벤트 등록</button></div>
+<ul id="moa-counter-event-list"></ul>
+</section>
+</section>
 <div class="moa-booth-actions">
 <button type="button" id="moa-admin-inbox" aria-haspopup="dialog" hidden>문의 관리</button>
 <button type="button" id="moa-my-inbox" aria-haspopup="dialog">내 문의</button>
 <button type="button" id="moa-inquire" class="primary" aria-haspopup="dialog">문의하기</button>
 </div>
 </dialog>
-<dialog id="moa-photo-dialog" class="moa-photo-dialog" aria-label="진열장 사진 전체 화면">
+<dialog id="moa-photo-dialog" class="moa-photo-dialog" aria-label="매장 사진 전체 화면">
 <button id="moa-photo-close" type="button" aria-label="사진 닫기" autofocus>×</button>
 <img id="moa-photo-full" alt="진열장 사진" hidden>
 <p id="moa-photo-status" role="status"></p>

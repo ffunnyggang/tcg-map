@@ -7,8 +7,8 @@
 <title>왕십리 모아카드샵 가상 라운지 | FUNY PIN</title>
 <link rel="stylesheet" href="./metamon-lounge.css?v=20261226-cleanfloor1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
-<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-rackprompt1">
-<script defer src="./moa-lounge.js?v=20261228-moa-sign1"></script>
+<link rel="stylesheet" href="./moa-lounge.css?v=20261228-moa-editicon1">
+<script defer src="./moa-lounge.js?v=20261228-moa-editicon1"></script>
 </head>
 <body class="moa-lounge">
 <main class="shell" id="shell">
@@ -94,17 +94,16 @@
 <input id="entry-share-url" readonly>
 </dialog>
 <dialog id="booth-dialog" class="dialog booth-dialog" aria-labelledby="booth-title">
-<div class="dialog-head"><div><span class="eyebrow" id="booth-kicker">모아카드샵 · 매장 안내</span><h2 id="booth-title">매장 안내</h2></div><button id="booth-close" type="button" aria-label="매장 안내 닫기" autofocus>×</button></div>
+<div class="dialog-head"><div><span class="eyebrow" id="booth-kicker">모아카드샵 · 매장 안내</span><div class="moa-booth-title-row"><h2 id="booth-title">매장 안내</h2><button id="moa-fixture-edit-toggle" class="moa-fixture-edit-toggle" type="button" aria-label="진열장 정보 편집" title="진열장 정보 편집" aria-controls="moa-fixture-edit" aria-expanded="false" hidden><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.7 6.3 17.7 10.3M4 20l4.9-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg></button></div></div><button id="booth-close" type="button" aria-label="매장 안내 닫기" autofocus>×</button></div>
 <div class="booth-content" id="booth-content"></div>
-<details id="moa-fixture-edit" class="moa-fixture-edit" hidden>
-<summary>진열장 정보 편집</summary>
+<div id="moa-fixture-edit" class="moa-fixture-edit" hidden>
 <form id="moa-fixture-form">
 <label for="moa-fixture-name">진열장 이름</label><input type="text" id="moa-fixture-name" maxlength="60" required>
 <label for="moa-fixture-description">설명</label><textarea id="moa-fixture-description" rows="3" maxlength="400"></textarea>
 <label for="moa-fixture-notice">안내사항</label><textarea id="moa-fixture-notice" rows="3" maxlength="300"></textarea>
 <button class="primary" type="submit" id="moa-fixture-save">정보 저장</button>
 </form>
-</details>
+</div>
 <p class="hint" id="moa-fixture-status" role="status"></p>
 <section class="moa-gallery-area" aria-label="진열장 사진">
 <p class="hint" id="moa-gallery-note">사진은 등록 시점 기준이며 현재 매장 재고와 다를 수 있어요.</p>

@@ -11,9 +11,11 @@
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   const stage={width:1392,height:900};
-  const project=({x,y})=>collecton?{x:670+.58*x-.99*y,y:102+.30*x+.75*y}:({x:1.2*(345+.76*x-.43*y),y:1.2*(145+.27*x+.56*y)});
-  const unprojectVector=(x,y)=>collecton?[(.75*x+.99*y)/.732,(-.30*x+.58*y)/.732]:[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
-  const obstacles=collecton?[[0,153,63,250],[0,255,63,349],[0,357,63,450],[0,455,63,564],[929,83,1000,180],[929,191,1000,290],[929,295,1000,393],[0,31,402,88],[423,35,783,80],[287,187,317,346],[651,187,680,346],[340,179,631,355],[475,420,578,493],[591,415,1000,470],[86,578,341,600]]:[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
+  // Compact CollectON footprint only; avatars and other rooms keep their original scale.
+  const collectScale=.56,collectOrigin={x:681.44,y:255.12};
+  const project=({x,y})=>collecton?{x:collectOrigin.x+collectScale*(.58*x-.99*y),y:collectOrigin.y+collectScale*(.30*x+.75*y)}:({x:1.2*(345+.76*x-.43*y),y:1.2*(145+.27*x+.56*y)});
+  const unprojectVector=(x,y)=>collecton?[(.75*x+.99*y)/(.732*collectScale),(-.30*x+.58*y)/(.732*collectScale)]:[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
+  const obstacles=collecton?[[0,153,63,250],[0,255,63,349],[0,357,63,450],[0,455,63,564],[929,83,1000,180],[929,191,1000,290],[929,295,1000,393],[32,31,250,96],[423,35,783,93],[86,578,341,600],[326,218,352,328],[378,204,591,332],[617,218,643,328],[475,420,578,493],[591,415,1000,470]]:[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
   // Match the angled rear wall and the entrance-side notch from the plan.
   const clear=({x,y})=> (collecton || ((y>=154-.676*x) && !(x>689&&y>444))) && !obstacles.some(([a,b,c,d])=>x>a-6&&x<c+6&&y>b-6&&y<d+6);
   const bounded=(x,y)=>({x:clamp(x,18,983),y:clamp(y,48,574)});
@@ -1185,7 +1187,7 @@
     const rect=world.getBoundingClientRect(), sc=rect.width/stage.width;
     if(!sc)return;
     const [x,y]=collecton
-      ? unprojectVector((event.clientX-rect.left)/sc-670,(event.clientY-rect.top)/sc-102)
+      ? unprojectVector((event.clientX-rect.left)/sc-collectOrigin.x,(event.clientY-rect.top)/sc-collectOrigin.y)
       : unprojectVector((event.clientX-rect.left)/(sc*1.2)-345,(event.clientY-rect.top)/(sc*1.2)-145);
     if(x<18||x>982||y<44||y>575)return;
     if(clear(bounded(x,y))){target=bounded(x,y);held.clear();}

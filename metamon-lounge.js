@@ -381,7 +381,7 @@
   $('entry-share-close').addEventListener('click',()=>linkDialog.close());
   let shareNoticeTimeout=0;
   $('entry-share').addEventListener('click',async()=>{
-    const url=new URL('./metamon-lounge.html',location.href).href;
+    const url=new URL('./trade-lounge.html',location.href).href;
     try{
       if(typeof navigator.share==='function'){
         await navigator.share({title:$('join-title').textContent.trim(),url});

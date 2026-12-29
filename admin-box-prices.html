@@ -40,7 +40,7 @@ function status(msg,persist=false){const el=$('adminToast');el.textContent=msg;e
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 $('effectiveDate').value=today();
 const getInputMode=()=>document.querySelector('input[name=inputMode]:checked')?.value||'image';
-function clearReview(){uploadId='';raw=[];guardChecks.clear();$('review').hidden=true;$('rows').replaceChildren()}
+function clearReview(){if(uploadId)discardReview();uploadId='';raw=[];guardChecks.clear();$('review').hidden=true;$('rows').replaceChildren()}
 let manualProducts=[],manualRequest=0;
 function renderManual(){
  const list=$('manualRows');list.replaceChildren();
@@ -50,7 +50,7 @@ function renderManual(){
   const checkCell=document.createElement('td'),imageCell=document.createElement('td'),nameCell=document.createElement('td'),priceCell=document.createElement('td'),priorCell=document.createElement('td');
   const check=document.createElement('input');check.type='checkbox';check.dataset.id=p.product_id;check.setAttribute('aria-label',(p.product_name_short_ko||p.product_name_ko||p.product_id)+' 가격 적용');
   checkCell.append(check);
-  if(p.image_path){const img=document.createElement('img');img.className='product-thumb';img.src=SUPA+'/storage/v1/object/public/box-products/'+encodeURIComponent(p.image_path);img.alt='';img.loading='lazy';imageCell.append(img)}
+  if(p.image_path){const img=document.createElement('img');img.className='product-thumb';img.src=thumb(p.image_path);img.alt='';img.loading='lazy';imageCell.append(img)}
   nameCell.className='product-title';nameCell.textContent=p.product_name_short_ko||p.product_name_ko||p.product_id;
   const updated=document.createElement('div');updated.className='muted';
   const stale=!(Date.parse(p.updated_at)>=Date.now()-5*24*60*60*1000);
@@ -90,7 +90,77 @@ document.querySelectorAll('input[name=inputMode]').forEach(r=>r.addEventListener
  $('extract').textContent=mode==='manual'?'변경 가격 검토':'AI 가격 자동 추출';
  clearReview();if(mode==='manual')loadManualProducts();else manualRequest++;
 }));
-async function call(action,payload={}){const r=await fetch(SUPA+'/functions/v1/box-price-admin',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session,'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});const d=await r.json().catch(()=>({}));if(!r.ok){const detail=[d.message||d.error||'처리 실패',d.provider_status?'API '+d.provider_status:'',d.provider_code||d.provider_type||''].filter(Boolean).join(' · ');throw Error(detail)}return d}
+function thumb(path){
+ return path.startsWith('assets/')?'/'+path:SUPA+'/storage/v1/object/public/box-products/'+path.split('/').map(encodeURIComponent).join('/');
+}
+function claims(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{return {}}}
+const loginError=()=>new Error('인증이 만료됐습니다. 같은 계정으로 다시 로그인해 주세요.');
+let refreshing;
+async function renew(old){
+ if(session!==old)return;
+ if(refreshing)return refreshing;
+ refreshing=(async()=>{
+  const user=claims(old).sub;
+  if(!user)throw loginError();
+  const valid=t=>t&&t!==old&&claims(t).sub===user&&claims(t).exp>Date.now()/1000+10;
+  const A=window.FUNY_WEB_AUTH;
+  const cached=sessionStorage.getItem('funypin_admin_token');
+  if(valid(cached)){session=cached;return}
+  if(valid(A?.session?.access_token)){session=A.session.access_token;return}
+  if(A?.session?.user?.id===user&&A.client?.auth){
+   const result=await A.client.auth.refreshSession();
+   const t=result.data?.session?.access_token;
+   if(valid(t)){session=t;return}
+  }
+  const refresh=sessionStorage.getItem('funypin_admin_refresh');
+  if(!refresh||claims(cached).sub!==user)throw loginError();
+  const r=await fetch(SUPA+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})});
+  if(!r.ok)throw loginError();
+  const d=await r.json();
+  if(!valid(d.access_token))throw loginError();
+  session=d.access_token;sessionStorage.setItem('funypin_admin_token',session);
+  if(d.refresh_token)sessionStorage.setItem('funypin_admin_refresh',d.refresh_token);
+ })().finally(()=>{refreshing=null});
+ return refreshing;
+}
+async function call(action,payload={}){
+ try{
+  if(claims(session).exp<=Date.now()/1000+30)await renew(session);
+  const body=JSON.stringify({action,...payload});
+  for(let i=0;i<2;i++){
+   const token=session;
+   const r=await fetch(SUPA+'/functions/v1/box-price-admin',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body,signal:AbortSignal.timeout?.(action==='extract'?150000:45000)});
+   if(r.status===401){if(i)throw loginError();await renew(token);continue}
+   const d=await r.json().catch(()=>null);
+   if(!d||r.status>=500)throw new Error('서버 응답을 확인하지 못했습니다. 저장 여부를 확인한 뒤 다시 시도해 주세요.');
+   if(!r.ok){
+    const msg={UPLOAD_NOT_READY:'이미 저장됐거나 사용할 수 없는 검토 건입니다. 판매처의 저장 내역을 확인해 주세요.',INVALID_PRICE:'가격은 1,000~5,000,000원 사이의 정수로 입력해 주세요.',PRODUCT_MISMATCH:'중복 또는 일치하지 않는 상품을 확인해 주세요.'};
+    throw new Error(r.status===403?'가격 관리 권한을 확인해 주세요.':msg[d.error]||[d.message||d.error||'처리 실패',d.provider_status?'API '+d.provider_status:'',d.provider_code||d.provider_type||''].filter(Boolean).join(' · '));
+   }
+   if(action==='apply'&&!Number.isInteger(d.applied)||action==='validate'&&!Array.isArray(d.checks))throw new Error('저장 응답을 확인할 수 없습니다. 저장 내역을 확인해 주세요.');
+   return d;
+  }
+ }catch(e){if(e instanceof TypeError||['TimeoutError','AbortError'].includes(e.name))throw new Error('통신 오류가 발생했습니다. 연결과 저장 내역을 확인해 주세요.');throw e}
+}
+const draftKey=()=> 'box-review-v1:'+claims(session).sub;
+function keepReview(){
+ if(!uploadId||!claims(session).sub)return;
+ const edits=Array.from($('rows').rows,tr=>[tr.querySelector('input[type=checkbox]').checked,tr.querySelector('input[type=number]').value]);
+ try{sessionStorage.setItem(draftKey(),JSON.stringify({time:Date.now(),seller:$('seller').value,date:$('effectiveDate').value,mode:getInputMode(),uploadId,raw,previous,edits,catalog:[...catalog],checks:[...guardChecks]}))}catch{status('임시 보관 공간이 부족합니다. 이 화면을 유지해 주세요.')}
+}
+function discardReview(){try{sessionStorage.removeItem(draftKey())}catch{}}
+function restoreReview(){
+ let d;try{d=JSON.parse(sessionStorage.getItem(draftKey()))}catch{return}
+ if(!d)return;
+ if(Date.now()-d.time>86400000||!knownSellers.some(s=>s.seller_name===d.seller)||d.raw.length!==d.edits.length){discardReview();return}
+ if(!confirm(d.seller+' · '+d.date+' 검토 내역을 복구할까요? 취소하면 임시 내역이 삭제됩니다.')){discardReview();return}
+ $('seller').value=d.seller;$('effectiveDate').value=d.date;
+ const radio=Array.from(document.querySelectorAll('input[name=inputMode]')).find(r=>r.value===d.mode);
+ if(radio){radio.checked=true;radio.dispatchEvent(new Event('change'))}
+ uploadId=d.uploadId;raw=d.raw;previous=d.previous;catalog=new Map(d.catalog);guardChecks=new Map(d.checks);
+ renderRows();Array.from($('rows').rows).forEach((tr,i)=>{tr.querySelector('input[type=checkbox]').checked=d.edits[i][0];tr.querySelector('input[type=number]').value=d.edits[i][1]});
+ $('review').hidden=false;$('count').textContent=raw.length+'개 복구';status('검토 내용을 복구했습니다. 저장 여부를 확인해 주세요.');
+}
 async function guard(){
   const notice=$('authNotice');
   const showLogin=()=>{notice.replaceChildren(document.createTextNode('로그인 후 접근할 수 있습니다. '));const link=document.createElement('a');link.href='/login.html';link.textContent='로그인';link.addEventListener('click',()=>window.FUNY_WEB_AUTH?.rememberReturn('/admin-box-prices.html'));notice.append(link)};
@@ -112,14 +182,14 @@ async function guard(){
   if(r.status===401){showLogin();return}
   if(!r.ok){notice.textContent='권한 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. (HTTP '+r.status+')';return}
   if(await r.json()!==true){notice.textContent='BOX 가격 관리 권한이 없습니다. 권한을 확인해 주세요.';return}
-  session=token;notice.hidden=true;$('app').hidden=false;await loadSellers();
+  session=token;notice.hidden=true;$('app').hidden=false;await loadSellers();restoreReview();
 }
 async function loadSellers(selected=''){const d=await call('seller_options');knownSellers=(d.sellers||[]).filter(x=>!['hobbyselect_online','카드랩스','카드노바','카드명당','리안티씨지','리안TCG'].includes(x.seller_name));const sel=$('seller');sel.replaceChildren(new Option('판매처 선택',''));for(const x of knownSellers)sel.add(new Option(x.display_name||x.seller_name,x.seller_name));sel.add(new Option('+ 신규 등록','__new__'));if(selected)sel.value=selected;$('sellerStats').textContent='현재 등록 판매처 '+knownSellers.length+'곳';const shops=$('shopSelect');shops.replaceChildren(new Option('한국 카드샵 선택',''));for(const shop of d.shops||[])shops.add(new Option(shop.name,shop.id));$('newSellerControls').hidden=sel.value!=='__new__'}
 $('seller').onchange=()=>{$('newSellerControls').hidden=$('seller').value!=='__new__';clearReview();loadManualProducts()};$('effectiveDate').addEventListener('change',()=>{clearReview();loadManualProducts()});
 $('registerSeller').onclick=async()=>{const shopId=$('shopSelect').value;if(!shopId){status('신규 등록할 카드샵을 선택해 주세요.');return}const b=$('registerSeller');b.disabled=true;try{const d=await call('register_seller',{shop_id:shopId});await loadSellers(d.seller);status(d.seller+' 판매처를 등록했습니다.')}catch(e){status('판매처 등록 실패: '+e.message)}finally{b.disabled=false}};
 $('file').addEventListener('change',()=>{const files=[...$('file').files];previewUrls.forEach(URL.revokeObjectURL);previewUrls=[];$('imagePreviews').replaceChildren();if(files.length>3){status('이미지는 최대 3장까지 선택할 수 있어요.');$('file').value='';return}for(const f of files){const url=URL.createObjectURL(f);previewUrls.push(url);const img=document.createElement('img');img.src=url;img.alt=f.name;$('imagePreviews').append(img)}});
 const base64=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});
-function renderRows(){const list=$('rows');list.replaceChildren();raw.forEach((x,i)=>{const p=catalog.get(x.product_id)||{},prior=Number(previous[x.product_id]);const delta=Number.isFinite(prior)&&prior>0?(Number(x.price_krw)-prior)/prior:null;const warn=delta!==null&&Math.abs(delta)>=.10;const tr=document.createElement('tr');tr.className='review-row'+(warn?' warning':'');const check=document.createElement('input');check.type='checkbox';const guard=guardChecks.get(x.product_id);check.checked=!warn&&x.confidence>=.75&&!(guard?.warnings?.length);check.dataset.index=i;const first=document.createElement('td');first.append(check);const second=document.createElement('td');if(p.image_path){const img=document.createElement('img');img.className='product-thumb';img.src=SUPA+'/storage/v1/object/public/box-products/'+encodeURIComponent(p.image_path);img.alt='';img.loading='lazy';second.append(img)}const name=document.createElement('td');name.className='product-title';const title=document.createElement('div');title.textContent=p.product_name_short_ko||p.product_name_ko||x.product_id;name.append(title);const original=document.createElement('div');original.className='muted';original.textContent='인식 원문: '+(x.raw_name||'없음');name.append(original);for(const msg of guardChecks.get(x.product_id)?.warnings||[]){const w=document.createElement('div');w.className='review-warning';w.textContent=msg;name.append(w);tr.classList.add('warning')}if(warn){const w=document.createElement('div');w.className='review-warning';w.textContent='주의: 직전 '+prior.toLocaleString('ko-KR')+'원 대비 '+(delta>0?'+':'')+(delta*100).toFixed(1)+'%';name.append(w)}const price=document.createElement('input');price.type='number';price.min=1000;price.max=5000000;price.step=100;price.className='price-input';price.value=x.price_krw;price.addEventListener('input',()=>{check.checked=false;check.dataset.changed='1';let msg=priceCell.querySelector('.review-warning');if(!msg){msg=document.createElement('div');msg.className='review-warning';priceCell.append(msg)}msg.textContent='수정됨 · 저장 전 재검증'});const priceCell=document.createElement('td');priceCell.append(price);const conf=document.createElement('td');conf.className='confidence';conf.textContent='신뢰도 '+Math.round(x.confidence*100)+'%';tr.append(first,second,name,priceCell,conf);list.append(tr)})}
+function renderRows(){const list=$('rows');list.replaceChildren();raw.forEach((x,i)=>{const p=catalog.get(x.product_id)||{},prior=Number(previous[x.product_id]);const delta=Number.isFinite(prior)&&prior>0?(Number(x.price_krw)-prior)/prior:null;const warn=delta!==null&&Math.abs(delta)>=.10;const tr=document.createElement('tr');tr.className='review-row'+(warn?' warning':'');const check=document.createElement('input');check.type='checkbox';const guard=guardChecks.get(x.product_id);check.checked=!warn&&x.confidence>=.75&&!(guard?.warnings?.length);check.dataset.index=i;const first=document.createElement('td');first.append(check);const second=document.createElement('td');if(p.image_path){const img=document.createElement('img');img.className='product-thumb';img.src=thumb(p.image_path);img.alt='';img.loading='lazy';second.append(img)}const name=document.createElement('td');name.className='product-title';const title=document.createElement('div');title.textContent=p.product_name_short_ko||p.product_name_ko||x.product_id;name.append(title);const original=document.createElement('div');original.className='muted';original.textContent='인식 원문: '+(x.raw_name||'없음');name.append(original);for(const msg of guardChecks.get(x.product_id)?.warnings||[]){const w=document.createElement('div');w.className='review-warning';w.textContent=msg;name.append(w);tr.classList.add('warning')}if(warn){const w=document.createElement('div');w.className='review-warning';w.textContent='주의: 직전 '+prior.toLocaleString('ko-KR')+'원 대비 '+(delta>0?'+':'')+(delta*100).toFixed(1)+'%';name.append(w)}const price=document.createElement('input');price.type='number';price.min=1000;price.max=5000000;price.step=100;price.className='price-input';price.value=x.price_krw;price.addEventListener('input',()=>{check.checked=false;check.dataset.changed='1';let msg=priceCell.querySelector('.review-warning');if(!msg){msg=document.createElement('div');msg.className='review-warning';priceCell.append(msg)}msg.textContent='수정됨 · 저장 전 재검증'});const priceCell=document.createElement('td');priceCell.append(price);const conf=document.createElement('td');conf.className='confidence';conf.textContent='신뢰도 '+Math.round(x.confidence*100)+'%';tr.append(first,second,name,priceCell,conf);list.append(tr)})}
 $('extract').addEventListener('click',async()=>{
  const files=[...$('file').files],seller=$('seller').value,date=$('effectiveDate').value,mode=getInputMode(),text=$('priceText').value.trim();
  if(!seller||seller==='__new__'||!date){status('등록된 판매처와 기준일을 지정해 주세요.');return}
@@ -147,7 +217,9 @@ $('extract').addEventListener('click',async()=>{
  const d=await call('extract',payload);uploadId=d.upload_id;catalog=new Map((d.catalog||[]).map(x=>[x.product_id,x]));previous=d.previous_prices||{};raw=d.rows||[];guardChecks=new Map((d.checks||[]).map(c=>[c.product_id,c]));renderRows();$('review').hidden=false;$('count').textContent=raw.length+'개 추출';const diag=d.diagnostics;const emptyDetail=diag?(diag.ai_rows===0?'AI가 상품을 0개 반환했습니다.':diag.unmatched_ids>0?'AI 인식 '+diag.ai_rows+'개 중 DB 상품 ID 불일치 '+diag.unmatched_ids+'개 · 유효 가격 제외 '+diag.invalid_prices+'개':diag.invalid_prices>0?'AI 인식 '+diag.ai_rows+'개 · 가격 범위/형식 제외 '+diag.invalid_prices+'개':'AI 인식 '+diag.ai_rows+'개 · 상품 중복 또는 데이터 검증에서 제외되었습니다.'):'일치하는 상품 가격을 찾지 못했습니다.';status(raw.length?'추출이 완료됐어요. 결과를 확인해 주세요.':emptyDetail,true);
  }catch(e){status('추출 실패: '+e.message)}finally{btn.disabled=false;$('apply').disabled=false;radios.forEach(r=>r.disabled=false)}
 });
-$('apply').addEventListener('click',async()=>{const items=[...$('rows').querySelectorAll('tr')].flatMap((tr,i)=>{if(!tr.querySelector('input[type=checkbox]').checked)return [];const price=Number(tr.querySelector('input[type=number]').value);return [{product_id:raw[i].product_id,raw_name:raw[i].raw_name,price_krw:price}]});if(!items.length){status('적용할 상품을 선택해 주세요.');return}const btn=$('apply');btn.disabled=true;status('가격 정보를 저장하고 있어요…',true);try{const validation=await call('validate',{upload_id:uploadId,rows:items});
+$('rows').addEventListener('input',()=>{if(uploadId&&sessionStorage.getItem(draftKey()))keepReview()});
+$('apply').addEventListener('click',async()=>{const items=[...$('rows').querySelectorAll('tr')].flatMap((tr,i)=>{if(!tr.querySelector('input[type=checkbox]').checked)return [];const price=Number(tr.querySelector('input[type=number]').value);return [{product_id:raw[i].product_id,raw_name:raw[i].raw_name,price_krw:price}]});if(!items.length){status('적용할 상품을 선택해 주세요.');return}const btn=$('apply');if(btn.disabled)return;$('status').hidden=true;keepReview();btn.disabled=true;
+const locked=Array.from($('app').querySelectorAll('input:enabled,select:enabled,button:enabled,textarea:enabled'));locked.forEach(el=>el.disabled=true);status('가격 정보를 저장하고 있어요…',true);try{const validation=await call('validate',{upload_id:uploadId,rows:items});
 const acknowledgements=[];
 for(const c of validation.checks||[]){
  if(!c.warnings.length)continue;
@@ -156,7 +228,7 @@ for(const c of validation.checks||[]){
  acknowledgements.push(c.signature);
 }
 if(!confirm(items.length+'개 가격을 승인하고 저장할까요?'))return;
-const d=await call('apply',{upload_id:uploadId,rows:items,acknowledgements});status(d.applied+'개 상품 가격을 저장했습니다.');$('review').hidden=true;window.location.reload()}catch(e){status('저장 실패: '+e.message)}finally{btn.disabled=false}});
-$('reset').addEventListener('click',()=>{clearReview();$('priceText').value='';$('file').value='';$('imagePreviews').replaceChildren();previewUrls.forEach(URL.revokeObjectURL);previewUrls=[]});
+const d=await call('apply',{upload_id:uploadId,rows:items,acknowledgements});discardReview();status(d.applied+'개 상품 가격을 저장했습니다.');$('review').hidden=true;window.location.reload()}catch(e){status('저장 실패: '+e.message,true);$('status').hidden=false;$('status').textContent=e.message+' 검토 내용은 이 화면에 유지됩니다.'}finally{locked.forEach(el=>el.disabled=false);btn.disabled=false}});
+$('reset').addEventListener('click',()=>{discardReview();clearReview();$('priceText').value='';$('file').value='';$('imagePreviews').replaceChildren();previewUrls.forEach(URL.revokeObjectURL);previewUrls=[]});
 guard().catch(e=>{$('sellerStats').textContent='판매처 조회 실패 · 새로고침 후 다시 시도해 주세요';$('authNotice').hidden=false;$('authNotice').textContent='관리자 데이터 조회 실패: '+e.message;status('판매처 조회 실패: '+e.message)});
 </script><div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div></body></html>

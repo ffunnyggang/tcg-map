@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 780"><defs><linearGradient id="trade-top" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#eadbc8"/></linearGradient></defs><symbol id="booth-1" viewBox="0 0 1140 780">
+ <polygon points="207.4,391.9 268.9,413.7 251.3,436.7 189.7,414.8" fill="#55497138" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="266.1,379.9 249.3,401.7 249.3,429.7 266.1,407.9" fill="#6352a7" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="191.6,381.2 249.3,401.7 249.3,429.7 191.6,409.2" fill="#6352a7" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="265.7,381.4 249.3,402.7 249.3,408.7 265.7,387.4" fill="#bba5fe" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="191.6,382.2 249.3,402.7 249.3,408.7 191.6,388.2" fill="#bba5fe" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="208.3,359.4 266.1,379.9 249.3,401.7 191.6,381.2" fill="url(#trade-top)" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="216.0,366.1 252.4,379.0 241.7,393.0 205.2,380.1" fill="#bba5fe" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="220.7,370.3 228.3,373.0 222.7,380.3 215.1,377.6" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="235.9,375.7 243.5,378.4 237.9,385.7 230.3,383.0" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <rect x="248.7" y="399.8" width="18" height="13" rx="4" fill="#251945" stroke="#ffffff90"/><text x="257.7" y="409.1" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800" fill="#fff">01</text></symbol>
+<symbol id="booth-2" viewBox="0 0 1140 780">
+ <polygon points="271.9,307.9 333.4,329.7 315.8,352.7 254.2,330.8" fill="#55497138" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="330.6,295.9 313.8,317.7 313.8,345.7 330.6,323.9" fill="#465f9b" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="256.1,297.2 313.8,317.7 313.8,345.7 256.1,325.2" fill="#465f9b" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="330.2,297.4 313.8,318.7 313.8,324.7 330.2,303.4" fill="#a7c5ff" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="256.1,298.2 313.8,318.7 313.8,324.7 256.1,304.2" fill="#a7c5ff" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="272.8,275.4 330.6,295.9 313.8,317.7 256.1,297.2" fill="url(#trade-top)" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="280.5,282.1 316.9,295.0 306.2,309.0 269.7,296.1" fill="#a7c5ff" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="285.2,286.3 292.8,289.0 287.2,296.3 279.6,293.6" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="300.4,291.7 308.0,294.4 302.4,301.7 294.8,299.0" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <rect x="313.2" y="315.8" width="18" height="13" rx="4" fill="#251945" stroke="#ffffff90"/><text x="322.2" y="325.1" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800" fill="#fff">02</text></symbol>
+<symbol id="booth-3" viewBox="0 0 1140 780">
+ <polygon points="336.4,223.9 397.9,245.7 380.3,268.7 318.8,246.8" fill="#55497138" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="395.1,211.9 378.3,233.7 378.3,261.7 395.1,239.9" fill="#337c74" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="320.6,213.2 378.3,233.7 378.3,261.7 320.6,241.2" fill="#337c74" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="394.7,213.4 378.3,234.7 378.3,240.7 394.7,219.4" fill="#95e4d1" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="320.6,214.2 378.3,234.7 378.3,240.7 320.6,220.2" fill="#95e4d1" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="337.3,191.3 395.1,211.9 378.3,233.7 320.6,213.2" fill="url(#trade-top)" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="345.0,198.1 381.4,211.0 370.7,225.0 334.2,212.1" fill="#95e4d1" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="349.7,202.3 357.3,205.0 351.7,212.3 344.1,209.6" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="364.9,207.7 372.5,210.4 366.9,217.7 359.3,215.0" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <rect x="377.7" y="231.8" width="18" height="13" rx="4" fill="#251945" stroke="#ffffff90"/><text x="386.7" y="241.10000000000002" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800" fill="#fff">03</text></symbol>
+<symbol id="booth-4" viewBox="0 0 1140 780">
+ <polygon points="462.3,250.1 523.9,271.9 506.3,294.9 444.7,273.0" fill="#55497138" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="521.0,238.1 504.3,259.9 504.3,287.9 521.0,266.1" fill="#7954a0" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="446.5,239.4 504.3,259.9 504.3,287.9 446.5,267.4" fill="#7954a0" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="520.6,239.6 504.3,260.9 504.3,266.9 520.6,245.6" fill="#d4b4fb" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="446.5,240.4 504.3,260.9 504.3,266.9 446.5,246.4" fill="#d4b4fb" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="463.3,217.6 521.0,238.1 504.3,259.9 446.5,239.4" fill="url(#trade-top)" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="470.9,224.3 507.4,237.2 496.6,251.2 460.2,238.3" fill="#d4b4fb" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="475.6,228.5 483.2,231.2 477.6,238.5 470.0,235.8" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="490.8,233.9 498.4,236.6 492.8,243.9 485.2,241.2" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <rect x="466.4" y="258.7" width="18" height="13" rx="4" fill="#251945" stroke="#ffffff90"/><text x="475.4" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800" fill="#fff">04</text></symbol>
+<symbol id="booth-5" viewBox="0 0 1140 780">
+ <polygon points="576.3,290.6 637.9,312.4 620.3,335.4 558.7,313.5" fill="#55497138" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="635.0,278.6 618.3,300.4 618.3,328.4 635.0,306.6" fill="#9c673f" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="560.5,279.9 618.3,300.4 618.3,328.4 560.5,307.9" fill="#9c673f" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="634.6,280.1 618.3,301.4 618.3,307.4 634.6,286.1" fill="#ffd19d" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="560.5,280.9 618.3,301.4 618.3,307.4 560.5,286.9" fill="#ffd19d" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="577.3,258.1 635.0,278.6 618.3,300.4 560.5,279.9" fill="url(#trade-top)" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="584.9,264.8 621.4,277.7 610.6,291.7 574.2,278.8" fill="#ffd19d" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="589.6,269.0 597.2,271.7 591.6,279.0 584.0,276.3" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="604.8,274.4 612.4,277.1 606.8,284.4 599.2,281.7" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <rect x="580.4" y="299.2" width="18" height="13" rx="4" fill="#251945" stroke="#ffffff90"/><text x="589.4" y="308.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800" fill="#fff">05</text></symbol>
+<symbol id="booth-6" viewBox="0 0 1140 780">
+ <polygon points="690.3,331.1 751.9,352.9 734.3,375.9 672.7,354.0" fill="#55497138" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="749.0,319.1 732.3,340.9 732.3,368.9 749.0,347.1" fill="#9c506c" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="674.5,320.4 732.3,340.9 732.3,368.9 674.5,348.4" fill="#9c506c" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="748.6,320.6 732.3,341.9 732.3,347.9 748.6,326.6" fill="#f7adbe" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="674.5,321.4 732.3,341.9 732.3,347.9 674.5,327.4" fill="#f7adbe" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="691.3,298.6 749.0,319.1 732.3,340.9 674.5,320.4" fill="url(#trade-top)" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="698.9,305.3 735.4,318.2 724.6,332.2 688.2,319.3" fill="#f7adbe" stroke="none" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="703.6,309.5 711.2,312.2 705.6,319.5 698.0,316.8" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <polygon points="718.8,314.9 726.4,317.6 720.8,324.9 713.2,322.2" fill="#fffdf8" stroke="#514560" stroke-width="1.2" stroke-linejoin="round"/>
+ <rect x="694.4" y="339.7" width="18" height="13" rx="4" fill="#251945" stroke="#ffffff90"/><text x="703.4" y="349" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800" fill="#fff">06</text></symbol></svg>

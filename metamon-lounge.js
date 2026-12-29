@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const ROOM = 'metamon-20261227';
-  const DEFAULT_TITLE = '메타몽천재 첫 번째 팬미팅 - 솔크메크 2026';
+  const DEFAULT_TITLE = '퍼니핀 트레이드 라운지';
   const SPAWN = {x:225,y:475};
   const edges = {left:380,right:760,top:290,bottom:530};
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
@@ -10,8 +10,8 @@
   const stage={width:1140,height:780};
   const project=({x,y})=>({x:333+.76*x-.43*y,y:130+.27*x+.56*y});
   const unprojectVector=(x,y)=>[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
-  // Only visible floor fixtures block movement; the event banner hangs on the wall.
-  const obstacles=[[506,369,644,432],[23,65,49,91],[257,22,283,48],[928,87,954,113],[78,240,104,266],[927,496,953,522]];
+  // Only visible floor fixtures block movement; the room banner hangs on the wall.
+  const obstacles=[[506,369,644,432],[23,65,49,91],[257,22,283,48],[928,87,954,113],[78,240,104,266],[927,496,953,522],[77,426,153,465],[77,276,153,315],[77,126,153,165],[228,100,304,139],[378,100,454,139],[528,100,604,139]];
   const clear=({x,y})=>!obstacles.some(([a,b,c,d])=>x>a-7&&x<c+7&&y>b-7&&y<d+7);
   const bounded=(x,y)=>({x:clamp(x,20,980),y:clamp(y,48,568)});
   let target=null, moving=false, facing='down', stride=0;
@@ -541,12 +541,16 @@
   const boothDialog=$('booth-dialog');
   const booths=scenery.filter(p=>p.node.dataset.booth).map(({node})=>{
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
-    return {name:node.dataset.booth,kind:node.dataset.kind,photo:node.dataset.photo,x,front:y+h,w};
+    return {name:node.dataset.booth,side:node.dataset.side,x,y,w,h};
   });
   function nearbyBooth(){
     if(!playing||boothDialog.open||$('game').classList.contains?.('typing')||!$('table-panel').hidden)return null;
-    const close=booths.filter(b=>pos.x>=b.x-12&&pos.x<=b.x+b.w+12&&pos.y>=b.front+2&&pos.y<=b.front+73);
-    return close.sort((a,b)=>Math.hypot(pos.x-a.x-a.w/2,(pos.y-a.front)*1.5)-Math.hypot(pos.x-b.x-b.w/2,(pos.y-b.front)*1.5))[0]||null;
+    const close=booths.map(b=>{
+      const east=b.side==='east',dx=pos.x-(b.x+(east?b.w:b.w/2)),dy=pos.y-(b.y+(east?b.h/2:b.h));
+      const outward=east?dx:dy, lateral=east?dy:dx, span=(east?b.h:b.w)/2;
+      return {b,outward,lateral,span,distance:Math.hypot(dx,dy)};
+    }).filter(p=>p.outward>=7&&p.outward<=54&&Math.abs(p.lateral)<=p.span+12);
+    return close.sort((a,b)=>a.distance-b.distance)[0]?.b||null;
   }
   function paintBooths(){
     const booth=nearbyBooth();
@@ -557,15 +561,7 @@
     const booth=nearbyBooth();if(!booth)return;
     held.clear();target=null;stopJoystick();
     $('booth-title').textContent=booth.name;
-    $('booth-kicker').textContent=booth.kind==='promo'?'솔크메크 2026 · 한정 프로모':'솔크메크 2026 · 미니 카드쇼';
-    const content=$('booth-content');content.replaceChildren();
-    if(booth.kind==='promo'){
-      const unavailable=()=>content.replaceChildren(make('p','hint','프로모 카드 실물 사진은 준비 중이에요.'));
-      if(/^\.\/assets\/[a-z0-9_./-]+\.(?:png|webp|jpe?g)$/i.test(booth.photo||'')&&!booth.photo.includes('..')){
-        const photo=make('img');photo.alt='솔크메크 2026 현장 배포 프로모 카드';
-        photo.addEventListener('error',unavailable,{once:true});photo.src=booth.photo;content.append(photo);
-      }else unavailable();
-    }
+    $('booth-content').replaceChildren(make('p','hint','아직 등록된 부스 정보가 없어요.'));
     boothDialog.showModal();
     paintBooths();
   });

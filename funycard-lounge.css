@@ -1,0 +1,9 @@
+.moa-lounge[data-venue="funycard"] .world{background-image:url("./assets/funycard-lounge-floor.svg?v=20261229-funycard-beta1")}
+.moa-lounge[data-venue="funycard"] .map{background:radial-gradient(ellipse at 58% 48%,#282237,#101018 76%)}
+.moa-lounge[data-venue="funycard"] .welcome{background:#15121d}
+.moa-lounge[data-venue="funycard"] .welcome .entry-poster,.moa-lounge[data-venue="funycard"] .welcome .entry-poster:hover:not(:disabled){background:#121017}
+.moa-lounge[data-venue="funycard"] .welcome .entry-poster::after{background:linear-gradient(transparent,#12101788)}
+.moa-lounge[data-venue="funycard"] .moa-beta-badge{background:#f6e4b8;border-color:#d6b67a;color:#583c18}
+.moa-lounge[data-venue="funycard"] .entry-dock .primary{background:linear-gradient(110deg,#f7dda2,#d6a75e);color:#221827;border-color:#a17b43}
+.moa-lounge[data-venue="funycard"] .entry-count{color:#78603e}
+.moa-lounge[data-venue="funycard"] .funycard-counter-logo{width:84px;height:84px;border-radius:12px;display:block;margin-bottom:10px}

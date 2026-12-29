@@ -2,11 +2,12 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const collecton=document.body.dataset.venue==='collecton';
-  const ROOM = collecton ? 'collecton-daerim' : 'moa-wangsimni';
-  const venueTitle=collecton?'대림 콜렉트ON':'모아카드샵';
+  const funycard=document.body.dataset.venue==='funycard';
+  const ROOM = funycard ? 'funycard-shop' : collecton ? 'collecton-daerim' : 'moa-wangsimni';
+  const venueTitle=funycard?'FUNY CARD SHOP':collecton?'대림 콜렉트ON':'모아카드샵';
   const shopId=collecton?'KR-SEO-004':'KR-SEO-007';
-  const DEFAULT_TITLE = collecton ? venueTitle : '왕십리 모아카드샵';
-  const SPAWN = collecton ? {x:760,y:555} : {x:425,y:546};
+  const DEFAULT_TITLE = (collecton||funycard) ? venueTitle : '왕십리 모아카드샵';
+  const SPAWN = funycard ? {x:383,y:548} : collecton ? {x:760,y:555} : {x:425,y:546};
   const tradeTables=collecton?[[1,500,290]]:[[1,315,195],[2,315,302],[3,541,195],[4,541,302],[5,765,195],[6,765,302]];
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
@@ -15,7 +16,7 @@
   const collectScale=.56,collectOrigin={x:681.44,y:255.12};
   const project=({x,y})=>collecton?{x:collectOrigin.x+collectScale*(.58*x-.99*y),y:collectOrigin.y+collectScale*(.30*x+.75*y)}:({x:1.2*(345+.76*x-.43*y),y:1.2*(145+.27*x+.56*y)});
   const unprojectVector=(x,y)=>collecton?[(.75*x+.99*y)/(.732*collectScale),(-.30*x+.58*y)/(.732*collectScale)]:[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
-  const obstacles=collecton?[[0,153,63,250],[0,255,63,349],[0,357,63,450],[0,455,63,564],[929,83,1000,180],[929,191,1000,290],[929,295,1000,393],[32,31,250,96],[250,31,610,96],[86,578,341,600],[326,218,352,328],[378,204,591,332],[617,218,643,328],[475,420,578,493],[591,415,1000,470]]:[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
+  const obstacles=funycard?[[23,201,64,369],[278,17,528,55],[653,17,895,55],[943,71,981,167],[945,204,981,285],[945,316,981,415],[655,491,687,576],[130,430,208,566],[264,158,367,233],[264,265,367,340],[490,158,593,233],[490,265,593,340],[714,158,817,233],[714,265,817,340],[86,370,110,394],[578,536,602,560]]:collecton?[[0,153,63,250],[0,255,63,349],[0,357,63,450],[0,455,63,564],[929,83,1000,180],[929,191,1000,290],[929,295,1000,393],[32,31,250,96],[250,31,610,96],[86,578,341,600],[326,218,352,328],[378,204,591,332],[617,218,643,328],[475,420,578,493],[591,415,1000,470]]:[[23.29,201.37,63.71,369.63],[279.46,17.14,544.54,52.86],[632.67,17.14,904.33,52.86],[943.2,67.88,980.8,158.12],[945.14,203.55,980.86,283.45],[945.14,316.12,980.86,413.88],[655.02,491.7,686.98,576.3],[128.85,430.27,207.15,567.73],[258.17,153.34,371.83,236.67],[258.17,260.33,371.83,343.66],[484.17,153.34,597.83,236.67],[484.17,260.33,597.83,343.66],[708.17,153.34,821.83,236.67],[708.17,260.33,821.83,343.66],[80.87,396.84,108.13,423.16],[601.78,556.87,626.22,584.13]];
   // Match the angled rear wall and the entrance-side notch from the plan.
   const clear=({x,y})=> (collecton || ((y>=154-.676*x) && !(x>689&&y>444))) && !obstacles.some(([a,b,c,d])=>x>a-6&&x<c+6&&y>b-6&&y<d+6);
   const bounded=(x,y)=>({x:clamp(x,18,983),y:clamp(y,48,574)});
@@ -394,7 +395,7 @@
   $('entry-share-close').addEventListener('click',()=>linkDialog.close());
   let shareNoticeTimeout=0;
   $('entry-share').addEventListener('click',async()=>{
-    const url=new URL(collecton?'./collecton-lounge.html':'./moa-lounge.html',location.href).href;
+    const url=new URL(funycard?'./funycard-lounge.html':collecton?'./collecton-lounge.html':'./moa-lounge.html',location.href).href;
     try{
       if(typeof navigator.share==='function'){
         await navigator.share({title:$('join-title').textContent.trim(),url});
@@ -580,7 +581,7 @@
   const photoDialog=$('moa-photo-dialog'), inquiryDialog=$('moa-inquiry-dialog'), inboxDialog=$('moa-inbox-dialog');
   let display=null, gallery=[], galleryLimit=8, galleryAdmin=false, galleryBusy=false, galleryVersion=0, photoVersion=0;
   let inquiryFixture=null, inquiryId=null, inboxOffset=0, inboxVersion=0;
-  const fixtureLabels=collecton?Object.fromEntries(booths.map(b=>[b.id,b.name])):{'rack-box':'박스 제품 진열장','rack-bevel':'싱글카드 진열장 1','rack-n1':'싱글카드 진열장 2','rack-n2':'싱글카드 진열장 3','rack-e1':'싱글카드 진열장 4','rack-e2':'위탁 진열장 1','rack-e3':'위탁 진열장 2','rack-entry':'싱글카드 진열장 5','cashier':'카운터'};
+  const fixtureLabels=(collecton||funycard)?Object.fromEntries(booths.map(b=>[b.id,b.name])):{'rack-box':'박스 제품 진열장','rack-bevel':'싱글카드 진열장 1','rack-n1':'싱글카드 진열장 2','rack-n2':'싱글카드 진열장 3','rack-e1':'싱글카드 진열장 4','rack-e2':'위탁 진열장 1','rack-e3':'위탁 진열장 2','rack-entry':'싱글카드 진열장 5','cashier':'카운터'};
   const displayNotice=(id,message,error=false)=>{
     $(id).textContent=message;$(id).classList.toggle('error',error);
   };
@@ -596,7 +597,7 @@
     return fallback;
   }
   async function shopRpc(action,fixture=null,payload={}){
-    const result=await client.rpc(collecton?'collecton_lounge_shop':'moa_lounge_shop',{p_action:action,p_fixture:fixture,p_payload:payload});
+    const result=await client.rpc(funycard?'funycard_lounge_shop':collecton?'collecton_lounge_shop':'moa_lounge_shop',{p_action:action,p_fixture:fixture,p_payload:payload});
     if(result.error)throw result.error;
     return result.data;
   }
@@ -735,7 +736,7 @@
   const counterKind=k=>k==='event'?'이벤트':'공지사항';
   const counterVisible=()=>boothDialog.open&&display?.kind==='counter';
   async function counterRpc(action,payload={}){
-    const result=await client.rpc(collecton?'collecton_lounge_counter':'moa_lounge_counter',{p_action:action,p_payload:payload});
+    const result=await client.rpc(funycard?'funycard_lounge_counter':collecton?'collecton_lounge_counter':'moa_lounge_counter',{p_action:action,p_payload:payload});
     if(result.error)throw result.error;
     return result.data;
   }
@@ -756,6 +757,13 @@
   function paintCounterShop(shop){
     const box=$('moa-counter-shop');box.replaceChildren();
     if(!shop){box.append(make('p','hint','등록된 매장 정보를 불러오지 못했어요.'));return;}
+    if(funycard){
+      const logo=make('img','funycard-counter-logo');logo.src='./assets/shop-logo/funycard.webp';logo.alt='퍼니카드';
+      box.append(logo,make('strong','',shop.name),make('p','hint','퍼니핀에 등록된 온라인 스토어예요. 가상 라운지에는 결제 기능이 없어요.'));
+      const link=shop.website?externalCounterLink('퍼니카드 판매처',shop.website):null;
+      if(link)box.append(link);
+      return;
+    }
     const facts=make('dl','moa-counter-facts');
     const mins=Number(shop.walk_minutes);
     const access=shop.station+(Number.isFinite(mins)&&mins>0?' 도보 '+mins+'분':'');

@@ -845,6 +845,34 @@
       "contents_description": "1BOX / 30팩",
       "retail_price_amount": 6000,
       "retail_price_currency": "JPY"
+    },
+    {
+      "id": "en_30th_upc_umbreon_ex",
+      "name": "포켓몬 TCG 30주년 기념 울트라 프리미엄 컬렉션 낮 & 밤 블래키 ex 박스 (영문판)",
+      "name_en": "Pokemon TCG 30th Celebration Ultra-Premium Collection Day & Night Umbreon ex Box (English Ver.)",
+      "name_short_ko": "30주년 낮 & 밤 블래키 ex 박스 (영문판)",
+      "name_short_en": "30th Day & Night Umbreon ex UPC (English Ver.)",
+      "tcg_type": "pokemon",
+      "language": "EN",
+      "type": "SPECIAL_BOX",
+      "release_date": "2026-11-06",
+      "image_path": "assets/products/en_30th_upc_umbreon_ex.webp",
+      "kream_url": "https://kream.co.kr/products/1036905",
+      "product_code": "BOX-PKM-EN-30TH-UPC-UMBREON-EX"
+    },
+    {
+      "id": "en_30th_upc_espeon_ex",
+      "name": "포켓몬 TCG 30주년 기념 울트라 프리미엄 컬렉션 낮 & 밤 에브이 ex 박스 (영문판)",
+      "name_en": "Pokemon TCG 30th Celebration Ultra-Premium Collection Day & Night Espeon ex Box (English Ver.)",
+      "name_short_ko": "30주년 낮 & 밤 에브이 ex 박스 (영문판)",
+      "name_short_en": "30th Day & Night Espeon ex UPC (English Ver.)",
+      "tcg_type": "pokemon",
+      "language": "EN",
+      "type": "SPECIAL_BOX",
+      "release_date": null,
+      "image_path": "assets/products/en_30th_upc_espeon_ex.webp",
+      "kream_url": "https://kream.co.kr/products/1036904",
+      "product_code": "BOX-PKM-EN-30TH-UPC-ESPEON-EX"
     }
   ]
 }

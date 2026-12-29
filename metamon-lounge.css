@@ -139,7 +139,7 @@ body:has(.shell.playing){min-height:0;overflow:hidden;overscroll-behavior:none}
 .shell:not(.playing){width:min(100%,512px);max-width:none;padding:clamp(10px,2.5vw,24px) 12px 24px}
 .shell:not(.playing)>.header,.shell:not(.playing)>#status{display:none}
 .welcome{max-width:none;position:relative;overflow:hidden;isolation:isolate;border:1px solid #6f528a;border-radius:24px;background:#22162e;box-shadow:0 16px 58px #0b0615a8}
-.entry-poster{height:clamp(172px,49vw,269px);position:relative;background:#6e4897 url("./metamon-lounge-poster.webp?v=1") center 28%/cover no-repeat}
+.entry-poster{height:clamp(172px,49vw,269px);position:relative;background:#332052}
 .entry-poster:after{content:"";position:absolute;inset:auto 0 0;height:21%;background:linear-gradient(transparent,#22162e);pointer-events:none}
 .entry-content{padding:0 clamp(15px,4.5vw,26px) calc(16px + env(safe-area-inset-bottom));position:relative}
 .entry-meta{display:flex;justify-content:space-between;align-items:center;color:#ede0fd;font-size:.69rem;font-weight:750;gap:6px;letter-spacing:.055em}
@@ -301,7 +301,7 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 .invite-dialog #invite-status{margin-top:8px}
 @media(max-height:460px){.welcome .entry-identities .identity{min-height:54px}}
 
-/* Main stage lettering is the existing banner graphic, projected on the back wall. */
+/* The FUNY PIN trade banner is, projected on the back wall. */
 .stage-banner{position:absolute;left:600px;top:122px;width:270px;height:96px;transform-origin:top left;transform:matrix(.76,.27,0,1,0,0);padding:3px;border:2px solid #f4daaa;border-radius:7px;background:#493362;box-shadow:0 4px 10px #5b3e6c60;z-index:4;pointer-events:none}
 .stage-banner img{display:block;width:100%;height:100%;object-fit:contain}
 .booth-prompt{position:absolute;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:16px;max-width:calc(100% - 133px);display:flex;align-items:center;gap:8px;padding:4px 5px 4px 10px;background:#2b1b4590;border:1px solid #eed2fc9c;border-radius:14px;color:#fff6e3}
@@ -370,3 +370,8 @@ body:has(.shell:not(.playing)){min-height:100vh;min-height:100dvh}
 #poster-close{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));width:44px;min-height:44px;padding:0;border-color:#ffffff75;border-radius:50%;background:#1b1229e8;color:#fff;font-size:1.7rem;line-height:1}
 #entry-share-dialog label{display:block;margin:9px 0 5px;color:var(--dim);font-size:.85rem}
 #entry-share-url{font-size:16px}
+
+/* Trade lounge key visual: all lettering remains visible on short mobile screens. */
+.welcome .entry-poster>img{width:100%;height:100%;inset:0;object-fit:contain;object-position:center}
+.welcome .entry-poster,.welcome .entry-poster:hover:not(:disabled){background:#302051;max-height:min(62.5vw,320px)}
+.welcome .entry-poster::after{height:min(24px,12%);background:linear-gradient(transparent,#21162d55)}

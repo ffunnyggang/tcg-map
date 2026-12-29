@@ -402,12 +402,10 @@
       linkInput.select();
     }
   });
-  let savedAvatar=null, profileNickname='', lobbyReady=false, entrySerial=0;
+  let savedAvatar=null, lobbyReady=false, entrySerial=0;
   function restoreAvatar(code){parts=fromPrevious(code);draftColors={...savedColors};}
   function paintOwnProfile(data){
-    profileNickname=cleanText(data?.nickname,40).trim();
-    $('profile-name').textContent=profileNickname||'닉네임 미설정';
-    if(profileNickname)$('setup-profile').hidden=true;
+    $('profile-name').textContent=cleanText(data?.nickname,40).trim()||'수집가';
     const image=$('profile-img'), raw=data?.avatar_url;
     let src='';
     try{if(typeof raw==='string'&&raw.trim()&&raw.length<=2048){const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin)src=u.href;}}catch{}
@@ -783,7 +781,7 @@
         return true;
       }catch(error){
         if(version!==generation||!playing||$('leave').disabled)return false;
-        if(membershipLost(error)||/room_full|nickname_required/i.test(String(error?.message||''))){
+        if(membershipLost(error)||/room_full/i.test(String(error?.message||''))){
           resetRoom(errorText(error,'라운지에 다시 입장해 주세요.'),true);
         }else {
           lastSync=0;
@@ -807,20 +805,13 @@
       if(!client?.rpc) throw Error();
       await refreshEntry({initialize:true});
       let notice='';
-      if(profileNickname){
-        try{
-          const data=await rpc('resume');
-          enterWorld(data,'라운지로 돌아왔어요.',{focus:false});
-        }catch(error){if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
-      }
+      try{
+        const data=await rpc('resume');
+        enterWorld(data,'라운지로 돌아왔어요.',{focus:false});
+      }catch(error){if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
       lobbyReady=true;$('join').hidden=$('join-button').hidden=false;
       if(!playing)status(notice,!!notice);
     } catch { $('retry').hidden=false;status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
-  }
-  function showNicknameNeeded(){
-    $('setup-profile').hidden=false;
-    status('입장하려면 퍼니핀 MY에서 닉네임을 먼저 설정해 주세요.',true);
-    $('setup-profile').focus();
   }
   $('login').addEventListener('click',()=>window.FUNY_WEB_AUTH?.goLogin?.(location.href));
   $('retry').addEventListener('click',authenticate);
@@ -839,7 +830,6 @@
   }
   $('join-button').addEventListener('click',()=>{
     if(!lobbyReady||playing||inviteDialog.open)return;
-    if(!profileNickname){showNicknameNeeded();return;}
     status('');inviteStatus('');inviteDialog.showModal();inviteCode.focus();
   });
   $('invite-close').addEventListener('click',()=>{if(!inviteSubmit.disabled)dismissInvite();});
@@ -849,7 +839,6 @@
   inviteCode.addEventListener('input',()=>{if(!inviteSubmit.disabled){inviteCode.removeAttribute('aria-invalid');inviteStatus('');}});
   $('invite-form').addEventListener('submit',async event=>{
     event.preventDefault(); if(inviteSubmit.disabled||playing||!inviteDialog.open||!lobbyReady) return;
-    if(!profileNickname){dismissInvite();showNicknameNeeded();return;}
     const code=inviteCode.value.trim(), avatar=savedAvatar;
     if(!/^(?:[0-9]{6}|[A-Za-z0-9_-]{16,80})$/.test(code)){
       inviteCode.setAttribute('aria-invalid','true');inviteStatus('초대받은 입장코드를 확인해 주세요.',true);inviteCode.focus();return;
@@ -864,9 +853,7 @@
     }catch(error){if(generation===version) {
         const token=String(error?.message||''), message=errorText(error,'입장하지 못했어요. 연결 상태와 입장코드를 확인해 주세요.');
         resetRoom('',false);
-        if(/nickname_required/i.test(token)){
-          dismissInvite();profileNickname='';$('profile-name').textContent='닉네임 미설정';showNicknameNeeded();
-        }else if(/login_required/i.test(token)){
+        if(/login_required/i.test(token)){
           dismissInvite();lobbyReady=false;$('join').hidden=$('join-button').hidden=true;$('login').hidden=false;status(message,true);
         }else {
           if(/bad_code|invalid_code/i.test(token))inviteCode.setAttribute('aria-invalid','true');

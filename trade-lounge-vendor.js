@@ -54,7 +54,7 @@ function mount({client,isPlaying,onNames}){
  const full=el('dialog','dialog trade-vendor-full');full.setAttribute('aria-label','상품 이미지 전체 보기');
  const fullHead=el('div','dialog-head'),fullTitle=el('h2','','상품 이미지');fullHead.append(fullTitle,button('×',()=>full.close(),'trade-icon'));
  const picture=el('img');picture.alt='상품 이미지';picture.hidden=true;const fullStatus=el('p','hint');full.append(fullHead,picture,fullStatus);document.body.append(full);
- full.addEventListener('close',()=>{photoSerial++;picture.hidden=true;picture.removeAttribute('src');});
+ full.addEventListener('close',()=>{if(full.open)return;photoSerial++;picture.hidden=true;picture.removeAttribute('src');});
  function ok(id,v){return isPlaying()&&dialog.open&&selected===id&&serial===v;}
  function message(error,fallback){const e=String(error?.message||'');return e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('PHOTO_LIMIT')?'사진은 최대 10장까지 등록할 수 있어요.':e.includes('BAD_PHOTO_NAME')?'상품명을 확인해 주세요. (최대 50자)':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_PHOTO')?'이미지를 읽지 못했어요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
  async function rpc(action,id=null,payload={}){
@@ -155,7 +155,7 @@ function mount({client,isPlaying,onNames}){
   catch(e){if(ok(id,v)){const msg=el('p','hint',message(e,'부스 정보를 불러오지 못했어요.'));host.replaceChildren(msg,button('다시 시도',()=>void open(id)));}}
  }
  function reset(){serial++;photoSerial++;namesSerial++;selected=null;record=null;busy=false;editing=false;if(full.open)full.close();if(source.open)source.close();sourceBooth=null;host.replaceChildren();}
- dialog.addEventListener('close',reset);
+ dialog.addEventListener('close',()=>{if(!dialog.open)reset();});
  setInterval(()=>{if(isPlaying()&&!document.hidden)void refreshNames();},20000);
  return {open,refreshNames,reset};
 }

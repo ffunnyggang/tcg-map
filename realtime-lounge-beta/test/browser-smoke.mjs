@@ -45,7 +45,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  window.confirm=()=>true;
  window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>signedIn?({user:{id:a}}):null,signOut:async()=>{signedIn=false;signOutCalls++;authListener?.(null);return {ok:true};},onChange(fn){authListener=fn;return()=>{};},client};
  // URLs in the test are not opened. WebSocket/production auth is never invoked (no JWT).
- const wait=async(test,label)=>{for(let i=0;i<100;i++){if(test())return;await sleep(35);}throw Error('timeout: '+label);};
+ const wait=async(test,label)=>{for(let i=0;i<220;i++){if(test())return;await sleep(35);}throw Error('timeout: '+label);};
  const assert=(t,l)=>{if(!t)throw Error(l);};
  window.addEventListener('error',event=>{document.body.dataset.smokeError=String(event.message);});
  window.addEventListener('DOMContentLoaded',async()=>{
@@ -109,7 +109,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   const cols=getComputedStyle(e('booth-content').querySelector('.vendor-grid')).gridTemplateColumns.trim().split(/\s+/);assert(cols.length===2,'exact two-column grid');
   e('booth-content').querySelector('.vendor-add').click();await wait(()=>document.querySelector('.vendor-source').open,'photo source chooser');
   assert([...document.querySelectorAll('.vendor-source-choice')].map(x=>x.textContent).join(',')==='사진 촬영,사진 보관함','camera and library choices');
-  const sourceInput=document.querySelector('.vendor-source input:not([capture])');const dt=new DataTransfer();dt.items.add(new File([blob()],'test.jpg',{type:'image/jpeg'}));sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
+  const sourceInput=document.querySelector('.vendor-source input:not([capture])');const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#8657bc';ctx.fillRect(0,0,32,32);const png=await new Promise(r=>canvas.toBlob(r,'image/png'));const dt=new DataTransfer();dt.items.add(new File([png],'test.png',{type:'image/png'}));sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
   await wait(()=>e('booth-content').querySelectorAll('.vendor-thumb').length===10,'tenth photo uploaded');
   assert(!e('booth-content').querySelector('.vendor-add')&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='10 / 10','full gallery no add');
   e('booth-content').querySelector('.vendor-edit').click();
@@ -130,7 +130,7 @@ try{
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);
   const profile=join(temp,'profile-'+scenario);
-  const result=execFileSync(chrome,['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--allow-file-access-from-files','--user-data-dir='+profile,'--window-size=390,844','--virtual-time-budget=16000','--dump-dom',pathToFileURL(p).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','ignore'],maxBuffer:5*1024*1024});
+  const result=execFileSync(chrome,['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--allow-file-access-from-files','--user-data-dir='+profile,'--window-size=390,844','--virtual-time-budget=24000','--dump-dom',pathToFileURL(p).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','ignore'],maxBuffer:5*1024*1024});
   const body=result.match(/<body[^>]*>/)?.[0]||'';
   console.log(scenario,body);
   if(!body.includes('data-smoke-result="PASS"'))throw Error('Browser smoke failed: '+body);

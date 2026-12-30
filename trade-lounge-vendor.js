@@ -27,7 +27,12 @@ async function preparePhoto(file){
  if(!(file instanceof Blob)||file.size>20*1024*1024)throw Error('PHOTO_SIZE');
  const objectURL=URL.createObjectURL(file);let img=new Image();
  try{
-  await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=objectURL;});
+  const decode=src=>new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error('BAD_PHOTO'));img.src=src;});
+  try{await decode(objectURL);}catch(_){
+   // iOS WebViews can fail to resolve a camera/library file's object URL; retry the same local bytes.
+   const fallback=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=()=>fail(Error('BAD_PHOTO'));reader.readAsDataURL(file);});
+   await decode(fallback);
+  }
   if(!img.naturalWidth||!img.naturalHeight)throw Error('BAD_PHOTO');
   function render(edge,crop,quality){
    const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas'),scale=Math.min(1,edge/Math.max(w,h));
@@ -51,7 +56,7 @@ function mount({client,isPlaying,onNames}){
  const picture=el('img');picture.alt='상품 이미지';picture.hidden=true;const fullStatus=el('p','hint');full.append(fullHead,picture,fullStatus);document.body.append(full);
  full.addEventListener('close',()=>{photoSerial++;picture.hidden=true;picture.removeAttribute('src');});
  function ok(id,v){return isPlaying()&&dialog.open&&selected===id&&serial===v;}
- function message(error,fallback){const e=String(error?.message||'');return e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('PHOTO_LIMIT')?'사진은 최대 10장까지 등록할 수 있어요.':e.includes('BAD_PHOTO_NAME')?'상품명을 확인해 주세요. (최대 50자)':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
+ function message(error,fallback){const e=String(error?.message||'');return e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('PHOTO_LIMIT')?'사진은 최대 10장까지 등록할 수 있어요.':e.includes('BAD_PHOTO_NAME')?'상품명을 확인해 주세요. (최대 50자)':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_PHOTO')?'이미지를 읽지 못했어요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
  async function rpc(action,id=null,payload={}){
   if(!isPlaying())throw Error('REJOIN_REQUIRED');
   const c=client();if(!c?.rpc)throw Error('REJOIN_REQUIRED');

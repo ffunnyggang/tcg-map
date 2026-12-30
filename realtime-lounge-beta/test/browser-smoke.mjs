@@ -15,7 +15,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),e=id=>document.getElementById(i
 let signedIn=scenario!=='anonymous',signOutCalls=0,authListener=null;const sent=[];let didReport=false,handled=false,currentNotice=scenario==='chat'?{body:'테스트 공지',expires_at:new Date(Date.now()+1200000).toISOString()}:null;let shareIds=[],peerShared=true,staff=false,name='01',vendorDescription='테스트 부스',site='',kakao='https://open.kakao.com/o/abc123';
 const dataURL='data:image/jpeg;base64,'+jpeg, blob=()=>new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:'image/jpeg'});
 const names=()=>({'01':name,'02':'02','03':'03','04':'04','05':'05','06':'06'});
-const detail=()=>({booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:9,photos:Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8555-'+String(i).padStart(12,'0'),thumb:dataURL}))});
+let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8555-'+String(i).padStart(12,'0'),thumb:dataURL,name:''}));
+const detail=()=>({booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:150,y:(scenario==='binder'||scenario==='chat')?320:446,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='trade_lounge_chat'){
  if(action==='status')return {data:{admin:scenario==='chat',notice:currentNotice}};
@@ -30,7 +31,8 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  if(action==='names')return {data:{names:names()}};
  if(action==='detail')return {data:detail()};
  if(action==='photo')return {data:{photo:dataURL}};
- if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;return {data:detail()};}
+ if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
+ if(action==='upload'){if(!staff||products.length>=10)return {error:{message:'PHOTO_LIMIT'}};products.push({id:p.id,thumb:p.thumb,name:''});return {data:detail()};}
  return {data:detail()};
  }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname:'나'}}};
  if(action==='resume'&&(scenario==='logout'||scenario==='anonymous'))return {error:{message:'REJOIN_REQUIRED'}};
@@ -43,7 +45,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  window.confirm=()=>true;
  window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>signedIn?({user:{id:a}}):null,signOut:async()=>{signedIn=false;signOutCalls++;authListener?.(null);return {ok:true};},onChange(fn){authListener=fn;return()=>{};},client};
  // URLs in the test are not opened. WebSocket/production auth is never invoked (no JWT).
- const wait=async(test,label)=>{for(let i=0;i<100;i++){if(test())return;await sleep(35);}throw Error('timeout: '+label);};
+ const wait=async(test,label)=>{for(let i=0;i<220;i++){if(test())return;await sleep(35);}throw Error('timeout: '+label);};
  const assert=(t,l)=>{if(!t)throw Error(l);};
  window.addEventListener('error',event=>{document.body.dataset.smokeError=String(event.message);});
  window.addEventListener('DOMContentLoaded',async()=>{
@@ -97,16 +99,31 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   assert(!e('booth-content').querySelector('.vendor-edit'),'visitor cannot edit');
   assert(e('booth-content').querySelector('.vendor-kakao').hostname==='open.kakao.com','valid Kakao link');
   assert(e('booth-content').querySelector('.vendor-kakao').getAttribute('aria-label')==='문의하기'&&e('booth-content').querySelector('.vendor-kakao svg'),'Kakao inquiry label and graphic');
-  assert(e('booth-content').querySelectorAll('.vendor-thumb').length===9&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='9 / 9','all nine thumbnails shown');
+  assert(e('booth-content').querySelectorAll('.vendor-thumb').length===9&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='9 / 10','nine of ten thumbnails shown');
+  assert(e('booth-content').querySelector('.vendor-product-title').textContent==='01'&&!e('booth-content').querySelector('.vendor-add'),'visitor sees default product number only');
   assert(getComputedStyle(e('booth-close')).outlineStyle==='none','no autofocus outline in touch mode');
   e('booth-content').querySelector('.vendor-thumb').click();await wait(()=>document.querySelector('.trade-vendor-full').open&&!document.querySelector('.trade-vendor-full img').hidden,'product full');
   document.querySelector('.trade-vendor-full').close();e('booth-close').click();await sleep(70);staff=true;e('booth-open').click();
   await wait(()=>e('booth-content').querySelector('.vendor-edit'),'authorized edit');
-  assert(e('booth-content').querySelector('.vendor-edit').textContent==='편집'&&!e('booth-content').querySelector('.vendor-tools'),'edit label and cap');
+  assert(e('booth-content').querySelector('.vendor-edit').textContent==='편집'&&e('booth-content').querySelector('.vendor-add'),'edit and last-slot add');
+  const cols=getComputedStyle(e('booth-content').querySelector('.vendor-grid')).gridTemplateColumns.trim().split(/\s+/);assert(cols.length===2,'exact two-column grid');
+  e('booth-content').querySelector('.vendor-add').click();await wait(()=>document.querySelector('.vendor-source').open,'photo source chooser');
+  assert([...document.querySelectorAll('.vendor-source-choice')].map(x=>x.textContent).join(',')==='사진 촬영,사진 보관함','camera and library choices');
+  if(location.protocol==='file:'){
+   // The virtual-clock --dump-dom runner cannot reliably schedule image decoding; verify
+   // the cap from a refreshed mock response. HTTP/WebKit real-time smoke exercises the file input.
+   document.querySelector('.vendor-source').close();products.push({id:'66666666-6666-4666-8666-666666666666',thumb:dataURL,name:''});
+   e('booth-close').click();await sleep(80);e('booth-open').click();
+  }else{
+  const sourceInput=document.querySelector('.vendor-source input:not([capture])');const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#8657bc';ctx.fillRect(0,0,32,32);const png=await new Promise(r=>canvas.toBlob(r,'image/png'));const dt=new DataTransfer();dt.items.add(new File([png],'test.png',{type:'image/png'}));sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
+  }
+  await wait(()=>e('booth-content').querySelectorAll('.vendor-thumb').length===10,'tenth photo uploaded');
+  assert(!e('booth-content').querySelector('.vendor-add')&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='10 / 10','full gallery no add');
   e('booth-content').querySelector('.vendor-edit').click();
-  const form=e('booth-content').querySelector('form'), inputs=form.querySelectorAll('input');inputs[0].value='퍼니카드';inputs[1].value='https://example.com/shop';inputs[2].value='https://open.kakao.com/o/abc123';form.requestSubmit();
+  const form=e('booth-content').querySelector('form'), inputs=form.querySelectorAll('input');inputs[0].value='퍼니카드';inputs[1].value='https://example.com/shop';inputs[2].value='https://open.kakao.com/o/abc123';const names=e('booth-content').querySelectorAll('[data-product-name]');assert(names.length===10&&names[0].placeholder==='01'&&names[9].placeholder==='10','default numbers in edit mode');names[0].value='테스트 카드';form.requestSubmit();
   await wait(()=>e('booth-title').textContent==='퍼니카드','edited title saved');
   assert(document.querySelector('[data-booth-id="01"] [data-booth-sign]').textContent==='퍼니카드','front panel text updated');
+  assert(e('booth-content').querySelector('.vendor-product-title').textContent==='테스트 카드'&&[...e('booth-content').querySelectorAll('.vendor-product-title')].at(-1).textContent==='10','saved product title and default tenth name');
  }
  }
  assert(!document.body.dataset.smokeError,'unexpected runtime '+document.body.dataset.smokeError);
@@ -120,7 +137,7 @@ try{
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);
   const profile=join(temp,'profile-'+scenario);
-  const result=execFileSync(chrome,['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--allow-file-access-from-files','--user-data-dir='+profile,'--window-size=390,844','--virtual-time-budget=16000','--dump-dom',pathToFileURL(p).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','ignore'],maxBuffer:5*1024*1024});
+  const result=execFileSync(chrome,['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--allow-file-access-from-files','--user-data-dir='+profile,'--window-size=390,844','--virtual-time-budget=24000','--dump-dom',pathToFileURL(p).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','ignore'],maxBuffer:5*1024*1024});
   const body=result.match(/<body[^>]*>/)?.[0]||'';
   console.log(scenario,body);
   if(!body.includes('data-smoke-result="PASS"'))throw Error('Browser smoke failed: '+body);

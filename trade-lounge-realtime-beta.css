@@ -83,3 +83,7 @@
 #game.typing .trade-chat-toolbar,#game.typing .trade-chat-quick,#game.typing .trade-chat-history,#game.typing .trade-chat-notice{visibility:hidden;pointer-events:none}
 #chat-dock #chat-note[data-chat-error=true]{color:#ffb9a9}
 @media(pointer:fine) and (min-width:760px){#chat-dock{display:grid;grid-template-columns:minmax(0,auto) minmax(360px,1fr);grid-template-areas:"note note" "toolbar form";gap:3px 10px}#chat-dock #chat-note{grid-area:note}#chat-dock .trade-chat-toolbar{grid-area:toolbar;padding:0}#chat-dock #chat-form{grid-area:form;min-width:0}#chat-dock .trade-chat-history,#chat-dock .trade-chat-quick{left:auto;width:min(480px,calc(100vw - 20px))}}
+
+/* Preserve both supplied banner aspect ratios in the existing entry and back-wall positions. */
+.welcome .entry-poster,.welcome .entry-poster:hover:not(:disabled){aspect-ratio:2048/1213;max-height:min(59.228515625vw,320px);background:#32185f}
+.stage-banner{left:870.44px;top:200.88px;width:182px;height:96px;background:#48308a}

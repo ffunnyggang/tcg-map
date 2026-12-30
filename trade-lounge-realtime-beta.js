@@ -11,7 +11,7 @@
   const project=({x,y})=>({x:333+.76*x-.43*y,y:130+.27*x+.56*y});
   const unprojectVector=(x,y)=>[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
   // Only visible floor fixtures block movement; the room banner hangs on the wall.
-  const obstacles=[[506,369,644,432],[23,65,49,91],[257,22,283,48],[928,87,954,113],[78,240,104,266],[927,496,953,522],[77,426,153,465],[77,276,153,315],[77,126,153,165],[228,100,304,139],[378,100,454,139],[528,100,604,139]];
+  const obstacles=[[506,369,644,432],[96,408,135,484],[96,258,135,334],[96,108,135,184],[228,100,304,139],[378,100,454,139],[528,100,604,139]];
   const clear=({x,y})=>!obstacles.some(([a,b,c,d])=>x>a-7&&x<c+7&&y>b-7&&y<d+7);
   const bounded=(x,y)=>({x:clamp(x,20,980),y:clamp(y,48,568)});
   let target=null, moving=false, facing='down', stride=0;

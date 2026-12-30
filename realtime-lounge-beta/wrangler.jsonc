@@ -1,0 +1,27 @@
+{
+  "name": "funypin-lounge-realtime-beta",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "SUPABASE_URL": "https://wdttzpbmqavaqfcbaywj.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable__wrSzngSE-JbGnyE7PZX9w_2QaW8bpq"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LOUNGE",
+        "class_name": "AuthenticatedRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "AuthenticatedRoom"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+.actor:not(.self),.bubble-anchor{transition:top .14s linear,left .14s linear}@media(prefers-reduced-motion:reduce){.actor:not(.self),.bubble-anchor{transition:none}}

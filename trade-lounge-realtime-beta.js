@@ -7,11 +7,11 @@
   const edges = {left:380,right:760,top:290,bottom:530};
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-  const stage={width:1140,height:780};
-  const project=({x,y})=>({x:333+.76*x-.43*y,y:130+.27*x+.56*y});
-  const unprojectVector=(x,y)=>[(.56*x+.43*y)/.5417,(-.27*x+.76*y)/.5417];
+  const stage={width:1200,height:820};
+  const project=({x,y})=>({x:358.8+.76*x-.473*y,y:124.4+.27*x+.616*y});
+  const unprojectVector=(x,y)=>[(.616*x+.473*y)/.59587,(-.27*x+.76*y)/.59587];
   // Only visible floor fixtures block movement; the room banner hangs on the wall.
-  const obstacles=[[506,369,644,432],[96,408,135,484],[96,258,135,334],[96,108,135,184],[228,100,304,139],[378,100,454,139],[528,100,604,139]];
+  const obstacles=[[506,369,644,432],[96,408,135,484],[96,258,135,334],[96,108,135,184],[228,45,304,84],[378,45,454,84],[528,45,604,84]];
   const clear=({x,y})=>!obstacles.some(([a,b,c,d])=>x>a-7&&x<c+7&&y>b-7&&y<d+7);
   const bounded=(x,y)=>({x:clamp(x,20,980),y:clamp(y,48,568)});
   let target=null, moving=false, facing='down', stride=0;
@@ -670,7 +670,7 @@
     if(!playing||$('leave').disabled||boothDialog.open||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
     const rect=world.getBoundingClientRect(), sc=rect.width/stage.width;
     if(!sc)return;
-    const [x,y]=unprojectVector((event.clientX-rect.left)/sc-333,(event.clientY-rect.top)/sc-130);
+    const [x,y]=unprojectVector((event.clientX-rect.left)/sc-358.8,(event.clientY-rect.top)/sc-124.4);
     if(x<18||x>982||y<44||y>575)return;
     if(clear(bounded(x,y))){target=bounded(x,y);held.clear();}
     map.focus({preventScroll:true});

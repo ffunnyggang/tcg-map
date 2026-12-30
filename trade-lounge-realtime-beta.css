@@ -2,8 +2,7 @@
 
 /* Gallery skin is confined to the realtime beta. Preserve the game and camera dimensions. */
 .playfield,.playing .map{background:#2a2039}
-.world{background:#332544 url("./trade-gallery-world.svg?v=20261230-gallery2") center/100% 100% no-repeat}
-.stage-banner{left:805px;top:202px;background:#3f295b;border-color:#c4addf;box-shadow:0 4px 10px #251b3990}
-.world .zone-sign{top:414px;background:#f8f3eb;color:#593580;border:1px solid #987ab9;box-shadow:0 3px 5px #493b6560;font-weight:800}
+.world{width:1200px;height:820px;background:#332544 url("./trade-gallery-world.svg?v=20261230-gallery3") center/100% 100% no-repeat}
+.stage-banner{left:837px;top:189px;background:#3f295b;border-color:#c4addf;box-shadow:0 4px 10px #251b3990}
 .world-hud>span,.world-hud button{background:#fffffff0;color:#4a326d;border-color:#c7b6e1;text-shadow:none;box-shadow:0 2px 6px #8874a82e}
 .world-hud button[data-inside="true"]{background:#7250b1;color:#fff;border-color:#7250b1}

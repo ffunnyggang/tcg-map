@@ -479,7 +479,7 @@
     analog=[amount*dx/length,amount*dy/length];
   }
   joystick.addEventListener('pointerdown',event=>{
-    if(!playing||dragPointer!==null||event.button!==0||$('leave').disabled||boothDialog.open||$('viewer').open||$('picker').open)return;
+    if(!playing||dragPointer!==null||event.button!==0||$('leave').disabled||boothDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open)return;
     event.preventDefault();dragPointer=event.pointerId;target=null;held.clear();
     joystick.setPointerCapture(event.pointerId);
     joystick.dataset.active='true';updateJoystick(event);
@@ -678,7 +678,7 @@
   if(typeof ResizeObserver==='function')new ResizeObserver(resizeWorld).observe(map);
   window.addEventListener('resize',resizeWorld);
   map.addEventListener('click',event=>{
-    if(!playing||$('leave').disabled||boothDialog.open||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
+    if(!playing||$('leave').disabled||boothDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
     const rect=world.getBoundingClientRect(), sc=rect.width/stage.width;
     if(!sc)return;
     const [x,y]=unprojectVector((event.clientX-rect.left)/sc-358.8,(event.clientY-rect.top)/sc-124.4);
@@ -736,7 +736,7 @@
   $('table-toggle').addEventListener('click',()=>tablePanel($('table-panel').hidden));
   $('table-close').addEventListener('click',()=>tablePanel(false));
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&playing&&!boothDialog.open&&!$('table-panel').hidden&&!$('viewer').open&&!$('picker').open){event.preventDefault();tablePanel(false);}
+    if(event.key==='Escape'&&playing&&!boothDialog.open&&!chatUI?.modalOpen()&&!$('table-panel').hidden&&!$('viewer').open&&!$('picker').open){event.preventDefault();tablePanel(false);}
   });
   function drawActor(person) {
     let actor=actors.get(person.id);
@@ -811,6 +811,7 @@
     $('binders').disabled=actionPending;
     $('withdraw').hidden=!sharing();
     $('withdraw').disabled=actionPending;
+    chatUI?.update();
     refreshBinderSwitches(!!confirmedHere);
     if(viewerUser&&!confirmedHere) closeViewer('테이블을 나가서 보기를 닫았어요.');
     const key=JSON.stringify([!!confirmedHere,same.map(p=>[p.id,p.name,p.shared,p.binderCount,muted.has(p.id)])]);
@@ -830,7 +831,7 @@
     }
   }
   function resetRoom(message,error=false) {
-    closeRealtime();stopJoystick();generation++; target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; shareIds=[]; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    closeRealtime();stopJoystick();generation++; target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; shareIds=[]; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); chatUI?.reset(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
     tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan','--rest-dock-height'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
@@ -860,7 +861,7 @@
         const data=await rpc('resume');
         if(version!==generation||!playing||$('leave').disabled)return false;
         readState(data,{joining:true});if(!clear(pos))pos={...SPAWN};
-        lastSync=performance.now();errorSince=0;status('라운지에 다시 연결됐어요.');render();void vendor?.refreshNames();
+        lastSync=performance.now();errorSince=0;status('라운지에 다시 연결됐어요.');render();void vendor?.refreshNames();void chatUI?.refreshStatus();
         return true;
       }catch(error){
         if(version!==generation||!playing||$('leave').disabled)return false;
@@ -1005,7 +1006,7 @@
     then=now;
     const wasMoving=moving;
     moving=false;
-    if(!$('leave').disabled&&!boothDialog.open&&!$('viewer').open&&!$('picker').open){
+    if(!$('leave').disabled&&!boothDialog.open&&!chatUI?.modalOpen()&&!$('viewer').open&&!$('picker').open){
       if(held.size){
         target=null;
         const dirs=[...new Set([...held].map(key=>key.split(':').at(-1)))], delta=dirs.reduce(([x,y],dir)=>[x+vectors[dir][0],y+vectors[dir][1]],[0,0]);
@@ -1030,7 +1031,7 @@
   function motionKey(event) { return keyDirections[event.key] || keyDirections[event.key.toLowerCase()]; }
   window.addEventListener('keydown',event=>{
     const dir=motionKey(event);
-    if(!playing||!dir||event.ctrlKey||event.metaKey||event.altKey||boothDialog.open||$('picker').open||$('viewer').open||event.target?.closest('input,textarea,button,[contenteditable],select,a'))return;
+    if(!playing||!dir||event.ctrlKey||event.metaKey||event.altKey||boothDialog.open||chatUI?.modalOpen()||$('picker').open||$('viewer').open||event.target?.closest('input,textarea,button,[contenteditable],select,a'))return;
     event.preventDefault();target=null;held.add('key:'+dir);
   });
   window.addEventListener('keyup',event=>{const dir=motionKey(event);if(dir)held.delete('key:'+dir);});
@@ -1061,6 +1062,8 @@
       throw error;
     }finally{if(version===generation){actionPending=false;render();}}
   }
+  const chatUI=window.FUNY_TRADE_CHAT?.mount({getClient:()=>client,isPlaying:()=>playing,isTrade:()=>onTable()&&!!reportedPos&&inTable(reportedPos),canSend:()=>playing&&!!reportedPos&&!errorSince&&!actionPending&&!$('leave').disabled,sendMessage:(body,scope)=>roomAction('chat',{text:body,scope}),muted,onMuteChange:()=>{rosterKey='';render();},onModal:()=>{held.clear();target=null;stopJoystick();}});
+  if(!chatUI){
   $('chat-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const input=$('chat'), body=input.value.trim();
@@ -1070,6 +1073,7 @@
       if(await roomAction('chat',{text:body})){lastChat=Date.now();if(input.value.trim()===body)input.value='';$('chat-note').textContent='보냈어요. 말풍선은 가까운 사람에게만 잠시 보여요.';}
     }catch(error){$('chat-note').textContent=errorText(error,'메시지를 보내지 못했어요. 잠시 후 다시 시도해 주세요.');}
   });
+  }
   const closePicker=()=>{pickerSerial++; if($('picker').open)$('picker').close();};
   $('picker').addEventListener('close',()=>{if(!$('picker').open)pickerSerial++;});
   function refreshBinderSwitches(confirmedHere){

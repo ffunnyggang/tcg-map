@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const digits=/^0[1-6]$/, uid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PHOTO_LIMIT=9;
 const jpeg=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
 const button=(text,fn,cls='')=>{const n=el('button',cls,text);n.type='button';n.addEventListener('click',fn);return n;};
@@ -14,6 +15,14 @@ function safeURL(v,kakao=false){
 }
 function safeJpeg(v,max){return typeof v==='string'&&v.length<=max&&jpeg.test(v)?v:'';}
 function link(text,url,cls){const a=el('a',cls,text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function kakaoLink(url){
+ const a=link('',url,'vendor-kakao');a.setAttribute('aria-label','문의하기');
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 32 30');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+ const path=document.createElementNS(ns,'path');path.setAttribute('fill','currentColor');path.setAttribute('d','M16 3C8.3 3 2 7.7 2 13.5c0 3.7 2.6 7 6.5 8.9L7 27l5.3-3.2c1.2.2 2.4.3 3.7.3 7.7 0 14-4.7 14-10.6S23.7 3 16 3Z');
+ const text=document.createElementNS(ns,'text');for(const [k,v] of Object.entries({x:'16',y:'16.4','text-anchor':'middle',fill:'#fee500','font-family':'Arial,sans-serif','font-size':'7.7','font-weight':'800','letter-spacing':'-.5'}))text.setAttribute(k,v);text.textContent='TALK';
+ svg.append(path,text);a.append(svg,el('span','','문의하기'));return a;
+}
 async function preparePhoto(file){
  if(!(file instanceof Blob)||file.size>20*1024*1024)throw Error('PHOTO_SIZE');
  const objectURL=URL.createObjectURL(file);let img=new Image();
@@ -42,7 +51,7 @@ function mount({client,isPlaying,onNames}){
  const picture=el('img');picture.alt='상품 이미지';picture.hidden=true;const fullStatus=el('p','hint');full.append(fullHead,picture,fullStatus);document.body.append(full);
  full.addEventListener('close',()=>{photoSerial++;picture.hidden=true;picture.removeAttribute('src');});
  function ok(id,v){return isPlaying()&&dialog.open&&selected===id&&serial===v;}
- function message(error,fallback){const e=String(error?.message||'');return e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('PHOTO_LIMIT')?'사진은 최대 8장까지 등록할 수 있어요.':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
+ function message(error,fallback){const e=String(error?.message||'');return e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('PHOTO_LIMIT')?'사진은 최대 9장까지 등록할 수 있어요.':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
  async function rpc(action,id=null,payload={}){
   if(!isPlaying())throw Error('REJOIN_REQUIRED');
   const c=client();if(!c?.rpc)throw Error('REJOIN_REQUIRED');
@@ -57,7 +66,7 @@ function mount({client,isPlaying,onNames}){
   }catch(_){}
  }
  function status(text,error=false){const n=host.querySelector('[data-vendor-status]');if(n){n.textContent=text;n.dataset.error=String(error);}}
- function loadRecord(d){if(!d||d.booth!==selected)throw Error('BAD_BOOTH');record={booth:d.booth,name:clean(d.name,10)||selected,description:clean(d.description,600),website:safeURL(d.website),kakao:safeURL(d.kakao,true),admin:d.admin===true,photos:(Array.isArray(d.photos)?d.photos:[]).filter(x=>uid.test(x?.id||'')&&safeJpeg(x.thumb,61440)).slice(0,8)};title.textContent=record.name;onNames({[selected]:record.name});}
+ function loadRecord(d){if(!d||d.booth!==selected)throw Error('BAD_BOOTH');record={booth:d.booth,name:clean(d.name,10)||selected,description:clean(d.description,600),website:safeURL(d.website),kakao:safeURL(d.kakao,true),admin:d.admin===true,photos:(Array.isArray(d.photos)?d.photos:[]).filter(x=>uid.test(x?.id||'')&&safeJpeg(x.thumb,61440)).slice(0,PHOTO_LIMIT)};title.textContent=record.name;onNames({[selected]:record.name});}
  async function showPhoto(id){
   if(!record||!uid.test(id))return;const booth=selected,v=serial,t=++photoSerial;
   picture.hidden=true;picture.removeAttribute('src');fullStatus.textContent='이미지를 불러오는 중이에요.';if(!full.open)full.showModal();
@@ -77,16 +86,16 @@ function mount({client,isPlaying,onNames}){
  function render(){
   if(!record)return;host.replaceChildren();
   const head=el('div','vendor-info');head.append(el('span','vendor-chip','VENDOR '+record.booth));
-  if(record.admin)head.append(button(editing?'편집 닫기':'✎ 부스 편집',()=>{editing=!editing;render();},'vendor-edit'));
+  if(record.admin)head.append(button(editing?'편집 닫기':'편집',()=>{editing=!editing;render();},'vendor-edit'));
   host.append(head,el('p','vendor-description',record.description||'아직 등록된 부스 소개가 없어요.'));
-  const links=el('div','vendor-links');if(record.website)links.append(link('홈페이지',record.website,'vendor-link'));if(record.kakao)links.append(link('벤더에게 문의하기',record.kakao,'vendor-kakao'));if(links.childElementCount)host.append(links);
+  const links=el('div','vendor-links');if(record.website)links.append(link('홈페이지',record.website,'vendor-link'));if(record.kakao)links.append(kakaoLink(record.kakao));if(links.childElementCount)host.append(links);
   if(editing&&record.admin){
    const form=el('form','vendor-editor');
    const [a,name]=field('부스명 (최대 10자)',record.name,'text',20),[b,desc]=field('부스 소개',record.description,'textarea',600),[c,website]=field('홈페이지 링크',record.website,'url',500),[d,kakao]=field('카카오톡 오픈채팅 링크',record.kakao,'url',500);
    const save=el('button','primary','저장');save.type='submit';form.append(a,b,c,d,save);form.addEventListener('submit',e=>{e.preventDefault();const n=name.value.trim(),w=website.value.trim(),k=kakao.value.trim();if(!n||Array.from(n).length>10){status('부스명은 1~10자로 입력해 주세요.',true);return;}if(w&&!safeURL(w)){status('홈페이지는 https:// 주소로 입력해 주세요.',true);return;}if(k&&!safeURL(k,true)){status('카카오톡 오픈채팅 초대 링크를 입력해 주세요.',true);return;}void mutate('set',{name:n,description:desc.value.trim(),website:safeURL(w),kakao:safeURL(k,true)});});host.append(form);
   }
-  const heading=el('div','vendor-gallery-head');heading.append(el('h3','','판매 상품'),el('span','hint',record.photos.length+' / 8'));host.append(heading);
-  if(record.admin&&record.photos.length<8){
+  const heading=el('div','vendor-gallery-head');heading.append(el('h3','','판매 상품'),el('span','hint',record.photos.length+' / '+PHOTO_LIMIT));host.append(heading);
+  if(record.admin&&record.photos.length<PHOTO_LIMIT){
    const tools=el('div','vendor-tools');for(const [capture,label] of [[true,'사진 촬영'],[false,'사진 보관함']]){
     const input=el('input');input.type='file';input.accept='image/*';input.hidden=true;if(capture)input.setAttribute('capture','environment');
     input.addEventListener('change',()=>{const file=input.files?.[0];input.value='';if(file)void mutate('upload',{file});});tools.append(button(label,()=>input.click()),input);

@@ -1,5 +1,10 @@
 (() => {
   'use strict';
+  // Programmatic dialog autofocus must not paint a touch-mode focus ring.
+  const setKeyboardNavigation=enabled=>document.documentElement.classList.toggle('keyboard-navigation',enabled);
+  document.addEventListener('keydown',e=>{if(e.key==='Tab')setKeyboardNavigation(true);},true);
+  document.addEventListener('pointerdown',()=>setKeyboardNavigation(false),true);
+  document.addEventListener('touchstart',()=>setKeyboardNavigation(false),{capture:true,passive:true});
   const $ = id => document.getElementById(id);
   const ROOM = 'trade-realtime-beta';
   const DEFAULT_TITLE = '퍼니핀 트레이드 라운지 · 실시간 베타';

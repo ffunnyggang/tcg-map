@@ -39,8 +39,11 @@ test('all eight fixture paintings are inline with isolated SVG paint servers and
  for(const m of html.matchAll(/url\(#(trade-inline-[^)]+)\)/g))assert(ids.includes(m[1]),m[1]);
  assert.equal((html.match(/<!-- fixture:[\w-]+:start -->/g)||[]).length,8);
 });
-test('vendor gallery and focus handling support nine items and touch-first controls',()=>{
- assert(vendor.includes('const PHOTO_LIMIT=9'));assert(vendor.includes("editing?'편집 닫기':'편집'"));
+test('vendor gallery and focus handling support ten items and touch-first controls',()=>{
+ assert(vendor.includes('const PHOTO_LIMIT=10'));assert(vendor.includes("editing?'편집 닫기':'편집'"));
  assert(vendor.includes("a.setAttribute('aria-label','문의하기')"));assert(css.includes('html:not(.keyboard-navigation) :focus{outline:none!important'));
  assert(js.includes("e.key==='Tab'"));assert(js.includes("'pointerdown',()=>setKeyboardNavigation(false)"));
+});
+test('vendor product names and add-card selector preserve two-column gallery',()=>{
+ assert(vendor.includes('photo_names'));assert(vendor.includes("input.dataset.productName=p.id"));assert(vendor.includes("String(index+1).padStart(2,'0')"));assert(vendor.includes("'vendor-add'"));assert(vendor.includes("'사진 촬영'"));assert(vendor.includes("'사진 보관함'"));assert(css.includes('#booth-dialog .vendor-grid{grid-template-columns:repeat(2,minmax(0,1fr))'));
 });

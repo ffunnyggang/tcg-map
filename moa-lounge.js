@@ -529,8 +529,20 @@
     return fallback;
   };
   const membershipLost = error => /access_denied|rejoin_required|login_required|not_joined|not joined|membership_required|join_required|session_expired|expired|room_closed/.test(String(error?.message||'').toLowerCase());
+  // Keep existing server write cadence (minimum 320ms). Poll idle viewers faster
+  // in small rooms; avoid magnifying the full-state query cost in large rooms.
+  const pollInterval=(changed,count)=>changed?360:count<=8?650:count<=24?900:1700;
+  let snapshotAt=0;
+  function peerTravel(previous,current){
+    const elapsed=current-previous;
+    // Reconnects and first appearance should snap, not animate across the room.
+    if(!previous||elapsed>2400||elapsed<0)return 0;
+    return Math.round(clamp(elapsed+45,280,1150));
+  }
   function readState(data,{joining=false}={}) {
     if(!data||!uuid.test(data.self||'')) throw Error('invalid room state');
+    snapshotAt=performance.now();
+    if(joining)for(const actor of actors.values())actor.snapshotAt=0;
     self=data.self;
     sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
     shareIds=Array.isArray(data.share_ids)?validShareIds(data.share_ids):(sharedBinder?[sharedBinder]:[]);
@@ -1263,19 +1275,29 @@
       actor={node,sprite,label,bubble,anchor}; actors.set(person.id,actor);
     }
     const mine=person.id===self, at=mine?pos:person;
+    const moved=!!actor.last&&(at.x!==actor.last.x||at.y!==actor.last.y);
+    let travel=0;
+    if(!mine&&actor.snapshotAt!==snapshotAt){
+      travel=peerTravel(actor.snapshotAt,snapshotAt);
+      actor.snapshotAt=snapshotAt;
+      if(!travel||moved){
+        actor.node.style.setProperty('--peer-travel',travel+'ms');
+        actor.anchor.style.setProperty('--peer-travel',travel+'ms');
+      }
+    }
     const screen=project(at);
-    actor.node.style.left=screen.x+'px';
-    actor.node.style.top=screen.y+'px';
+    if(actor.node.style.left!==screen.x+'px')actor.node.style.left=screen.x+'px';
+    if(actor.node.style.top!==screen.y+'px')actor.node.style.top=screen.y+'px';
     actor.node.classList.toggle('self',mine);
-    actor.anchor.style.left=screen.x+'px';
-    actor.anchor.style.top=screen.y+'px';
+    actor.anchor.dataset.remote=String(!mine);
+    if(actor.anchor.style.left!==screen.x+'px')actor.anchor.style.left=screen.x+'px';
+    if(actor.anchor.style.top!==screen.y+'px')actor.anchor.style.top=screen.y+'px';
     actor.anchor.classList.toggle('edge-left',at.x<205);actor.anchor.classList.toggle('edge-right',at.x>795);
     const look=appearanceKey(person.avatar,person.colors);
     if(actor.appearance!==look){
       styleSprite(actor.sprite,person.avatar,person.colors);
       actor.appearance=look;
     }
-    const moved=!!actor.last&&(at.x!==actor.last.x||at.y!==actor.last.y);
     if(mine||moved||!actor.last){
       actor.direction=mine?facing:screenDirection(actor.last||at,at,actor.direction);
       actor.node.dataset.direction=actor.direction;
@@ -1286,15 +1308,16 @@
       if(frame!==actor.spriteFrame){actor.spriteFrame=frame;actor.sprite.style.setProperty('--atlas-frame',frame*50+'%');}
       actor.node.classList.toggle('walking',moving);
     }else if(moved){
-      actor.node.classList.add('remote-walking');
       clearTimeout(actor.stepUntil);
-      actor.stepUntil=setTimeout(()=>actor.node.classList.remove('remote-walking'),340);
+      actor.node.classList.toggle('remote-walking',travel>0);
+      if(travel>0)actor.stepUntil=setTimeout(()=>actor.node.classList.remove('remote-walking'),travel+45);
     }
     actor.last=at;
-    actor.label.textContent=mine?'나':person.name;
-    actor.bubble.textContent=!muted.has(person.id)?messages.get(person.id)||'':'';
-    actor.bubble.hidden=!actor.bubble.textContent;
-    actor.anchor.hidden=actor.bubble.hidden;
+    const name=mine?'나':person.name, body=!muted.has(person.id)?messages.get(person.id)||'':'';
+    if(actor.label.textContent!==name)actor.label.textContent=name;
+    if(actor.bubble.textContent!==body)actor.bubble.textContent=body;
+    actor.bubble.hidden=!body;
+    actor.anchor.hidden=!body;
   }
   function render() {
     paintBooths();
@@ -1353,7 +1376,7 @@
     }
   }
   function resetRoom(message,error=false) {
-    stopJoystick();generation++; fixtureDetails=Object.create(null);applyFixtureNames({}); target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; shareIds=[]; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
+    stopJoystick();generation++; fixtureDetails=Object.create(null);applyFixtureNames({}); target=null;moving=false;facing='down';stride=0;self=null; playing=false; sharedBinder=null; shareIds=[]; actionPending=false; syncing=false; reportedPos=null; held.clear(); actors.clear(); snapshotAt=0; muted.clear(); members=[]; messages.clear(); rosterKey=''; pos={...SPAWN}; errorSince=0; lastChat=0; then=0;
     $('avatars').replaceChildren();$('bubbles').replaceChildren(); $('people').replaceChildren(); $('chat').value=''; $('share-note').textContent=''; $('chat-note').textContent='말풍선은 가까운 사람에게만 잠시 보여요.';
     tablePanel(false);$('shell').classList.remove('playing');$('game').classList.remove('typing');lockedHeight=0;for(const name of ['--keyboard-inset','--scene-height','--scene-pan','--rest-dock-height'])$('shell').style.removeProperty(name);
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
@@ -1493,7 +1516,7 @@
   async function sync(now) {
     if(!playing||document.hidden||resumeTask||actionPending||syncing||$('leave').disabled||!navigator.onLine) return;
     const changed=!reportedPos||Math.hypot(pos.x-reportedPos.x,pos.y-reportedPos.y)>=2;
-    if(now-lastSync<(changed?360:1700)) return;
+    if(now-lastSync<pollInterval(changed,members.length)) return;
     const own={x:Math.round(pos.x),y:Math.round(pos.y)}, version=generation;
     syncing=true; lastSync=now;
     try{

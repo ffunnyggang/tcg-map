@@ -875,27 +875,52 @@
     })();
     try{return await resumeTask;}finally{resumeTask=null;}
   }
+  let entrySignedIn=false,entryLogoutBusy=false,entryAuthSerial=0;
+  function showSignedOut(message='퍼니핀 계정으로 로그인한 뒤 입장할 수 있어요.'){
+    entryAuthSerial++;entrySerial++;entrySignedIn=false;lobbyReady=false;
+    resetRoom(message);
+    dismissInvite();if($('avatar-dialog').open)$('avatar-dialog').close();
+    paintOwnProfile(null);savedAvatar=null;savedColors={};$('avatar-compact').replaceChildren();
+    $('entry-count').textContent='–/100';$('join').hidden=$('join-button').hidden=true;
+    $('entry-logout').hidden=true;$('entry-logout').disabled=false;$('entry-logout').textContent='로그아웃';
+    $('login').hidden=false;$('retry').hidden=true;$('edit-avatar').disabled=true;
+  }
   async function authenticate() {
-    lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=$('join-button').hidden=true;
+    const authAttempt=++entryAuthSerial;
+    entrySignedIn=false;lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=$('join-button').hidden=true;$('entry-logout').hidden=true;
     status('로그인 상태를 확인하고 있어요.');
     const auth=window.FUNY_WEB_AUTH;
     try {
       if(!auth?.init||!auth?.getSession) throw Error();
-      await auth.init();
+      await auth.init();if(authAttempt!==entryAuthSerial)return;
       client=auth.client;
-      const session=await auth.getSession();
-      if(!session){ $('login').hidden=false; status('퍼니핀 계정으로 로그인한 뒤 입장할 수 있어요.'); return; }
+      const session=await auth.getSession();if(authAttempt!==entryAuthSerial)return;
+      if(!session){ showSignedOut();return; }
+      entrySignedIn=true;
       if(!client?.rpc) throw Error();
-      await refreshEntry({initialize:true});
+      await refreshEntry({initialize:true});if(authAttempt!==entryAuthSerial)return;
       let notice='';
       try{
-        const data=await rpc('resume');
+        const data=await rpc('resume');if(authAttempt!==entryAuthSerial)return;
         enterWorld(data,'라운지로 돌아왔어요.',{focus:false});
-      }catch(error){if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
-      lobbyReady=true;$('join').hidden=$('join-button').hidden=false;
+      }catch(error){if(authAttempt!==entryAuthSerial)return;if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
+      lobbyReady=true;$('join').hidden=$('join-button').hidden=false;$('entry-logout').hidden=false;$('edit-avatar').disabled=false;
       if(!playing)status(notice,!!notice);
-    } catch { $('retry').hidden=false;status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
+    } catch { if(authAttempt!==entryAuthSerial)return;$('retry').hidden=false;if(entrySignedIn){$('join').hidden=false;$('entry-logout').hidden=false;$('edit-avatar').disabled=savedAvatar===null;}status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
   }
+  async function logoutEntry(){
+    if(playing||!entrySignedIn||entryLogoutBusy||$('entry-logout').hidden)return;
+    const auth=window.FUNY_WEB_AUTH;
+    if(typeof auth?.signOut!=='function'){status('로그아웃 기능을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.',true);return;}
+    if(!window.confirm('퍼니핀에서 로그아웃할까요? 저장한 바인더와 활동은 계정에 유지돼요.'))return;
+    const wasReady=lobbyReady;entryLogoutBusy=true;lobbyReady=false;entryAuthSerial++;entrySerial++;
+    $('entry-logout').disabled=true;$('entry-logout').textContent='처리 중';$('join-button').disabled=true;$('edit-avatar').disabled=true;$('retry').disabled=true;
+    try{await auth.signOut();showSignedOut('로그아웃했어요. 다른 계정으로 로그인할 수 있어요.');$('login').focus();}
+    catch(error){lobbyReady=wasReady;status('로그아웃하지 못했어요. 다시 시도해 주세요.',true);}
+    finally{entryLogoutBusy=false;$('entry-logout').textContent='로그아웃';$('entry-logout').disabled=false;$('join-button').disabled=false;$('edit-avatar').disabled=savedAvatar===null;$('retry').disabled=false;}
+  }
+  $('entry-logout').addEventListener('click',()=>void logoutEntry());
+  window.FUNY_WEB_AUTH?.onChange?.(session=>{if(!session&&entrySignedIn&&!entryLogoutBusy)showSignedOut('로그인 세션이 종료됐어요. 다시 로그인해 주세요.');});
   $('login').addEventListener('click',()=>window.FUNY_WEB_AUTH?.goLogin?.(location.href));
   $('retry').addEventListener('click',authenticate);
   const inviteDialog=$('invite-dialog'), inviteCode=$('code'), inviteSubmit=$('invite-submit');
@@ -937,7 +962,7 @@
         const token=String(error?.message||''), message=errorText(error,'입장하지 못했어요. 연결 상태와 입장코드를 확인해 주세요.');
         resetRoom('',false);
         if(/login_required/i.test(token)){
-          dismissInvite();lobbyReady=false;$('join').hidden=$('join-button').hidden=true;$('login').hidden=false;status(message,true);
+          dismissInvite();showSignedOut(message);
         }else {
           if(/bad_code|invalid_code/i.test(token))inviteCode.setAttribute('aria-invalid','true');
           inviteStatus(message,true);inviteCode.focus();

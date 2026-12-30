@@ -12,7 +12,7 @@ const jpeg='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQ
 function mock(scenario){
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',one='33333333-3333-4333-8333-333333333333',two='44444444-4444-4444-8444-444444444444',photo='55555555-5555-4555-8555-555555555555';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),e=id=>document.getElementById(id);
-let shareIds=[],peerShared=true,staff=false,name='01',vendorDescription='테스트 부스',site='',kakao='https://open.kakao.com/o/abc123';
+let signedIn=scenario!=='anonymous',signOutCalls=0,authListener=null;let shareIds=[],peerShared=true,staff=false,name='01',vendorDescription='테스트 부스',site='',kakao='https://open.kakao.com/o/abc123';
 const dataURL='data:image/jpeg;base64,'+jpeg, blob=()=>new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:'image/jpeg'});
 const names=()=>({'01':name,'02':'02','03':'03','04':'04','05':'05','06':'06'});
 const detail=()=>({booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:8,photos:[{id:photo,thumb:dataURL}]});
@@ -24,18 +24,29 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;return {data:detail()};}
  return {data:detail()};
  }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname:'나'}}};
+ if(action==='resume'&&(scenario==='logout'||scenario==='anonymous'))return {error:{message:'REJOIN_REQUIRED'}};
  if(action==='resume'||action==='sync')return {data:state()};
  if(action==='mine')return {data:{binders:[{id:one,title:'내 바인더 1'},{id:two,title:'내 바인더 2'}],share_ids:shareIds}};
  if(action==='share'){if(p.enabled===true&&!shareIds.includes(p.binder_id))shareIds.push(p.binder_id);if(p.enabled===false)shareIds=shareIds.filter(x=>x!==p.binder_id);if(p.binder_id===null)shareIds=[];return {data:state()};}
  if(action==='view')return {data:{binder_id:p.binder_id||one,title:'테스트 바인더',description:'공개 바인더',pockets:9,cover_color:'#b9a6ca',cover:a+'/'+one+'/cover.jpg',pages:[{id:one,path:a+'/'+one+'/p1.jpg'},{id:two,path:a+'/'+one+'/p2.jpg'}],binders:[{id:one,title:'공유 1'},{id:two,title:'공유 2'}]}};
  return {data:state()};},storage:{from(){return {download:async()=>{await sleep(60);return {data:blob()};}};}}};
- window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>({user:{id:a}}),client};
+ window.confirm=()=>true;
+ window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>signedIn?({user:{id:a}}):null,signOut:async()=>{signedIn=false;signOutCalls++;authListener?.(null);return {ok:true};},onChange(fn){authListener=fn;return()=>{};},client};
  // URLs in the test are not opened. WebSocket/production auth is never invoked (no JWT).
  const wait=async(test,label)=>{for(let i=0;i<100;i++){if(test())return;await sleep(35);}throw Error('timeout: '+label);};
  const assert=(t,l)=>{if(!t)throw Error(l);};
  window.addEventListener('error',event=>{document.body.dataset.smokeError=String(event.message);});
  window.addEventListener('DOMContentLoaded',async()=>{
  try{
+ if(scenario==='logout'){
+  await wait(()=>!e('entry-logout').hidden&&!e('join').hidden&&!e('join-button').hidden,'authenticated entry');
+  assert(e('entry-logout').closest('.entry-profile')&&e('profile-name').textContent==='나','logout adjacent to profile');
+  e('entry-logout').click();await wait(()=>!e('login').hidden&&e('join').hidden&&e('entry-logout').hidden,'signed out entry');
+  assert(signOutCalls===1&&e('profile-name').textContent==='수집가'&&e('game').hidden,'single logout and clean state');
+ }else if(scenario==='anonymous'){
+  await wait(()=>!e('login').hidden,'logged out entry');
+  assert(e('entry-logout').hidden&&e('join').hidden&&signOutCalls===0,'no logout button for anonymous');
+ }else{
  await wait(()=>!e('game').hidden,'entered lounge');
  if(scenario==='binder'){
   e('table-toggle').click();await wait(()=>[...e('people').querySelectorAll('button')].some(x=>x.textContent.includes('바인더 보기')),'peer binder');
@@ -64,13 +75,14 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   await wait(()=>e('booth-title').textContent==='퍼니카드','edited title saved');
   assert(document.querySelector('[data-booth-id="01"] [data-booth-sign]').textContent==='퍼니카드','front panel text updated');
  }
+ }
  assert(!document.body.dataset.smokeError,'unexpected runtime '+document.body.dataset.smokeError);
  document.body.dataset.smokeResult='PASS';document.body.dataset.smokeScenario=scenario;
  }catch(err){document.body.dataset.smokeResult='FAIL';document.body.dataset.smokeError=String(err);document.body.dataset.smokeScenario=scenario;}
  });
 }
 try{
- for(const scenario of ['binder','vendor']){
+ for(const scenario of ['binder','vendor','logout','anonymous']){
   const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);

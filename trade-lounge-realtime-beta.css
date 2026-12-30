@@ -52,3 +52,9 @@
 [data-vendor-status][data-error=true]{color:#ac3b4d!important}
 .trade-vendor-full{width:min(100%,760px);max-width:100%;max-height:92dvh}.trade-vendor-full img{width:100%;max-height:78dvh;object-fit:contain}
 @media(min-width:560px){.vendor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Keep the entry identity split 5:5, with the signed-in account action inside its card. */
+.welcome .entry-profile{gap:clamp(3px,1vw,6px)}
+.welcome .entry-profile .profile-icon{width:32px;height:32px}
+.welcome #entry-logout{flex:0 0 auto;min-height:42px;padding:4px 5px;font-size:.66rem;font-weight:750;border-radius:9px;white-space:nowrap}
+@media(max-width:365px){.welcome .entry-profile .profile-icon{width:26px;height:26px}.welcome .entry-profile .identity-label{font-size:.64rem}.welcome #entry-logout{font-size:.61rem;padding:3px 4px}}

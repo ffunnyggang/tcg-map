@@ -1,0 +1,9 @@
+{
+  "name": "funypin-lounge-realtime-staging",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {"bindings": [{"name":"LOUNGE","class_name":"LoungeRoom"}]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["LoungeRoom"]}]
+}

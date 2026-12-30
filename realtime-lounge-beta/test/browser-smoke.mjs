@@ -109,7 +109,14 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   const cols=getComputedStyle(e('booth-content').querySelector('.vendor-grid')).gridTemplateColumns.trim().split(/\s+/);assert(cols.length===2,'exact two-column grid');
   e('booth-content').querySelector('.vendor-add').click();await wait(()=>document.querySelector('.vendor-source').open,'photo source chooser');
   assert([...document.querySelectorAll('.vendor-source-choice')].map(x=>x.textContent).join(',')==='사진 촬영,사진 보관함','camera and library choices');
+  if(location.protocol==='file:'){
+   // The virtual-clock --dump-dom runner cannot reliably schedule image decoding; verify
+   // the cap from a refreshed mock response. HTTP/WebKit real-time smoke exercises the file input.
+   document.querySelector('.vendor-source').close();products.push({id:'66666666-6666-4666-8666-666666666666',thumb:dataURL,name:''});
+   e('booth-close').click();await sleep(80);e('booth-open').click();
+  }else{
   const sourceInput=document.querySelector('.vendor-source input:not([capture])');const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#8657bc';ctx.fillRect(0,0,32,32);const png=await new Promise(r=>canvas.toBlob(r,'image/png'));const dt=new DataTransfer();dt.items.add(new File([png],'test.png',{type:'image/png'}));sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
+  }
   await wait(()=>e('booth-content').querySelectorAll('.vendor-thumb').length===10,'tenth photo uploaded');
   assert(!e('booth-content').querySelector('.vendor-add')&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='10 / 10','full gallery no add');
   e('booth-content').querySelector('.vendor-edit').click();

@@ -31,7 +31,11 @@ test('rear row has clear separation from booth 03, labels follow floor and panel
  assert(!html.includes('class="zone-sign"'));
  assert(!fixtures.includes('rect x="-12"'));
  const world=readFileSync(new URL('../../trade-gallery-world.svg',import.meta.url),'utf8');
- assert(world.includes('TRADING ZONE'));
+ assert(world.includes('TRADE ZONE')); assert(!world.includes('TRADING ZONE'));
+ assert.deepEqual([...world.matchAll(/data-wall-poster="(\d+)"/g)].map(m=>m[1]), ['04','05','06']);
+ assert.equal((world.match(/>모집중<\/text>/g)||[]).length,2); assert(world.includes('>FUNYFRAME</text>'));
+ const css=readFileSync(new URL('../../trade-lounge-realtime-beta.css',import.meta.url),'utf8');
+ assert(css.includes('width:182px;height:96px'));
  assert(world.includes('viewBox="0 0 1200 820"'));
 });
 test('projection matches the wider floor and interaction inverse',()=>{

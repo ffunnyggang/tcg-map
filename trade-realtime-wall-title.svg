@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="390" viewBox="0 0 780 390" role="img" aria-label="FUNY FUNNY TRADE LOUNGE">
+<defs><linearGradient id="banner-bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#29134e"/><stop offset="1" stop-color="#6338ad"/></linearGradient></defs>
+<rect width="780" height="390" rx="16" fill="url(#banner-bg)"/>
+<svg x="14" y="101" width="183" height="183" viewBox="0 0 512 512"><defs><linearGradient id="purple" x1="0" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#B85DFF"/><stop offset="0.44" stop-color="#7B3DFF"/><stop offset="1" stop-color="#4B00C6"/></linearGradient><linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#230954"/><stop offset="1" stop-color="#0D032B"/></linearGradient><clipPath id="pin"><path d="M 256 74 C 175 74 112 135 112 213 C 112 292 185 375 249 448 C 253 453 259 453 263 448 C 327 375 400 292 400 213 C 400 135 337 74 256 74 Z"/></clipPath></defs><g transform="translate(25.6 0) scale(12.8)">
+<ellipse cx="18" cy="36.2" rx="12" ry="3.6" fill="#7557C8" opacity=".10"/>
+<ellipse cx="18" cy="36.2" rx="7.2" ry="2.05" fill="#7557C8" opacity=".16"/>
+</g><g transform="translate(256 11) scale(0.83) translate(-256 0)"><g transform="translate(-30.720 -35.200) scale(1.12)"><g id="symbol"><path d="M 256 74 C 175 74 112 135 112 213 C 112 292 185 375 249 448 C 253 453 259 453 263 448 C 327 375 400 292 400 213 C 400 135 337 74 256 74 Z" fill="url(#purple)"/><g clip-path="url(#pin)"><path d="M 104 236 H 408" stroke="white" stroke-width="14"/></g><circle cx="256" cy="236" r="60" fill="white"/><circle cx="256" cy="236" r="46" fill="url(#purple)"/><circle cx="256" cy="236" r="35" fill="white"/></g></g></g></svg>
+<g fill="#fff" font-family="Arial,Helvetica,system-ui,sans-serif" font-weight="900" font-size="95" letter-spacing="-1.8">
+<text x="201" y="171" textLength="548" lengthAdjust="spacingAndGlyphs">FUNY FUNNY</text>
+<text x="201" y="281" textLength="548" lengthAdjust="spacingAndGlyphs">TRADE LOUNGE</text>
+</g></svg>

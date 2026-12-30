@@ -1,7 +1,7 @@
 // Beta uses the original Trade Lounge's floor-space coordinates.
 export const ROOM='trade-realtime-beta', LIMIT=100, UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const boxes=[[506,369,644,432],[96,408,135,484],[96,258,135,334],[96,108,135,184],[228,100,304,139],[378,100,454,139],[528,100,604,139]];
-export const project=({x,y})=>[333+.76*x-.43*y,130+.27*x+.56*y];
+const boxes=[[506,369,644,432],[96,408,135,484],[96,258,135,334],[96,108,135,184],[228,45,304,84],[378,45,454,84],[528,45,604,84]];
+export const project=({x,y})=>[358.8+.76*x-.473*y,124.4+.27*x+.616*y];
 export const table=p=>!!p&&p.x>=380&&p.x<=760&&p.y>=290&&p.y<=530;
 const clear=p=>p.x>=20&&p.x<=980&&p.y>=48&&p.y<=568&&!boxes.some(([a,b,c,d])=>p.x>a-7&&p.x<c+7&&p.y>b-7&&p.y<d+7);
 export function coords(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:Math.round(p.x),y:Math.round(p.y)}:null}

@@ -5,7 +5,7 @@ const origins=new Set(['https://funypin.kr','https://www.funypin.kr']);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export default {async fetch(req,env){
  const u=new URL(req.url);
- if(u.pathname==='/health'&&req.method==='GET')return json({ok:true,stage:'authenticated-beta',layout:'white-gallery1',room:ROOM,capacity:LIMIT});
+ if(u.pathname==='/health'&&req.method==='GET')return json({ok:true,stage:'authenticated-beta',layout:'gallery-wide3',room:ROOM,capacity:LIMIT});
  if(u.pathname!=='/room/'+ROOM||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'not_found'},404);
  if(!origins.has(req.headers.get('Origin')))return json({error:'origin_denied'},403);
  return env.LOUNGE.get(env.LOUNGE.idFromName(ROOM)).fetch(req);

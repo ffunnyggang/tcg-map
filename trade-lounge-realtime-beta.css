@@ -87,3 +87,10 @@
 /* Preserve both supplied banner aspect ratios in the existing entry and back-wall positions. */
 .welcome .entry-poster,.welcome .entry-poster:hover:not(:disabled){aspect-ratio:2048/1213;max-height:min(59.228515625vw,320px);background:#32185f}
 .stage-banner{left:900.84px;top:211.68px;width:182px;height:96px;background:#48308a}
+
+/* Touch-first navigation: no yellow autofocus or tap outline, retain neutral keyboard access. */
+html{-webkit-tap-highlight-color:transparent}
+html:not(.keyboard-navigation) :focus{outline:none!important;outline-offset:0!important}
+html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outline-offset:2px!important}
+.vendor-kakao{display:flex;align-items:center;justify-content:center;gap:7px}
+.vendor-kakao svg{width:20px;height:19px;flex:none;display:block}

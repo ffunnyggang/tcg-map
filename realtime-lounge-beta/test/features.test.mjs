@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {renderFixtures} from '../scripts/sync-gallery-fixtures.mjs';
 const get=n=>readFileSync(new URL('../../'+n,import.meta.url),'utf8');
 const html=get('trade-lounge-realtime-beta.html'), js=get('trade-lounge-realtime-beta.js'), vendor=get('trade-lounge-vendor.js'), fixtures=get('trade-gallery-fixtures.svg'), css=get('trade-lounge-realtime-beta.css');
 test('vendor labels are local to the six depth-sorted SVG surfaces, and module loads first',()=>{
@@ -30,4 +31,16 @@ test('vendor upload is bounded and links are safe, UI uses RPC-derived admin',()
  assert.match(vendor,/rel='noopener noreferrer'/);
  assert.match(vendor,/safeJpeg\(photo,655360\)/);
  assert.match(vendor,/rpc\('photo',booth/);
+});
+
+test('all eight fixture paintings are inline with isolated SVG paint servers and match canonical assets',()=>{
+ assert.equal(renderFixtures(html,fixtures),html);assert(!html.includes('trade-gallery-fixtures.svg?'));
+ const ids=[...html.matchAll(/id="(trade-inline-[^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,56);assert.equal(new Set(ids).size,56);
+ for(const m of html.matchAll(/url\(#(trade-inline-[^)]+)\)/g))assert(ids.includes(m[1]),m[1]);
+ assert.equal((html.match(/<!-- fixture:[\w-]+:start -->/g)||[]).length,8);
+});
+test('vendor gallery and focus handling support nine items and touch-first controls',()=>{
+ assert(vendor.includes('const PHOTO_LIMIT=9'));assert(vendor.includes("editing?'편집 닫기':'편집'"));
+ assert(vendor.includes("a.setAttribute('aria-label','문의하기')"));assert(css.includes('html:not(.keyboard-navigation) :focus{outline:none!important'));
+ assert(js.includes("e.key==='Tab'"));assert(js.includes("'pointerdown',()=>setKeyboardNavigation(false)"));
 });

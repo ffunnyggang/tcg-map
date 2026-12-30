@@ -1,0 +1,83 @@
+// Run against the local checkout only: synthetic users, no production auth/RPC/network.
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+const root=fileURLToPath(new URL('../../',import.meta.url)), chrome=process.argv[2];
+if(!chrome)throw Error('usage: node browser-smoke.mjs /path/to/chrome');
+const temp=mkdtempSync(join(tmpdir(),'funy-lounge-smoke-'));
+const src=readFileSync(join(root,'trade-lounge-realtime-beta.html'),'utf8');
+const jpeg='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwClRRRX1B0n/9k=';
+function mock(scenario){
+const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',one='33333333-3333-4333-8333-333333333333',two='44444444-4444-4444-8444-444444444444',photo='55555555-5555-4555-8555-555555555555';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),e=id=>document.getElementById(id);
+let shareIds=[],peerShared=true,staff=false,name='01',vendorDescription='테스트 부스',site='',kakao='https://open.kakao.com/o/abc123';
+const dataURL='data:image/jpeg;base64,'+jpeg, blob=()=>new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+const names=()=>({'01':name,'02':'02','03':'03','04':'04','05':'05','06':'06'});
+const detail=()=>({booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:8,photos:[{id:photo,thumb:dataURL}]});
+const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:scenario==='binder'?450:150,y:scenario==='binder'?320:446,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
+const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='trade_lounge_vendor'){
+ if(action==='names')return {data:{names:names()}};
+ if(action==='detail')return {data:detail()};
+ if(action==='photo')return {data:{photo:dataURL}};
+ if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;return {data:detail()};}
+ return {data:detail()};
+ }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname:'나'}}};
+ if(action==='resume'||action==='sync')return {data:state()};
+ if(action==='mine')return {data:{binders:[{id:one,title:'내 바인더 1'},{id:two,title:'내 바인더 2'}],share_ids:shareIds}};
+ if(action==='share'){if(p.enabled===true&&!shareIds.includes(p.binder_id))shareIds.push(p.binder_id);if(p.enabled===false)shareIds=shareIds.filter(x=>x!==p.binder_id);if(p.binder_id===null)shareIds=[];return {data:state()};}
+ if(action==='view')return {data:{binder_id:p.binder_id||one,title:'테스트 바인더',description:'공개 바인더',pockets:9,cover_color:'#b9a6ca',cover:a+'/'+one+'/cover.jpg',pages:[{id:one,path:a+'/'+one+'/p1.jpg'},{id:two,path:a+'/'+one+'/p2.jpg'}],binders:[{id:one,title:'공유 1'},{id:two,title:'공유 2'}]}};
+ return {data:state()};},storage:{from(){return {download:async()=>{await sleep(60);return {data:blob()};}};}}};
+ window.FUNY_WEB_AUTH={init:async()=>{},getSession:async()=>({user:{id:a}}),client};
+ // URLs in the test are not opened. WebSocket/production auth is never invoked (no JWT).
+ const wait=async(test,label)=>{for(let i=0;i<100;i++){if(test())return;await sleep(35);}throw Error('timeout: '+label);};
+ const assert=(t,l)=>{if(!t)throw Error(l);};
+ window.addEventListener('error',event=>{document.body.dataset.smokeError=String(event.message);});
+ window.addEventListener('DOMContentLoaded',async()=>{
+ try{
+ await wait(()=>!e('game').hidden,'entered lounge');
+ if(scenario==='binder'){
+  e('table-toggle').click();await wait(()=>[...e('people').querySelectorAll('button')].some(x=>x.textContent.includes('바인더 보기')),'peer binder');
+  [...e('people').querySelectorAll('button')].find(x=>x.textContent.includes('바인더 보기')).click();
+  await wait(()=>e('viewer').open&&!e('page-img').hidden&&e('page-img').src.startsWith('blob:'),'cover loaded');
+  assert(e('moa-viewer-select').options.length===2,'multi-binder selector');
+  const old=e('page-img').src;e('next').click();assert(e('page-img').src===old&&!e('page-img').hidden,'previous page retained immediately');
+  await wait(()=>e('page-img').src!==old&&!e('page-img').hidden,'next loaded');e('mode-all').click();
+  await wait(()=>e('binder-overview').children.length===3,'overview pages');e('binder-overview').children[2].click();
+  await wait(()=>!e('binder-single').hidden&&!e('page-img').hidden,'overview selects page');
+  e('viewer').close();await sleep(50);e('binders').click();
+  await wait(()=>e('binder-options').querySelectorAll('[data-binder-id]').length===2,'share toggles');
+  const toggles=e('binder-options').querySelectorAll('[data-binder-id]');toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='true','share on 1');
+  toggles[1].click();await wait(()=>toggles[1].getAttribute('aria-checked')==='true','share on 2');
+  toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='false','share off 1');
+ }else{
+  await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();
+  await wait(()=>e('booth-content').querySelector('.vendor-chip'),'vendor loaded');
+  assert(!e('booth-content').querySelector('.vendor-edit'),'visitor cannot edit');
+  assert(e('booth-content').querySelector('.vendor-kakao').hostname==='open.kakao.com','valid Kakao link');
+  e('booth-content').querySelector('.vendor-thumb').click();await wait(()=>document.querySelector('.trade-vendor-full').open&&!document.querySelector('.trade-vendor-full img').hidden,'product full');
+  document.querySelector('.trade-vendor-full').close();e('booth-close').click();await sleep(70);staff=true;e('booth-open').click();
+  await wait(()=>e('booth-content').querySelector('.vendor-edit'),'authorized edit');
+  e('booth-content').querySelector('.vendor-edit').click();
+  const form=e('booth-content').querySelector('form'), inputs=form.querySelectorAll('input');inputs[0].value='퍼니카드';inputs[1].value='https://example.com/shop';inputs[2].value='https://open.kakao.com/o/abc123';form.requestSubmit();
+  await wait(()=>e('booth-title').textContent==='퍼니카드','edited title saved');
+  assert(document.querySelector('[data-booth-id="01"] [data-booth-sign]').textContent==='퍼니카드','front panel text updated');
+ }
+ assert(!document.body.dataset.smokeError,'unexpected runtime '+document.body.dataset.smokeError);
+ document.body.dataset.smokeResult='PASS';document.body.dataset.smokeScenario=scenario;
+ }catch(err){document.body.dataset.smokeResult='FAIL';document.body.dataset.smokeError=String(err);document.body.dataset.smokeScenario=scenario;}
+ });
+}
+try{
+ for(const scenario of ['binder','vendor']){
+  const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
+  const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
+  const p=join(temp,scenario+'.html');writeFileSync(p,page);
+  const profile=join(temp,'profile-'+scenario);
+  const result=execFileSync(chrome,['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--allow-file-access-from-files','--user-data-dir='+profile,'--window-size=390,844','--virtual-time-budget=11000','--dump-dom',pathToFileURL(p).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','ignore'],maxBuffer:5*1024*1024});
+  const body=result.match(/<body[^>]*>/)?.[0]||'';
+  console.log(scenario,body);
+  if(!body.includes('data-smoke-result="PASS"'))throw Error('Browser smoke failed: '+body);
+ }
+}finally{rmSync(temp,{recursive:true,force:true,maxRetries:3});}

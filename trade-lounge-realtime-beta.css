@@ -2,7 +2,53 @@
 
 /* Gallery skin is confined to the realtime beta. Preserve the game and camera dimensions. */
 .playfield,.playing .map{background:#2a2039}
-.world{width:1200px;height:820px;background:#332544 url("./trade-gallery-world.svg?v=20261230-gallery3") center/100% 100% no-repeat}
+.world{width:1200px;height:820px;background:#332544 url("./trade-gallery-world.svg?v=20261230-features1") center/100% 100% no-repeat}
 .stage-banner{left:837px;top:189px;background:#3f295b;border-color:#c4addf;box-shadow:0 4px 10px #251b3990}
 .world-hud>span,.world-hud button{background:#fffffff0;color:#4a326d;border-color:#c7b6e1;text-shadow:none;box-shadow:0 2px 6px #8874a82e}
 .world-hud button[data-inside="true"]{background:#7250b1;color:#fff;border-color:#7250b1}
+
+/* Shared binder bottom sheet: same visual language as the FUNY PIN showcase, without its global CSS. */
+#viewer.dialog,#picker.dialog,#booth-dialog.dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,680px);max-width:100%;max-height:90dvh;border-radius:22px 22px 0 0;overflow:auto;padding:16px 18px max(18px,env(safe-area-inset-bottom));overscroll-behavior:contain;background:#f4f1f6;color:#292532;border-color:#ded8e5;box-shadow:0 -8px 28px #190f3033}
+#viewer.dialog .hint,#picker.dialog .hint,#booth-dialog.dialog .hint{color:#685d75}
+#viewer .dialog-head,#picker .dialog-head,#booth-dialog .dialog-head{position:sticky;top:-16px;background:#f4f1f6;z-index:3;padding:8px 0}
+#viewer .dialog-head button,#picker .dialog-head button,#booth-dialog .dialog-head button,#viewer .pages button,#picker button,#booth-dialog button:not(.primary){background:#fff;border-color:#d8d1e1;color:#49385d}
+.lounge-binder-shelf{display:inline-flex;padding:10px 12px;min-height:42px;align-items:center;border:1px solid #82739a;border-radius:12px;color:#e7d9ff;text-decoration:none;font-weight:700;font-size:.82rem}
+#viewer .binder-description{font-size:.86rem;color:#62586a;white-space:pre-line;overflow-wrap:anywhere;margin:6px 0 9px}
+#viewer #moa-viewer-selector{display:flex;gap:8px;align-items:center;margin:10px 0;color:#5c5266;font-size:.82rem}
+#viewer #moa-viewer-selector select{min-width:0;flex:1;border:1px solid #ded7e5;border-radius:10px;background:white;color:#30243c;padding:9px;font:inherit}
+.lounge-view-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e7e1ed;border-radius:12px;padding:4px;margin:10px 0}
+#viewer .lounge-view-modes button{min-height:36px;background:transparent;border:0;color:#5b4d6d;font-weight:750;border-radius:8px}
+#viewer .lounge-view-modes button[aria-pressed=true]{background:#fff;color:#553982;box-shadow:0 1px 4px #41324d24}
+#viewer #binder-single{position:relative;aspect-ratio:var(--binder-ratio,.76);height:auto;width:min(100%,calc(55dvh * var(--binder-ratio,.76)));margin:12px auto;background:#29262d;border:5px solid #d0c7d9;border-left-width:8px;border-radius:4px 12px 12px 4px;box-shadow:0 3px 8px #35243f35;overflow:hidden;touch-action:pan-y}
+#viewer #page-img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#viewer #cover-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px #43334977;text-align:center;padding:24px;font-size:1.3rem;font-weight:800;overflow-wrap:anywhere}
+#viewer #binder-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#viewer .lounge-overview-page{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:var(--binder-ratio,.76);overflow:hidden;padding:6px;background:#29262d;color:#fff;border:3px solid #d5cddd;position:relative;min-height:80px}
+#viewer .lounge-overview-page img{width:100%;height:calc(100% - 18px);object-fit:contain;margin:0;max-height:none}
+#viewer .lounge-overview-page span{font-size:.7rem}
+#viewer .pages{position:sticky;bottom:-18px;background:#f4f1f6;padding:8px 0 2px;z-index:2}
+#viewer #viewer-status{min-height:1.4em;text-align:center}
+#picker .moa-share-switch{min-width:58px;min-height:34px;border-radius:20px;background:#e2dbe9;color:#685a77;font-size:.78rem;font-weight:800}
+#picker .moa-share-switch[aria-checked=true]{background:#714eab;color:white;border-color:#714eab}
+#picker .people li{border-color:#e2dbe8;padding:10px 4px}
+#picker .people{max-height:55dvh}
+/* Vendor detail, uploader, and read-only image gallery. */
+#booth-dialog .vendor-info,.vendor-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#booth-dialog .vendor-chip{border-radius:99px;padding:4px 9px;background:#e5d9f4;color:#674995;font-size:.75rem;font-weight:850}
+#booth-dialog .vendor-description{white-space:pre-line;overflow-wrap:anywhere;color:#4b4055;margin:12px 0;min-height:26px}
+.vendor-links,.vendor-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.vendor-link,.vendor-kakao{flex:1;min-width:120px;text-align:center;text-decoration:none;font-weight:750;padding:12px;border-radius:12px;color:#523e70;background:#fff;border:1px solid #dbcce8}
+.vendor-kakao{background:#fee500;color:#261f14;border-color:#fee500}
+.vendor-editor{display:grid;gap:10px;border:1px solid #ded6e5;background:#fff;border-radius:14px;padding:12px;margin:14px 0}
+.vendor-field{display:grid;gap:5px;color:#594e62;font-size:.82rem}
+#booth-dialog .vendor-field input,#booth-dialog .vendor-field textarea{width:100%;min-width:0;background:#faf8fb;color:#292532;border:1px solid #dcd5e2;border-radius:9px;padding:9px;font:inherit}
+#booth-dialog .vendor-field textarea{min-height:88px;resize:vertical}
+.vendor-gallery-head{margin-top:18px}.vendor-gallery-head h3{margin:0;font-size:1rem}
+.vendor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.vendor-tile{min-width:0;text-align:center}.vendor-thumb{padding:0!important;width:100%;aspect-ratio:1;overflow:hidden;border-radius:12px!important}
+#booth-dialog .vendor-thumb img{width:100%;height:100%;max-height:none;object-fit:cover;margin:0}
+#booth-dialog .vendor-delete{margin:4px 0;min-height:30px;font-size:.75rem;padding:3px 10px;color:#9b3847}
+.vendor-empty{padding:28px 8px;text-align:center;border:1px dashed #d8ccdf;border-radius:12px;color:#776d80;font-size:.85rem;margin:12px 0}
+[data-vendor-status][data-error=true]{color:#ac3b4d!important}
+.trade-vendor-full{width:min(100%,760px);max-width:100%;max-height:92dvh}.trade-vendor-full img{width:100%;max-height:78dvh;object-fit:contain}
+@media(min-width:560px){.vendor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

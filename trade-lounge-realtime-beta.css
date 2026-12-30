@@ -1,1 +1,9 @@
 .actor:not(.self),.bubble-anchor{transition:top .14s linear,left .14s linear}@media(prefers-reduced-motion:reduce){.actor:not(.self),.bubble-anchor{transition:none}}
+
+/* Gallery skin is confined to the realtime beta. Preserve the game and camera dimensions. */
+.playfield,.playing .map{background:#f3f0f7}
+.world{background:#f4f1f8 url("./trade-gallery-world.svg?v=20261230-gallery1") center/100% 100% no-repeat}
+.stage-banner{left:805px;top:202px;background:#fdfbff;border-color:#cbb9e7;box-shadow:0 3px 8px #9a83be42}
+.world .zone-sign{background:#fff;color:#6948a5;border:1px solid #bda9e1;box-shadow:0 2px 6px #7563a629;font-weight:800}
+.world-hud>span,.world-hud button{background:#fffffff0;color:#4a326d;border-color:#c7b6e1;text-shadow:none;box-shadow:0 2px 6px #8874a82e}
+.world-hud button[data-inside="true"]{background:#7250b1;color:#fff;border-color:#7250b1}

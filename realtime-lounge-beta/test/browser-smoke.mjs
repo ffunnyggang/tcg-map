@@ -126,6 +126,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   $('.vendor-book-add').click();await wait(()=>all('.vendor-book-tag').length===2,'duplicate guard');$('.vendor-shelf').close();
   staff=false;await reopen();
   assert(!$('.vendor-book-add')&&!$('.vendor-book-remove')&&all('.vendor-book-open').length===2,'visitor after admin left');
+  assert($('.vendor-books').clientWidth===e('booth-content').clientWidth&&$('.vendor-grid').clientWidth===e('booth-content').clientWidth,'booth content fills sheet');
   $('.vendor-book-open').click();await wait(()=>e('viewer').open&&e('page-img').src.startsWith('blob:'),'booth read outside zone');
   assert(e('table-toggle').dataset.inside==='false'&&e('booth-dialog').open&&e('viewer-title').textContent===demoBooks[0].title,'separate booth viewer');
   e('next').click();await wait(()=>e('page-no').textContent.includes('1페이지'),'next page');

@@ -137,3 +137,12 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 .vendor-shelf-link{display:inline-block;font-size:.84rem;font-weight:700;padding:12px 0;color:#65458c}
 .vendor-shelf .vendor-book-save{width:100%;min-height:46px;border-radius:13px;background:#603993;color:white;border:0;font-weight:750}
 .vendor-shelf .vendor-book-save:disabled{background:#e5e1eb;color:#7c7489;opacity:1}
+
+/* Do not let a short binder title or tiny thumbnail shrink the whole booth sheet. */
+#booth-dialog .booth-content{grid-template-columns:minmax(0,1fr);place-items:stretch;align-content:start}
+#booth-dialog .booth-content>*{min-width:0}
+#booth-dialog .vendor-thumb{display:block}
+#booth-dialog .vendor-grid{width:100%}
+#booth-dialog .vendor-books-head{flex-wrap:wrap}
+#booth-dialog .vendor-book-open{overflow-wrap:anywhere}
+#booth-dialog .eyebrow{color:#765692}

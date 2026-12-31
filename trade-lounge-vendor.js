@@ -125,7 +125,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
    const ids=[...list.querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value);
    if(ids.length)void changeBooks('binder-link',{ids});
   },'primary vendor-book-save');save.disabled=true;
-  shelf.replaceChildren(head,el('p','vendor-shelf-help','내가 공개한 바인더만 선택할 수 있어요. 등록하면 내가 자리를 비워도 부스 방문자가 볼 수 있어요.'),list,notice,mine,save);
+  shelf.replaceChildren(head,el('p','vendor-shelf-help','등록한 바인더는 내가 접속하지 않아도 부스 방문자가 볼 수 있어요. 전시를 끝내려면 편집에서 해제하세요.'),list,notice,mine,save);
   shelf.showModal();
   try{
    const data=await rpc('binder-mine',id);if(!active()||data?.booth!==id)return;

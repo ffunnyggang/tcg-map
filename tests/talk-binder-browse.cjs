@@ -30,6 +30,31 @@ try{for(const engine of ['chromium','webkit']){const browser=await (engine==='we
  await p.locator('#talkBinderPurposeFilter').selectOption('sale');
  assert.equal(await p.locator('.talk-binder-cover').count(),4);
  assert.equal(await p.locator('#talkBinderPurposeFilterLabel').textContent(),'판매');
+ const gridButton=p.getByRole('button',{name:'커버 보기',exact:true});
+ const listButton=p.getByRole('button',{name:'목록 보기',exact:true});
+ assert.equal(await gridButton.getAttribute('aria-pressed'),'true');
+ const placement=await p.locator('#talkBinderFilterBar').evaluate(el=>{
+  const bar=el.getBoundingClientRect(),filter=el.querySelector('label').getBoundingClientRect(),group=el.querySelector('.talk-binder-layout').getBoundingClientRect();
+  return [Math.abs(filter.top+filter.height/2-group.top-group.height/2),bar.right-group.right-parseFloat(getComputedStyle(el).paddingRight),group.left>filter.right];
+ });
+ assert(placement[0]<1&&Math.abs(placement[1])<1&&placement[2],'toggle right aligned on filter line');
+ await listButton.click();
+ assert.equal(await listButton.getAttribute('aria-pressed'),'true');
+ assert.equal(await p.locator('.talk-binder-cover').count(),0);
+ assert.equal(await p.locator('.talk-binder-list>.card').count(),4);
+ const row=p.locator('.talk-binder-list [data-talk-binder="fixture-2"]');
+ assert.equal(await row.locator('h2').innerText(),'Binder 2');
+ assert.equal(await row.locator('.excerpt').innerText(),'Collection');
+ assert.equal(new URL(await row.evaluate(el=>el.href)).searchParams.get('returnTo'),'/talk.html?tab=binders');
+ await row.click();await p.waitForSelector('.binder-flip-root');await p.click('#back');
+ await row.waitFor();assert.equal(await listButton.getAttribute('aria-pressed'),'true');
+ assert.equal(await p.inputValue('#talkBinderPurposeFilter'),'sale');
+ assert.equal(await p.locator('.talk-binder-list>.card').count(),4);
+ await p.selectOption('#talkBinderPurposeFilter','trade');
+ assert.equal(await row.count(),0);
+ await gridButton.click();
+ assert.equal(await p.locator('.talk-binder-grid .talk-binder-cover').count(),4);
+ assert.equal(await p.inputValue('#talkBinderPurposeFilter'),'trade');
  await p.locator('#talkBinderPurposeFilter').selectOption('trade');
  assert.equal(await p.locator('.talk-binder-cover').count(),4);
  await p.locator('#talkBinderPurposeFilter').selectOption('all');
@@ -58,6 +83,7 @@ try{for(const engine of ['chromium','webkit']){const browser=await (engine==='we
  assert.equal(await p.locator('.filters>.active').getAttribute('data-cat'),'바인더 자랑');
  assert.equal(await p.inputValue('#talkBinderPurposeFilter'),'sale');
  assert.equal(await p.locator('.talk-binder-cover').count(),4);
+ assert.equal(await gridButton.getAttribute('aria-pressed'),'true','new tab entry defaults to covers');
  // No TALK history (standalone detail or a new web view).
  const fresh=await browser.newPage();await fixture(fresh);
  await fresh.goto(detail);await fresh.waitForSelector('.binder-flip-root');await fresh.click('#back');
@@ -93,9 +119,16 @@ try{for(const engine of ['chromium','webkit']){const browser=await (engine==='we
  assert.equal(new URL(all.url()).searchParams.get('returnTo'),'/talk.html');
  await all.click('#back');await all.waitForSelector('[data-talk-binder]');
  assert.equal(await all.locator('.filters>.active').getAttribute('data-cat'),'전체');
+ assert.equal(await all.locator('.talk-binder-layout').count(),0);
+ const summary=await entry.innerText();
+ await all.click('[data-cat="바인더 자랑"]');await all.click('[data-binder-view="list"]');
+ await entry.locator('.thumb-stack img').waitFor();
+ assert.equal(await all.locator('.talk-binder-list [data-talk-binder]').count(),2,'no hidden, unlisted, private or blocked binder in either view');
+ assert.equal(await entry.innerText(),summary,'same layout and content as the All row');
+ await all.reload();await all.waitForSelector('.binder-rail-card');
  await all.click('[data-cat="카드 자랑"]');
  assert.equal(await all.locator('[data-talk-binder]').count(),0);
  await all.close();
  assert.deepEqual(errors,[]);
- await ctx.close();console.log('PASS '+engine+': TALK review filter parity, mixed feed, hidden/unlisted/blocked exclusions, header back, filter restoration, standalone detail and app WebView return');
+ await ctx.close();console.log('PASS '+engine+': TALK cover/list switch, review filter parity, mixed feed, hidden/unlisted/blocked exclusions, header back, filter restoration, standalone detail and app WebView return');
  }finally{await browser.close();}}}finally{server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

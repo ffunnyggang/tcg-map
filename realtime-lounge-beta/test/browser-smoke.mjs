@@ -123,6 +123,9 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   find('.trade-chat-dialog button','공지 등록').click();await wait(()=>e('trade-chat-notice').textContent.includes('새로운 공지'),'announcement updated');
   find('.trade-chat-dialog button','처리 완료').click();await wait(()=>handled,'handled report');
  }else if(scenario==='booth-prices'){
+  // The headless file runner can skip observer callbacks as its virtual clock jumps.
+  // Exercise the bounded overview fallback here; HTTP mobile tests use real observers.
+  if(location.protocol==='file:')window.IntersectionObserver=undefined;
   const $=s=>document.querySelector(s),labels=()=>[...document.querySelectorAll('.booth-price-label')].map(x=>x.textContent);
   const toggle=e('booth-price-toggle'),menu=e('moa-viewer-select');
   const choose=id=>{menu.value=id;menu.dispatchEvent(new Event('change'));};

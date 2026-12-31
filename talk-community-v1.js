@@ -236,9 +236,42 @@ function syncReviewShopFilter(){if(shopReviewFilterBar)shopReviewFilterBar.hidde
 if(boxReviewFilter)boxReviewFilter.onchange=()=>{talkBoxReviewFilter=boxReviewFilter.value;boxReviewFilterLabel.textContent=boxReviewFilter.selectedOptions[0]?.textContent||'전체';render()};if(shopReviewFilter)shopReviewFilter.onchange=()=>{talkReviewShopFilter=String(shopReviewFilter.value||'');syncReviewShopFilterLabel();render()};
 function selectedList(){const visible=mixed.filter(x=>x.source!=='funy'||!blockedOwners.has(String(x.ownerUserId||'')));if(current==='인기')return window.FUNY_TALK_SHARED.rankPosts(visible,popularMode,10);if(current==='전체')return visible;const rows=visible.filter(x=>x.category===current);return current==='카드깡 후기'&&talkBoxReviewFilter?rows.filter(x=>x.source==='funy'&&String(x.productId||'')===talkBoxReviewFilter):current==='카드샵 후기'&&talkReviewShopFilter?rows.filter(x=>x.source==='funy'&&String(x.shopId||'')===talkReviewShopFilter):rows}
 const talkPersonIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.7-4 3.1-6 6.5-6s5.8 2 6.5 6"/></svg>',talkHeartIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>',talkCommentIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2Z"/></svg>';
-function cardHtml(x){const source='',shopChip=x.source==='funy'&&x.category==='카드샵 후기'&&x.shopName?'<span class="funy-shop-chip">📍 '+esc(shortShopName(x.shopName))+'</span>':'',tags=source+'<span class="funy-category">'+esc(x.category)+'</span>'+shopChip+(x.category==='카드깡 후기'&&x.productId&&boxLabel(x.productId)?'<span class="funy-shop-chip">'+esc(boxLabel(x.productId))+'</span>':''),image=x.image?'<div class="thumb-stack"><img class="thumb" src="'+esc(x.image)+'" data-original-src="'+esc(x.image)+'" alt="" loading="lazy">'+(x.images?.length>1?'<span class="thumb-count">+'+(x.images.length-1)+'</span>':'')+'</div>':'<div class="talk-thumb-empty"></div>';
+// Use the same public, listed publications for both views. Never load page
+// photos, trade settings or private shelf data just to draw a list.
+async function showcaseRows(db,live,forFeed=false){
+ const fields='id,user_id,title,cover,cover_color,published_at,author_nickname,binder_likes(count),binder_comments(count),binder_views(count),'+
+  (forFeed?'description,is_public,is_listed,hidden':'tcg_types,avatar_url,updated_at');
+ const rows=new Map(),size=100;
+ const timeout=forFeed&&window.AbortSignal?.timeout?.(5000);
+ for(let offset=0;offset<5000&&live();offset+=size){
+  const query=db.from('binder_publications').select(fields)
+   .eq('is_public',true).eq('is_listed',true).eq('hidden',false)
+   .order('published_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+size-1);
+  const result=await (timeout?query.abortSignal(timeout):query);
+  if(result.error)throw result.error;
+  if(!live())return [];
+  const batch=result.data||[];
+  for(const b of batch){
+   if(forFeed&&(b.is_public!==true||b.is_listed!==true||b.hidden!==false))continue;
+   if(b.id&&!blockedOwners.has(String(b.user_id)))rows.set(b.id,b);
+  }
+  if(batch.length<size)break;
+ }
+ return [...rows.values()];
+}
+function binderFeedRow(b){
+ return {source:'binder',id:b.id,category:'바인더 자랑',title:b.title,excerpt:b.description||'',
+  author:b.author_nickname||'수집가',publishedAt:b.published_at,cover:b.cover,
+  color:/^#[0-9a-f]{6}$/i.test(b.cover_color)?b.cover_color:'#b9a6ca',
+  likes:b.binder_likes?.[0]?.count||0,comments:b.binder_comments?.[0]?.count||0,views:b.binder_views?.[0]?.count||0};
+}
+function binderThumbnail(x){
+ return '<div class="thumb-stack talk-binder-thumb" aria-hidden="true"><div class="binder-cover-depth" style="--cover-color:'+x.color+'"><b>'+esc(x.title)+'</b></div></div>';
+}
+function cardHtml(x){const source='',shopChip=x.source==='funy'&&x.category==='카드샵 후기'&&x.shopName?'<span class="funy-shop-chip">📍 '+esc(shortShopName(x.shopName))+'</span>':'',tags=source+'<span class="funy-category">'+esc(x.category)+'</span>'+shopChip+(x.category==='카드깡 후기'&&x.productId&&boxLabel(x.productId)?'<span class="funy-shop-chip">'+esc(boxLabel(x.productId))+'</span>':''),image=x.source==='binder'?binderThumbnail(x):x.image?'<div class="thumb-stack"><img class="thumb" src="'+esc(x.image)+'" data-original-src="'+esc(x.image)+'" alt="" loading="lazy">'+(x.images?.length>1?'<span class="thumb-count">+'+(x.images.length-1)+'</span>':'')+'</div>':'<div class="talk-thumb-empty"></div>';
  const stat=n=>Number.isFinite(Number(n))?Math.max(0,Number(n)):'—';
  const body='<div class="talk-card-copy"><div>'+tags+'</div><h2>'+esc(x.title)+'</h2><div class="excerpt">'+esc(x.excerpt)+'</div><div class="meta talk-list-author">'+talkPersonIcon+'<b>'+esc(x.author)+'</b>'+' · '+ago(x.publishedAt)+'</div></div>'+image+'<div class="talk-card-counts"><span class="talk-count-left"><span aria-label="좋아요 '+stat(x.likes)+'">'+talkHeartIcon+stat(x.likes)+'</span><span aria-label="댓글 '+stat(x.comments)+'">'+talkCommentIcon+stat(x.comments)+'</span></span><span>조회 '+stat(x.views)+'</span></div>';
+ if(x.source==='binder')return '<a class="card talk-binder-cover-link" data-talk-binder="'+esc(x.id)+'" href="/binder.html?view=detail&amp;id='+encodeURIComponent(x.id)+'&amp;returnTo=%2Ftalk.html" data-funy-link-mode="inapp" data-funy-inapp-presentation="page" data-funy-native-title-visible="true" aria-label="'+esc(x.title)+' 바인더 보기">'+body+'</a>';
  return x.source==='funy'?'<article class="card funy-post-card" data-funy-post="'+esc(x.id)+'">'+body+'</article>':'<a class="card" href="'+esc(x.url)+'" '+pokamoLinkAttrs()+'>'+body+'</a>';
 }
 
@@ -260,38 +293,68 @@ function syncTalkFilters(){
  const left=active.offsetLeft,right=left+active.offsetWidth;
  if(left<track.scrollLeft+14)track.scrollLeft=Math.max(0,left-14);else if(right>track.scrollLeft+track.clientWidth-14)track.scrollLeft=right-track.clientWidth+14;
 }
-function render(){syncTalkFilters();popularSort?.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.sort===popularMode));binderEpoch++;binderURLs.forEach(u=>URL.revokeObjectURL(u));binderURLs.clear();const binders=current==='바인더 자랑';document.documentElement.classList.toggle('talk-binder-mode',binders);if(binders){popularSort?.classList.remove('show');renderBinders(binderEpoch);return;}const list=selectedList();popularSort?.classList.toggle('show',current==='인기');feed.innerHTML=list.length?list.map((x,i)=>cardHtml(x)+(current==='전체'&&i===Math.min(9,list.length-1)?binderRailHTML():'')).join(''):'<div class="talk-empty-note">해당 카테고리의 게시글이 없습니다.</div>';feed.querySelectorAll('[data-funy-post]').forEach(el=>el.onclick=()=>openDetail(el.dataset.funyPost));if(current==='전체')renderBinderRail(binderEpoch);restoreTalkScroll()}
+function render(){
+ syncTalkFilters();
+ popularSort?.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.sort===popularMode));
+ const epoch=++binderEpoch;
+ binderURLs.forEach(u=>URL.revokeObjectURL(u));binderURLs.clear();
+ document.getElementById('talkBinderFilterBar')?.remove();
+ const binders=current==='바인더 자랑';
+ document.documentElement.classList.toggle('talk-binder-mode',binders);
+ popularSort?.classList.toggle('show',current==='인기');
+ if(binders){void renderBinders(epoch);return;}
+ if(current==='전체'){void renderAll(epoch);return;}
+ renderCards(selectedList());
+}
+async function renderAll(epoch){
+ const live=()=>epoch===binderEpoch&&current==='전체'&&!currentPost;
+ feed.innerHTML='<div class="loading">최신 이야기를 불러오는 중...</div>';
+ const auth=window.FUNY_WEB_AUTH;
+ let books=[];
+ try{
+  await auth?.init();if(!live())return;
+  const viewer=auth?.session?.user?.id;
+  if(viewer){
+   const sameViewer=()=>live()&&auth.session?.user?.id===viewer;
+   const rows=await showcaseRows(auth.client,sameViewer,true);
+   if(sameViewer())books=rows.map(binderFeedRow);
+  }
+ }catch(_){/* Binder lookup failures must not hide community posts. */}
+ if(!live())return;
+ // Keep the post index, popular ranking and other categories post-only.
+ const list=selectedList().concat(books).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
+ renderCards(list);
+ const byId=new Map(books.map(b=>[String(b.id),b]));
+ for(const link of feed.querySelectorAll('[data-talk-binder]')){
+  const book=byId.get(link.dataset.talkBinder);
+  if(book?.cover)loadBinderCover(auth.client,book.cover,link.querySelector('.binder-cover-depth'),book.title+' 표지',live);
+ }
+ void renderBinderRail(epoch);
+}
+function renderCards(list){
+ feed.innerHTML=list.length?list.map((x,i)=>cardHtml(x)+(current==='전체'&&i===Math.min(9,list.length-1)?binderRailHTML():'')).join(''):'<div class="talk-empty-note">해당 카테고리의 게시글이 없습니다.</div>';
+ feed.querySelectorAll('[data-funy-post]').forEach(el=>el.onclick=()=>openDetail(el.dataset.funyPost));
+ restoreTalkScroll();
+}
 
 const binderStyle=document.createElement('style');binderStyle.textContent=`
-html.talk-binder-mode #pokamoFab{display:none!important}.talk-binder-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;padding:20px 0 30px}.talk-binder-cover{aspect-ratio:3/4;background:linear-gradient(110deg,#0000000c,#ffffff25),var(--cover-color);border-radius:4px 12px 12px 4px;box-shadow:0 6px 16px #37274617;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;text-decoration:none;padding:18px;color:white;text-align:center}.talk-binder-cover:before{content:'';position:absolute;left:8px;top:0;bottom:0;border-left:1px solid #ffffff50}.talk-binder-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.talk-binder-cover b{font-size:17px;overflow-wrap:anywhere}.talk-binder-author{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;min-width:0}.talk-binder-identity{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.talk-binder-published{display:block;white-space:nowrap;font-size:8px;letter-spacing:-.35px;color:#aaa1af;font-variant-numeric:tabular-nums}.talk-binder-author img,.talk-binder-avatar{width:30px;height:30px;border-radius:50%;background:#eee9f3;object-fit:cover;flex:none}.talk-binder-author span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.talk-binder-more{margin-left:auto;flex:0 0 22px;padding:0;background:none;border:0;min-width:22px;min-height:36px;font-size:24px;color:#82748d}.talk-binder-more{position:relative;display:grid;place-items:center}.talk-binder-more select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.talk-binder-more:focus-within{outline:2px solid #7456ad;border-radius:6px}.talk-binder-meta{font-size:10px;color:#aaa1af;margin-top:5px;line-height:1.6}.talk-binder-retry{border:1px solid #e5dfeb;border-radius:10px;background:white;padding:10px 16px;color:#7456ad}
+html.talk-binder-mode #pokamoFab{display:none!important}.talk-binder-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;padding:14px 0 30px}.talk-binder-cover{aspect-ratio:3/4;background:linear-gradient(110deg,#0000000c,#ffffff25),var(--cover-color);border-radius:4px 12px 12px 4px;box-shadow:0 6px 16px #37274617;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;text-decoration:none;padding:18px;color:white;text-align:center}.talk-binder-cover:before{content:'';position:absolute;left:8px;top:0;bottom:0;border-left:1px solid #ffffff50}.talk-binder-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.talk-binder-cover b{font-size:17px;overflow-wrap:anywhere}.talk-binder-author{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;min-width:0}.talk-binder-identity{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.talk-binder-published{display:block;white-space:nowrap;font-size:8px;letter-spacing:-.35px;color:#aaa1af;font-variant-numeric:tabular-nums}.talk-binder-author img,.talk-binder-avatar{width:30px;height:30px;border-radius:50%;background:#eee9f3;object-fit:cover;flex:none}.talk-binder-author span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.talk-binder-more{margin-left:auto;flex:0 0 22px;padding:0;background:none;border:0;min-width:22px;min-height:36px;font-size:24px;color:#82748d}.talk-binder-more{position:relative;display:grid;place-items:center}.talk-binder-more select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.talk-binder-more:focus-within{outline:2px solid #7456ad;border-radius:6px}.talk-binder-meta{font-size:10px;color:#aaa1af;margin-top:5px;line-height:1.6}.talk-binder-retry{border:1px solid #e5dfeb;border-radius:10px;background:white;padding:10px 16px;color:#7456ad}
 
-html.talk-binder-mode .talk-binder-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:14px 0 0;background:white}
-.talk-binder-controls label{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:720;color:#80748b}
-.talk-binder-controls select{width:100%;min-width:0;min-height:38px;padding:7px 21px 7px 8px;margin:0;border:1px solid #e8e2ee;border-radius:9px;background:#fff;color:#3c3047;font-size:11px;font-weight:650;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23796b8f' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;text-overflow:ellipsis}
-.talk-binder-controls select:focus-visible{outline:2px solid #a486d0;outline-offset:2px}
 .talk-binder-grid .binder-list-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .talk-binder-grid .binder-list-badge{display:inline-flex;gap:3px;max-width:100%;align-items:center;padding:4px 7px;border-radius:7px;font-size:10px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
 .talk-binder-grid .binder-list-badge b{font-size:9px;opacity:.8}
 .talk-binder-grid .binder-type-badge{background:#f3f2f6;color:#675f70}
 .talk-binder-grid .binder-purpose-badge{background:#f1ebf9;color:#7052a0}
 .talk-binder-empty{grid-column:1/-1;text-align:center;padding:38px 12px;font-size:12px;line-height:1.7;color:#8a8195}
-@media(max-width:360px){.talk-binder-controls{gap:4px!important}.talk-binder-controls select{font-size:10px;padding-left:5px;padding-right:17px;background-position:right 3px center}.talk-binder-grid .binder-list-badge{font-size:9px;padding:3px 5px}}
-
-/* Reuse the exact Card Box Review transparent inline filter treatment. */
-html.talk-binder-mode .talk-binder-controls{display:flex;justify-content:flex-start;align-items:center;padding:0 14px 10px;background:#fff;gap:0}
-html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;flex:0 1 auto;gap:4px;width:max-content;max-width:138px;min-width:0;height:37px;padding:0 3px 0 2px;border:0;border-radius:7px;background:transparent}
-html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>span{display:block;flex:0 1 auto;max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#504658;font-size:11px;font-weight:780}
-html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>svg{display:block;flex:0 0 17px;width:17px;height:17px;color:#8162d6}
-html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter select{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;appearance:none;cursor:pointer}
-
-/* TALK binder purpose selector: filter icon + current value + explicit chevron. */
-html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter{flex-direction:row;gap:5px;width:max-content;max-width:170px;padding:0 4px 0 2px}
-html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter:after{display:none!important}
-html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>span{flex:0 1 auto;max-width:112px;min-width:0}
-html.talk-binder-mode .talk-binder-controls .talk-binder-filter-chevron{position:static;flex:0 0 12px;width:12px;height:12px;color:#7f7885;pointer-events:none}
+.card .talk-binder-thumb{width:88px;height:88px;display:grid;place-items:center;background:#f6f4f9;border-radius:11px}
+.talk-binder-thumb .binder-cover-depth{position:relative;display:grid;place-items:center;overflow:hidden;width:57px;height:76px;border-radius:2px 6px 6px 2px;padding:6px 4px 6px 8px;background:linear-gradient(120deg,#ffffff12,#0001),var(--cover-color)}
+.talk-binder-thumb .binder-cover-depth:before{left:4px;width:3px}
+.talk-binder-thumb b{color:white;font-size:9px;line-height:1.35;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 3px #34224866}
+.talk-binder-thumb img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:360px){.talk-binder-grid .binder-list-badge{font-size:9px;padding:3px 5px}}
 `;document.head.appendChild(binderStyle);
 async function renderBinders(epoch){
- const live=()=>epoch===binderEpoch&&current==='바인더 자랑';
+ const live=()=>epoch===binderEpoch&&current==='바인더 자랑'&&!currentPost;
  feed.innerHTML='<div class="loading">바인더를 불러오는 중...</div>';
  try{
   const auth=window.FUNY_WEB_AUTH;await auth?.init();if(!live())return;
@@ -305,27 +368,17 @@ async function renderBinders(epoch){
   const {purposes}=binderListOptions();
   if(!purposes.some(([key])=>key===binderBrowseState.purpose))binderBrowseState.purpose='all';
   const opts=list=>list.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
-  feed.innerHTML='<section class="talk-shop-review-filter-bar talk-binder-controls" aria-label="바인더 이용 목적 필터">'+
+  // Match review tabs: same sticky host, label, hidden select and CSS chevron.
+  boxReviewFilterBar.insertAdjacentHTML('afterend','<div id="talkBinderFilterBar" class="talk-shop-review-filter-bar talk-binder-controls">'+
    '<label class="talk-shop-review-filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'+
    '<span id="talkBinderPurposeFilterLabel">전체</span>'+
-   '<svg class="talk-binder-filter-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
    '<select id="talkBinderPurposeFilter" aria-label="바인더 이용 목적 선택">'+opts([['all','전체'],...purposes])+'</select></label>'+
-   '</section><div class="talk-binder-grid" id="talkBinderGrid"></div><div id="talkBinderMore"></div>';
+   '</div>');
+  feed.innerHTML='<div class="talk-binder-grid" id="talkBinderGrid"></div><div id="talkBinderMore"></div>';
   document.getElementById('talkBinderPurposeFilter').value=binderBrowseState.purpose;
   document.getElementById('talkBinderPurposeFilterLabel').textContent=document.getElementById('talkBinderPurposeFilter').selectedOptions[0]?.textContent||'전체';
 
-  // Collect the published set before applying sort/filter, including beyond page one.
-  const rows=[];
-  const size=100;
-  for(let offset=0;offset<5000&&live();offset+=size){
-   const r=await db.from('binder_publications')
-    .select('*,binder_likes(count),binder_comments(count),binder_views(count)')
-    .eq('is_public',true).eq('is_listed',true).eq('hidden',false)
-    .order('published_at',{ascending:false}).range(offset,offset+size-1);
-   if(r.error)throw r.error;if(!live())return;
-   const batch=r.data||[];rows.push(...batch);
-   if(batch.length<size)break;
-  }
+  const rows=await showcaseRows(db,live);if(!live())return;
   const byPurpose=new Map();
   for(let i=0;i<rows.length&&live();i+=40){
    const r=await db.rpc('binder_public_trade_purposes',{p_binders:rows.slice(i,i+40).map(b=>b.id)});
@@ -364,6 +417,7 @@ async function renderBinders(epoch){
   draw();if(live())restoreTalkScroll();
  }catch(e){
   if(live()){
+   document.getElementById('talkBinderFilterBar')?.remove();
    feed.innerHTML='<div class="talk-empty-note">바인더를 불러오지 못했어요.<br><button class="talk-binder-retry">다시 시도</button></div>';
    feed.querySelector('button').onclick=()=>render();
   }
@@ -392,6 +446,7 @@ function renderAppPostPage(x,pushHash=true){
   if(fab)fab.style.setProperty('display','none','important');
   document.querySelector('.filters')?.setAttribute('hidden','');
   shopReviewFilterBar?.setAttribute('hidden','');
+  document.getElementById('talkBinderFilterBar')?.remove();
   if(popularSort)popularSort.hidden=true;
   const imgs=(x.images||[]).map(src=>'<img src="'+esc(src)+'" alt="">').join('');
   const mine=x.ownerUserId===uid();const webHead=!isAppShell()?'<header class="talk-post-web-header"><button id="talkPostBack" type="button" aria-label="뒤로가기">‹</button><span></span><div class="talk-post-web-menu-wrap"><button id="talkPostMore" type="button" aria-label="더보기">⋮</button><div id="talkPostMenu" class="talk-post-web-menu" hidden><button type="button" data-action="share">공유하기</button>'+(mine?'<button type="button" data-action="edit">수정하기</button><button class="danger" type="button" data-action="delete">삭제하기</button>':'<button class="danger" type="button" data-action="report">신고하기</button><button class="danger" type="button" data-action="block">차단하기</button>')+'</div></div></header>':'';
@@ -557,7 +612,8 @@ async function openDetail(id){const x=mixed.find(v=>v.source==='funy'&&v.id===id
 function openReport(postId,parent){if(!token()||!uid()){requestLogin('게시물 신고는 로그인 후 이용할 수 있어요.');return}const reasons=[['spam','도배 · 광고'],['abuse','욕설 · 괴롭힘'],['inappropriate','부적절한 콘텐츠'],['privacy','개인정보 노출'],['other','기타']],wrap=document.createElement('div');wrap.className='talk-report-options';wrap.innerHTML=reasons.map(([v,l])=>`<button type="button" data-reason="${v}">${l}</button>`).join('');parent.querySelector('.talk-report-options')?.remove();parent.querySelector('.talk-community-sheet').appendChild(wrap);wrap.querySelectorAll('button').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{const r=await fetch(SB+'/rest/v1/community_post_reports',{method:'POST',headers:{...headers(true),Prefer:'return=minimal'},body:JSON.stringify({post_id:postId,reporter_user_id:uid(),reason:btn.dataset.reason})});if(!r.ok){const e=await r.json().catch(()=>({}));if(r.status===409)throw Error('이미 신고한 게시물이에요.');throw Error(e.message||'신고 처리에 실패했습니다.')}alert('신고가 접수되었습니다.');wrap.remove()}catch(e){alert(e.message||String(e))}finally{btn.disabled=false}})}
 async function fillBoxProductOptions(select,preset=''){try{const r=await fetch('/data/box-products-v1.json',{cache:'no-store'});const d=await r.json();const resp=await fetch('https://wdttzpbmqavaqfcbaywj.supabase.co/functions/v1/box-price-public',{cache:'no-store'});if(!resp.ok)throw Error('product policy');const policy=await resp.json();const visible=new Set((policy.products||[]).filter(p=>p.is_active===true).map(p=>p.product_id));const rows=(d.products||[]).filter(p=>p.id&&p.name&&visible.has(p.id));const byDate=(a,b)=>(b.release_date||'0000-00-00').localeCompare(a.release_date||'0000-00-00')||(a.name_short_ko||a.name).localeCompare(b.name_short_ko||b.name,'ko');select.replaceChildren(new Option('상품을 선택해주세요',''));for(const [type,label] of [['pokemon','포켓몬'],['one_piece','원피스']]){const group=document.createElement('optgroup');group.label=label;for(const p of rows.filter(p=>(p.tcg_type||(p.id.startsWith('op_')?'one_piece':'pokemon'))===type).sort(byDate))group.append(new Option(String(p.name_short_ko||p.name).replace(/^\s*(?:포켓몬\s*TCG|원피스\s*카드게임)\s*/i,'').trim(),p.id));if(group.children.length)select.append(group)}if(preset)select.value=preset}catch(e){select.replaceChildren(new Option('상품 목록을 불러오지 못했습니다',''))}}
 function openEditor(options={}){if(!token()||!uid()){requestLogin('게시물 등록은 로그인 후 이용할 수 있어요.');return}const presetCategory=String(options.category||''),presetShopId=String(options.shopId||''),presetProductId=String(options.productId||'');const el=modalShell('funyTalkEditor','게시물 등록',`<div class="talk-field"><label>게시판</label><select id="funyPostCategory">${CATS.map(x=>`<option ${x===presetCategory?'selected':''}>${x}</option>`).join('')}</select></div><div class="talk-field" id="funyPostShopField" hidden><label>카드샵</label><select id="funyPostShop"><option value="">카드샵을 불러오는 중...</option></select></div><div class="talk-field" id="funyPostProductField" hidden><label>상품</label><select id="funyPostProduct"><option value="">상품을 불러오는 중...</option></select></div><div class="talk-field"><label>제목</label><input id="funyPostTitle" maxlength="80" placeholder="제목을 입력해주세요"></div><div class="talk-field"><label>내용</label><textarea id="funyPostBody" maxlength="3000" placeholder="함께 나누고 싶은 이야기를 적어주세요"></textarea></div><div class="talk-field"><label>사진 <small>(최대 3장 · 장당 5MB)</small></label><div class="talk-photo-grid" id="funyPhotoGrid"><label class="talk-photo-add" id="funyPostPhotoBtn" for="funyPostPhotos"><span><b class="talk-photo-plus">+</b>사진 추가</span><input class="talk-photo-input" id="funyPostPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></div></div><div class="talk-policy">도배 방지를 위해 1분에 1개, 시간당 최대 5개까지 등록할 수 있어요. 카드 거래 게시물은 FUNY PIN 자체 게시판에서 지원하지 않습니다.</div><button class="talk-submit" id="funyPostSubmit" type="button">등록하기</button>`);const categorySelect=el.querySelector('#funyPostCategory'),shopSelect=el.querySelector('#funyPostShop');const productField=el.querySelector('#funyPostProductField'),productSelect=el.querySelector('#funyPostProduct');const syncProduct=()=>{const on=categorySelect.value==='카드깡 후기';productField.hidden=!on;productSelect.required=on;if(!on)productSelect.value=''};categorySelect.onchange=()=>{syncShopField(el,'funyPostCategory','funyPostShopField','funyPostShop');syncProduct()};syncShopField(el,'funyPostCategory','funyPostShopField','funyPostShop');syncProduct();void fillBoxProductOptions(productSelect,presetProductId);void fillShopSelect(shopSelect,presetShopId,false);const input=el.querySelector('#funyPostPhotos'),grid=el.querySelector('#funyPhotoGrid'),photoBtn=el.querySelector('#funyPostPhotoBtn');let files=[];const draw=()=>{grid.querySelectorAll('.talk-photo-item').forEach(x=>x.remove());files.forEach((file,i)=>{const d=document.createElement('div');d.className='talk-photo-item';d.innerHTML='<img alt=""><button type="button" data-i="'+i+'" aria-label="사진 삭제">×</button>';d.querySelector('img').src=URL.createObjectURL(file);grid.insertBefore(d,photoBtn)});photoBtn.style.display=files.length>=3?'none':'flex';grid.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{files.splice(Number(b.dataset.i),1);draw()})};input.onchange=()=>{for(const f of [...input.files]){if(files.length>=3)break;if(!['image/jpeg','image/png','image/webp'].includes(f.type)){alert('JPG, PNG, WebP 이미지만 첨부할 수 있어요.');continue}if(f.size>5*1024*1024){alert('이미지는 장당 5MB 이하만 첨부할 수 있어요.');continue}files.push(f)}draw();input.value=''};el.querySelector('#funyPostSubmit').onclick=async e=>{const btn=e.currentTarget,category=categorySelect.value,shopId=category==='카드샵 후기'?shopSelect.value:'',title=el.querySelector('#funyPostTitle').value.trim(),body=el.querySelector('#funyPostBody').value.trim();if(!title||!body){alert('제목과 내용을 입력해주세요.');return}if(category==='카드샵 후기'&&!shopId){alert('후기를 등록할 카드샵을 선택해주세요.');return}const productId=category==='카드깡 후기'?productSelect.value:null;if(category==='카드깡 후기'&&!productId){alert('후기를 등록할 상품을 선택해주세요.');return}btn.disabled=true;btn.textContent='등록 중…';try{const r=await fetch(SB+'/rest/v1/community_posts',{method:'POST',headers:{...headers(true),Prefer:'return=representation'},body:JSON.stringify({user_id:uid(),author_nickname:'-',category,shop_id:shopId||null,product_id:productId,title,body})}),data=await r.json().catch(()=>[]);if(!r.ok){const msg=String(data.message||'');if(msg.includes('POST_RATE_LIMIT_HOURLY'))throw Error('시간당 최대 5개의 게시물을 등록할 수 있어요.');if(msg.includes('POST_RATE_LIMIT_SHORT'))throw Error('게시물은 1분 간격으로 등록할 수 있어요.');throw Error(msg||'게시물 등록에 실패했습니다.')}const post=Array.isArray(data)?data[0]:data;if(!post?.id)throw Error('게시물 등록 결과를 확인하지 못했습니다.');for(let i=0;i<files.length;i++){const path=await uploadPostImage(files[i],post.id,i);const ir=await fetch(SB+'/rest/v1/community_post_images',{method:'POST',headers:{...headers(true),Prefer:'return=minimal'},body:JSON.stringify({post_id:post.id,user_id:uid(),storage_path:path,sort_order:i})});if(!ir.ok)throw Error('이미지 정보를 저장하지 못했습니다.')}el.remove();if(new URLSearchParams(location.search).get('embedComposer')==='1')parent.postMessage({type:'funy-box-review-saved'},location.origin);reviewShopOptionsLoaded=false;boxFilterLoaded=false;current='전체';document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.cat==='전체'));await refresh();window.scrollTo({top:0,behavior:'smooth'});try{(window.FUNY_TRACK||((n,p)=>window.gtag?.('event',n,p)))('talk_post_create',{category,shop_id:shopId||undefined,has_images:files.length>0,image_count:files.length})}catch(_){}alert('게시물이 등록되었습니다.')}catch(err){alert(err.message||String(err))}finally{btn.disabled=false;btn.textContent='등록하기'}}}
-async function refresh(){boxFilterLoaded=false;if(!currentPost&&pendingListScroll===null&&feed.querySelector('.talk-binder-grid'))pendingListScroll=window.scrollY||0;feed.innerHTML='<div class="loading">최신 이야기를 불러오는 중...</div>';await loadBlockedOwners();const funy=await loadFuny().catch(()=>[]);mixed=[...funy].sort((a,b)=>new Date(b.publishedAt)-new Date(a.publishedAt));if(current==='카드깡 후기')await loadBoxReviewFilter();const m=location.hash.match(/^#\/post\/([^/?#]+)/);if(m){const x=mixed.find(v=>String(v.id)===decodeURIComponent(m[1])&&v.source==='funy');if(x){if(window.FUNY_WEB_AUTH&&!isAppShell())try{await window.FUNY_WEB_AUTH.init()}catch(_){}if(!uid()||!token()){requestLogin('게시물 상세보기는 로그인 후 이용할 수 있어요.');return}renderAppPostPage(x,false);return}}render()}
+let refreshEpoch=0;
+async function refresh(){const request=++refreshEpoch;++binderEpoch;boxFilterLoaded=false;if(!currentPost&&pendingListScroll===null&&feed.querySelector('.talk-binder-grid'))pendingListScroll=window.scrollY||0;feed.innerHTML='<div class="loading">최신 이야기를 불러오는 중...</div>';await loadBlockedOwners();const funy=await loadFuny().catch(()=>[]);if(request!==refreshEpoch)return;mixed=[...funy].sort((a,b)=>new Date(b.publishedAt)-new Date(a.publishedAt));if(current==='카드깡 후기')await loadBoxReviewFilter();const m=location.hash.match(/^#\/post\/([^/?#]+)/);if(m){const x=mixed.find(v=>String(v.id)===decodeURIComponent(m[1])&&v.source==='funy');if(x){if(window.FUNY_WEB_AUTH&&!isAppShell())try{await window.FUNY_WEB_AUTH.init()}catch(_){}if(!uid()||!token()){requestLogin('게시물 상세보기는 로그인 후 이용할 수 있어요.');return}renderAppPostPage(x,false);return}}render()}
 if(fab){fab.removeAttribute('href');fab.removeAttribute('target');fab.removeAttribute('rel');fab.removeAttribute('data-funy-link-mode');fab.removeAttribute('data-funy-link-source');fab.setAttribute('role','button');fab.setAttribute('tabindex','0');fab.setAttribute('aria-label','게시물 등록');const full=fab.querySelector('.fab-full'),mini=fab.querySelector('.fab-plus');if(full)full.textContent='+ 게시물 등록';if(mini)mini.textContent='+';fab.onclick=e=>{e.preventDefault();try{(window.FUNY_TRACK||((n,p)=>window.gtag?.('event',n,p)))('floating_action_click',{action_name:'talk_post_create'})}catch(_){}openEditor()}}
 let reloadingTalk=false;
 async function reloadTalk(){if(reloadingTalk)return;reloadingTalk=true;try{if(currentPost)exitAppPostPage();if(location.hash.startsWith('#/post/'))history.replaceState(null,'',location.pathname+location.search);document.querySelectorAll('.talk-community-modal').forEach(el=>el.remove());document.querySelectorAll('.filters,.popular-sort').forEach(el=>el.classList.remove('is-hidden'));current='전체';popularMode='popular';pendingListScroll=0;rememberedBinderPages=1;window.scrollTo(0,0);rememberTalkList();render();await refresh();window.scrollTo(0,0);}finally{reloadingTalk=false;}}

@@ -409,8 +409,9 @@
   });
   let savedAvatar=null, lobbyReady=false, entrySerial=0;
   function restoreAvatar(code){parts=fromPrevious(code);draftColors={...savedColors};}
+  const entryName=window.FUNY_TRADE_NICKNAME;
   function paintOwnProfile(data){
-    $('profile-name').textContent=cleanText(data?.nickname,40).trim()||'수집가';
+    entryName.profile(data?.nickname);
     const image=$('profile-img'), raw=data?.avatar_url;
     let src='';
     try{if(typeof raw==='string'&&raw.trim()&&raw.length<=2048){const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin)src=u.href;}}catch{}
@@ -421,7 +422,7 @@
   async function refreshEntry({initialize=false}={}){
     const request=++entrySerial;
     const data=await rpc('entry');
-    if(request!==entrySerial||playing)return;
+    if(request!==entrySerial||playing||$('invite-dialog').open)return;
     if(!Number.isInteger(data?.count)||!Number.isInteger(data?.capacity)||
        !Number.isInteger(data?.avatar)||data.avatar<STOCK||data.avatar>MAX_AVATAR) throw Error('invalid entry');
     $('entry-count').textContent=data.count+'/'+data.capacity;
@@ -455,7 +456,7 @@
     finally{button.disabled=false;}
   });
   function updateLobby(){
-    if(lobbyReady&&!playing&&!document.hidden&&!$('save-avatar').disabled)refreshEntry().catch(()=>{});
+    if(lobbyReady&&!playing&&!$('invite-dialog').open&&!document.hidden&&!$('save-avatar').disabled)refreshEntry().catch(()=>{});
   }
   setInterval(updateLobby,15000);
   window.addEventListener('pageshow',updateLobby);
@@ -581,6 +582,7 @@
     if(/bad_code|invalid_code|invalid code|wrong.code/.test(token)) return '초대로 받은 입장 코드를 확인해 주세요.';
     if(token.includes('bad_avatar')) return '아바타 설정을 불러오지 못했어요. 페이지를 새로고침해 주세요.';
     if(token.includes('room_full')) return '라운지가 꽉 찼어요. 잠시 후 다시 입장해 주세요.';
+    if(token.includes('nickname_required'))return '닉네임을 설정하고 다시 입장해 주세요.';
     if(token.includes('login_required')) return '퍼니핀 로그인이 필요해요.';
     if(token.includes('access_denied')) return '이 라운지에 입장할 수 없어요.';
     if(token.includes('table_required')) return '트레이딩 존 위에서 다시 시도해 주세요.';
@@ -588,7 +590,7 @@
     if(/chat_slow_down|rate_limit|too fast|cooldown/.test(token)) return '잠시 기다렸다가 다시 시도해 주세요.';
     return fallback;
   };
-  const membershipLost = error => /access_denied|rejoin_required|login_required|not_joined|not joined|membership_required|join_required|session_expired|expired|room_closed/.test(String(error?.message||'').toLowerCase());
+  const membershipLost = error => /nickname_required|access_denied|rejoin_required|login_required|not_joined|not joined|membership_required|join_required|session_expired|expired|room_closed/.test(String(error?.message||'').toLowerCase());
   function readState(data,{joining=false}={}) {
     if(!data||!uuid.test(data.self||'')) throw Error('invalid room state');
     self=data.self;
@@ -887,7 +889,7 @@
     entryAuthSerial++;entrySerial++;entrySignedIn=false;lobbyReady=false;
     resetRoom(message);
     dismissInvite();if($('avatar-dialog').open)$('avatar-dialog').close();
-    paintOwnProfile(null);savedAvatar=null;savedColors={};$('avatar-compact').replaceChildren();
+    entryName.setAccount(null);paintOwnProfile(null);savedAvatar=null;savedColors={};$('avatar-compact').replaceChildren();
     $('entry-count').textContent='–/100';$('join').hidden=$('join-button').hidden=true;
     $('entry-logout').hidden=true;$('entry-logout').disabled=false;$('entry-logout').textContent='로그아웃';
     $('login').hidden=false;$('retry').hidden=true;$('edit-avatar').disabled=true;
@@ -905,12 +907,13 @@
       if(!session){ showSignedOut();return; }
       entrySignedIn=true;
       if(!client?.rpc) throw Error();
+      entryName.setAccount(session.user?.id);
       await refreshEntry({initialize:true});if(authAttempt!==entryAuthSerial)return;
       let notice='';
-      try{
+      if(entryName.ready)try{
         const data=await rpc('resume');if(authAttempt!==entryAuthSerial)return;
         enterWorld(data,'라운지로 돌아왔어요.',{focus:false});
-      }catch(error){if(authAttempt!==entryAuthSerial)return;if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
+      }catch(error){if(authAttempt!==entryAuthSerial)return;if(/nickname_required/i.test(String(error?.message||'')))entryName.profile('');if(/room_full/i.test(String(error?.message||'')))notice=errorText(error,'다시 입장해 주세요.');}
       lobbyReady=true;$('join').hidden=$('join-button').hidden=false;$('entry-logout').hidden=false;$('edit-avatar').disabled=false;
       if(!playing)status(notice,!!notice);
     } catch { if(authAttempt!==entryAuthSerial)return;$('retry').hidden=false;if(entrySignedIn){$('join').hidden=false;$('entry-logout').hidden=false;$('edit-avatar').disabled=savedAvatar===null;}status('연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',true); }
@@ -937,15 +940,15 @@
   }
   function dismissInvite(){
     if(inviteDialog.open)inviteDialog.close();
-    inviteCode.value='';inviteCode.removeAttribute('aria-invalid');inviteStatus('');
+    entryName.clear();inviteCode.value='';inviteCode.removeAttribute('aria-invalid');inviteStatus('');
   }
   function toggleInviteBusy(busy){
-    inviteSubmit.disabled=busy;inviteCode.readOnly=busy;
+    inviteSubmit.disabled=busy;inviteCode.readOnly=busy;entryName.busy(busy);
     $('invite-close').disabled=busy;$('join-button').disabled=busy;
   }
   $('join-button').addEventListener('click',()=>{
     if(!lobbyReady||playing||inviteDialog.open)return;
-    status('');inviteStatus('');inviteDialog.showModal();inviteCode.focus();
+    ++entrySerial;status('');inviteStatus('');const initialFocus=entryName.prepare();inviteDialog.showModal();initialFocus.focus();
   });
   $('invite-close').addEventListener('click',()=>{if(!inviteSubmit.disabled)dismissInvite();});
   inviteDialog.addEventListener('cancel',event=>{
@@ -954,6 +957,7 @@
   inviteCode.addEventListener('input',()=>{if(!inviteSubmit.disabled){inviteCode.removeAttribute('aria-invalid');inviteStatus('');}});
   $('invite-form').addEventListener('submit',async event=>{
     event.preventDefault(); if(inviteSubmit.disabled||playing||!inviteDialog.open||!lobbyReady) return;
+    const nicknameFields=entryName.fields();if(!nicknameFields)return;
     const code=inviteCode.value.trim(), avatar=savedAvatar;
     if(!/^(?:[0-9]{6}|[A-Za-z0-9_-]{16,80})$/.test(code)){
       inviteCode.setAttribute('aria-invalid','true');inviteStatus('초대받은 입장코드를 확인해 주세요.',true);inviteCode.focus();return;
@@ -961,13 +965,15 @@
     const version=++generation;
     toggleInviteBusy(true);inviteStatus('라운지 입장 중이에요.');
     try{
-      const data=await rpc('join',{code,avatar});
+      const data=await rpc('join',{code,avatar,...nicknameFields});
       if(data?.join_error==='BAD_CODE'||data?.join_error==='JOIN_RATE_LIMITED') throw Error(data.join_error);
       if(generation!==version) return;
+      if(nicknameFields.initial_nickname)entryName.profile(data?.people?.find(person=>person.id===data.self)?.name||nicknameFields.initial_nickname);
       enterWorld(data,'입장했어요. 트레이딩 존에서 만나요!',{fresh:true});
     }catch(error){if(generation===version) {
         const token=String(error?.message||''), message=errorText(error,'입장하지 못했어요. 연결 상태와 입장코드를 확인해 주세요.');
         resetRoom('',false);
+        if(entryName.onError(token))return;
         if(/login_required/i.test(token)){
           dismissInvite();showSignedOut(message);
         }else {

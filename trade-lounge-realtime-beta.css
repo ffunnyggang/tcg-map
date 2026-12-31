@@ -146,3 +146,19 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #booth-dialog .vendor-books-head{flex-wrap:wrap}
 #booth-dialog .vendor-book-open{overflow-wrap:anywhere}
 #booth-dialog .eyebrow{color:#765692}
+
+/* Match the FUNY PIN viewer switch. Markers never reflow or replace a page image. */
+#viewer .lounge-view-modes.with-prices{grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:center;gap:4px}
+#viewer .lounge-view-modes.with-prices button{min-width:0;padding:5px 6px;white-space:nowrap;font-size:.81rem}
+#viewer #booth-price-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #d5cddd;border-radius:30px;background:#f9f7fc;color:#60536a;padding:4px 7px 4px 10px;font-size:.74rem}
+#viewer #booth-price-state{min-width:32px;padding:5px;border-radius:16px;background:#e4e0e9;color:#5b5065;font-size:.68rem;line-height:1;font-weight:800}
+#viewer #booth-price-toggle[aria-checked=true]{background:#f7f2ff;border-color:#b4a0d2;color:#613693}
+#viewer #booth-price-toggle[aria-checked=true] #booth-price-state{background:#6843a0;color:#fff}
+#viewer .booth-price-grid{position:absolute;display:grid;pointer-events:none;z-index:1;overflow:hidden}
+#viewer .booth-price-grid .booth-price-marker{display:flex;align-items:flex-end;justify-content:center;min-width:0;min-height:0;margin:0;padding:0 1px 6%;border:0;border-radius:0;color:white;background:none;pointer-events:none}
+#viewer .booth-price-grid button.booth-price-marker{pointer-events:auto;touch-action:pan-y}
+#viewer .booth-price-grid .booth-price-label{display:block;font-variant-numeric:tabular-nums;background:#211530e8;color:white;font-weight:800;line-height:1.25;border-radius:6px;box-shadow:0 1px 2px #0003,inset 0 0 0 1px #ffffff69;max-width:100%;padding:4px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewer .lounge-overview-page .booth-price-label{border-radius:4px;padding:2px 3px}
+#viewer #booth-price-info{padding:8px 12px;margin:0 auto 8px;text-align:center;background:#e9dff6;color:#543080;border-radius:9px;font-size:.89rem;font-weight:750}
+#viewer #booth-price-info:not([hidden])+#viewer-status{display:none}
+@media(max-width:359px){#viewer .lounge-view-modes.with-prices button{font-size:.73rem;padding-inline:3px}#viewer #booth-price-toggle{gap:3px;font-size:.69rem;padding:3px 5px}}

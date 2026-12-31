@@ -1127,9 +1127,117 @@
   let cache=new Map(),cacheEpoch=0,turnSerial=0,shownIndex=-1,shownPath=null,viewMode='single',coverTitle='',coverColor='#b9a6ca',overviewObs=null,overviewEpoch=0;
   const downloads=[];let activeDownloads=0;
   const viewerOK=()=>playing&&!document.hidden&&!errorSince&&navigator.onLine!==false&&$('viewer').open&&(boothView?vendor?.displaying(boothView.booth):viewerUser&&onTable()&&!!reportedPos&&inTable(reportedPos)&&members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&p.revision===viewerRevision));
+  // Booth-only, read-only. The same server RPC as binder.js redacts non-public
+  // amounts and rejects cards whose photo path no longer matches the publication.
+  function exhibitPriceControls(){
+    const toggle=$('booth-price-toggle'),modes=toggle.parentElement,info=$('booth-price-info');
+    const viewer=$('viewer'),single=$('page-img'),overview=$('binder-overview');
+    const layouts={4:[2,2],6:[2,3],9:[3,3],12:[3,4]};
+    let session=null,byPage=new Map(),visible=false,request=0,expiry=0;
+    const current=s=>!!s&&s===session&&s.rid===viewSerial&&boothView?.id===s.id&&viewerOK();
+    const money=n=>n.toLocaleString('ko-KR')+'원';
+    const label=n=>n>=100000000&&n%100000000===0?n/100000000+'억원':
+      n>=10000&&n%1000===0?n/10000+'만원':money(n);
+    const forgetDetail=()=>{info.hidden=true;info.textContent='';};
+    function draw(img,index){
+      const host=img.parentElement;
+      if(!host)return;
+      host.querySelector('.booth-price-grid')?.remove();
+      if(!visible||!current(session)||index<=0||img.hidden||!img.complete||!img.naturalWidth)return;
+      const cards=byPage.get(pages[index]?.id);
+      if(!cards?.size||!img.clientWidth||!img.clientHeight)return;
+      // Fit the actual photo, excluding binder borders, captions and contain letterboxing.
+      const scale=Math.min(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight);
+      const width=img.naturalWidth*scale,height=img.naturalHeight*scale;
+      const [cols,rows]=session.layout,small=img!==single;
+      const grid=make('span','booth-price-grid');
+      Object.assign(grid.style,{left:(img.offsetLeft+(img.clientWidth-width)/2)+'px',
+        top:(img.offsetTop+(img.clientHeight-height)/2)+'px',width:width+'px',height:height+'px',
+        gridTemplateColumns:'repeat('+cols+',minmax(0,1fr))',gridTemplateRows:'repeat('+rows+',minmax(0,1fr))'});
+      for(const [slot,price] of cards){
+        // Overview cells are already buttons: don't nest interactive controls.
+        const marker=make(small?'span':'button','booth-price-marker');
+        marker.style.gridColumn=String((slot-1)%cols+1);marker.style.gridRow=String(Math.floor((slot-1)/cols)+1);
+        const full=slot+'번 카드 · 희망 가격 '+money(price);
+        const pill=make('span','booth-price-label',label(price));marker.append(pill);
+        const available=width/cols-(small?5:9);
+        pill.style.fontSize=Math.max(7,Math.min(small?10:12,available/(pill.textContent.length*.62+1.45)))+'px';
+        if(!small){
+          marker.type='button';marker.setAttribute('aria-label',full);
+          marker.addEventListener('click',()=>{
+            if(!visible||!current(session)||shownIndex!==index||!marker.isConnected)return;
+            info.textContent=full;info.hidden=false;
+          });
+        }
+        grid.append(marker);
+      }
+      host.append(grid);
+    }
+    function paint(){
+      viewer.querySelectorAll('.booth-price-grid').forEach(n=>n.remove());
+      if(!visible||!current(session))return;
+      if(viewMode==='single')draw(single,shownIndex);
+      else for(const img of overview.querySelectorAll('img'))draw(img,Number(img.parentElement.dataset.index));
+    }
+    function update(){
+      const available=current(session)&&byPage.size>0;
+      if(!available)visible=false;
+      toggle.hidden=!available;modes.classList.toggle('with-prices',available);
+      toggle.setAttribute('aria-checked',String(visible));$('booth-price-state').textContent=visible?'ON':'OFF';
+      forgetDetail();paint();
+    }
+    function clear(){
+      request++;session=null;visible=false;byPage.clear();clearTimeout(expiry);
+      toggle.disabled=false;update();
+    }
+    async function refresh(turnOn=false){
+      const s=session;if(!current(s))return;
+      const seq=++request;
+      if(turnOn)toggle.disabled=true;
+      let result;
+      try{const {data,error}=await client.rpc('binder_public_trade',{p_binder:s.id});if(!error)result=data;}catch{}
+      if(seq!==request||!current(s))return;
+      toggle.disabled=false;
+      const next=new Map();
+      if(result?.price_public===true)for(const card of list(result.cards)){
+        if(!s.ids.has(card?.page_id)||!Number.isInteger(card.slot)||card.slot<1||card.slot>s.pockets||
+           !Number.isSafeInteger(card.price_krw)||card.price_krw<0||card.price_krw>1000000000)continue;
+        if(!next.has(card.page_id))next.set(card.page_id,new Map());
+        next.get(card.page_id).set(card.slot,card.price_krw);
+      }
+      clearTimeout(expiry);
+      // Fail closed even if a later visibility check stalls.
+      expiry=setTimeout(()=>{if(session===s){byPage.clear();update();}},24000);
+      const diff=byPage.size!==next.size||[...next].some(([id,slots])=>{
+        const prev=byPage.get(id);return prev?.size!==slots.size||[...slots].some(([k,v])=>prev.get(k)!==v);
+      });
+      byPage=next;if(turnOn)visible=true;
+      if(diff||turnOn||!next.size)update();
+    }
+    function open(data,rid){
+      if(!boothView||!layouts[data.pockets])return;
+      session={id:data.binder_id,rid,pockets:data.pockets,layout:layouts[data.pockets],
+        ids:new Set(pages.slice(1).map(p=>p.id).filter(id=>typeof id==='string'&&id))};
+      void refresh();
+    }
+    toggle.addEventListener('click',()=>{
+      if(!current(session)||toggle.hidden)return;
+      if(visible){visible=false;update();}else void refresh(true);
+    });
+    single.addEventListener('load',()=>{if(viewMode==='single')draw(single,shownIndex);});
+    overview.addEventListener('load',e=>{
+      if(viewMode==='all'&&e.target.tagName==='IMG')draw(e.target,Number(e.target.parentElement.dataset.index));
+    },true);
+    if(typeof ResizeObserver==='function'){
+      const resize=new ResizeObserver(()=>{if(visible)paint();});
+      resize.observe(single);resize.observe(overview);
+    }else window.addEventListener('resize',paint);
+    return {open,clear,refresh,paint,forgetDetail};
+  }
+  const boothPrices=exhibitPriceControls();
   function disposeCacheEntry(path){const e=cache.get(path);if(!e)return;cache.delete(path);if(e.url)URL.revokeObjectURL(e.url);}
   function clearOverview(){overviewEpoch++;overviewObs?.disconnect();overviewObs=null;$('binder-overview').replaceChildren();}
-  function clearImage(){turnSerial++;cacheEpoch++;clearOverview();$('page-img').hidden=true;$('page-img').removeAttribute('src');$('cover-placeholder').hidden=true;shownIndex=-1;shownPath=null;for(const k of [...cache.keys()])disposeCacheEntry(k);pumpDownloads();}
+  function clearImage(){boothPrices.clear();turnSerial++;cacheEpoch++;clearOverview();$('page-img').hidden=true;$('page-img').removeAttribute('src');$('cover-placeholder').hidden=true;shownIndex=-1;shownPath=null;for(const k of [...cache.keys()])disposeCacheEntry(k);pumpDownloads();}
   function resetView(){
     clearTimeout(boothTimer);boothView=null;viewSerial++;viewerUser=null;viewerRevision=null;
     pages=[];pageIndex=0;swipe=null;clearImage();$('moa-viewer-select').replaceChildren();
@@ -1168,14 +1276,15 @@
   function prefetchNeighbors(){for(const k of [pageIndex+1,pageIndex-1])if(pages[k]?.path)pageURL(pages[k].path).catch(()=>{});}
   async function loadPage(){
     if(viewMode!=='single'||!viewerOK())return;
+    boothPrices.forgetDetail();
     const page=pages[pageIndex],i=pageIndex,serial=++turnSerial;showPageCount();if(!page)return;
     const img=$('page-img'),placeholder=$('cover-placeholder');
-    if(!page.path){img.hidden=true;img.removeAttribute('src');placeholder.hidden=false;placeholder.textContent=coverTitle;placeholder.style.backgroundColor=coverColor;shownIndex=i;shownPath=null;$('viewer-status').textContent='읽기 전용';pruneSingle();prefetchNeighbors();return;}
+    if(!page.path){img.hidden=true;img.removeAttribute('src');placeholder.hidden=false;placeholder.textContent=coverTitle;placeholder.style.backgroundColor=coverColor;shownIndex=i;shownPath=null;boothPrices.paint();$('viewer-status').textContent='읽기 전용';pruneSingle();prefetchNeighbors();return;}
     $('viewer-status').textContent=(i===0?'표지':i+'페이지')+' 불러오는 중…';pruneSingle();
     try{
       const url=await pageURL(page.path,true);if(serial!==turnSerial||viewMode!=='single'||!viewerOK())return;
       img.alt=i===0?'바인더 표지':i+'페이지';img.src=url;img.hidden=false;placeholder.hidden=true;shownIndex=i;shownPath=page.path;
-      $('viewer-status').textContent='읽기 전용';pruneSingle();prefetchNeighbors();
+      boothPrices.paint();$('viewer-status').textContent='읽기 전용';pruneSingle();prefetchNeighbors();
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate?.([{opacity:.9},{opacity:1}],{duration:130,easing:'ease-out'});
     }catch(_){if(serial===turnSerial&&viewerOK()){if(shownIndex>=0)pageIndex=shownIndex;showPageCount();$('viewer-status').textContent='이 페이지의 이미지를 불러오지 못했어요.';}}
   }
@@ -1185,13 +1294,13 @@
       pageURL(path).then(url=>{if(epoch!==overviewEpoch||viewMode!=='all'||!viewerOK()||!cell.isConnected||!wanted.has(cell))return;const im=make('img');im.alt=i===0?'바인더 표지':i+'페이지';im.src=url;cell.prepend(im);cell.dataset.loaded='1';}).catch(()=>{}).finally(()=>{delete cell.dataset.loading;active--;if(epoch===overviewEpoch)pump();});
     }};
     for(const [i,p] of pages.entries()){const btn=make('button','lounge-overview-page');btn.type='button';btn.dataset.index=String(i);btn.append(make('span','',i===0?'표지':i+'페이지'));if(!p.path){btn.textContent=coverTitle;btn.style.backgroundColor=coverColor;}btn.addEventListener('click',()=>{pageIndex=i;setViewMode('single')});host.append(btn);}
-    if(typeof IntersectionObserver==='function'){overviewObs=new IntersectionObserver(entries=>{if(epoch!==overviewEpoch)return;for(const entry of entries){const cell=entry.target,path=pages[Number(cell.dataset.index)]?.path;if(entry.isIntersecting){wanted.add(cell);queue.push(cell);}else{wanted.delete(cell);cell.querySelector('img')?.remove();delete cell.dataset.loaded;if(path&&path!==shownPath&&![...wanted].some(x=>pages[Number(x.dataset.index)]?.path===path))disposeCacheEntry(path);}}pump();},{root:$('viewer'),rootMargin:'160px'});for(const c of host.children)overviewObs.observe(c);}
+    if(typeof IntersectionObserver==='function'){overviewObs=new IntersectionObserver(entries=>{if(epoch!==overviewEpoch)return;for(const entry of entries){const cell=entry.target,path=pages[Number(cell.dataset.index)]?.path;if(entry.isIntersecting){wanted.add(cell);queue.push(cell);}else{wanted.delete(cell);cell.querySelector('.booth-price-grid')?.remove();cell.querySelector('img')?.remove();delete cell.dataset.loaded;if(path&&path!==shownPath&&![...wanted].some(x=>pages[Number(x.dataset.index)]?.path===path))disposeCacheEntry(path);}}pump();},{root:$('viewer'),rootMargin:'160px'});for(const c of host.children)overviewObs.observe(c);}
     else{for(const c of [...host.children].slice(0,6)){wanted.add(c);queue.push(c);}pump();}
   }
   function setViewMode(mode){
-    turnSerial++;viewMode=mode==='all'?'all':'single';$('mode-single').setAttribute('aria-pressed',String(viewMode==='single'));$('mode-all').setAttribute('aria-pressed',String(viewMode==='all'));
+    boothPrices.forgetDetail();turnSerial++;viewMode=mode==='all'?'all':'single';$('mode-single').setAttribute('aria-pressed',String(viewMode==='single'));$('mode-all').setAttribute('aria-pressed',String(viewMode==='all'));
     $('binder-overview').hidden=viewMode!=='all';$('binder-single').hidden=viewMode==='all';$('prev').parentElement.hidden=viewMode==='all';
-    if(viewMode==='all'){renderOverview();$('viewer-status').textContent='확대할 페이지를 선택해 주세요.';}
+    if(viewMode==='all'){boothPrices.paint();renderOverview();$('viewer-status').textContent='확대할 페이지를 선택해 주세요.';}
     else{clearOverview();$('page-img').hidden=!shownPath;$('cover-placeholder').hidden=!!shownPath||shownIndex<0;void loadPage();}
   }
   // A booth is an explicit, persistent exhibition. It never grants access to peer shares.
@@ -1205,6 +1314,7 @@
         if(rows&&!rows.some(b=>b.id===boothView.id&&b.revision===boothView.revision)){
           closeViewer();vendor.bookStatus('전시가 변경됐어요. 목록에서 다시 선택해 주세요.');return;
         }
+        if(rows)void boothPrices.refresh();
         watchExhibit(rid);
       }catch{if(boothView&&rid===viewSerial){closeViewer();vendor.bookStatus('전시 상태를 확인하지 못했어요. 다시 열어 주세요.',true);}}
     },15000);
@@ -1231,6 +1341,7 @@
       coverTitle=cleanText(data?.title,90,'공개 바인더');coverColor=/^#[0-9A-Fa-f]{6}$/.test(data?.cover_color||'')?data.cover_color:'#b9a6ca';
       const content=list(data?.pages).filter(p=>validatePath(p?.path)).slice(0,60);pages=[{id:'cover',path:validatePath(data?.cover)?data.cover:null},...content];
       $('viewer-title').textContent=coverTitle;$('viewer-description').textContent=cleanText(data?.description,240,'');
+      if(boothView)boothPrices.open(data,rid);
       const ratio=({4:.76,6:.52,9:.76,12:.58})[data?.pockets]||.76;$('viewer').style.setProperty('--binder-ratio',String(ratio));setViewMode('single');
     }catch(error){if(rid===viewSerial&&version===generation&&$('viewer').open){
       if(boothView){

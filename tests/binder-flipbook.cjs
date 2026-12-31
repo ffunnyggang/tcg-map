@@ -9,7 +9,8 @@ async function fixture(page,pockets=9){
  await page.route('**/funy-efficiency-v1.js*',route=>route.fulfill({body:''}));
  await page.addInitScript(({pockets})=>{
  const binder={id:'fixture',user_id:'owner',title:'플립북 테스트',description:'수집한 카드',cover:null,cover_color:'#b9a6ca',pockets,created_at:'2026-10-23',pages:[1,2,3].map(i=>({id:'p'+i,path:'page'+i})),author_nickname:'수집가'};
- Object.assign(binder,{is_public:true,is_listed:true,hidden:false});
+ // Only TALK requests a listed publication; shelf and editor fixtures keep their draft state.
+ if(location.pathname==='/talk.html')Object.assign(binder,{is_public:true,is_listed:true,hidden:false});
  const db={rpc:async()=>({data:[binder],error:null}),from(table){let single=false;const q=new Proxy({}, {get(_,key){if(key==='then')return resolve=>Promise.resolve({data:table==='binder_publications'||table==='binders'?(single?binder:[binder]):[],count:0,error:null}).then(resolve);return()=>{if(key==='single'||key==='maybeSingle')single=true;return q;};}});return q;},storage:{from(){return {download:async()=>({data:new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#cbb8e0"/><path d="M0 0H300V8H0Z" fill="#e03030"/><path d="M0 392H300V400H0Z" fill="#3050e0"/><path d="M0 0H8V400H0Z" fill="#30b060"/><path d="M292 0H300V400H292Z" fill="#e0b030"/><text x="35" y="180" font-size="28">CARD COLLECTION</text></svg>'],{type:'image/svg+xml'})})}}}};
  window.FUNY_WEB_AUTH={init:async()=>{},session:{user:{id:'owner'}},client:db};
  },{pockets});

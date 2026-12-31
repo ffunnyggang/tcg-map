@@ -19,10 +19,13 @@ try{for(const engine of ['chromium','webkit']){const browser=await (engine==='we
  assert.equal(await p.locator('#talkBinderTypeFilter').count(),0,'type selector removed');
  assert.equal(await p.locator('#talkBinderSortOrder').count(),0,'sort selector removed');
  assert.equal(await p.locator('#talkBinderPurposeFilter').count(),1);
- assert.equal(await p.locator('.talk-binder-filter-chevron').count(),1,'explicit chevron exists');
- assert.equal(await p.locator('.talk-binder-controls .talk-shop-review-filter>svg').count(),2,'icon and chevron both rendered');
- assert.equal(await p.locator('.talk-binder-controls .talk-shop-review-filter').evaluate(el=>getComputedStyle(el).flexDirection),'row','icon selected value and chevron are inline');
- assert(await p.locator('.talk-binder-controls .talk-shop-review-filter').count(),'same compact filter style as card box review');
+ const filterMetrics=()=>p.locator('.talk-controls>.talk-shop-review-filter-bar:not([hidden]) .talk-shop-review-filter').evaluate(el=>{
+  const css=getComputedStyle(el),icon=getComputedStyle(el.querySelector('svg')),text=getComputedStyle(el.querySelector('span')),arrow=getComputedStyle(el,'::after');
+  return [el.getBoundingClientRect().left,css.height,css.gap,css.padding,icon.width,icon.color,text.fontSize,text.fontWeight,text.color,arrow.width,arrow.transform,arrow.borderRight];
+ });
+ const binderMetrics=await filterMetrics();
+ assert.equal(await p.locator('.talk-binder-controls .talk-shop-review-filter>svg').count(),1);
+ assert.equal(binderMetrics[9],'6px','same CSS chevron as review tabs');
  assert.equal(await p.locator('.talk-binder-grid .binder-list-badge b').count(),0,'chip labels removed');
  await p.locator('#talkBinderPurposeFilter').selectOption('sale');
  assert.equal(await p.locator('.talk-binder-cover').count(),4);
@@ -34,6 +37,10 @@ try{for(const engine of ['chromium','webkit']){const browser=await (engine==='we
  await p.locator('[data-cat="카드 자랑"]').click();
  assert.equal(await p.locator('#talkBinderPurposeFilter').count(),0,'filter limited to binder showcase tab');
 
+ for(const label of ['카드샵 후기','카드깡 후기']){
+  await p.click('[data-cat="'+label+'"]');
+  assert.deepEqual(await filterMetrics(),binderMetrics,'binder filter matches '+label);
+ }
  // Use the actual title button. The original tab=all must not win on return.
  await p.goto(base+'/talk.html?tab=all');
  await p.waitForSelector('.binder-rail-card');
@@ -66,6 +73,29 @@ try{for(const engine of ['chromium','webkit']){const browser=await (engine==='we
  await appList.reload();await appList.waitForSelector('.binder-rail-card');
  assert.equal(await appList.locator('.filters>.active').getAttribute('data-cat'),'전체');
  await appList.close();await appDetail.close();
+ // A listing is not a second community post. Include cover fallback, moderation,
+ // mixed ordering and returning to All through the actual detail header.
+ const all=await ctx.newPage();await fixture(all,{feedCases:true});
+ await all.route('**/community_user_blocks?*',route=>route.fulfill({json:[{blocked_user_id:'muted'}]}));
+ await all.goto(base+'/talk.html');
+ await all.waitForSelector('[data-talk-binder="fixture-0"]');
+ const feedRows=all.locator('#feed>.card');
+ assert.deepEqual(await feedRows.evaluateAll(es=>es.map(e=>e.dataset.talkBinder||e.dataset.funyPost)),['fixture-0','card-post','general-post','fixture-1']);
+ const entry=all.locator('[data-talk-binder="fixture-0"]');
+ assert.equal(await entry.locator('.funy-category').innerText(),'바인더 자랑');
+ assert.equal(await entry.locator('h2').innerText(),'갸라도스 <컬렉션>');
+ assert.equal(await entry.locator('.excerpt').innerText(),'한 장씩 모은 카드 & 기록');
+ await entry.locator('.thumb-stack img').waitFor();
+ assert.equal(await entry.locator('.thumb-stack img').evaluate(img=>new URL(img.src).protocol),'blob:');
+ assert.equal(await all.locator('[data-talk-binder="fixture-1"] .thumb-stack b').innerText(),'Binder 1');
+ assert.equal(await entry.locator('.talk-card-counts').innerText().then(s=>s.includes('조회 12')),true);
+ await entry.click();await all.waitForSelector('.binder-flip-root');
+ assert.equal(new URL(all.url()).searchParams.get('returnTo'),'/talk.html');
+ await all.click('#back');await all.waitForSelector('[data-talk-binder]');
+ assert.equal(await all.locator('.filters>.active').getAttribute('data-cat'),'전체');
+ await all.click('[data-cat="카드 자랑"]');
+ assert.equal(await all.locator('[data-talk-binder]').count(),0);
+ await all.close();
  assert.deepEqual(errors,[]);
- await ctx.close();console.log('PASS '+engine+': TALK purpose-only review style, unlabeled chips, header back, filter restoration, standalone detail and app WebView return');
+ await ctx.close();console.log('PASS '+engine+': TALK review filter parity, mixed feed, hidden/unlisted/blocked exclusions, header back, filter restoration, standalone detail and app WebView return');
  }finally{await browser.close();}}}finally{server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

@@ -60,10 +60,15 @@ function openPendingArtReview(){if(!pendingArtReviewPost)return;const id=pending
 function rememberTalkList(){if(document.documentElement.classList.contains('funy-talk-post-mode'))return;try{const value=JSON.stringify({current,popularMode,scroll:window.scrollY||0,pages:rememberedBinderPages,purpose:binderBrowseState.purpose,at:Date.now()});sessionStorage.setItem(talkStateKey,value);localStorage.setItem(talkStateKey,value);history.replaceState({...history.state,funyTalkList:JSON.parse(value)},'',location.href);}catch(_){}}
 function restoreTalkScroll(){if(pendingListScroll===null)return;const y=pendingListScroll;pendingListScroll=null;requestAnimationFrame(()=>window.scrollTo(0,y));}
 // The app handles touchend/click at document capture and stops propagation.
-function rememberCover(e){if(e.target.closest?.('.talk-binder-cover,.talk-binder-cover-link'))rememberTalkList();}
+const coverLink='.talk-binder-cover,.talk-binder-cover-link';
+function rememberCover(e){if(e.target.closest?.(coverLink))rememberTalkList();}
 window.addEventListener('click',rememberCover,true);
 window.addEventListener('touchend',rememberCover,{capture:true,passive:true});
-window.addEventListener('pagehide',rememberTalkList);
+window.addEventListener('pagehide',()=>{
+ // Chromium can reflow the grid at pagehide. Keep the position saved on
+ // activation instead of overwriting it after the scrollbar disappears.
+ if(!document.activeElement?.closest?.(coverLink))rememberTalkList();
+});
 window.addEventListener('pageshow',event=>{if(event.persisted){pendingListScroll=window.scrollY||0;refresh().catch(()=>{});}});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

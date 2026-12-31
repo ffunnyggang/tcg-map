@@ -16,7 +16,11 @@ let signedIn=scenario!=='anonymous',signOutCalls=0,authListener=null;const sent=
 const dataURL='data:image/jpeg;base64,'+jpeg, blob=()=>new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:'image/jpeg'});
 const names=()=>({'01':name,'02':'02','03':'03','04':'04','05':'05','06':'06'});
 let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8555-'+String(i).padStart(12,'0'),thumb:dataURL,name:''}));
-const detail=()=>({booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
+
+ const demoBooks=[{id:one,title:'퍼니프레임 컬렉션',color:'#8f69c8',listed:true,count:2,revision:'r1'},{id:two,title:'카드쇼 교환 목록',color:'#65b2ab',listed:false,count:2,revision:'r2'}];
+ let linked=[],unavailable=false;
+ const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
+const detail=()=>({binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:150,y:(scenario==='binder'||scenario==='chat')?320:446,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='trade_lounge_chat'){
  if(action==='status')return {data:{admin:scenario==='chat',notice:currentNotice}};
@@ -28,6 +32,20 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  if(action==='report-handled'){handled=true;return {data:{ok:true}}}
  return {error:{message:'BAD_REQUEST'}};
  }if(fn==='trade_lounge_vendor'){
+ if(action.startsWith('binder-')){
+  if(args.p_booth!=='01')return {error:{message:'BAD_BOOTH'}};
+  if(action==='binder-list')return {data:{booth:'01',binders:boothBooks()}};
+  if(action==='binder-view'){
+   const item=boothBooks().find(x=>x.id===p.id);
+   if(!item)return {error:{message:'BINDER_UNAVAILABLE'}};
+   return {data:{...item,binder_id:item.id,pockets:9,cover:a+'/'+p.id+'/cover.jpg',pages:[{path:a+'/'+p.id+'/page1.jpg'},{path:a+'/'+p.id+'/page2.jpg'}],binders:boothBooks()}};
+  }
+  if(!staff)return {error:{message:'ADMIN_REQUIRED'}};
+  if(action==='binder-mine')return {data:{booth:'01',binders:demoBooks.map(x=>({...x,linked:linked.includes(x.id)}))}};
+  if(action==='binder-link')linked=[...new Set([...linked,...p.ids])];
+  if(action==='binder-unlink')linked=linked.filter(x=>x!==p.id);
+  return {data:{booth:'01',binders:boothBooks()}};
+ }
  if(action==='names')return {data:{names:names()}};
  if(action==='detail')return {data:detail()};
  if(action==='photo')return {data:{photo:dataURL}};
@@ -92,6 +110,36 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   document.querySelector('.trade-chat-dialog[aria-label="채팅 운영"] textarea').value='새로운 공지';
   find('.trade-chat-dialog button','공지 등록').click();await wait(()=>e('trade-chat-notice').textContent.includes('새로운 공지'),'announcement updated');
   find('.trade-chat-dialog button','처리 완료').click();await wait(()=>handled,'handled report');
+ }else if(scenario==='booth-binders'){
+  const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+  const reopen=async()=>{e('booth-close').click();await sleep(75);e('booth-open').click();await wait(()=>$('.vendor-chip'),'booth reloaded');};
+  await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();await wait(()=>$('.vendor-chip'),'visitor');
+  assert(!$('.vendor-book-add')&&$('.vendor-books').hidden,'visitor has no management UI');
+  staff=true;await reopen();
+  $('.vendor-book-add').click();
+  await wait(()=>all('.vendor-shelf input').length===2,'show public binders');
+  assert($('.vendor-book-save').disabled&&$('.vendor-shelf-link').href.includes('binder.html?view=mine'),'shelf controls');
+  for(const box of all('.vendor-shelf input'))box.click();
+  assert($('.vendor-book-save').textContent==='2개 등록하기','multi select');
+  $('.vendor-book-save').click();await wait(()=>!$('.vendor-shelf').open&&all('.vendor-book-open').length===2,'register');
+  assert(all('.vendor-thumb').length===9&&shareIds.length===0,'no product slots or peer toggles changed');
+  $('.vendor-book-add').click();await wait(()=>all('.vendor-book-tag').length===2,'duplicate guard');$('.vendor-shelf').close();
+  staff=false;await reopen();
+  assert(!$('.vendor-book-add')&&!$('.vendor-book-remove')&&all('.vendor-book-open').length===2,'visitor after admin left');
+  assert($('.vendor-books').clientWidth===e('booth-content').clientWidth&&$('.vendor-grid').clientWidth===e('booth-content').clientWidth,'booth content fills sheet');
+  $('.vendor-book-open').click();await wait(()=>e('viewer').open&&e('page-img').src.startsWith('blob:'),'booth read outside zone');
+  assert(e('table-toggle').dataset.inside==='false'&&e('booth-dialog').open&&e('viewer-title').textContent===demoBooks[0].title,'separate booth viewer');
+  e('next').click();await wait(()=>e('page-no').textContent.includes('1페이지'),'next page');
+  e('moa-viewer-select').value=two;e('moa-viewer-select').dispatchEvent(new Event('change'));
+  await wait(()=>e('viewer-title').textContent===demoBooks[1].title&&!e('page-img').hidden,'second binder');e('mode-all').click();assert(e('binder-overview').children.length===3,'overview');
+  $('[data-close="viewer"]').click();assert(!e('viewer').open&&e('booth-dialog').open&&!e('page-img').hasAttribute('src'),'close returns to booth and clears preview');
+  staff=true;await reopen();$('.vendor-edit').click();$('.vendor-editor input').value='draft';
+  $('.vendor-book-remove').click();await wait(()=>all('.vendor-book-open').length===1,'remove');
+  assert($('.vendor-editor input').value==='draft'&&linked[0]===two&&demoBooks.length===2,'draft and originals preserved');
+  staff=false;await reopen();assert(all('.vendor-book-open').length===1&&$('.vendor-book-meta strong').textContent===demoBooks[1].title,'removed for visitor');
+  unavailable=true;$('.vendor-book-open').click();
+  await wait(()=>!e('viewer').open&&$('.vendor-books').hidden,'private unlisted');
+  assert(!e('page-img').hasAttribute('src')&&shareIds.length===0,'no stale binder');
  }else{
   assert([...document.querySelectorAll('.trade-chat-channel')].find(x=>x.textContent==='트레이딩 존')?.disabled,'outside trade channel disabled');
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();
@@ -132,7 +180,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  });
 }
 try{
- for(const scenario of ['binder','vendor','logout','anonymous','chat']){
+ for(const scenario of ['binder','vendor','logout','anonymous','chat','booth-binders']){
   const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);

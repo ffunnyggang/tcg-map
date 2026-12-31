@@ -48,7 +48,7 @@ async function preparePhoto(file){
   if(!safeJpeg(thumb,61440)||!safeJpeg(photo,655360))throw Error('PHOTO_SIZE');return {thumb,photo};
  }finally{URL.revokeObjectURL(objectURL);img.src='';}
 }
-function mount({client,isPlaying,onNames}){
+function mount({client,isPlaying,onNames,openBoothBinder}){
  const dialog=document.getElementById('booth-dialog'),host=document.getElementById('booth-content'),title=document.getElementById('booth-title');
  let selected=null,serial=0,namesSerial=0,record=null,busy=false,editing=false,photoSerial=0;
  const full=el('dialog','dialog trade-vendor-full');full.setAttribute('aria-label','상품 이미지 전체 보기');
@@ -56,7 +56,7 @@ function mount({client,isPlaying,onNames}){
  const picture=el('img');picture.alt='상품 이미지';picture.hidden=true;const fullStatus=el('p','hint');full.append(fullHead,picture,fullStatus);document.body.append(full);
  full.addEventListener('close',()=>{if(full.open)return;photoSerial++;picture.hidden=true;picture.removeAttribute('src');});
  function ok(id,v){return isPlaying()&&dialog.open&&selected===id&&serial===v;}
- function message(error,fallback){const e=String(error?.message||'');return e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('PHOTO_LIMIT')?'사진은 최대 10장까지 등록할 수 있어요.':e.includes('BAD_PHOTO_NAME')?'상품명을 확인해 주세요. (최대 50자)':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_PHOTO')?'이미지를 읽지 못했어요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
+ function message(error,fallback){const e=String(error?.message||'');return e.includes('BINDER_NOT_ELIGIBLE')?'사진이 있는 내 공개 바인더만 등록할 수 있어요.':e.includes('BINDER_UNAVAILABLE')?'이미 전시가 끝난 바인더예요. 부스를 다시 열어 주세요.':e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('PHOTO_LIMIT')?'사진은 최대 10장까지 등록할 수 있어요.':e.includes('BAD_PHOTO_NAME')?'상품명을 확인해 주세요. (최대 50자)':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_PHOTO')?'이미지를 읽지 못했어요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
  async function rpc(action,id=null,payload={}){
   if(!isPlaying())throw Error('REJOIN_REQUIRED');
   const c=client();if(!c?.rpc)throw Error('REJOIN_REQUIRED');
@@ -71,7 +71,111 @@ function mount({client,isPlaying,onNames}){
   }catch(_){}
  }
  function status(text,error=false){const n=host.querySelector('[data-vendor-status]');if(n){n.textContent=text;n.dataset.error=String(error);}}
- function loadRecord(d){if(!d||d.booth!==selected)throw Error('BAD_BOOTH');record={booth:d.booth,name:clean(d.name,10)||selected,description:clean(d.description,600),website:safeURL(d.website),kakao:safeURL(d.kakao,true),admin:d.admin===true,photos:(Array.isArray(d.photos)?d.photos:[]).filter(x=>uid.test(x?.id||'')&&safeJpeg(x.thumb,61440)).slice(0,PHOTO_LIMIT).map(p=>({...p,name:clean(p.name,PRODUCT_NAME_LIMIT)}))};title.textContent=record.name;onNames({[selected]:record.name});}
+ function loadRecord(d){if(!d||d.booth!==selected)throw Error('BAD_BOOTH');record={booth:d.booth,name:clean(d.name,10)||selected,description:clean(d.description,600),website:safeURL(d.website),kakao:safeURL(d.kakao,true),admin:d.admin===true,binders:binderRows(d),photos:(Array.isArray(d.photos)?d.photos:[]).filter(x=>uid.test(x?.id||'')&&safeJpeg(x.thumb,61440)).slice(0,PHOTO_LIMIT).map(p=>({...p,name:clean(p.name,PRODUCT_NAME_LIMIT)}))};title.textContent=record.name;onNames({[selected]:record.name});}
+ // Booth exhibitions are independent of a person's temporary table switches.
+ function binderRows(data){
+  return (Array.isArray(data?.binders)?data.binders:[]).filter(b=>uid.test(b?.id||'')).map(b=>({
+   id:b.id,title:clean(b.title,90)||'이름 없는 바인더',count:Number.isInteger(b.count)?b.count:0,
+   color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:'#9975c4',linked:b.linked===true,listed:b.listed===true,revision:b.revision
+  }));
+ }
+ const shelf=el('dialog','dialog vendor-shelf');shelf.setAttribute('aria-label','바인더 등록');document.body.append(shelf);
+ let shelfToken=0,showcaseVersion=0;
+ function bookLabel(b,chooser=false){
+  const icon=el('span','vendor-book-icon');icon.setAttribute('aria-hidden','true');icon.style.backgroundColor=b.color;
+  const meta=el('span','vendor-book-meta');
+  meta.append(el('strong','',b.title),el('small','',b.count+'페이지'+(chooser?' · '+(b.listed?'바인더 자랑 중':'링크 공개'):'')));
+  return [icon,meta];
+ }
+ function bookStatus(text,error=false){
+  const note=host.querySelector('.vendor-book-status');if(note){note.textContent=text;note.dataset.error=String(error);}
+ }
+ function showBooks(){
+  const section=host.querySelector('.vendor-books');if(!record||!section)return;
+  section.replaceChildren();section.hidden=!record.admin&&!record.binders.length;
+  if(section.hidden)return;
+  const group=el('div','vendor-books-head');
+  group.append(el('h3','','전시 바인더'));
+  if(record.admin)group.append(button('+ 바인더 등록',()=>void chooseBooks(),'vendor-book-add'));
+  section.append(group);
+  for(const b of record.binders){
+   const row=el('div','vendor-book-row');
+   const read=button('',()=>{if(!busy)openBoothBinder(selected,b.id);},'vendor-book-open');
+   read.append(...bookLabel(b),el('span','vendor-book-next','보기 ›'));row.append(read);
+   if(record.admin&&editing){
+    const remove=button('전시 해제',()=>{if(!busy&&confirm('‘'+b.title+'’을 이 부스에서만 내릴까요? 내 보관함의 원본은 유지돼요.'))void changeBooks('binder-unlink',{id:b.id});},'vendor-book-remove');
+    remove.setAttribute('aria-label',b.title+' 전시 해제');row.append(remove);
+   }
+   section.append(row);
+  }
+  if(!record.binders.length)section.append(el('p','vendor-book-empty','공개한 퍼니핀 바인더를 부스에 전시해 보세요.'));
+  const note=el('p','vendor-book-status');note.setAttribute('role','status');section.append(note);
+ }
+ async function chooseBooks(){
+  if(!record?.admin||busy||shelf.open)return;
+  const id=selected,v=serial,t=++shelfToken;
+  const active=()=>ok(id,v)&&shelf.open&&shelfToken===t;
+  const head=el('div','dialog-head'),close=button('×',()=>shelf.close(),'trade-icon');
+  close.setAttribute('aria-label','바인더 등록 닫기');head.append(el('h2','','바인더 등록'),close);
+  const list=el('div','vendor-book-options'),notice=el('p','vendor-book-status','내 바인더를 불러오는 중이에요.');
+  notice.setAttribute('role','status');
+  const mine=link('내 바인더 보관함 ↗','/binder.html?view=mine&nativeHeader=1','vendor-shelf-link');
+  const save=button('등록하기',()=>{
+   if(!active()||busy)return;
+   const ids=[...list.querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value);
+   if(ids.length)void changeBooks('binder-link',{ids});
+  },'primary vendor-book-save');save.disabled=true;
+  shelf.replaceChildren(head,el('p','vendor-shelf-help','등록한 바인더는 내가 접속하지 않아도 부스 방문자가 볼 수 있어요. 전시를 끝내려면 편집에서 해제하세요.'),list,notice,mine,save);
+  shelf.showModal();
+  try{
+   const data=await rpc('binder-mine',id);if(!active()||data?.booth!==id)return;
+   const options=binderRows(data);
+   for(const b of options){
+    const row=el('label','vendor-book-choice'),box=el('input');box.type='checkbox';box.value=b.id;box.disabled=b.linked;
+    row.append(...bookLabel(b,true));
+    if(b.linked){row.append(el('span','vendor-book-tag','전시 중'));row.classList.add('linked');}else row.append(box);
+    list.append(row);
+   }
+   notice.textContent=!options.length?'등록할 바인더가 없어요. 보관함에서 사진을 넣고 자랑하기 또는 공유하기를 해주세요.':options.every(b=>b.linked)?'공개된 내 바인더를 모두 전시 중이에요.':'';
+   list.addEventListener('change',()=>{
+    const n=list.querySelectorAll('input:checked').length;save.disabled=!n||busy;save.textContent=n?n+'개 등록하기':'등록하기';
+   });
+  }catch(e){if(active()){notice.dataset.error='true';notice.textContent=message(e,'목록을 불러오지 못했어요. 다시 시도해 주세요.');}}
+ }
+ shelf.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+ shelf.addEventListener('close',()=>{if(!shelf.open){shelfToken++;shelf.replaceChildren();}});
+ async function changeBooks(action,payload){
+  if(!record?.admin||busy||!selected)return;
+  const id=selected,v=serial,adding=action==='binder-link',panel=adding?shelf:host;
+  const note=panel.querySelector('.vendor-book-status');
+  const controls=[...panel.querySelectorAll('button:enabled,input:enabled,textarea:enabled')];
+  busy=true;showcaseVersion++;controls.forEach(n=>n.disabled=true);
+  note.textContent=adding?'등록하는 중이에요.':'전시를 해제하는 중이에요.';note.dataset.error='false';
+  try{
+   const data=await rpc(action,id,payload);if(!ok(id,v))return;
+   if(data?.booth!==id||!Array.isArray(data.binders))throw Error('BAD_BOOTH');
+   if(adding&&shelf.open)shelf.close();
+   record.binders=binderRows(data);showBooks();
+   bookStatus(adding?'부스에 바인더를 등록했어요.':'이 부스에서만 전시를 해제했어요.');
+  }catch(e){
+   if(ok(id,v)){note.dataset.error='true';note.textContent=message(e,'저장하지 못했어요. 다시 시도해 주세요.');}
+  }finally{if(ok(id,v)){busy=false;controls.forEach(n=>n.disabled=false);}}
+ }
+ function displaying(id){return !!record&&selected===id&&dialog.open&&isPlaying();}
+ async function readBook(id,binderId){
+  if(!displaying(id)||!uid.test(binderId||''))throw Error('BINDER_UNAVAILABLE');
+  const v=serial,data=await rpc('binder-view',id,{id:binderId});
+  if(!ok(id,v)||data?.binder_id!==binderId)throw Error('BINDER_UNAVAILABLE');
+  return data;
+ }
+ async function refreshBooks(id){
+  if(!displaying(id)||busy)return null;
+  const v=serial,t=++showcaseVersion,data=await rpc('binder-list',id);
+  if(!ok(id,v)||t!==showcaseVersion||busy||data?.booth!==id)return null;
+  const rows=binderRows(data);
+  if(JSON.stringify(record.binders)!==JSON.stringify(rows)){record.binders=rows;showBooks();}
+  return rows;
+ }
  async function showPhoto(id){
   if(!record||!uid.test(id))return;const booth=selected,v=serial,t=++photoSerial;
   const index=record.photos.findIndex(p=>p.id===id);fullTitle.textContent=index<0?'상품 이미지':(record.photos[index].name||String(index+1).padStart(2,'0'));
@@ -130,6 +234,7 @@ function mount({client,isPlaying,onNames}){
     void mutate('set',{name:n,description:desc.value.trim(),website:safeURL(w),kakao:safeURL(k,true),photo_names});
    });host.append(form);
   }
+  host.append(el('section','vendor-books'));showBooks();
   const heading=el('div','vendor-gallery-head');heading.append(el('h3','','판매 상품'),el('span','hint',record.photos.length+' / '+PHOTO_LIMIT));host.append(heading);
   if(editing&&record.admin)host.append(el('p','vendor-name-hint','상품명을 입력하지 않으면 등록 순서대로 01~10이 표시돼요.'));
   const grid=el('div','vendor-grid');
@@ -150,14 +255,14 @@ function mount({client,isPlaying,onNames}){
   if(form){const save=el('button','primary vendor-save','저장');save.type='submit';save.setAttribute('form',form.id);host.append(save);}
   const p=el('p','hint');p.dataset.vendorStatus='';p.setAttribute('role','status');host.append(p);
  }
- async function open(id){if(!digits.test(id)||!isPlaying())return;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent='부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
+ async function open(id){if(!digits.test(id)||!isPlaying())return;dialog.scrollTop=0;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent='부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
   try{const d=await rpc('detail',id);if(!ok(id,v))return;loadRecord(d);render();}
   catch(e){if(ok(id,v)){const msg=el('p','hint',message(e,'부스 정보를 불러오지 못했어요.'));host.replaceChildren(msg,button('다시 시도',()=>void open(id)));}}
  }
- function reset(){serial++;photoSerial++;namesSerial++;selected=null;record=null;busy=false;editing=false;if(full.open)full.close();if(source.open)source.close();sourceBooth=null;host.replaceChildren();}
+ function reset(){shelfToken++;showcaseVersion++;if(shelf.open)shelf.close();serial++;photoSerial++;namesSerial++;selected=null;record=null;busy=false;editing=false;if(full.open)full.close();if(source.open)source.close();sourceBooth=null;host.replaceChildren();}
  dialog.addEventListener('close',()=>{if(!dialog.open)reset();});
  setInterval(()=>{if(isPlaying()&&!document.hidden)void refreshNames();},20000);
- return {open,refreshNames,reset};
+ return {open,refreshNames,reset,readBook,refreshBooks,displaying,bookStatus};
 }
 window.FUNY_TRADE_VENDOR={mount};
 })();

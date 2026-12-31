@@ -10,8 +10,8 @@
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
 <script defer src="./trade-lounge-vendor.js?v=20261231-boothbinders1"></script>
 <script defer src="./trade-lounge-chat.js?v=20261230-chat1"></script>
-<script defer src="./trade-lounge-realtime-beta.js?v=20261231-boothbinders1"></script>
-<link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20261231-boothbinders1">
+<script defer src="./trade-lounge-realtime-beta.js?v=20261231-prices1"></script>
+<link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20261231-prices1">
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
@@ -182,8 +182,8 @@
 <dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">내 바인더 공유</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
 <dialog id="viewer" class="dialog" aria-labelledby="viewer-title"><div class="dialog-head"><h2 id="viewer-title">공개 바인더</h2><button data-close="viewer" type="button" aria-label="닫기">×</button></div>
 <p id="viewer-description" class="binder-description"></p><label id="moa-viewer-selector" hidden>공유 바인더 선택<select id="moa-viewer-select"></select></label>
-<div class="lounge-view-modes" aria-label="바인더 보기 방식"><button type="button" id="mode-single" aria-pressed="true">한 장 모드</button><button type="button" id="mode-all" aria-pressed="false">전체 모드</button></div>
-<figure id="binder-single" class="binder-book-case"><div id="cover-placeholder" hidden></div><img id="page-img" alt="" referrerpolicy="no-referrer" hidden></figure><div id="binder-overview" hidden></div><p id="viewer-status" class="hint" role="status"></p>
+<div class="lounge-view-modes" aria-label="바인더 보기 방식"><button type="button" id="mode-single" aria-pressed="true">한 장 모드</button><button type="button" id="mode-all" aria-pressed="false">전체 모드</button><button type="button" id="booth-price-toggle" role="switch" aria-label="가격 보기" aria-checked="false" hidden>가격 보기 <span id="booth-price-state">OFF</span></button></div>
+<figure id="binder-single" class="binder-book-case"><div id="cover-placeholder" hidden></div><img id="page-img" alt="" referrerpolicy="no-referrer" hidden></figure><div id="binder-overview" hidden></div><p id="booth-price-info" role="status" hidden></p><p id="viewer-status" class="hint" role="status"></p>
 <div class="pages"><button type="button" id="prev">이전</button><span id="page-no"></span><button type="button" id="next">다음</button></div></dialog>
 <noscript>라운지에 입장하려면 자바스크립트를 켜 주세요.</noscript>
 </body></html>

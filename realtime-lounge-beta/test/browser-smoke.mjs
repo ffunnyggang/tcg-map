@@ -18,11 +18,22 @@ const names=()=>({'01':name,'02':'02','03':'03','04':'04','05':'05','06':'06'});
 let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8555-'+String(i).padStart(12,'0'),thumb:dataURL,name:''}));
 
  const demoBooks=[{id:one,title:'퍼니프레임 컬렉션',color:'#8f69c8',listed:true,count:2,revision:'r1'},{id:two,title:'카드쇼 교환 목록',color:'#65b2ab',listed:false,count:2,revision:'r2'}];
- let linked=[],unavailable=false;
+ let linked=scenario==='booth-prices'?[one,two]:[],unavailable=false,priceCalls=0,publishedPrices=true,priceError=false;
+ const testPockets=9;
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 const detail=()=>({binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:150,y:(scenario==='binder'||scenario==='chat')?320:446,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
-const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='trade_lounge_chat'){
+const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='binder_public_trade'){
+  priceCalls++;
+  if(args.p_binder!==one||!publishedPrices)return {data:{price_public:false,cards:[{page_id:'p1',slot:1,price_krw:987654}]}};
+  if(priceError)return {error:{message:'not available'}};
+  return {data:{price_public:true,cards:[
+    {page_id:'p1',slot:1,price_krw:85000},{page_id:'p1',slot:testPockets,price_krw:2500},
+    {page_id:'p1',slot:2,price_krw:null},{page_id:'p1',slot:3,price_krw:-200},
+    {page_id:'p1',slot:testPockets+1,price_krw:7777},{page_id:'missing',slot:4,price_krw:3333},
+    {page_id:'p2',slot:2,price_krw:0}]}};
+ }
+ if(fn==='trade_lounge_chat'){
  if(action==='status')return {data:{admin:scenario==='chat',notice:currentNotice}};
  if(action==='history')return {data:{messages:[{id:photo,actor_id:b,author_name:'참가자',body:p.scope==='trade'?'트레이딩 존 테스트 대화':'주변 테스트 대화',sent_at:new Date().toISOString(),own:false}]}};
  if(action==='report'){didReport=true;return {data:{ok:true}}}
@@ -38,7 +49,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   if(action==='binder-view'){
    const item=boothBooks().find(x=>x.id===p.id);
    if(!item)return {error:{message:'BINDER_UNAVAILABLE'}};
-   return {data:{...item,binder_id:item.id,pockets:9,cover:a+'/'+p.id+'/cover.jpg',pages:[{path:a+'/'+p.id+'/page1.jpg'},{path:a+'/'+p.id+'/page2.jpg'}],binders:boothBooks()}};
+   return {data:{...item,binder_id:item.id,pockets:testPockets,cover:a+'/'+p.id+'/cover.jpg',pages:[{id:'p1',path:a+'/'+p.id+'/page1.jpg'},{id:'p2',path:a+'/'+p.id+'/page2.jpg'}],binders:boothBooks()}};
   }
   if(!staff)return {error:{message:'ADMIN_REQUIRED'}};
   if(action==='binder-mine')return {data:{booth:'01',binders:demoBooks.map(x=>({...x,linked:linked.includes(x.id)}))}};
@@ -83,6 +94,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   [...e('people').querySelectorAll('button')].find(x=>x.textContent.includes('바인더 보기')).click();
   await wait(()=>e('viewer').open&&!e('page-img').hidden&&e('page-img').src.startsWith('blob:'),'cover loaded');
   assert(e('moa-viewer-select').options.length===2,'multi-binder selector');
+  assert(e('booth-price-toggle').hidden&&priceCalls===0,'peer shares do not request booth prices');
   const old=e('page-img').src;e('next').click();assert(e('page-img').src===old&&!e('page-img').hidden,'previous page retained immediately');
   await wait(()=>e('page-img').src!==old&&!e('page-img').hidden,'next loaded');e('mode-all').click();
   await wait(()=>e('binder-overview').children.length===3,'overview pages');e('binder-overview').children[2].click();
@@ -110,6 +122,39 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   document.querySelector('.trade-chat-dialog[aria-label="채팅 운영"] textarea').value='새로운 공지';
   find('.trade-chat-dialog button','공지 등록').click();await wait(()=>e('trade-chat-notice').textContent.includes('새로운 공지'),'announcement updated');
   find('.trade-chat-dialog button','처리 완료').click();await wait(()=>handled,'handled report');
+ }else if(scenario==='booth-prices'){
+  // The headless file runner can skip observer callbacks as its virtual clock jumps.
+  // Exercise the bounded overview fallback here; HTTP mobile tests use real observers.
+  if(location.protocol==='file:')window.IntersectionObserver=undefined;
+  const $=s=>document.querySelector(s),labels=()=>[...document.querySelectorAll('.booth-price-label')].map(x=>x.textContent);
+  const toggle=e('booth-price-toggle'),menu=e('moa-viewer-select');
+  const choose=id=>{menu.value=id;menu.dispatchEvent(new Event('change'));};
+  await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();await wait(()=>$('.vendor-book-open'),'visitor binder');
+  assert(priceCalls===0,'no price lookup in booth list');
+  $('.vendor-book-open').click();
+  await wait(()=>e('viewer').open&&!toggle.hidden&&!e('page-img').hidden,'public price control');
+  assert(toggle.getAttribute('aria-checked')==='false'&&!labels().length,'price display starts off');
+  toggle.click();await wait(()=>toggle.getAttribute('aria-checked')==='true','show prices');
+  assert(!labels().length,'no tags on cover');e('next').click();
+  await wait(()=>labels().length===2,'visible prices only');
+  assert(labels().join('/')==='8.5만원/2,500원','redacted and invalid slots skipped');
+  const marker=$('#binder-single .booth-price-marker:last-child');
+  assert(marker.style.gridColumn===(testPockets<9?'2':'3')&&marker.style.gridRow===String(testPockets/(testPockets<9?2:3)),'last slot location');
+  $('#binder-single .booth-price-marker').click();
+  assert(e('booth-price-info').textContent.includes('85,000원'),'exact price detail');
+  e('next').click();await wait(()=>labels().join()==='0원','page-specific zero price');assert(e('booth-price-info').hidden,'old detail cleared');
+  e('mode-all').click();
+  await wait(()=>$('#binder-overview .booth-price-label'),'overview prices');
+  assert(!$('#binder-overview button button')&&!$('#binder-single .booth-price-grid'),'overview navigation preserved');
+  toggle.click();assert(!labels().length&&e('booth-price-state').textContent==='OFF','toggle clears amount');
+  toggle.click();await wait(()=>labels().length>0,'toggle on in overview');
+  e('binder-overview').children[1].click();await wait(()=>labels().length===2,'overview opens correct page');
+  choose(two);await wait(()=>e('viewer-title').textContent===demoBooks[1].title&&toggle.hidden&&priceCalls>=4,'private binder no prices');
+  assert(!labels().length&&!e('viewer').textContent.includes('987,654'),'hidden master switch wins');
+  choose(one);await wait(()=>!toggle.hidden,'reselect');assert(e('booth-price-state').textContent==='OFF','new binder resets toggle');
+  priceError=true;toggle.click();await wait(()=>toggle.hidden,'failure clears prices');
+  await wait(()=>!e('page-img').hidden,'cover stays readable after failure');assert(!labels().length&&e('viewer').open,'failure leaves binder readable');
+  $('[data-close="viewer"]').click();assert(toggle.hidden&&!labels().length&&!e('booth-price-info').textContent,'closed clean');
  }else if(scenario==='booth-binders'){
   const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
   const reopen=async()=>{e('booth-close').click();await sleep(75);e('booth-open').click();await wait(()=>$('.vendor-chip'),'booth reloaded');};
@@ -180,7 +225,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  });
 }
 try{
- for(const scenario of ['binder','vendor','logout','anonymous','chat','booth-binders']){
+ for(const scenario of ['binder','vendor','logout','anonymous','chat','booth-binders','booth-prices']){
   const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);

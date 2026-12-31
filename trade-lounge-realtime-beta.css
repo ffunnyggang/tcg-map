@@ -162,3 +162,12 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #viewer #booth-price-info{padding:8px 12px;margin:0 auto 8px;text-align:center;background:#e9dff6;color:#543080;border-radius:9px;font-size:.89rem;font-weight:750}
 #viewer #booth-price-info:not([hidden])+#viewer-status{display:none}
 @media(max-width:359px){#viewer .lounge-view-modes.with-prices button{font-size:.73rem;padding-inline:3px}#viewer #booth-price-toggle{gap:3px;font-size:.69rem;padding:3px 5px}}
+
+/* Compact phones: leave room for the last row above the sticky navigation. */
+#viewer #moa-viewer-select{color-scheme:light}
+#viewer:has(.with-prices) .dialog-head h2{margin:0}
+#viewer:has(.with-prices) #binder-single{width:min(100%,calc(max(248px,90dvh - 290px) * var(--binder-ratio,.76)),calc(55dvh * var(--binder-ratio,.76)))}
+@media(max-height:760px){
+  #viewer:has(.with-prices) .dialog-head{padding:2px 0}
+  #viewer:has(.with-prices) #moa-viewer-selector,#viewer:has(.with-prices) #binder-single,#viewer .lounge-view-modes.with-prices{margin-block:6px}
+}

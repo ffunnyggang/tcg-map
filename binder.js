@@ -12,6 +12,12 @@ const check=r=>{if(r.error)throw r.error;return r.data};
 const style=p=>`--ratio:${layouts[p].ratio};--cols:${layouts[p].cols}`;
 if(window.ReactNativeWebView||q.get('app')==='1')document.documentElement.classList.add('app-shell');
 if(q.get('nativeHeader')==='1'&&document.documentElement.classList.contains('app-shell'))document.documentElement.classList.add('binder-native-header');
+const showcaseReturn='/talk.html?tab=binders';
+const fromShowcase=view==='detail'&&id&&q.get('returnTo')===showcaseReturn;
+// The app's native back button pops the detail WebView without clicking #back.
+if(fromShowcase&&document.documentElement.classList.contains('app-shell')){
+ try{localStorage.setItem('funypin:talk:binder-return:v1',String(Date.now()));}catch(_){}
+}
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
 function localKey(){return `funy-binder-draft:${uid}:${draft.id}`}
 function saveStatusHTML(s,retry=false){return s==='자동저장됨'&&publication?.is_listed?'<span class="listed-save-notice">자랑 중인 바인더에 자동 저장됨</span>':esc(s)+(retry?' <button data-act="retry">다시 저장</button>':'')}
@@ -412,7 +418,19 @@ const pid=el.dataset.page;
 document.addEventListener('change',e=>{const el=e.target.closest('[data-shelf-menu]');if(!el||!el.value)return;const act=el.value;el.value='';menuBinder=listRows.get(el.dataset.id);if(menuBinder)run(()=>action(act,el));});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;e.preventDefault();if(el.dataset.act==='close'){closeModal();return}run(()=>action(el.dataset.act,el))});
 $('#editorClose').onclick=()=>run(async()=>{await save();location.href='/binder.html?view=mine'});
-$('#back').onclick=()=>run(async()=>{await save();if(preview)return closeBinderPreview();if(history.length>1)history.back();else {const backTo=new URLSearchParams(location.search).get('returnTo');location.href=backTo==='/talk.html'?backTo:(view==='detail'?'/talk.html':'/my.html')}});
+$('#back').onclick=()=>run(async()=>{
+ await save();
+ if(preview)return closeBinderPreview();
+ if(fromShowcase){
+  // A standalone detail can have history unrelated to TALK.
+  const previous=document.referrer&&new URL(document.referrer);
+  if(history.length>1&&previous.origin===location.origin&&previous.pathname==='/talk.html')history.back();
+  else location.replace(showcaseReturn);
+  return;
+ }
+ if(history.length>1)history.back();
+ else location.href=q.get('returnTo')==='/talk.html'||view==='detail'?'/talk.html':'/my.html';
+});
 window.addEventListener('beforeunload',e=>{if(dirty||saving||photoPending){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{closeBinderMenu();closePageFullview(true);disposeShowcaseFlip();observer?.disconnect();for(const promise of urls.values())Promise.resolve(promise).then(URL.revokeObjectURL);urls.clear()});
 window.addEventListener('pageshow',event=>{if(event.persisted){if(view==='detail'&&!preview&&$('#viewer'))renderViewer();document.querySelectorAll('img[data-path]').forEach(image=>image.removeAttribute('src'));loadImages();}});

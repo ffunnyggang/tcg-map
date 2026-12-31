@@ -10,22 +10,59 @@ const normalizeCategory=value=>String(value||'')==='카드깡/카드샵 후기'?
 const feed=document.getElementById('feed'),fab=document.getElementById('pokamoFab'),popularSort=document.getElementById('popularSort'),shopReviewFilterBar=document.getElementById('talkShopReviewFilterBar'),shopReviewFilter=document.getElementById('talkShopReviewFilter'),shopReviewFilterLabel=document.getElementById('talkShopReviewFilterLabel'),boxReviewFilterBar=document.getElementById('talkBoxReviewFilterBar'),boxReviewFilter=document.getElementById('talkBoxReviewFilter'),boxReviewFilterLabel=document.getElementById('talkBoxReviewFilterLabel');let mixed=[],current='전체',popularMode='popular',blockedOwners=new Set(),talkReviewShopFilter='',talkBoxReviewFilter='';let boxFilterLoaded=false;let reviewShopOptionsLoaded=false,reviewShopOptionsLoading=null;let binderEpoch=0;const binderURLs=new Set();
 
 const talkStateKey='funy-talk-list-state-v2';let pendingListScroll=null,rememberedBinderPages=1;
-// Restore only history traversal; ordinary menu entry and reload start at All/top.
-const talkHistoryEntry=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
-try{const saved=talkHistoryEntry?(history.state?.funyTalkList||JSON.parse(sessionStorage.getItem(talkStateKey)||'null')):null;if(saved&&Date.now()-saved.at<86400000){current=saved.current==='카드 자랑'&&saved.showcaseTab==='binders'?'바인더 자랑':saved.current||'전체';popularMode=saved.popularMode||'popular';pendingListScroll=Number(saved.scroll)||0;rememberedBinderPages=Math.max(1,Number(saved.pages)||1);}else{pendingListScroll=0;if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(_){pendingListScroll=0;}
+const binderBrowseState={purpose:'all'};
+const entryParams=new URLSearchParams(location.search);
+const talkNavigation=performance.getEntriesByType?.('navigation')[0]?.type;
+const talkHistoryEntry=talkNavigation==='back_forward'||(!talkNavigation&&performance.navigation?.type===2);
+// A native detail can sit in a separate WebView. Only a showcase detail arms
+// this one-shot return; ordinary TALK menu entries do not read the last tab.
+function takeBinderReturn(){
+ if(!window.ReactNativeWebView&&entryParams.get('app')!=='1')return false;
+ try{
+  const key='funypin:talk:binder-return:v1',at=Number(localStorage.getItem(key));
+  if(!at)return false;
+  localStorage.removeItem(key);
+  const age=Date.now()-at;
+  return age>=0&&age<1800000&&!location.hash&&!entryParams.has('compose')&&!entryParams.has('entry');
+ }catch(_){return false;}
+}
+function restoreTalkList(fromBinder){
+ let saved;
+ try{
+  if(talkHistoryEntry)saved=history.state?.funyTalkList||JSON.parse(sessionStorage.getItem(talkStateKey)||'null');
+  if(fromBinder&&!saved)saved=JSON.parse(localStorage.getItem(talkStateKey)||'null');
+ }catch(_){}
+ if(!saved||!(Date.now()-saved.at<86400000)||(fromBinder&&saved.current!=='바인더 자랑'))return false;
+ current=saved.current==='카드 자랑'&&saved.showcaseTab==='binders'?'바인더 자랑':saved.current||'전체';
+ popularMode=saved.popularMode||'popular';
+ pendingListScroll=Number(saved.scroll)||0;
+ rememberedBinderPages=Math.max(1,Number(saved.pages)||1);
+ if(current==='바인더 자랑')binderBrowseState.purpose=saved.purpose||'all';
+ return true;
+}
 
 let pendingArtReviewPost='';
 const homeTalkIntentKey='funypin:talk:pending-tab:v1';
 function consumeHomeTalkIntent(){let value;try{const raw=localStorage.getItem(homeTalkIntentKey);if(!raw)return '';localStorage.removeItem(homeTalkIntentKey);value=JSON.parse(raw)}catch(_){return ''}const age=Date.now()-Number(value?.at);if(!Number.isFinite(age)||age<0||age>60000||!['all','binders'].includes(value?.tab))return '';if(/^[0-9a-f-]{36}$/i.test(value.postId||''))pendingArtReviewPost=value.postId;return value.tab}
-const initialHomeTab=consumeHomeTalkIntent()||new URLSearchParams(location.search).get('tab');
-if(initialHomeTab==='binders'||initialHomeTab==='all'){current=initialHomeTab==='binders'?'바인더 자랑':'전체';pendingListScroll=0;rememberedBinderPages=1;}
-async function applyHomeTalkIntent(){const tab=consumeHomeTalkIntent();if(!tab)return;if(currentPost)exitAppPostPage();if(location.hash.startsWith('#/post/'))history.replaceState(null,'',location.pathname+location.search);current=tab==='binders'?'바인더 자랑':'전체';pendingListScroll=0;rememberedBinderPages=1;rememberTalkList();openPendingArtReview();await refresh();}
+const homeTab=consumeHomeTalkIntent(),binderReturn=takeBinderReturn();
+// The entry URL describes how TALK opened, not the tab the user left.
+if(homeTab||!restoreTalkList(binderReturn)){
+ const tab=homeTab||(binderReturn?'binders':entryParams.get('tab'));
+ current=tab==='binders'?'바인더 자랑':'전체';
+ pendingListScroll=0;
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ window.scrollTo(0,0);
+}
+async function applyHomeTalkIntent(){takeBinderReturn();const tab=consumeHomeTalkIntent();if(!tab)return;if(currentPost)exitAppPostPage();if(location.hash.startsWith('#/post/'))history.replaceState(null,'',location.pathname+location.search);current=tab==='binders'?'바인더 자랑':'전체';pendingListScroll=0;rememberedBinderPages=1;rememberTalkList();openPendingArtReview();await refresh();}
 window.addEventListener('pageshow',()=>{void applyHomeTalkIntent()});window.addEventListener('focus',()=>{void applyHomeTalkIntent()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void applyHomeTalkIntent()});
 
 function openPendingArtReview(){if(!pendingArtReviewPost)return;const id=pendingArtReviewPost;pendingArtReviewPost='';const base=location.pathname+location.search;history.replaceState(null,'',base);history.pushState(null,'',base+'#/post/'+encodeURIComponent(id));}
-function rememberTalkList(){if(document.documentElement.classList.contains('funy-talk-post-mode'))return;try{const value=JSON.stringify({current,popularMode,scroll:window.scrollY||0,pages:rememberedBinderPages,at:Date.now()});sessionStorage.setItem(talkStateKey,value);localStorage.setItem(talkStateKey,value);history.replaceState({...history.state,funyTalkList:JSON.parse(value)},'',location.href);}catch(_){}}
+function rememberTalkList(){if(document.documentElement.classList.contains('funy-talk-post-mode'))return;try{const value=JSON.stringify({current,popularMode,scroll:window.scrollY||0,pages:rememberedBinderPages,purpose:binderBrowseState.purpose,at:Date.now()});sessionStorage.setItem(talkStateKey,value);localStorage.setItem(talkStateKey,value);history.replaceState({...history.state,funyTalkList:JSON.parse(value)},'',location.href);}catch(_){}}
 function restoreTalkScroll(){if(pendingListScroll===null)return;const y=pendingListScroll;pendingListScroll=null;requestAnimationFrame(()=>window.scrollTo(0,y));}
-document.addEventListener('click',e=>{if(e.target.closest?.('.talk-binder-cover,.talk-binder-cover-link'))rememberTalkList();},true);
+// The app handles touchend/click at document capture and stops propagation.
+function rememberCover(e){if(e.target.closest?.('.talk-binder-cover,.talk-binder-cover-link'))rememberTalkList();}
+window.addEventListener('click',rememberCover,true);
+window.addEventListener('touchend',rememberCover,{capture:true,passive:true});
 window.addEventListener('pagehide',rememberTalkList);
 window.addEventListener('pageshow',event=>{if(event.persisted){pendingListScroll=window.scrollY||0;refresh().catch(()=>{});}});
 
@@ -253,7 +290,6 @@ html.talk-binder-mode .talk-binder-controls>.talk-shop-review-filter:after{displ
 html.talk-binder-mode .talk-binder-controls .talk-shop-review-filter>span{flex:0 1 auto;max-width:112px;min-width:0}
 html.talk-binder-mode .talk-binder-controls .talk-binder-filter-chevron{position:static;flex:0 0 12px;width:12px;height:12px;color:#7f7885;pointer-events:none}
 `;document.head.appendChild(binderStyle);
-const binderBrowseState={purpose:'all'};
 async function renderBinders(epoch){
  const live=()=>epoch===binderEpoch&&current==='바인더 자랑';
  feed.innerHTML='<div class="loading">바인더를 불러오는 중...</div>';
@@ -267,6 +303,7 @@ async function renderBinders(epoch){
   const {binderListOptions,binderListBadges,filterSortBinders}=await import('./binder-list-utils.mjs?v=20261218-hideunset3');
   if(!live())return;
   const {purposes}=binderListOptions();
+  if(!purposes.some(([key])=>key===binderBrowseState.purpose))binderBrowseState.purpose='all';
   const opts=list=>list.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
   feed.innerHTML='<section class="talk-shop-review-filter-bar talk-binder-controls" aria-label="바인더 이용 목적 필터">'+
    '<label class="talk-shop-review-filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'+
@@ -305,7 +342,7 @@ async function renderBinders(epoch){
    for(const b of visible){
     const card=document.createElement('article');
     const color=/^#[0-9a-fA-F]{6}$/.test(b.cover_color)?b.cover_color:'#b9a6ca';
-    card.innerHTML='<a class="talk-binder-cover binder-cover-depth" data-funy-link-mode="inapp" data-funy-inapp-presentation="page" data-funy-native-title-visible="true" style="--cover-color:'+color+'" href="/binder.html?view=detail&id='+encodeURIComponent(b.id)+'&returnTo=%2Ftalk.html" aria-label="'+esc(b.title)+' 보기"><b>'+esc(b.title)+'</b></a>'+
+    card.innerHTML='<a class="talk-binder-cover binder-cover-depth" data-funy-link-mode="inapp" data-funy-inapp-presentation="page" data-funy-native-title-visible="true" style="--cover-color:'+color+'" href="/binder.html?view=detail&id='+encodeURIComponent(b.id)+'&returnTo=%2Ftalk.html%3Ftab%3Dbinders" aria-label="'+esc(b.title)+' 보기"><b>'+esc(b.title)+'</b></a>'+
      '<div class="talk-binder-author">'+(/^https:\/\//.test(b.avatar_url||'')?'<img src="'+esc(b.avatar_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<i class="talk-binder-avatar"></i>')+
      '<div class="talk-binder-identity"><span>'+esc(b.author_nickname||'수집가')+'</span><time class="talk-binder-published" datetime="'+esc(b.updated_at||b.published_at)+'">'+esc(ago(b.updated_at||b.published_at))+'</time></div></div>'+
      binderListBadges(b,byPurpose.get(b.id))+

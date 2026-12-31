@@ -23,6 +23,7 @@ let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 const detail=()=>({binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:150,y:(scenario==='binder'||scenario==='chat')?320:446,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
+let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
 const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='binder_public_trade'){
   priceCalls++;
   if(args.p_binder!==one||!publishedPrices)return {data:{price_public:false,cards:[{page_id:'p1',slot:1,price_krw:987654}]}};
@@ -63,7 +64,16 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
  if(action==='upload'){if(!staff||products.length>=10)return {error:{message:'PHOTO_LIMIT'}};products.push({id:p.id,thumb:p.thumb,name:''});return {data:detail()};}
  return {data:detail()};
- }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname:'나'}}};
+ }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname}}};
+ if(action==='resume')resumeCalls++;
+ if(action==='join'&&scenario==='nickname'){
+  joinCalls++;
+  if(p.avatar!==2212||p.nickname_for!==a)return {error:{message:'LOGIN_REQUIRED'}};
+  if(p.code!=='518672')return {data:{join_error:'BAD_CODE'}};
+  if(p.initial_nickname==='중복')return {error:{message:'NICKNAME_TAKEN'}};
+  nickname=p.initial_nickname;
+  const joined=state();joined.people[0].name=nickname;return {data:joined};
+ }
  if(action==='resume'&&(scenario==='logout'||scenario==='anonymous'))return {error:{message:'REJOIN_REQUIRED'}};
  if(action==='resume'||action==='sync')return {data:state()};
  if(action==='chat'){sent.push(p);return {data:state()};}
@@ -79,9 +89,27 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  window.addEventListener('error',event=>{document.body.dataset.smokeError=String(event.message);});
  window.addEventListener('DOMContentLoaded',async()=>{
  try{
- if(scenario==='logout'){
+ if(scenario==='nickname'){
+  await wait(()=>!e('join-button').hidden,'lobby');
+  assert(!resumeCalls&&e('game').hidden,'no auto-resume for missing name');
+  e('join-button').click();
+  const field=e('entry-nickname'),code=e('code'),submit=e('invite-submit');
+  assert(e('invite-dialog').open&&!field.disabled&&document.activeElement===field,'inline nickname field');
+  code.value='111111';field.value='!';submit.click();await sleep(25);
+  assert(!joinCalls&&field.getAttribute('aria-invalid')==='true','malformed nickname blocked');
+  field.value='수집가12';field.dispatchEvent(new Event('input'));submit.click();
+  await wait(()=>!submit.disabled&&code.getAttribute('aria-invalid')==='true','incorrect invite');
+  assert(!nickname&&field.value==='수집가12','wrong invite keeps draft, no save');
+  code.value='518672';code.dispatchEvent(new Event('input'));field.value='중복';submit.click();
+  await wait(()=>!submit.disabled&&e('invite-status').textContent.includes('이미 사용'),'duplicate shown');
+  assert(code.value==='518672'&&e('game').hidden,'duplicate preserves code');
+  field.value='수집가12';field.dispatchEvent(new Event('input'));submit.click();
+  await wait(()=>!e('game').hidden,'join with initial name');
+  assert(nickname==='수집가12'&&!e('invite-dialog').open&&e('profile-name').textContent===nickname,'profile saved');
+ }else if(scenario==='logout'){
   await wait(()=>!e('entry-logout').hidden&&!e('join').hidden&&!e('join-button').hidden,'authenticated entry');
   assert(e('entry-logout').closest('.entry-profile')&&e('profile-name').textContent==='나','logout adjacent to profile');
+  e('join-button').click();assert(e('entry-nickname-fields').hidden&&e('entry-nickname').disabled,'named account code only');e('invite-close').click();
   e('entry-logout').click();await wait(()=>!e('login').hidden&&e('join').hidden&&e('entry-logout').hidden,'signed out entry');
   assert(signOutCalls===1&&e('profile-name').textContent==='수집가'&&e('game').hidden,'single logout and clean state');
  }else if(scenario==='anonymous'){
@@ -225,7 +253,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  });
 }
 try{
- for(const scenario of ['binder','vendor','logout','anonymous','chat','booth-binders','booth-prices']){
+ for(const scenario of ['nickname','binder','vendor','logout','anonymous','chat','booth-binders','booth-prices']){
   const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);

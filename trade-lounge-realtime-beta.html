@@ -6,11 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://funypin.kr/trade-lounge-realtime-beta.html">
 <title>퍼니핀 트레이드 라운지 · 실시간 베타 | FUNY PIN</title>
-<link rel="stylesheet" href="./metamon-lounge.css?v=20261229-funytrade1">
+<link rel="stylesheet" href="./metamon-lounge.css?v=20261231-inline-nick1">
 <script defer src="./web-auth.js?v=20261018-web-auth10"></script>
 <script defer src="./trade-lounge-vendor.js?v=20261231-boothbinders1"></script>
 <script defer src="./trade-lounge-chat.js?v=20261230-chat1"></script>
-<script defer src="./trade-lounge-realtime-beta.js?v=20261231-prices1"></script>
+<script defer src="./trade-entry-nickname.js?v=20261231-inline-nick1"></script>
+<script defer src="./trade-lounge-realtime-beta.js?v=20261231-inline-nick1"></script>
 <link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20261231-prices1">
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -156,6 +157,12 @@
 <div class="dialog-head"><h2 id="invite-title">입장코드 입력</h2><button id="invite-close" type="button" aria-label="입장코드 팝업 닫기">×</button></div>
 <p id="invite-help" class="hint">초대받은 입장코드를 입력해 주세요.</p>
 <form id="invite-form" novalidate>
+<div id="entry-nickname-fields" hidden>
+<label for="entry-nickname">퍼니핀 닉네임</label>
+<input id="entry-nickname" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="2" maxlength="12" placeholder="한글·영문·숫자 2~12자" aria-describedby="entry-nickname-help invite-status" enterkeyhint="next" disabled>
+<p id="entry-nickname-help" class="hint">입장에 성공하면 퍼니핀 프로필에 저장돼요. 저장 후 30일간은 변경할 수 없어요.</p>
+<label for="code">입장코드</label>
+</div>
 <input id="code" aria-label="입장코드" aria-describedby="invite-help invite-status" required minlength="6" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="입장코드" enterkeyhint="go" autofocus>
 <p id="invite-status" class="hint" role="status" aria-live="polite"></p>
 <button id="invite-submit" class="primary" type="submit">입장하기</button>

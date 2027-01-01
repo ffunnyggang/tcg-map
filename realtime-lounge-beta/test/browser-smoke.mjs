@@ -22,7 +22,7 @@ let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8
  const testPockets=9;
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 let mySales=[],attached=[];
-const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
+const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products.map(({id,name,price,thumb})=>({id,name,price,thumb}))});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
 let shopReads=0, catalogEnabled=false, catalogKeys=[], catalogRev=0;
@@ -93,10 +93,10 @@ const client={from(table){
  if(action==='photo')return {data:{photo:dataURL,revision:0,...products.find(x=>x.id===p.id)}};
  if(action==='product-set'){
   if(!staff)return {error:{message:'ADMIN_REQUIRED'}};
-  const x=products.find(row=>row.id===p.id);Object.assign(x,p.product,{name:p.product.title});return {data:detail()};
+  const x=products.find(row=>row.id===p.id);Object.assign(x,p.product,{name:p.product.title});if(p.extra_photos)Object.assign(x,{thumb:p.thumb,photo:p.photo,extra_photos:p.extra_photos});return {data:detail()};
  }
  if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};if(Object.hasOwn(p,'thumbnail')){icon=p.thumbnail;iconVersion++;}name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
- if(action==='upload'){if(!staff||products.length>=10)return {error:{message:'PHOTO_LIMIT'}};products.push({id:p.id,thumb:p.thumb,...p.product,name:p.product.title});return {data:detail()};}
+ if(action==='upload'){if(!staff||products.length>=10)return {error:{message:'PHOTO_LIMIT'}};products.push({id:p.id,thumb:p.thumb,photo:p.photo,extra_photos:p.extra_photos,...p.product,name:p.product.title});return {data:detail()};}
  return {data:detail()};
  }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname}}};
  if(action==='resume')resumeCalls++;
@@ -331,17 +331,30 @@ const client={from(table){
   const detach=sale('.trade-linked-sale .vendor-delete');detach.click();detach.click();
   await wait(()=>sale('.vendor-add')&&!sale('.trade-linked-sale'),'unlink on booth only');
   assert(mySales.length===2&&attached.length===0,'original listing retained');
-  sale('.vendor-edit').click();sale('.vendor-add').click();sale('.vendor-manual-open').click();
-  assert([...document.querySelectorAll('.vendor-source-choice')].map(x=>x.textContent).join(',')==='사진 촬영,사진 보관함','camera and library choices');
+  assert(sale('#booth-title-row .vendor-edit').textContent==='저장'&&!sale('#booth-content .vendor-save'),'header replaces bottom save');
+  sale('.vendor-edit').click();await wait(()=>sale('.vendor-edit').textContent==='편집'&&!sale('.vendor-toast').hidden,'saved toast');
+  sale('.vendor-add').click();sale('.vendor-manual-open').click();
+  assert(sale('.talk-photo-grid .talk-photo-add input[multiple]')&&sale('.talk-photo-plus').textContent==='+','TALK multi-photo grid');
   if(location.protocol==='file:'){
    // The virtual-clock --dump-dom runner cannot reliably schedule image decoding; verify
    // the cap from a refreshed mock response. HTTP/WebKit real-time smoke exercises the file input.
    document.querySelector('.vendor-source').close();products.push({id:'66666666-6666-4666-8666-666666666666',thumb:dataURL,name:''});
    e('booth-close').click();await sleep(80);e('booth-open').click();
   }else{
-  const sourceInput=document.querySelector('.vendor-source input[type=file]:not([capture])');const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#8657bc';ctx.fillRect(0,0,32,32);const png=await new Promise(r=>canvas.toBlob(r,'image/png'));const dt=new DataTransfer();dt.items.add(new File([png],'test.png',{type:'image/png'}));sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
+  const sourceInput=document.querySelector('.vendor-source input[type=file]:not([capture])');const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#8657bc';ctx.fillRect(0,0,32,32);const dt=new DataTransfer();for(let i=0;i<6;i++){
+   ctx.fillStyle='rgb('+i*36+',90,120)';ctx.fillRect(0,0,32,32);
+   dt.items.add(new File([await new Promise(r=>canvas.toBlob(r,'image/png'))],i+'.png',{type:'image/png'}));
+  }
+  const fifth=dt.files[4];sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
   await wait(()=>!sale('.vendor-product-save').disabled,'photo prepared');
   assert(products.length===9,'selecting a photo does not publish');
+  const items=()=>[...document.querySelectorAll('.talk-photo-item img')];
+  assert(items().length===5&&sale('.talk-photo-add').hidden,'max five images');
+  const cover=items()[0].src;
+  sale('.talk-photo-item:last-of-type button').click();
+  assert(items().length===4&&!sale('.talk-photo-add').hidden,'reopen picker when space available');
+  const extra=new DataTransfer();extra.items.add(fifth);sourceInput.files=extra.files;sourceInput.dispatchEvent(new Event('change'));
+  await wait(()=>!sale('.vendor-product-save').disabled&&items().length===5,'refill fifth photo');
   const setField=(k,v)=>{sale('.vendor-product-form [name='+k+']').value=v;};
   setField('title','테스트 상품');setField('price','15,000');setField('details','상세 전용 문구');setField('url','javascript:void(0)');
   sale('.vendor-product-save').click();
@@ -350,8 +363,13 @@ const client={from(table){
   await wait(()=>sale('.vendor-product-price'),'price shown after upload');
   const last=[...document.querySelectorAll('.vendor-tile')].at(-1);
   assert(last.textContent==='테스트 상품15,000원'&&!last.querySelector('a'),'only title and price on tile');
+  assert(last.querySelector('.vendor-thumb img').src===cover&&products.at(-1).extra_photos.length===4,'one slot, first image as cover');
   last.querySelector('.vendor-thumb').click();
   await wait(()=>sale('.trade-vendor-full .vendor-product-url'),'product detail link');
+  const gallery=sale('.trade-vendor-full .shop-gallery');
+  assert(gallery.querySelectorAll('.shop-slide').length===5&&gallery.querySelector('.shop-count').textContent==='1 / 5','five photo viewer');
+  gallery.querySelector('[aria-label="다음 사진"]').click();
+  assert(gallery.querySelector('.shop-count').textContent==='2 / 5','second photo');
   assert(sale('.vendor-product-details').textContent==='상세 전용 문구'&&sale('.vendor-product-url').href==='https://example.com/product','details and URL in viewer');
   sale('.trade-vendor-full').close();
   }
@@ -367,10 +385,13 @@ const client={from(table){
    await wait(()=>sale('#booth-icon-slot img'),'pending thumbnail preview');
    assert(!sale('[data-wall-poster="01"] .vendor-wall-custom'),'no preview on wall before save');
   }
-  form.requestSubmit();
+  sale('#booth-title-row .vendor-edit').click();
   await wait(()=>e('booth-title').textContent==='퍼니카드','edited title saved');
+  assert(sale('.vendor-toast').textContent==='부스 정보를 저장했어요.','saved confirmation');
   if(location.protocol!=='file:'){
    assert(icon&&sale('[data-wall-poster="01"] .vendor-wall-custom image').getAttribute('href')===icon,'saved icon on personal wall');
+   const wall=sale('[data-wall-poster="01"] .vendor-wall-custom image');
+   assert(wall.getAttribute('width')==='64'&&wall.getAttribute('height')==='80'&&(wall.getAttribute('preserveAspectRatio')==='xMidYMid slice'||wall.previousElementSibling?.getAttribute('width')==='64'),'edge-to-edge artwork');
    assert(!sale('[data-wall-poster="07"]'),'no custom storefront poster');
   }
   assert(document.querySelector('[data-booth-id="01"] [data-booth-sign]').textContent==='퍼니카드','front panel text updated');

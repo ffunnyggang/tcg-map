@@ -20,6 +20,7 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
   quick:'M14 2 3 14h8l-1 8 11-13h-8Z',history:'M6 18.5 2.5 21l.8-6.2A9.5 9.5 0 1 1 6 18.5ZM8 10h8m-8 4h5',
   reply:'M9 5 3 11l6 6m-6-6h10q8 0 8 9',send:'M12 20V4m-7 7 7-7 7 7',
   book:'M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM9 3v18m-7-6h4M2 9h4m6-1h5',
+  swap:'M3 8h17l-4-4m5 12H4l4 4',
   more:'M4 12h.1M12 12h.1M20 12h.1'
  };
  function icon(name){
@@ -31,19 +32,15 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  function tool(b,name,label){
   b.title=label;b.setAttribute('aria-label',label);b.replaceChildren(icon(name));return b;
  }
- const channels=el('div','chat-channels');
- channels.setAttribute('role','group');channels.setAttribute('aria-label','채팅 채널');
- const nearby=btn('주변',()=>choose('nearby'),'trade-chat-channel');
- const hall=btn('전체',()=>choose('hall'),'trade-chat-channel');
- nearby.dataset.nearby='';hall.dataset.hall='';
- nearby.title='가까운 참여자에게만 보내기';hall.title='카드쇼 전체에 보내기 · 말풍선은 주변만';
- channels.append(nearby,hall);
+ const channelLabel=el('span');
+ const channelButton=btn('',()=>choose(scope==='nearby'?'hall':'nearby'),'trade-chat-channel');
+ channelButton.append(channelLabel,icon('swap'));
  const history=tool(btn('',()=>toggle('history'),'trade-chat-action'),'history','최근 대화');
  const quick=tool(btn('',()=>toggle('quick'),'trade-chat-action'),'quick','빠른 말');
  const manage=tool(btn('',()=>openAdmin(),'trade-chat-action chat-manage'),'manage','채팅 관리');manage.setAttribute('aria-haspopup','dialog');manage.hidden=true;
  tool(sendButton,'send','보내기');
  const entry=el('div','chat-entry');
- entry.append(channels,input);bar.replaceChildren(history,entry,quick,sendButton);
+ entry.append(channelButton,input);bar.replaceChildren(history,entry,quick,sendButton);
  history.setAttribute('aria-pressed','false');
  const panels={},labels={nearby:'주변',hall:'전체'};
  let opened='',editing=false,composing=false,timer=0,moreId='';
@@ -58,7 +55,7 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  const quickPanel=sheet('quick','빠른 말',quick,'trade-chat-quick');
  panels.quick.head.firstChild.after(el('small','','고른 문구는 입력창에 들어가요'));
  const phrases=el('div','chat-phrases');
- for(const phrase of ['바인더 볼 수 있을까요?','어떤 카드 찾으세요?','제 바인더도 열었어요!','감사합니다!']){
+ for(const phrase of ['안녕하세요! 👋','바인더 볼 수 있을까요?','어떤 카드 찾으세요?','제 바인더도 열었어요!','몇 페이지에 있나요?','감사합니다!']){
   phrases.append(btn(phrase,()=>{
    if(input.value.trim()){msg('작성 중인 글을 먼저 보내거나 지워 주세요.');return;}
    if(!canSend()||busy)return;
@@ -181,8 +178,9 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  }
  function setScope(value){
   scope=value;dock.dataset.channel=scope;
-  nearby.setAttribute('aria-pressed',String(scope==='nearby'));
-  hall.setAttribute('aria-pressed',String(scope==='hall'));
+  channelLabel.textContent=labels[scope];
+  channelButton.title=labels[scope]+' 채팅 중 · '+(scope==='hall'?labels.nearby:labels.hall)+' 채팅으로 전환';
+  channelButton.setAttribute('aria-label',channelButton.title);
   input.placeholder=scope==='hall'?'전체 채팅':'말 걸기…';
   const hint=scope==='hall'?'참여자 전체에 메시지 보내기':'가까운 사람에게 메시지 보내기';
   input.setAttribute('aria-label',hint);form.setAttribute('aria-label',hint);logTitle.textContent=labels[scope];
@@ -197,11 +195,11 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
    if(expanded){renderLog();void refreshHistory();}
   }
   show('');refreshControls();
-  if(!editing&&document.documentElement.classList.contains('keyboard-navigation'))(scope==='hall'?hall:nearby).focus({preventScroll:true});
+  if(!editing&&document.documentElement.classList.contains('keyboard-navigation'))channelButton.focus({preventScroll:true});
  }
  function refreshControls(){
   const active=isPlaying(),ready=active&&canSend()&&!busy;
-  hall.disabled=nearby.disabled=!active||busy;
+  channelButton.disabled=!active||busy;
   quick.disabled=!ready;history.disabled=!active;
   sendButton.disabled=!ready||!input.value.trim();
   for(const n of phrases.children)n.disabled=!ready;
@@ -222,7 +220,7 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  sendButton.addEventListener('click',e=>{if(e.detail>0&&composing)input.blur();});
  // Keep keyboard focus stable while selecting the audience or sending.
  dock.addEventListener('mousedown',e=>{
-  if(editing&&(channels.contains(e.target)||grip.contains(e.target)||sendButton.contains(e.target)))e.preventDefault();
+  if(editing&&(channelButton.contains(e.target)||grip.contains(e.target)||sendButton.contains(e.target)))e.preventDefault();
  });
  document.addEventListener('pointerdown',e=>{if(opened&&!dock.contains(e.target)&&!e.target.closest('dialog'))show('');},true);
  document.addEventListener('keydown',e=>{

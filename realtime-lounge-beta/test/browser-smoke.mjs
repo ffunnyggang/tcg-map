@@ -168,16 +168,30 @@ const client={from(table){
   toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='false','share off 1');
  }else if(scenario==='chat'){
   const $=s=>document.querySelector(s),find=(selector,text)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.trim()===text);
-  await wait(()=>document.querySelector('.chat-channels')&&find('.trade-chat-channel','전체')&&!find('.trade-chat-channel','전체').disabled,'chat controls enabled');
+  await wait(()=>find('.trade-chat-channel','주변')&&!$('.trade-chat-channel').disabled,'chat controls enabled');
   await wait(()=>!e('trade-chat-notice').hidden,'admin notice visible');
   e('chat').value='안녕하세요';e('chat-form').requestSubmit();
   await wait(()=>sent.length===1,'nearby send');assert(sent[0].scope==='nearby'&&sent[0].text==='안녕하세요','nearby payload');
   await wait(()=>e('chat-dock').offsetHeight===64,'one-row composer');
   const [recent,entry,fast,sendButton]=$('#chat-form .row').children;
-  assert(recent.getAttribute('aria-label')==='최근 대화'&&entry.contains(e('chat'))&&entry.querySelectorAll('.trade-chat-channel').length===2&&fast.getAttribute('aria-label')==='빠른 말'&&sendButton===e('send'),'chat bar order and inline selector');
+  assert(recent.getAttribute('aria-label')==='최근 대화'&&entry.contains(e('chat'))&&entry.querySelectorAll('.trade-chat-channel').length===1&&fast.getAttribute('aria-label')==='빠른 말'&&sendButton===e('send'),'chat bar order and inline selector');
   assert(!recent.textContent&&!fast.textContent&&recent.querySelector('svg')&&fast.querySelector('svg'),'icons only');
   assert(e('joystick').getClientRects().length>0,'joystick initially visible');
-  await sleep(2050);find('.trade-chat-channel','전체').click();$('.trade-chat-action[aria-label="빠른 말"]').click();
+  const audience=entry.querySelector('.trade-chat-channel');
+  await sleep(2050);fast.click();
+  const picks=[...document.querySelectorAll('.trade-chat-phrase')];
+  assert(picks.length===6&&picks.every(x=>x.getClientRects().length)&&!$('.trade-chat-quick [role="tab"]'),'six quick phrases without tabs');
+  find('.trade-chat-phrase','안녕하세요! 👋').click();
+  assert(e('chat').value==='안녕하세요! 👋'&&sent.length===1,'greeting staged in nearby');
+  audience.click();
+  assert(audience.textContent==='전체'&&!e('chat').value,'one tap to hall, no nearby draft');
+  fast.click();find('.trade-chat-phrase','몇 페이지에 있나요?').click();
+  assert(e('chat').value==='몇 페이지에 있나요?'&&sent.length===1,'page question staged in hall');
+  audience.click();
+  assert(audience.textContent==='주변'&&e('chat').value==='안녕하세요! 👋','one tap back restores nearby draft');
+  audience.click();
+  assert(e('chat').value==='몇 페이지에 있나요?'&&sent.length===1,'hall draft restored without sending');
+  e('chat').value='';e('chat').dispatchEvent(new Event('input'));fast.click();
   assert($('.trade-chat-quick').scrollWidth<=$('.trade-chat-quick').clientWidth,'no horizontal phrase strip');
   find('.trade-chat-phrase','감사합니다!').click();await sleep(60);
   assert(sent.length===1&&e('chat').value==='감사합니다!'&&document.activeElement!==e('chat'),'quick phrase stages without sending or keyboard');
@@ -312,7 +326,9 @@ const client={from(table){
   await wait(()=>!e('viewer').open&&$('.vendor-books').hidden,'private unlisted');
   assert(!e('page-img').hasAttribute('src')&&shareIds.length===0,'no stale binder');
  }else{
-  assert([...document.querySelectorAll('.trade-chat-channel')].some(x=>x.textContent==='전체'&&!x.disabled),'hall channel outside trade zone');
+  const audience=document.querySelector('.trade-chat-channel');
+  assert(audience.textContent==='주변'&&!audience.disabled,'nearby channel outside trade zone');
+  audience.click();assert(audience.textContent==='전체','hall channel outside trade zone');audience.click();
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();
   await wait(()=>e('booth-dialog').dataset.vendorLoaded,'vendor loaded');
   assert(!e('booth-dialog').querySelector('.vendor-edit'),'visitor cannot edit');

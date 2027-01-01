@@ -304,8 +304,11 @@ const client={from(table){
   assert(sale('.vendor-market-open').textContent.startsWith('TCG 거래 상품 추가')&&sale('.vendor-manual-open').textContent.startsWith('신규 등록'),'two sale sources');
   sale('.vendor-market-open').click();await wait(()=>sale('.trade-market-register'),'empty sales list');
   assert(sale('.trade-market-register').getAttribute('href')==='/market.html?v=20270101-tradecheck2#/register','registration route');
-  mySales=[{id:one,title:'판매글 1',price:12000,currency:'KRW',image:'javascript:void(0)'},{id:two,title:'판매글 2',price:9000,reserved:true}];
+  mySales=[{id:one,title:'판매글 1',provider:'daangn',tcg_category:'pokemon',item_type:'single',price:12000,currency:'KRW',image:'javascript:void(0)'},{id:two,title:'판매글 2',price:9000,reserved:true}];
   sale('.trade-market-reload').click();await wait(()=>sale('.trade-market-choice input'),'mine');
+  const labelsAt=parent=>Array.from(parent.querySelectorAll('.trade-sale-labels:has(+ .trade-sale-title) .trade-sale-label'),n=>n.textContent).join('|');
+  assert(labelsAt(sale('.trade-market-choice'))==='당근|포켓몬스터|싱글카드','linked sale labels above picker title');
+  assert(!sale('.trade-market-choice:nth-child(2) .trade-sale-labels'),'no fabricated labels for legacy rows');
   const picks=document.querySelectorAll('.trade-market-choice input');
   picks[0].click();assert(picks[1].disabled,'nine photos leave one slot');
   sale('.trade-market-footer button').click();
@@ -314,6 +317,8 @@ const client={from(table){
   assert(sale('.trade-sale-link').textContent.includes('12,000원')&&!sale('.trade-sale-link img'),'price and unsafe thumbnail handling');
   e('booth-close').click();await sleep(80);staff=false;e('booth-open').click();
   await wait(()=>sale('.trade-sale-link'),'reopen as visitor');
+  assert(labelsAt(sale('.trade-sale-link'))==='당근|포켓몬스터|싱글카드','visitor sees linked sale labels above title');
+  assert(!sale('.vendor-tile:not(.trade-linked-sale) .trade-sale-labels'),'manual products unchanged');
   assert(!sale('.vendor-edit')&&!sale('.vendor-delete'),'visitor cannot change links');
   e('booth-close').click();await sleep(80);staff=true;e('booth-open').click();
   await wait(()=>sale('.vendor-edit'),'edit after reopen');sale('.vendor-edit').click();

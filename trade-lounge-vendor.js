@@ -413,11 +413,22 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   catch(e){if(ok(booth,v)&&t===photoSerial)fullStatus.textContent=message(e,'이미지를 불러오지 못했어요.');}
  }
  const saleCount=()=>record.photos.length+record.market.length;
+ // Mirror the marketplace's public labels; never infer categories from the title.
+ const saleProviders=new Map([['daangn','당근'],['bunjang','번개장터'],['break','BREAK']]);
+ const saleCategories=new Map([['pokemon','포켓몬스터'],['onepiece','원피스'],['dragonball','드래곤볼'],['other','기타']]);
+ const saleTypes=new Map([['single','싱글카드'],['vintage','빈티지카드'],['graded','등급카드'],['box','박스제품'],['other','기타']]);
+ function saleLabels(p){
+  const tags=[];
+  if(saleProviders.has(p.provider))tags.push(['provider '+p.provider,saleProviders.get(p.provider)]);
+  if(saleCategories.has(p.tcg_category))tags.push(['category',saleCategories.get(p.tcg_category)]);
+  if(saleTypes.has(p.item_type))tags.push(['type',saleTypes.get(p.item_type)]);
+  return tags;
+ }
  function marketRows(data){
   return (Array.isArray(data)?data:[]).filter(p=>uid.test(p?.id||'')).map(p=>({
    id:p.id,title:clean(p.title,300)||'제목 없는 상품',image:safeURL(p.image),reserved:p.reserved===true,
    linked:p.linked===true,price:Number.isSafeInteger(p.price)&&p.price>=0?p.price:null,
-   currency:/^[A-Z]{3}$/.test(p.currency)?p.currency:'KRW'
+   currency:/^[A-Z]{3}$/.test(p.currency)?p.currency:'KRW',labels:saleLabels(p)
   }));
  }
  function saleImage(item){
@@ -431,6 +442,11 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  }
  function saleInfo(item){
   const info=el('span','trade-sale-copy');
+  if(item.labels.length){
+   const labels=el('span','trade-sale-labels');
+   for(const [kind,name] of item.labels)labels.append(el('span','trade-sale-label '+kind,name));
+   info.append(labels);
+  }
   const price=item.price===null?'가격 정보 없음':item.price.toLocaleString('ko-KR')+(item.currency==='KRW'?'원':' '+item.currency);
   info.append(el('span','trade-sale-title',item.title),el('strong','',price));
   if(item.reserved)info.append(el('small','','예약 중'));
@@ -439,7 +455,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  function saleTile(item){
   const tile=el('article','vendor-tile trade-linked-sale');
   const a=link('','/market.html#/listing/'+encodeURIComponent(item.id),'trade-sale-link');
-  a.setAttribute('aria-label',item.title+' · TCG 거래 상세 보기');
+  a.setAttribute('aria-label',[...item.labels.map(([,name])=>name),item.title,'TCG 거래 상세 보기'].join(' · '));
   a.append(saleImage(item),el('span','trade-sale-badge','TCG 거래 ↗'),saleInfo(item));
   tile.append(a);
   if(editing&&record.admin){

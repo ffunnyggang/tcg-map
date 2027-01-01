@@ -83,6 +83,25 @@ test('isometric floor projection and tap inverse agree',()=>{
  }
 });
 
+test('local guides and mascots do not occupy a booth or change walking and sharing boundaries',()=>{
+ const nodes=[...html.matchAll(/class="scene-prop show-cast" id="([^"]+)" data-bounds="([0-9,]+)" style="left:([0-9]+)px;top:([0-9]+)px"/g)];
+ assert.deepEqual(nodes.map(n=>n[1]),['show-guide','show-shuffle','show-heart']);
+ for(const [,id,bounds,left,top] of nodes){
+  const [x,y,w,h]=bounds.split(',').map(Number),at={x:x+w/2,y:y+h/2};
+  assert(clear(at),id);assert.deepEqual(path(spawn,at).at(-1),at);
+  assert.equal(inTrade(at),id==='show-shuffle');
+  const point=project(at);
+  assert(Math.hypot(point.x-Number(left),point.y-Number(top))<1,id);
+ }
+ const guideTarget={x:575,y:476};
+ assert(inTrade(guideTarget)&&clear(guideTarget));
+ assert.deepEqual(path(spawn,guideTarget).at(-1),guideTarget);
+ assert.equal(booths.length,8);
+ const events=src('trade-show-events.js');
+ assert.match(events,/together\.checked=false/);
+ assert.match(events,/if\(companion\)/);
+ assert(!events.includes('localStorage'));
+});
 test('photo wall, shop permissions, and inactive Garapon are separate surfaces',()=>{
  const events=src('trade-show-events.js');
  assert.match(events,/story\?1920:1350/);assert.match(events,/w=1080/);

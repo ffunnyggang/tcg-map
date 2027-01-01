@@ -16,9 +16,9 @@
 <script defer src="./trade-lounge-chat.js?v=20261230-chat1"></script>
 <script defer src="./trade-entry-nickname.js?v=20261231-inline-nick1"></script>
 <script defer src="./trade-show-layout.js?v=20270102-align1"></script>
-<script defer src="./trade-show-events.js?v=20270101-show4"></script>
-<script defer src="./trade-lounge-realtime-beta.js?v=20270102-align1"></script>
-<link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20270101-boothgallery1">
+<script defer src="./trade-show-events.js?v=20270102-cast1"></script>
+<script defer src="./trade-lounge-realtime-beta.js?v=20270102-cast1"></script>
+<link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20270102-cast1">
 <link rel="stylesheet" href="./trade-show-board.css?v=20270102-board1">
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -221,6 +221,22 @@
  <g transform="translate(80 -59) rotate(-4 12 12)"><rect x="1" y="2" width="24" height="25" fill="#835a51" opacity=".6"/><rect width="24" height="25" fill="#f3daff"/><circle cx="12" cy="1" r="2.2" fill="#f16964"/><path d="M4 7H20M4 12H20M4 17H12" stroke="#88689c" stroke-width="2"/></g>
  <rect x="-1" y="-25" width="125" height="4.5" rx="2" fill="url(#board-brass)" stroke="#5c405d"/>
 </g></svg>
+<!-- Visitors and the local cast are separate. These props have drawing depth, not collision boxes or player IDs. -->
+<div class="scene-prop show-cast" id="show-guide" data-bounds="178,502,24,4" style="left:391px;top:607px">
+ <button type="button" id="show-talk" aria-haspopup="dialog" aria-label="핀 가이드에게 말 걸기">
+  <span class="cast-guide-art" aria-hidden="true"></span><span class="cast-tag">안내</span>
+  <svg class="cast-hand" aria-hidden="true" viewBox="0 0 26 27" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke="#2b1645" stroke-width="2" fill="#ffe8c9" d="M5 17 1.8 12Q1 9 4 9.5L8 13 5 6Q4 3 7 3.4L11 10 9.8 3Q10 0 12.6 2L15 10 15.8 4Q17 1.7 18.7 4L18 13 21 10Q24 8 24 11.5L20.5 19Q18 24 10 22Z"/>
+   <path stroke="#c58267" stroke-width="1.3" d="M9 14Q14 12 15 18"/><path fill="#93f7df" stroke="#281738" stroke-width="2" d="M8 20H20V25H8Z"/>
+  </svg>
+ </button>
+</div>
+<div class="scene-prop show-cast" id="show-shuffle" data-bounds="760,484,24,4" style="left:842px;top:753px" aria-hidden="true">
+ <div class="cast-deck"><img alt="" data-cast-src="./assets/funymon/12-shuffleling.png?v=20261008-fm15"><i>♥</i><i>♣</i><i>♦</i></div>
+</div>
+<div class="scene-prop show-cast" id="show-heart" data-bounds="937,243,24,4" style="left:1090px;top:652px" aria-hidden="true">
+ <img alt="" data-cast-src="./assets/funymon/03-hatring.png">
+</div>
 <div id="avatars" class="avatars"></div><div id="bubbles" class="bubbles" aria-hidden="true"></div>
 </div></div>
 <div id="show-arrival" hidden>이동하면 내 캐릭터가 확대돼요</div>

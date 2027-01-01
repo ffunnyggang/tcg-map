@@ -14,7 +14,7 @@ const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),e=id=>document.getElementById(id);
 let signedIn=scenario!=='anonymous',signOutCalls=0,authListener=null;const sent=[];let didReport=false,handled=false,currentNotice=scenario==='chat'?{body:'테스트 공지',expires_at:new Date(Date.now()+1200000).toISOString()}:null;let shareIds=[],peerShared=true,staff=false,name='01',vendorDescription='테스트 부스',site='',kakao='https://open.kakao.com/o/abc123';
 const dataURL='data:image/jpeg;base64,'+jpeg, blob=()=>new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:'image/jpeg'});
-const names=()=>({'01':name,'02':'02','03':'03','04':'04','05':'05','06':'06'});
+let icon=null,iconVersion=0;const names=()=>({'01':name,'02':'02','03':'03','04':'04','05':'05','06':'06'});
 let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8555-'+String(i).padStart(12,'0'),thumb:dataURL,name:''}));
 
  const demoBooks=[{id:one,title:'퍼니프레임 컬렉션',color:'#8f69c8',listed:true,count:2,revision:'r1'},{id:two,title:'카드쇼 교환 목록',color:'#65b2ab',listed:false,count:2,revision:'r2'}];
@@ -22,7 +22,7 @@ let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8
  const testPockets=9;
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 let mySales=[],attached=[];
-const detail=()=>({market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
+const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
 let shopReads=0, catalogEnabled=false, catalogKeys=[], catalogRev=0;
@@ -82,7 +82,7 @@ const client={from(table){
  if(action==='market-mine'&&staff)return {data:{booth:'01',items:mySales.map(s=>({...s,linked:attached.includes(s.id)})),remaining:10-products.length-attached.length}};
  if(action==='market-link'&&staff){attached.push(...p.ids);return {data:detail()};}
  if(action==='market-unlink'&&staff){attached=attached.filter(x=>x!==p.id);return {data:detail()};}
- if(action==='names')return {data:{names:names()}};
+ if(action==='names')return {data:{names:names(),walls:{'01':{revision:iconVersion,thumbnail:icon}}}};
  if(action==='detail'&&args.p_booth==='07')return {data:{...detail(),booth:'07',name:'용산골드카드',kakao:'https://open.kakao.com/o/TestOnly',photos:[],catalog:catalogState()}};
  if(action==='catalog-options'&&staff&&args.p_booth==='07')return {data:{revision:catalogRev,enabled:catalogEnabled,items:catalogItems.map(i=>({...i,selected:selected(i)}))}};
  if(action==='catalog-save'&&staff&&args.p_booth==='07'&&p.revision===catalogRev){
@@ -95,7 +95,7 @@ const client={from(table){
   if(!staff)return {error:{message:'ADMIN_REQUIRED'}};
   const x=products.find(row=>row.id===p.id);Object.assign(x,p.product,{name:p.product.title});return {data:detail()};
  }
- if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
+ if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};if(Object.hasOwn(p,'thumbnail')){icon=p.thumbnail;iconVersion++;}name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
  if(action==='upload'){if(!staff||products.length>=10)return {error:{message:'PHOTO_LIMIT'}};products.push({id:p.id,thumb:p.thumb,...p.product,name:p.product.title});return {data:detail()};}
  return {data:detail()};
  }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname}}};
@@ -259,8 +259,8 @@ const client={from(table){
   $('[data-close="viewer"]').click();assert(toggle.hidden&&!labels().length&&!e('booth-price-info').textContent,'closed clean');
  }else if(scenario==='booth-binders'){
   const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-  const reopen=async()=>{e('booth-close').click();await sleep(75);e('booth-open').click();await wait(()=>$('.vendor-chip'),'booth reloaded');};
-  await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();await wait(()=>$('.vendor-chip'),'visitor');
+  const reopen=async()=>{e('booth-close').click();await sleep(75);e('booth-open').click();await wait(()=>$('#booth-dialog[data-vendor-loaded]'),'booth reloaded');};
+  await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();await wait(()=>$('#booth-dialog[data-vendor-loaded]'),'visitor');
   assert(!$('.vendor-book-add')&&$('.vendor-books').hidden,'visitor has no management UI');
   staff=true;await reopen();
   $('.vendor-book-add').click();
@@ -290,8 +290,8 @@ const client={from(table){
  }else{
   assert([...document.querySelectorAll('.trade-chat-channel')].find(x=>x.textContent==='트레이딩 존')?.disabled,'outside trade channel disabled');
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();
-  await wait(()=>e('booth-content').querySelector('.vendor-chip'),'vendor loaded');
-  assert(!e('booth-content').querySelector('.vendor-edit'),'visitor cannot edit');
+  await wait(()=>e('booth-dialog').dataset.vendorLoaded,'vendor loaded');
+  assert(!e('booth-dialog').querySelector('.vendor-edit'),'visitor cannot edit');
   assert(!shopReads&&!document.querySelector('.vendor-shop'),'other booths do not read store data');
   assert(e('booth-content').querySelector('.vendor-kakao').hostname==='open.kakao.com','valid Kakao link');
   assert(e('booth-content').querySelector('.vendor-kakao').getAttribute('aria-label')==='문의하기'&&e('booth-content').querySelector('.vendor-kakao svg'),'Kakao inquiry label and graphic');
@@ -300,8 +300,10 @@ const client={from(table){
   assert(getComputedStyle(e('booth-close')).outlineStyle==='none','no autofocus outline in touch mode');
   e('booth-content').querySelector('.vendor-thumb').click();await wait(()=>document.querySelector('.trade-vendor-full').open&&!document.querySelector('.trade-vendor-full img').hidden,'product full');
   document.querySelector('.trade-vendor-full').close();e('booth-close').click();await sleep(70);staff=true;e('booth-open').click();
-  await wait(()=>e('booth-content').querySelector('.vendor-edit'),'authorized edit');
-  assert(e('booth-content').querySelector('.vendor-edit').textContent==='편집'&&e('booth-content').querySelector('.vendor-add'),'edit and last-slot add');
+  await wait(()=>e('booth-dialog').querySelector('.vendor-edit'),'authorized edit');
+  assert(e('booth-dialog').querySelector('.vendor-edit').textContent==='편집'&&e('booth-content').querySelector('.vendor-add'),'edit and last-slot add');
+  assert(e('booth-title').nextElementSibling.classList.contains('vendor-edit')&&!document.querySelector('.vendor-chip'),'owner control follows title without number chip');
+  assert(e('booth-icon-slot').getBoundingClientRect().right<=e('booth-title').getBoundingClientRect().left,'icon precedes title');
   const cols=getComputedStyle(e('booth-content').querySelector('.vendor-grid')).gridTemplateColumns.trim().split(/\s+/);assert(cols.length===2,'exact two-column grid');
   e('booth-content').querySelector('.vendor-add').click();await wait(()=>document.querySelector('.vendor-source').open,'photo source chooser');
   const sale=s=>document.querySelector(s);
@@ -355,9 +357,22 @@ const client={from(table){
   }
   await wait(()=>e('booth-content').querySelectorAll('.vendor-thumb').length===10,'tenth photo uploaded');
   assert(!e('booth-content').querySelector('.vendor-add')&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='10 / 10','full gallery no add');
-  e('booth-content').querySelector('.vendor-edit').click();
-  const form=e('booth-content').querySelector('form'), inputs=form.querySelectorAll('input');inputs[0].value='퍼니카드';inputs[1].value='https://example.com/shop';inputs[2].value='https://open.kakao.com/o/abc123';const names=e('booth-content').querySelectorAll('[data-product-name]');assert(names.length===10&&names[0].placeholder==='01'&&names[9].placeholder==='10','default numbers in edit mode');names[0].value='테스트 카드';form.requestSubmit();
+  e('booth-dialog').querySelector('.vendor-edit').click();
+  const form=e('booth-content').querySelector('form'), inputs=form.querySelectorAll('input');inputs[0].value='퍼니카드';inputs[1].value='https://example.com/shop';inputs[2].value='https://open.kakao.com/o/abc123';const names=e('booth-content').querySelectorAll('[data-product-name]');assert(names.length===10&&names[0].placeholder==='01'&&names[9].placeholder==='10','default numbers in edit mode');names[0].value='테스트 카드';
+  if(location.protocol!=='file:'){
+   const input=form.querySelector('input[type=file]'),cv=document.createElement('canvas');cv.width=64;cv.height=36;
+   cv.getContext('2d').fillRect(0,0,64,36);
+   const dt=new DataTransfer();dt.items.add(new File([await new Promise(r=>cv.toBlob(r))],'icon.png',{type:'image/png'}));
+   input.files=dt.files;input.dispatchEvent(new Event('change'));
+   await wait(()=>sale('#booth-icon-slot img'),'pending thumbnail preview');
+   assert(!sale('[data-wall-poster="01"] .vendor-wall-custom'),'no preview on wall before save');
+  }
+  form.requestSubmit();
   await wait(()=>e('booth-title').textContent==='퍼니카드','edited title saved');
+  if(location.protocol!=='file:'){
+   assert(icon&&sale('[data-wall-poster="01"] .vendor-wall-custom image').getAttribute('href')===icon,'saved icon on personal wall');
+   assert(!sale('[data-wall-poster="07"]'),'no custom storefront poster');
+  }
   assert(document.querySelector('[data-booth-id="01"] [data-booth-sign]').textContent==='퍼니카드','front panel text updated');
   assert(e('booth-content').querySelector('.vendor-product-title').textContent==='테스트 카드'&&[...e('booth-content').querySelectorAll('.vendor-product-title')].at(-1).textContent===(location.protocol==='file:'?'10':'테스트 상품'),'saved title and existing product preserved');
  }

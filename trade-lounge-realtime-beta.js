@@ -905,7 +905,7 @@
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
-    if(boothDialog.open)boothDialog.close();vendor?.reset();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
+    if(boothDialog.open)boothDialog.close();vendor?.reset();vendor?.clearWalls();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
     if(frame) cancelAnimationFrame(frame); frame=0;
     status(message,error);updateLobby();
   }

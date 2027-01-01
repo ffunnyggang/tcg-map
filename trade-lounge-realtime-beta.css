@@ -34,7 +34,6 @@
 #picker .people{max-height:55dvh}
 /* Vendor detail, uploader, and read-only image gallery. */
 #booth-dialog .vendor-info,.vendor-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#booth-dialog .vendor-chip{border-radius:99px;padding:4px 9px;background:#e5d9f4;color:#674995;font-size:.75rem;font-weight:850}
 #booth-dialog .vendor-description{white-space:pre-line;overflow-wrap:anywhere;color:#4b4055;margin:12px 0;min-height:26px}
 .vendor-links,.vendor-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .vendor-link,.vendor-kakao{flex:1;min-width:120px;text-align:center;text-decoration:none;font-weight:750;padding:12px;border-radius:12px;color:#523e70;background:#fff;border:1px solid #dbcce8}
@@ -195,8 +194,6 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 /* 07 • TCG MAP store detail, separate from the vendor's product grid. */
 #booth-dialog .vendor-info.shop-brand{gap:14px;margin:6px 0 0}
 #booth-dialog .shop-brand .show-shop-sign{flex:1;min-width:0;height:50px;padding:6px;margin:0;border-radius:14px 14px 0 0}
-#booth-dialog .shop-brand:has(.vendor-edit) .show-shop-sign{border-radius:12px}
-#booth-dialog .shop-brand:has(.vendor-edit){margin-bottom:10px}
 .vendor-shop{background:white;padding:0 14px 14px;border-radius:0 0 14px 14px;overflow:hidden;min-width:0}
 .vendor-shop>.hint{font-size:.85rem;padding-top:12px;margin:0 0 4px}
 .vendor-shop .shop-gallery{width:calc(100% + 28px);margin:0 -14px;aspect-ratio:16/9;max-height:36dvh}
@@ -361,3 +358,32 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 .vendor-product-url{display:block;line-height:1.4;padding:12px;background:#683dac;color:white;text-align:center;border-radius:13px;font-weight:700;margin-top:16px;text-decoration:none;overflow-wrap:anywhere}
 .vendor-product-url small{display:block;font-weight:500;color:#eee6ff;margin-top:3px}
 @media(max-width:355px){.vendor-product-choices{grid-template-columns:1fr}.vendor-source .vendor-product-choices button{min-height:40px}}
+
+/* Booth identity. Only the saved icon is projected on the six personal posters. */
+.show-floor [data-wall-poster].has-booth-logo > :not(.vendor-wall-custom){display:none}
+.show-floor .vendor-wall-custom{pointer-events:none}
+#booth-dialog .booth-identity,#booth-title-row{display:flex;align-items:center;min-width:0;gap:10px}
+#booth-dialog .booth-identity{flex:1}
+#booth-dialog .booth-heading{min-width:0}
+#booth-dialog #booth-title-row{gap:6px}
+#booth-dialog #booth-title{margin:0;min-width:0;font-size:1.14rem;line-height:1.3;overflow-wrap:anywhere}
+#booth-dialog #booth-title-row .vendor-edit{font-size:.83rem;min-width:0;white-space:nowrap;padding:4px 6px;line-height:1.4;color:#674397;flex:none}
+#booth-icon-slot,.vendor-icon-sample{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;overflow:hidden;flex:none;color:#604194;background:#ebe2fa;border:1px solid #ded0ef;font-size:1.18rem;font-weight:800}
+#booth-dialog #booth-icon-slot img,#booth-dialog .vendor-icon-sample img{display:block;margin:0;width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;object-fit:contain;background:white}
+.vendor-icon-placeholder{width:17px;height:23px;border:2px solid #8560ba;box-shadow:-3px 2px 0 #b99ada;border-radius:4px;transform:rotate(9deg)}
+.vendor-thumbnail-editor{display:flex;align-items:center;gap:12px;order:-1;padding-bottom:10px;border-bottom:1px solid #eee8f4}
+.vendor-icon-sample{width:60px;height:60px}
+.vendor-icon-info{min-width:0}
+.vendor-icon-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#booth-dialog .vendor-icon-tools button{padding:6px 10px;min-height:36px;font-size:.83rem;font-weight:700}
+#booth-dialog .vendor-icon-tools .vendor-icon-remove{color:#a82a4b}
+#booth-dialog .vendor-icon-note{font-size:.76rem;line-height:1.5;margin:6px 0 0;color:#6e607f;word-break:keep-all}
+#booth-dialog .vendor-icon-note[data-error=true]{color:#ae2940}
+@media(max-width:360px){
+ #booth-dialog .booth-identity{gap:7px}
+ #booth-dialog #booth-title-row{gap:2px}
+ #booth-dialog #booth-title{font-size:1rem}
+ #booth-icon-slot{width:40px;height:40px;border-radius:11px}
+ #booth-dialog .vendor-thumbnail-editor{gap:8px}
+ #booth-dialog .vendor-icon-tools button{padding-inline:7px}
+}

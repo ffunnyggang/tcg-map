@@ -69,7 +69,56 @@
       }
     }
   }
-  const api={spawn,project,unprojectVector,bounded,boxes,clear,toWire,fromWire,inTrade,inPhoto,path};
+  // Local-only paths in hall coordinates. Each stop is [x, y, rest (s), bend].
+  // Bend offsets the middle of the outgoing leg, away from the exhibits.
+  const walks={
+    guide:{speed:52,cycle:35,stops:[[190,504,2.4,5],[119,474,1.45,8],[147,406,2.1,3],
+      [193,466,1.35,-5],[134,524,2.35,4]]},
+    shuffle:{speed:62,cycle:32,stops:[[772,486,1.05,3],[710,509,1.35,3],[639,503,2.2,-4],
+      [750,483,.7,4],[765,409,1.45,4],[800,467,1.85,5]]},
+    heart:{speed:69,cycle:26,stops:[[949,245,1.7,-6],[882,181,1.15,-7],[915,124,1.8,5],
+      [901,232,.9,6],[1016,285,1.55,-4],[1112,273,2.35,6]]}
+  };
+  function castRoute(id){
+    const {speed,cycle,stops}=walks[id];
+    const points=stops.map(([x,y,rest,bend])=>({x,y,rest,bend}));
+    const legs=points.map((a,i)=>{
+      const b=points[(i+1)%points.length],p=project(a),q=project(b);
+      const dx=b.x-a.x,dy=b.y-a.y,offset=a.bend/Math.hypot(dx,dy);
+      const length=Math.hypot(q.x-p.x,q.y-p.y);
+      return {a,b,dx,dy,offset,duration:length/speed,cycles:Math.max(1,Math.round(length/cycle))};
+    });
+    let index,time;
+    const state={at:{},point:{},moving:false,phase:0,advance,reset};
+    function place(t){
+      const {a,b,dx,dy,offset,cycles}=legs[index];
+      const bow=4*t*(1-t)*offset;
+      state.at.x=a.x+dx*t-dy*bow;
+      state.at.y=a.y+dy*t+dx*bow;
+      state.point=project(state.at);
+      state.depth=state.point.y;
+      state.from=a;state.to=b;
+      state.phase=(cycles*t)%1;
+    }
+    function reset(){index=0;time=-points[0].rest;state.moving=false;place(0);}
+    function advance(dt,hold=false){
+      state.moving=false;
+      if(hold||dt<=0)return;
+      // Background tabs or long frames must not jump across the floor on return.
+      time+=Math.min(.05,dt);
+      if(time<=0)return;
+      const u=Math.min(1,time/legs[index].duration);
+      // Ease into and out of a stride, with steady footfalls in between.
+      const ramp=.16;
+      const t=u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2;
+      place(t/(1-ramp));
+      if(u===1){
+        index=(index+1)%legs.length;time=-points[index].rest;
+      }else state.moving=true;
+    }
+    reset();return state;
+  }
+  const api={castRoute,spawn,project,unprojectVector,bounded,boxes,clear,toWire,fromWire,inTrade,inPhoto,path};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else window.FUNY_SHOW_LAYOUT=api;
 })();

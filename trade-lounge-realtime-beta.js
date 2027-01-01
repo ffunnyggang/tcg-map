@@ -637,7 +637,7 @@
   // World art and collision geometry use the expanded 1320 × 660 floor.
   let camera={w:0,h:0};
   const world=$('world'), map=$('map');
-  const scenery=[...document.querySelectorAll('.scene-prop')].map(node=>{
+  const scenery=[...document.querySelectorAll('.scene-prop:not(.show-cast)')].map(node=>{
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
     const low=project({x,y:y+h}), high=project({x:x+w,y});
     return {node,right:x+w,front:y+h,minX:low.x,maxX:high.x,depth:project({x:x+w/2,y:y+h/2}).y};
@@ -669,7 +669,7 @@
   }
   const vendor=window.FUNY_TRADE_VENDOR?.mount({client:()=>client,isPlaying:()=>playing,onNames:applyVendorNames,openBoothBinder});
   const cast=specials.mountCast({
-    openBoard,
+    openBoard,layout,screenDirection,styleGuide:sprite=>styleSprite(sprite,STOCK+3),
     canTalk:()=>{
       if(!playing||$('leave').disabled||boothDialog.open||boardDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open)return false;
       held.clear();route=[];target=null;stopJoystick();
@@ -690,7 +690,7 @@
       const outward=east?dx:dy, lateral=east?dy:dx, span=(east?b.h:b.w)/2;
       return {b,outward,lateral,span,distance:Math.hypot(dx,dy)};
     }).filter(p=>p.outward>=7&&p.outward<=54&&Math.abs(p.lateral)<=p.span+12);
-    return close.sort((a,b)=>a.distance-b.distance)[0]?.b||(Math.hypot(pos.x-190,pos.y-504)<=58?{id:'guide',name:'핀 가이드'}:null);
+    return close.sort((a,b)=>a.distance-b.distance)[0]?.b||(cast.guideNear(pos)?{id:'guide',name:'핀 가이드'}:null);
   }
   function paintBooths(){
     const booth=nearbyBooth();
@@ -729,6 +729,7 @@
       const at=displayAt(person), point=project(at);
       return {node:actors.get(person.id)?.node,at,point,depth:point.y};
     }).filter(person=>person.node);
+    people.push(...cast.walkers);
     const layers=[...scenery,...people].sort((a,b)=>a.depth-b.depth);
     const incoming=new Map(layers.map(layer=>[layer,0])), outgoing=new Map(layers.map(layer=>[layer,[]]));
     for(const person of people)for(const prop of scenery){
@@ -1131,7 +1132,12 @@
       }
     }
     if(!moving&&wasMoving)stride=0;
-    if(moving||wasMoving)render();else if(zoomUntil){positionWorld();if(now>=zoomUntil)zoomUntil=0;}
+    const castMoved=cast.tick(dt,pos);
+    if(moving||wasMoving)render();
+    else{
+      if(castMoved){orderWorld();paintBooths();}
+      if(zoomUntil){positionWorld();if(now>=zoomUntil)zoomUntil=0;}
+    }
     sync(now);
     frame=requestAnimationFrame(tick);
   }

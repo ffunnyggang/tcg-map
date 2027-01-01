@@ -24,7 +24,14 @@ let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8
 const detail=()=>({binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
-let shopReads=0;
+let shopReads=0, catalogEnabled=false, catalogKeys=[], catalogRev=0;
+const catalogItems=[
+ {id:'pack_1',title:'전시 박스',kind:'box',price:10000},
+ {id:'pack_2',title:'제외한 박스',kind:'box',price:20000},
+ {id:one,title:'등급 카드 A',kind:'graded',grade:'PSA 10',ask:true,price:null}
+];
+const selected=p=>catalogKeys.includes(p.kind+':'+p.id);
+const catalogState=()=>({enabled:catalogEnabled,items:catalogEnabled?catalogItems.filter(selected):[]});
 const client={from(table){
  const filters={};
  return {
@@ -72,7 +79,12 @@ const client={from(table){
   return {data:{booth:'01',binders:boothBooks()}};
  }
  if(action==='names')return {data:{names:names()}};
- if(action==='detail'&&args.p_booth==='07')return {data:{...detail(),booth:'07',name:'용산골드카드',photos:[]}};
+ if(action==='detail'&&args.p_booth==='07')return {data:{...detail(),booth:'07',name:'용산골드카드',photos:[],catalog:catalogState()}};
+ if(action==='catalog-options'&&staff&&args.p_booth==='07')return {data:{revision:catalogRev,enabled:catalogEnabled,items:catalogItems.map(i=>({...i,selected:selected(i)}))}};
+ if(action==='catalog-save'&&staff&&args.p_booth==='07'&&p.revision===catalogRev){
+  catalogRev++;catalogEnabled=p.enabled;catalogKeys=p.chosen;
+  return {data:catalogState()};
+ }
  if(action==='detail')return {data:detail()};
  if(action==='photo')return {data:{photo:dataURL}};
  if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
@@ -176,6 +188,32 @@ const client={from(table){
    assert(!document.querySelector('.vendor-edit')&&document.querySelector('.vendor-gallery-head .hint').textContent==='0 / 10','shop permission and product isolation');
    e('booth-close').click();await sleep(80);
   }
+  const get=selector=>document.querySelector(selector);
+  async function openShop(admin){
+   staff=admin;e('booth-open').click();await wait(()=>get('.shop-info'),'shop detail');
+  }
+  async function settings(){
+   get('.fp-booth-products .vendor-book-add').click();await wait(()=>get('.fp-toggle'),'catalog options');
+  }
+  async function save(){
+   get('.fp-selector .fp-footer .primary').click();await wait(()=>!get('.fp-selector'),'saved');
+  }
+  async function closeShop(){e('booth-close').click();await sleep(80);}
+  await openShop(true);await settings();
+  assert(get('.fp-toggle').getAttribute('aria-checked')==='false'&&!get('.fp-choice'),'OFF by default');
+  get('.fp-toggle').click();get('.fp-choice input').click();
+  get('.fp-selector [data-kind="graded"]').click();get('.fp-choice input').click();
+  await save();await closeShop();await openShop(false);
+  assert(!get('.fp-booth-products .vendor-book-add')&&get('.fp-linked-item').textContent.includes('전시 박스'),'visitor sees chosen box');
+  assert(!get('.fp-booth-products').textContent.includes('제외한 박스'),'unselected product not present');
+  get('.fp-booth-products [data-kind="graded"]').click();
+  assert(get('.fp-linked-item').textContent.includes('가격 문의')&&get('.fp-linked-item').href.includes(one),'linked inquiry item, no fake price');
+  await closeShop();await openShop(true);await settings();
+  get('.fp-toggle').click();await save();await closeShop();await openShop(false);
+  assert(get('.fp-booth-products').hidden&&!get('.fp-linked-item'),'OFF is hidden for visitors');
+  await closeShop();await openShop(true);await settings();get('.fp-toggle').click();
+  assert(get('.fp-choice input').checked,'OFF retains choices');
+  get('.fp-selector .trade-icon').click();await closeShop();
  }else if(scenario==='booth-prices'){
   // The headless file runner can skip observer callbacks as its virtual clock jumps.
   // Exercise the bounded overview fallback here; HTTP mobile tests use real observers.

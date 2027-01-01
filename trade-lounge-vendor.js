@@ -221,6 +221,52 @@ function shopPanel(client,active) {
  return {panel,dispose(){request?.abort();viewer?.close();}};
 }
 
+// Only public, eligible records from the booth's linked shop reach these controls.
+function catalogRows(data){
+ return (Array.isArray(data?.items)?data.items:[]).filter(p=>typeof p?.id==='string'&&
+  (p.kind==='box'&&p.id.length>0||p.kind==='graded'&&uid.test(p.id))).map(p=>({
+   ...p,key:p.kind+':'+p.id,title:clean(p.title,300)||'상품명 미정',grade:clean(p.grade,50)
+  }));
+}
+function catalogPhoto(p){
+ const frame=el('span','fp-product-photo');
+ const raw=clean(p.image,2048);
+ const src=p.kind==='graded'?safeURL(raw):
+  /^assets\/[\w./-]+$/.test(raw)&&!raw.includes('..')?'/'+raw:
+  raw&&!raw.includes('..')&&!raw.startsWith('/')?'https://wdttzpbmqavaqfcbaywj.supabase.co/storage/v1/object/public/box-products/'+encodeURIComponent(raw):'';
+ const fallback=()=>frame.replaceChildren(el('span','',p.kind==='box'?'BOX':'CARD'));
+ if(!src){fallback();return frame;}
+ const img=el('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+ img.addEventListener('error',fallback,{once:true});img.src=src;frame.append(img);
+ return frame;
+}
+function productText(p){
+ const text=el('span','fp-product-text');
+ if(p.grade||p.reserved)text.append(el('small','fp-grade',[p.grade,p.reserved?'예약 중':''].filter(Boolean).join(' · ')));
+ text.append(el('span','fp-product-name',p.title));
+ const amount=p.ask?'가격 문의':Number.isSafeInteger(p.price)&&p.price>=0?p.price.toLocaleString('ko-KR')+'원':'가격 미정';
+ text.append(el('strong','',amount));
+ if(p.kind==='box'&&p.price_date)text.append(el('small','',clean(p.price_date,10).replaceAll('-','.')+' 기준'));
+ return text;
+}
+function catalogTabs(rows,change){
+ const tabs=el('div','fp-catalog-tabs'),buttons={};
+ for(const [kind,name] of [['box','카드 박스'],['graded','등급 카드']]){
+  buttons[kind]=button(name,()=>change(kind));
+  buttons[kind].dataset.kind=kind;
+  tabs.append(buttons[kind]);
+ }
+ function paint(kind,chosen){
+  for(const [k,b] of Object.entries(buttons)){
+   const list=rows.filter(p=>p.kind===k);
+   b.hidden=!chosen&&!list.length;
+   b.setAttribute('aria-pressed',String(k===kind));
+   b.textContent=(k==='box'?'카드 박스 ':'등급 카드 ')+(chosen?list.filter(p=>chosen.has(p.key)).length+'/':'')+list.length;
+  }
+ }
+ return {tabs,paint};
+}
+
 function mount({client,isPlaying,onNames,openBoothBinder}){
  const dialog=document.getElementById('booth-dialog'),host=document.getElementById('booth-content'),title=document.getElementById('booth-title');
  let shop=null;
@@ -245,7 +291,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   }catch(_){}
  }
  function status(text,error=false){const n=host.querySelector('[data-vendor-status]');if(n){n.textContent=text;n.dataset.error=String(error);}}
- function loadRecord(d){if(!d||d.booth!==selected)throw Error('BAD_BOOTH');record={booth:d.booth,name:clean(d.name,10)||selected,description:clean(d.description,600),website:safeURL(d.website),kakao:safeURL(d.kakao,true),admin:d.admin===true,binders:binderRows(d),photos:(Array.isArray(d.photos)?d.photos:[]).filter(x=>uid.test(x?.id||'')&&safeJpeg(x.thumb,61440)).slice(0,PHOTO_LIMIT).map(p=>({...p,name:clean(p.name,PRODUCT_NAME_LIMIT)}))};title.textContent=record.name;onNames({[selected]:record.name});}
+ function loadRecord(d){if(!d||d.booth!==selected)throw Error('BAD_BOOTH');record={booth:d.booth,catalog:d.catalog,name:clean(d.name,10)||selected,description:clean(d.description,600),website:safeURL(d.website),kakao:safeURL(d.kakao,true),admin:d.admin===true,binders:binderRows(d),photos:(Array.isArray(d.photos)?d.photos:[]).filter(x=>uid.test(x?.id||'')&&safeJpeg(x.thumb,61440)).slice(0,PHOTO_LIMIT).map(p=>({...p,name:clean(p.name,PRODUCT_NAME_LIMIT)}))};title.textContent=record.name;onNames({[selected]:record.name});}
  // Booth exhibitions are independent of a person's temporary table switches.
  function binderRows(data){
   return (Array.isArray(data?.binders)?data.binders:[]).filter(b=>uid.test(b?.id||'')).map(b=>({
@@ -384,6 +430,165 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   finally{if(ok(booth,v))busy=false;}
  }
  function field(label,value,type,limit){const wrap=el('label','vendor-field',label),input=el(type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;input.value=value;input.maxLength=limit;wrap.append(input);return [wrap,input];}
+ // Separate dialog: saving the selection never submits a partially edited vendor form.
+ let catalogDialog=null;
+ function closeCatalog(){
+  if(catalogDialog?.open)catalogDialog.close();
+  catalogDialog=null;
+ }
+ function showCatalog(){
+  const section=host.querySelector('.fp-booth-products');
+  if(!section||record?.booth!=='07')return;
+  const enabled=record.catalog?.enabled===true;
+  const rows=enabled?catalogRows(record.catalog):[];
+  section.replaceChildren();
+  section.hidden=!record.admin&&!rows.length;
+  if(section.hidden)return;
+  const head=el('div','vendor-books-head');
+  head.append(el('h3','','퍼니핀 상품'));
+  if(record.admin){
+   const manage=button('연동 설정',()=>void editCatalog(),'vendor-book-add');
+   head.append(el('small','fp-state',enabled?'ON':'OFF'),manage);
+  }
+  section.append(head);
+  if(!rows.length){
+   section.append(el('p','vendor-book-empty',enabled?'현재 전시할 수 있는 상품이 없어요.':'이 매장의 카드 박스와 등급 카드를 선택해 전시할 수 있어요.'));
+   return;
+  }
+  const grid=el('div','fp-linked-grid');
+  const {tabs,paint}=catalogTabs(rows,draw);
+  function draw(kind){
+   paint(kind);
+   grid.replaceChildren();
+   for(const p of rows.filter(p=>p.kind===kind)){
+    const href=(p.kind==='box'?'/box-detail.html?id=':'/graded-card-detail.html?id=')+encodeURIComponent(p.id);
+    const tile=link('',href,'fp-linked-item');
+    tile.append(catalogPhoto(p),productText(p));
+    tile.setAttribute('aria-label',p.title+' 상세 보기 (새 창)');
+    grid.append(tile);
+   }
+  }
+  section.append(tabs,grid);
+  draw(rows[0].kind);
+ }
+ async function editCatalog(){
+  if(!record?.admin||selected!=='07'||busy||catalogDialog)return;
+  const v=serial, box=el('dialog','dialog fp-selector');
+  catalogDialog=box;
+  const active=()=>ok('07',v)&&catalogDialog===box&&box.open&&record?.admin;
+  const head=el('div','dialog-head'),title=el('h2','','퍼니핀 상품 연동');
+  const close=button('×',()=>box.close(),'trade-icon');
+  close.setAttribute('aria-label','상품 연동 설정 닫기');
+  box.setAttribute('aria-label',title.textContent);
+  head.append(title,close);
+  const notice=el('p','fp-notice','상품을 불러오는 중이에요.');
+  notice.setAttribute('role','status');
+  box.append(head,notice);
+  document.body.append(box);
+  let saving=false;
+  box.addEventListener('cancel',e=>{if(saving)e.preventDefault();});
+  box.addEventListener('close',()=>{if(catalogDialog===box)catalogDialog=null;box.remove();},{once:true});
+  box.showModal();
+  async function load(){
+   box.replaceChildren(head,notice);
+   notice.textContent='상품을 불러오는 중이에요.';
+   try{
+    const data=await rpc('catalog-options','07');
+    if(!active())return;
+    if(!Array.isArray(data?.items)||!Number.isInteger(data?.revision))throw Error('BAD_OPTIONS');
+    choose(data);
+   }catch(e){
+    if(active()){
+     notice.textContent=message(e,'상품 목록을 불러오지 못했어요.');
+     box.append(button('다시 시도',load,'fp-retry'));
+    }
+   }
+  }
+  function choose(data){
+   const rows=catalogRows(data);
+   const chosen=new Set(rows.filter(p=>p.selected===true).map(p=>p.key));
+   let enabled=data.enabled===true,kind=rows[0]?.kind||'box',only=false;
+   const bar=el('div','fp-switch-bar'),toggle=button('',()=>{enabled=!enabled;draw();},'fp-toggle');
+   toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','매장 상품 연동');
+   bar.append(el('strong','','매장 상품 연동'),toggle);
+   const hint=el('p','fp-help'),tools=el('div','fp-choose-tools');
+   const {tabs,paint}=catalogTabs(rows,k=>{kind=k;search.value='';draw();});
+   const search=el('input');search.type='search';search.placeholder='상품명 또는 등급 검색';search.setAttribute('aria-label','상품 검색');
+   search.addEventListener('input',draw);
+   const filter=button('선택만',()=>{only=!only;draw();},'fp-only');
+   const line=el('div','fp-find');line.append(search,filter);tools.append(tabs,line);
+   const list=el('div','fp-choose-list');
+   const footer=el('div','fp-footer'),save=button('',submit,'primary');
+   footer.append(notice,save);
+   box.replaceChildren(head,bar,hint,tools,list,footer);
+   notice.textContent='';
+   function count(){
+    paint(kind,chosen);
+    save.textContent=enabled?chosen.size+'개 전시하기':'연동 끄고 저장';
+    save.disabled=enabled&&!chosen.size;
+    if(!enabled&&!data.enabled)save.textContent='OFF로 저장';
+   }
+   function draw(){
+    toggle.textContent=enabled?'ON':'OFF';
+    toggle.setAttribute('aria-checked',String(enabled));
+    tools.hidden=list.hidden=!enabled;
+    hint.textContent=!enabled?'OFF로 저장하면 상품을 숨기고 선택 내역은 유지해요.':
+     kind==='box'?'최근 5일 안에 가격이 갱신된 박스만 전시돼요.':'퍼니핀의 판매 상태와 가격 공개 설정을 따릅니다.';
+    filter.setAttribute('aria-pressed',String(only));
+    count();
+    list.replaceChildren();
+    if(!enabled)return;
+    const q=search.value.trim().toLowerCase();
+    for(const p of rows){
+     if(p.kind!==kind||only&&!chosen.has(p.key)||!(p.title+' '+p.grade).toLowerCase().includes(q))continue;
+     const row=el('label','fp-choice'),check=el('input');
+     check.type='checkbox';check.checked=chosen.has(p.key);
+     check.setAttribute('aria-label',[p.grade,p.title].filter(Boolean).join(' '));
+     check.addEventListener('change',()=>{
+      if(check.checked)chosen.add(p.key);else chosen.delete(p.key);
+      if(only)draw();else count();
+     });
+     const details=productText(p);
+     if(p.kind==='box'&&Number.isFinite(Date.parse(p.expires_at))){
+      const expiry=new Date(Date.parse(p.expires_at)+9*3600000);
+      details.append(el('small','fp-expiry','미갱신 시 '+(expiry.getUTCMonth()+1)+'/'+expiry.getUTCDate()+' '+expiry.toISOString().slice(11,16)+'까지'));
+     }
+     row.append(catalogPhoto(p),details,check);
+     list.append(row);
+    }
+    if(!list.childElementCount)list.append(el('p','vendor-book-empty',q?'검색 결과가 없어요.':only?'선택한 상품이 없어요.':'현재 연동 가능한 상품이 없어요.'));
+    list.scrollTop=0;
+   }
+   async function submit(){
+    if(!active()||saving||save.disabled)return;
+    saving=true;
+    const controls=[...box.querySelectorAll('button:enabled,input:enabled')];
+    controls.forEach(b=>b.disabled=true);
+    notice.textContent='저장 중이에요.';
+    try{
+     const result=await rpc('catalog-save','07',{enabled,chosen:[...chosen],revision:data.revision});
+     if(!active())return;
+     if(result?.enabled!==enabled||!Array.isArray(result.items))throw Error('BAD_RESPONSE');
+     record.catalog=result;
+     box.close();
+     showCatalog();
+     const msg=el('p','vendor-book-status',enabled?result.items.length+'개 상품을 전시했어요.':'상품 연동을 껐어요.');
+     msg.role='status';
+     host.querySelector('.fp-booth-products .vendor-books-head')?.after(msg);
+    }catch(e){
+     if(!active())return;
+     controls.forEach(b=>b.disabled=false);
+     if(/CATALOG_CONFLICT|CATALOG_CHANGED/.test(e?.message||'')){
+      notice.textContent='상품이나 전시 설정이 바뀌었어요. 최신 목록을 다시 확인해 주세요.';
+      footer.replaceChildren(notice,button('최신 목록 불러오기',load,'primary'));
+     }else notice.textContent=message(e,'저장하지 못했어요. 다시 시도해 주세요.');
+    }finally{saving=false;}
+   }
+   draw();
+  }
+  await load();
+ }
+
  function render(draft=null){
   if(!record)return;host.replaceChildren();
   const head=el('div','vendor-info');head.append(el('span','vendor-chip',record.booth==='07'?'CARD SHOP':'VENDOR '+record.booth));
@@ -419,7 +624,10 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
     void mutate('set',{name:n,description:desc.value.trim(),website:safeURL(w),kakao:safeURL(k,true),photo_names});
    });host.append(form);
   }
+  if(record.booth==='07'){host.append(el('section','fp-booth-products'));showCatalog();}
   host.append(el('section','vendor-books'));showBooks();
+  // A linked storefront with no manual uploads should not report an empty sales list.
+  if(record.booth==='07'&&!record.admin&&!record.photos.length&&record.catalog?.enabled&&record.catalog.items?.length)return;
   const heading=el('div','vendor-gallery-head');heading.append(el('h3','','판매 상품'),el('span','hint',record.photos.length+' / '+PHOTO_LIMIT));host.append(heading);
   if(editing&&record.admin)host.append(el('p','vendor-name-hint','상품명을 입력하지 않으면 등록 순서대로 01~10이 표시돼요.'));
   const grid=el('div','vendor-grid');
@@ -440,11 +648,11 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   if(form){const save=el('button','primary vendor-save','저장');save.type='submit';save.setAttribute('form',form.id);host.append(save);}
   const p=el('p','hint');p.dataset.vendorStatus='';p.setAttribute('role','status');host.append(p);
  }
- async function open(id){if(!digits.test(id)||!isPlaying())return;shop?.dispose();shop=null;dialog.scrollTop=0;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent=id==='07'?'용산골드카드':'부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
+ async function open(id){if(!digits.test(id)||!isPlaying())return;closeCatalog();shop?.dispose();shop=null;dialog.scrollTop=0;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent=id==='07'?'용산골드카드':'부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
   try{const d=await rpc('detail',id);if(!ok(id,v))return;loadRecord(d);render();}
   catch(e){if(ok(id,v)){const msg=el('p','hint',message(e,'부스 정보를 불러오지 못했어요.'));host.replaceChildren(msg,button('다시 시도',()=>void open(id)));}}
  }
- function reset(){shop?.dispose();shop=null;shelfToken++;showcaseVersion++;if(shelf.open)shelf.close();serial++;photoSerial++;namesSerial++;selected=null;record=null;busy=false;editing=false;if(full.open)full.close();if(source.open)source.close();sourceBooth=null;host.replaceChildren();}
+ function reset(){closeCatalog();shop?.dispose();shop=null;shelfToken++;showcaseVersion++;if(shelf.open)shelf.close();serial++;photoSerial++;namesSerial++;selected=null;record=null;busy=false;editing=false;if(full.open)full.close();if(source.open)source.close();sourceBooth=null;host.replaceChildren();}
  dialog.addEventListener('close',()=>{if(!dialog.open)reset();});
  setInterval(()=>{if(isPlaying()&&!document.hidden)void refreshNames();},20000);
  return {open,refreshNames,reset,readBook,refreshBooks,displaying,bookStatus};

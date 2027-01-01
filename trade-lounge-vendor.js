@@ -127,7 +127,20 @@ function shopGallery(images, expand) {
 
 function shopPanel(client,active) {
  const panel=el('section','vendor-shop');
- let request=null, viewer=null;
+ let request=null, viewer=null, contact='', store=null;
+ const actions=el('div','shop-actions');
+ function showActions(kakao){
+  contact=kakao;
+  actions.replaceChildren();
+  const add=(label,value)=>{const href=safeURL(value);if(href)actions.append(link(label,href,'shop-action'));};
+  add('네이버지도',store?.naver_map_url);
+  add('Google 지도',store?.google_map_url);
+  add('인스타그램',store?.instagram_url);
+  if(contact)actions.append(kakaoLink(contact));
+  add('매장 홈페이지',store?.website_url);
+  actions.classList.toggle('shop-contact',!!contact);
+  if(actions.childElementCount)panel.append(actions);else actions.remove();
+ }
  function gallery(images){
   if(!images.length)return;
   const preview=shopGallery(images,index=>{
@@ -187,12 +200,7 @@ function shopPanel(client,active) {
    if(shop.features?.[k]?.value===true)tags.append(el('span','',label));
   }
   if(tags.childElementCount)panel.append(tags);
-  const links=el('div','shop-actions');
-  for(const [url,label] of [[shop.naver_map_url,'네이버지도'],[shop.google_map_url,'Google 지도'],[shop.instagram_url,'인스타그램'],[shop.website_url,'매장 홈페이지']]){
-   const href=safeURL(url);
-   if(href)links.append(link(label,href,'shop-action'));
-  }
-  if(links.childElementCount)panel.append(links);
+  store=shop;
  }
  async function load(){
   if(!active()||request)return;
@@ -215,10 +223,11 @@ function shopPanel(client,active) {
   }finally{
    clearTimeout(timeout);
    request=null;
+   if(active())showActions(contact);
   }
  }
  void load();
- return {panel,dispose(){request?.abort();viewer?.close();}};
+ return {panel,showActions,dispose(){request?.abort();viewer?.close();}};
 }
 
 // Only public, eligible records from the booth's linked shop reach these controls.
@@ -748,10 +757,11 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   if(record.booth==='07'&&!editing){
    const v=serial;
    shop??=shopPanel(client,()=>ok('07',v));
+   shop.showActions(record.kakao);
    host.append(shop.panel);
   }
   if(record.description||record.booth!=='07')host.append(el('p','vendor-description',record.description||'아직 등록된 부스 소개가 없어요.'));
-  const links=el('div','vendor-links');if(record.website)links.append(link('홈페이지',record.website,'vendor-link'));if(record.kakao)links.append(kakaoLink(record.kakao));if(links.childElementCount)host.append(links);
+  const links=el('div','vendor-links');if(record.website)links.append(link('홈페이지',record.website,'vendor-link'));if(record.booth!=='07'&&record.kakao)links.append(kakaoLink(record.kakao));if(links.childElementCount)host.append(links);
   let form=null;
   if(editing&&record.admin){
    form=el('form','vendor-editor');form.id='vendor-editor-form';

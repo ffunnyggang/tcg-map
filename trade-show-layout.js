@@ -1,6 +1,7 @@
 // FUNY Card Show V4. Distances in the hall are independent of the wire format.
 // Use the existing walkable coordinate range of the realtime Worker and RPC.
-// The shared table rectangle is identical on both planes (including its edges).
+// The rug and table move together. Keep the Worker's existing table range
+// (380..760) and the spawn packet (341,542); the entrance stays where it was.
 (() => {
   'use strict';
   const spawn = {x:300,y:562};
@@ -8,20 +9,30 @@
   const unprojectVector = (x,y) => [(.616*x+.473*y)/.59587,(-.27*x+.76*y)/.59587];
   const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
   const bounded = (x,y) => ({x:clamp(x,-100,1180),y:clamp(y,30,628)});
-  const boxes = [[108,420,230,443],[506,369,644,432],[-24,472,15,548],[-24,304,15,380],[-24,136,15,212],
+  const boxes = [[239,420,361,443],[578,369,716,432],[-24,472,15,548],[-24,304,15,380],[-24,136,15,212],
     [480,61,556,100],[630,61,706,100],[780,61,856,100],[208,60,392,120],
     [1004,426.5,1080,465.5],[940,47,968,66],[1141,47,1169,66],
     [980,448,990,458],[1093,420,1103,430]];
   const clear = ({x,y}) => !boxes.some(([l,t,r,b])=>x>l-10&&x<r+10&&y>t-10&&y<b+10);
+  const tradeShift=72;
+  const left=380+tradeShift,right=760+tradeShift;
+  const inTrade=({x,y})=>x>=left&&x<=right&&y>=290&&y<=530;
+  // Keep the gate fixed on both planes. Use the aisle left of the rug to
+  // interpolate from the gate to the final non-trade coordinate (379).
+  const wireX=x=>x<=spawn.x ? 341+Math.round((x-spawn.x)*193/400) :
+    x<left ? Math.min(379,341+Math.round((x-spawn.x)*38/(left-1-spawn.x))) :
+    x>right ? Math.max(761,760+Math.round((x-right)*220/(1180-right))) : Math.round(x-tradeShift);
+  const hallX=x=>x<=341 ? spawn.x+(x-341)*400/193 :
+    x<380 ? spawn.x+(x-341)*(left-1-spawn.x)/38 :
+    x>760 ? right+(x-760)*(1180-right)/220 : x+tradeShift;
   // Keeping a distinct integer outside each edge prevents rounding into the trade channel.
   const toWire = ({x,y}) => ({
-    x:x<380?Math.min(379,Math.round(380+(x-380)*232/480)):
-      x>760?Math.max(761,Math.round(760+(x-760)*220/420)):Math.round(x),
+    x:wireX(x),
     y:y<290?Math.min(289,Math.round(290+(y-290)*190/260)):
       y>530?Math.max(531,Math.round(530+(y-530)*38/98)):Math.round(y)
   });
   const fromWire = (x,y) => bounded(
-    x<380?380+(x-380)*480/232:x>760?760+(x-760)*420/220:x,
+    hallX(x),
     y<290?290+(y-290)*260/190:y>530?530+(y-530)*98/38:y
   );
   const inPhoto = p => p.x>=945 && p.x<=1165 && p.y>=80 && p.y<=203;
@@ -58,7 +69,7 @@
       }
     }
   }
-  const api={spawn,project,unprojectVector,bounded,boxes,clear,toWire,fromWire,inPhoto,path};
+  const api={spawn,project,unprojectVector,bounded,boxes,clear,toWire,fromWire,inTrade,inPhoto,path};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else window.FUNY_SHOW_LAYOUT=api;
 })();

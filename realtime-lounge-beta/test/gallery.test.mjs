@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {acceptMove,table} from '../src/core.mjs';
-const {boxes,spawn,clear,toWire,fromWire,path,project,unprojectVector,inPhoto}=createRequire(import.meta.url)('../../trade-show-layout.js');
+const {boxes,spawn,clear,toWire,fromWire,path,project,unprojectVector,inTrade,inPhoto}=createRequire(import.meta.url)('../../trade-show-layout.js');
 const src=n=>readFileSync(new URL('../../'+n,import.meta.url),'utf8');
 const html=src('funycardshow.html');
 const booths=[...html.matchAll(/data-bounds="([.0-9,-]+)" data-booth="([^"]+)" data-side="(east|south)" data-booth-id="([^"]+)"/g)].map(m=>({box:m[1].split(',').map(Number),label:m[2],side:m[3],id:m[4]}));
@@ -25,18 +25,31 @@ test('six personal booths, one separate shop, and a personal-size event counter 
  assert(src('trade-lounge-realtime-beta.css').includes('width:1460px;height:1040px'));
 });
 test('bulletin near the entrance is reachable without blocking the gate',()=>{
- assert(html.includes('data-bounds="108,420,122,23" data-board="게시판"'));
+ assert(html.includes('data-bounds="239,420,122,23" data-board="게시판"'));
  assert(html.includes('id="board-open"')&&html.includes('id="show-board"'));
- assert(!clear({x:169,y:431}));assert(clear({x:169,y:475}));
- assert.deepEqual(path(spawn,{x:169,y:475}).at(-1),{x:169,y:475});
+ const [bx,,bw]=html.match(/data-bounds="([\d,]+)" data-board=/)[1].split(',').map(Number);
+ assert.equal(bx+bw/2,spawn.x);
+ assert(!clear({x:300,y:431}));assert(clear({x:300,y:475}));
+ assert.deepEqual(path(spawn,{x:300,y:475}).at(-1),{x:300,y:475});
+});
+test('rug, trade table and shared zone have the same displacement toward Garapon',()=>{
+ const rug=project({x:452,y:290});
+ assert(Math.abs(rug.x-(107+584.35))<.01&&Math.abs(rug.y-(50+495.68))<.01);
+ assert(html.includes('matrix(.76 .27 -.473 .616 584.35 495.68)'));
+ assert(html.includes('data-bounds="578,369,138,63"')&&html.includes('translate(73.92 90.04)'));
+ assert(inTrade({x:825,y:400}));assert(!inTrade({x:400,y:400}));
+ assert(!clear({x:647,y:399}));assert(clear({x:538,y:399}));
+ assert.deepEqual(toWire({x:578,y:369}),{x:506,y:369});
+ assert.deepEqual(toWire({x:716,y:432}),{x:644,y:432});
+ for(let x=148;x<=980;x++)assert.equal(toWire(fromWire(x,320)).x,x);
 });
 test('room and Worker agree at every trade edge, including fractional positions and rounded coordinates',()=>{
- const xs=[-100,379.99,380,381,759,760,760.01,1180];
+ const xs=[-100,299,300,301,380,451,451.99,452,453,759,760,831,832,832.01,1180];
  const ys=[30,289.99,290,291,529,530,530.01,628];
  for(let i=0;i<130;i++){xs.push(i*9.8-100);ys.push(30+4.6*i)}
  for(const x of xs)for(const y of ys){
   const w=toWire({x,y}),round=fromWire(w.x,w.y);
-  assert.equal(table(w),table({x,y}));assert.equal(table(round),table({x,y}));
+  assert.equal(table(w),inTrade({x,y}));assert.equal(inTrade(round),inTrade({x,y}));
   assert(Math.hypot(round.x-x,round.y-y)<3.7);
   if(clear({x,y}))assert(acceptMove(w,{...w,seq:1},200));
  }
@@ -45,7 +58,7 @@ test('entrance, personal & shop fronts, trade, draw and photo reachable; routed 
  assert(clear(spawn));assert.deepEqual(toWire(spawn),{x:341,y:542});
  const points=booths.map(({box:[x,y,w,h],side})=>side==='east'?{x:x+w+32,y:y+h/2}:{x:x+w/2,y:y+h+32});
  const photo={x:1054,y:128};assert(inPhoto(photo));
- points.push(spawn,photo,{x:169,y:475},{x:570,y:465},{x:570,y:335},{x:-80,y:610},{x:1142,y:610});
+ points.push(spawn,photo,{x:300,y:475},{x:642,y:465},{x:642,y:335},{x:-80,y:610},{x:1142,y:610});
  for(const start of points)for(const goal of points){
   if(start===goal)continue;
   assert(clear(start)&&clear(goal));

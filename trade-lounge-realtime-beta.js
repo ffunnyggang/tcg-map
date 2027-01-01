@@ -20,7 +20,7 @@
   const DEFAULT_TITLE = '퍼니핀 트레이드 라운지 · 실시간 베타';
   const layout=window.FUNY_SHOW_LAYOUT;
   const {spawn:SPAWN,project,unprojectVector,bounded,clear,toWire,fromWire}=layout;
-  const edges = {left:380,right:760,top:290,bottom:530};
+  const inTable = layout.inTrade;
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   const stage={width:1460,height:1040};
@@ -54,7 +54,6 @@
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const cleanText = (value,max,fallback='') => typeof value === 'string' ? value.slice(0,max) || fallback : fallback;
   const clamp = (value,low,high) => Math.min(high,Math.max(low,value));
-  const inTable = ({x,y}) => x >= edges.left && x <= edges.right && y >= edges.top && y <= edges.bottom;
   const make = (tag,cls,content) => {const element=document.createElement(tag); if(cls) element.className=cls; if(content!==undefined) element.textContent=content; return element;};
   // The original TCG MAP sprite atlases are reused for the four map presets.
   // New modular codes append to, rather than reinterpret, server-side legacy IDs.

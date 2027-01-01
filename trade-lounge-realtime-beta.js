@@ -611,10 +611,15 @@
     self=data.self;
     sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
     shareIds=Array.isArray(data.share_ids)?validShareIds(data.share_ids):(sharedBinder?[sharedBinder]:[]);
+    const previousMembers=members;
     members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
       id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=MAX_AVATAR?p.avatar:0,
       colors:cleanColors(p.colors),...fromWire(p.x,p.y),shared:p.shared===true,binderCount:Number.isInteger(p.binder_count)?p.binder_count:(p.shared?1:0),revision:cleanText(p.binder_revision,130)||null
     }));
+    if(!joining&&onTable()&&previousMembers.length){
+      const counts=new Map(previousMembers.filter(inTable).map(p=>[p.id,p.binderCount]));
+      if(members.some(p=>p.id!==self&&p.shared&&inTable(p)&&counts.has(p.id)&&p.binderCount>counts.get(p.id)))cast.peerShared();
+    }
     const liveIds=new Set(members.map(person=>person.id));for(const id of visualPeers.keys())if(!liveIds.has(id))visualPeers.delete(id);
     const own=members.find(person=>person.id===self);
     if(own){
@@ -663,6 +668,20 @@
     }paintBooths();
   }
   const vendor=window.FUNY_TRADE_VENDOR?.mount({client:()=>client,isPlaying:()=>playing,onNames:applyVendorNames,openBoothBinder});
+  const cast=specials.mountCast({
+    openBoard,
+    canTalk:()=>{
+      if(!playing||$('leave').disabled||boothDialog.open||boardDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open)return false;
+      held.clear();route=[];target=null;stopJoystick();
+      if(!$('table-panel').hidden)tablePanel(false);
+      return true;
+    },
+    walkToTrade:()=>{
+      if(!playing)return;
+      route=layout.path(pos,{x:575,y:476});target=route.shift()||null;
+      map.focus({preventScroll:true});
+    }
+  });
   function nearbyBooth(){
     if(!playing||boothDialog.open||boardDialog.open||$('game').classList.contains?.('typing')||!$('table-panel').hidden)return null;
     if(layout.inPhoto(pos))return {id:'photo',name:'포토월'};
@@ -671,18 +690,19 @@
       const outward=east?dx:dy, lateral=east?dy:dx, span=(east?b.h:b.w)/2;
       return {b,outward,lateral,span,distance:Math.hypot(dx,dy)};
     }).filter(p=>p.outward>=7&&p.outward<=54&&Math.abs(p.lateral)<=p.span+12);
-    return close.sort((a,b)=>a.distance-b.distance)[0]?.b||null;
+    return close.sort((a,b)=>a.distance-b.distance)[0]?.b||(Math.hypot(pos.x-190,pos.y-504)<=58?{id:'guide',name:'핀 가이드'}:null);
   }
   function paintBooths(){
     const booth=nearbyBooth();
     $('booth-prompt').hidden=!booth;
     if(booth){
       $('booth-prompt-name').textContent=booth.name;
-      $('booth-open').textContent=booth.id==='board'?'열기':booth.id==='photo'?'기념사진 찍기':booth.id==='garapon'?'이벤트 안내':'자세히 보기';
+      $('booth-open').textContent=booth.id==='guide'?'말 걸기':booth.id==='board'?'열기':booth.id==='photo'?'기념사진 찍기':booth.id==='garapon'?'이벤트 안내':'자세히 보기';
     }
   }
   $('booth-open').addEventListener('click',()=>{
     const booth=nearbyBooth();if(!booth)return;
+    if(booth.id==='guide'){cast.talk();return;}
     if(booth.id==='board'){openBoard();return;}
     held.clear();target=null;stopJoystick();
     $('booth-title').textContent=booth.name;
@@ -809,7 +829,7 @@
   function tablePanel(open){
     $('table-panel').hidden=!open;
     $('table-toggle').setAttribute('aria-expanded',String(open));
-    if(!open&&playing)$('table-toggle').focus({preventScroll:true});
+    if(!open&&playing){$('table-toggle').focus({preventScroll:true});cast.flush();}
     paintBooths();
   }
   $('table-toggle').addEventListener('click',()=>tablePanel($('table-panel').hidden));
@@ -863,6 +883,7 @@
   function render() {
     paintBooths();
     if(!playing) return;
+    cast.nearby(pos,layout.inPhoto(pos));
     positionWorld();
     const found=new Set();
     for(const person of members){found.add(person.id);drawActor(person);}
@@ -916,7 +937,7 @@
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
-    board?.reset();if(boothDialog.open)boothDialog.close();vendor?.reset();vendor?.clearWalls();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
+    cast.stop();board?.reset();if(boothDialog.open)boothDialog.close();vendor?.reset();vendor?.clearWalls();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
     if(frame) cancelAnimationFrame(frame); frame=0;
     status(message,error);updateLobby();
   }
@@ -929,7 +950,7 @@
     arrival=(fresh||Math.hypot(pos.x-SPAWN.x,pos.y-SPAWN.y)<6)&&(window.innerWidth>=820||window.innerHeight>window.innerWidth);
     $('show-arrival').hidden=!arrival;
     dismissInvite();$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;
-    $('shell').classList.add('playing');resizeWorld();lastSync=performance.now();
+    $('shell').classList.add('playing');cast.arrive();resizeWorld();lastSync=performance.now();
     errorSince=0;status(message);render();void vendor?.refreshNames();if(focus)$('map').focus({preventScroll:true});
     if(!frame){then=0;frame=requestAnimationFrame(tick);}
   }
@@ -1189,7 +1210,13 @@
         button.addEventListener('click',async()=>{
           const enabled=!shareIds.includes(binder.id);
           if(actionPending||errorSince||(enabled&&(!onTable()||!reportedPos||!inTable(reportedPos))))return;
-          try{await roomAction('share',{binder_id:binder.id,enabled});}
+          try{
+            const applied=await roomAction('share',{binder_id:binder.id,enabled});
+            if(!applied)return;
+            if($('picker').open)$('picker-status').textContent='ON인 바인더는 같은 테이블에서만 보여요.';
+            if(enabled&&shareIds.includes(binder.id))cast.shared();
+            else if(!enabled&&!shareIds.includes(binder.id))cast.unshared();
+          }
           catch(error){if($('picker').open)$('picker-status').textContent=errorText(error,'공유 설정을 저장하지 못했어요. 이 바인더의 공개 상태를 확인해 주세요.');}
         });
         item.append(make('span','',title),button);$('binder-options').append(item);
@@ -1200,7 +1227,7 @@
     }
   });
   $('withdraw').addEventListener('click',async()=>{
-    try{if(await roomAction('share',{binder_id:null})) $('share-note').textContent='라운지 공유를 해제했어요.';}
+    try{if(await roomAction('share',{binder_id:null})){cast.unshared();$('share-note').textContent='라운지 공유를 해제했어요.';}}
     catch(error){$('share-note').textContent=errorText(error,'공유 해제를 하지 못했어요. 다시 시도해 주세요.');}
   });
   // Viewer-only binder showcase: session-gated, bounded image prefetch, atomic decoded swaps.

@@ -14,7 +14,7 @@ export function renderFixtures(html, source) {
   return '<!-- fixture:'+id+':start --><defs>'+rewrite(defs)+'</defs>'+rewrite(symbols.get(id))+'<!-- fixture:'+id+':end -->';
  };
  const output=html.replace(/<!-- fixture:([\w-]+):start -->[\s\S]*?<!-- fixture:\1:end -->|<use href="\.\/trade-gallery-fixtures\.svg\?[^"#]+#([^"]+)"\s*\/>/g,(_,local,external)=>inline(local||external));
- if(seen.size!==8||output.includes('trade-gallery-fixtures.svg?'))throw Error('Incomplete inline fixtures');
+ if(seen.size!==7||!seen.has('trade-table')||Array.from({length:6},(_,i)=>'booth-'+(i+1)).some(id=>!seen.has(id))||output.includes('trade-gallery-fixtures.svg?'))throw Error('Incomplete inline fixtures');
  return output;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

@@ -8,17 +8,18 @@
   const $ = id => document.getElementById(id);
   const ROOM = 'trade-realtime-beta';
   const DEFAULT_TITLE = '퍼니핀 트레이드 라운지 · 실시간 베타';
-  const SPAWN = {x:225,y:475};
+  const layout=window.FUNY_SHOW_LAYOUT;
+  const {spawn:SPAWN,project,unprojectVector,bounded,clear,toWire,fromWire}=layout;
   const edges = {left:380,right:760,top:290,bottom:530};
   const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
   const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-  const stage={width:1200,height:820};
-  const project=({x,y})=>({x:358.8+.76*x-.473*y,y:124.4+.27*x+.616*y});
-  const unprojectVector=(x,y)=>[(.616*x+.473*y)/.59587,(-.27*x+.76*y)/.59587];
-  // Only visible floor fixtures block movement; the room banner hangs on the wall.
-  const obstacles=[[506,369,644,432],[96,408,135,484],[96,258,135,334],[96,108,135,184],[228,45,304,84],[378,45,454,84],[528,45,604,84]];
-  const clear=({x,y})=>!obstacles.some(([a,b,c,d])=>x>a-7&&x<c+7&&y>b-7&&y<d+7);
-  const bounded=(x,y)=>({x:clamp(x,20,980),y:clamp(y,48,568)});
+  const stage={width:1460,height:1040};
+  let route=[],arrival=false,zoomUntil=0;
+  function settleCamera(){
+    if(!arrival)return;
+    arrival=false;$('show-arrival').hidden=true;
+    zoomUntil=performance.now()+(window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:360);
+  }
   let target=null, moving=false, facing='down', stride=0;
   function screenDirection(before,after,previous='down'){
     const a=project(before),b=project(after),dx=b.x-a.x,dy=b.y-a.y;
@@ -33,6 +34,7 @@
     const next=clear(all)?all:clear(horizontal)&&horizontal.x!==pos.x?horizontal:clear(vertical)?vertical:pos;
     const changed=next.x!==pos.x||next.y!==pos.y;
     if(changed){
+      settleCamera();
       facing=screenDirection(pos,next,facing);
       const before=project(pos),after=project(next);
       stride=(stride+Math.hypot(after.x-before.x,after.y-before.y))%56;
@@ -299,12 +301,16 @@
     atlasCache.set(key,pending);
     return pending;
   }
-  function styleSprite(sprite,code,colors={}){
+  function avatarParts(code,colors={}){
     const key=appearanceKey(code,colors);
     const preset=code>=STOCK&&code<CUSTOM;
     const variant=preset||code>=STUDIO?null:unpack(code);
     const kit=code>=STUDIO?unpackStudio(code):null;
     const base=kit?kit[0]*2+(kit[1]===1?1:0):preset?code-STOCK:variant[0]*2+hairSets[variant[0]][variant[1]][2];
+    return {base,variant,key};
+  }
+  function styleSprite(sprite,code,colors={}){
+    const {base,variant,key}=avatarParts(code,colors);
     sprite.dataset.avatar=String(code);sprite.dataset.appearance=key;
     sprite.dataset.atlas='true';
     sprite.dataset.normalized='false';
@@ -538,13 +544,13 @@
           const ids=new Set(members.map(p=>p.id)), seen=new Set();let dirty=false;
           for(const p of m.players){
             if(!Array.isArray(p)||!ids.has(p[0])||p[0]===self||!Number.isFinite(p[1])||!Number.isFinite(p[2]))continue;
-            seen.add(p[0]);const next={x:clamp(p[1],0,1000),y:clamp(p[2],0,600)},old=visualPeers.get(p[0]);
+            seen.add(p[0]);const next=fromWire(p[1],p[2]),old=visualPeers.get(p[0]);
             if(!old||old.x!==next.x||old.y!==next.y){visualPeers.set(p[0],next);dirty=true;}
           }
           if(m.full)for(const id of visualPeers.keys())if(!seen.has(id)){visualPeers.delete(id);dirty=true;}
           if(dirty)render();return;
         }
-        if(m.t==='correct'&&rtReady&&m.pos&&Number.isFinite(m.pos.x)&&Number.isFinite(m.pos.y)){pos=bounded(m.pos.x,m.pos.y);target=null;rtLastPos=null;render();return;}
+        if(m.t==='correct'&&rtReady&&m.pos&&Number.isFinite(m.pos.x)&&Number.isFinite(m.pos.y)){const corrected=fromWire(m.pos.x,m.pos.y);pos=clear(corrected)?corrected:{...SPAWN};target=null;rtLastPos=null;render();return;}
         if(m.t==='result'){
           const item=pendingRealtime.get(m.req);if(!item)return;pendingRealtime.delete(m.req);clearTimeout(item.timer);
           if(m.error)item.reject(Error(m.error));else item.resolve(m.data);
@@ -561,7 +567,7 @@
     if(!rtReady||rt?.readyState!==WebSocket.OPEN)return false;
     if(rtLastMessage&&now-rtLastMessage>4000){closeRealtime();rtRetry=Date.now()+3000;lastSync=0;closeViewer();status('기본 연결 방식으로 전환했어요.');return false;}
     if(now-rtSent>=200&&(!rtLastPos||Math.hypot(pos.x-rtLastPos.x,pos.y-rtLastPos.y)>=1||now-rtSent>=1800)){
-      rtSent=now;rtLastPos={...pos};try{rt.send(JSON.stringify({t:'move',seq:++rtSeq,x:Math.round(pos.x),y:Math.round(pos.y)}));}
+      rtSent=now;rtLastPos={...pos};try{rt.send(JSON.stringify({t:'move',seq:++rtSeq,...toWire(pos)}));}
       catch{closeRealtime();rtRetry=Date.now()+3000;return false;}
     }
     return true;
@@ -598,17 +604,23 @@
     shareIds=Array.isArray(data.share_ids)?validShareIds(data.share_ids):(sharedBinder?[sharedBinder]:[]);
     members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
       id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=MAX_AVATAR?p.avatar:0,
-      colors:cleanColors(p.colors),x:clamp(p.x,0,1000),y:clamp(p.y,0,600),shared:p.shared===true,binderCount:Number.isInteger(p.binder_count)?p.binder_count:(p.shared?1:0),revision:cleanText(p.binder_revision,130)||null
+      colors:cleanColors(p.colors),...fromWire(p.x,p.y),shared:p.shared===true,binderCount:Number.isInteger(p.binder_count)?p.binder_count:(p.shared?1:0),revision:cleanText(p.binder_revision,130)||null
     }));
     const liveIds=new Set(members.map(person=>person.id));for(const id of visualPeers.keys())if(!liveIds.has(id))visualPeers.delete(id);
     const own=members.find(person=>person.id===self);
-    if(own) {reportedPos={x:own.x,y:own.y};if(joining)pos={...reportedPos};}
+    if(own){
+      reportedPos={x:own.x,y:own.y};
+      if(joining){
+        const previous=data.people.find(p=>p.id===self);
+        pos=clear(reportedPos)&&previous.x>=148&&previous.y>=100?{...reportedPos}:{...SPAWN};
+      }
+    }
     messages=new Map(list(data.bubbles).filter(b=>uuid.test(b?.id||'')&&typeof b.body==='string').slice(0,100).map(b=>[b.id,cleanText(b.body,120)]));
-    $('room-title').textContent=cleanText(data.room_title,90,DEFAULT_TITLE);
+    $('room-title').textContent=data.room_title===DEFAULT_TITLE?'퍼니카드쇼 · 실시간 베타':cleanText(data.room_title,90,DEFAULT_TITLE);
     if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
     render();
   }
-  // Camera only changes presentation. RPC and the trading zone use the unchanged 1000 × 600 coordinates.
+  // World art and collision geometry use the expanded 1320 × 660 floor.
   let camera={w:0,h:0};
   const world=$('world'), map=$('map');
   const scenery=[...document.querySelectorAll('.scene-prop')].map(node=>{
@@ -616,6 +628,7 @@
     const low=project({x,y:y+h}), high=project({x:x+w,y});
     return {node,right:x+w,front:y+h,minX:low.x,maxX:high.x,depth:project({x:x+w/2,y:y+h/2}).y};
   });
+  const specials=window.FUNY_SHOW_EVENTS;
   const boothDialog=$('booth-dialog');
   const booths=scenery.filter(p=>p.node.dataset.booth).map(({node})=>{
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
@@ -632,6 +645,7 @@
   const vendor=window.FUNY_TRADE_VENDOR?.mount({client:()=>client,isPlaying:()=>playing,onNames:applyVendorNames,openBoothBinder});
   function nearbyBooth(){
     if(!playing||boothDialog.open||$('game').classList.contains?.('typing')||!$('table-panel').hidden)return null;
+    if(layout.inPhoto(pos))return {id:'photo',name:'포토월'};
     const close=booths.map(b=>{
       const east=b.side==='east',dx=pos.x-(b.x+(east?b.w:b.w/2)),dy=pos.y-(b.y+(east?b.h/2:b.h));
       const outward=east?dx:dy, lateral=east?dy:dx, span=(east?b.h:b.w)/2;
@@ -642,7 +656,10 @@
   function paintBooths(){
     const booth=nearbyBooth();
     $('booth-prompt').hidden=!booth;
-    if(booth)$('booth-prompt-name').textContent=booth.name;
+    if(booth){
+      $('booth-prompt-name').textContent=booth.name;
+      $('booth-open').textContent=booth.id==='photo'?'기념사진 찍기':booth.id==='garapon'?'이벤트 안내':'자세히 보기';
+    }
   }
   $('booth-open').addEventListener('click',()=>{
     const booth=nearbyBooth();if(!booth)return;
@@ -650,10 +667,22 @@
     $('booth-title').textContent=booth.name;
     $('booth-content').replaceChildren(make('p','hint','아직 등록된 부스 정보가 없어요.'));
     boothDialog.showModal();
-    if(vendor)void vendor.open(booth.id);paintBooths();
+    const special=booth.id==='photo'||booth.id==='garapon';
+    $('booth-kicker').textContent=booth.id==='07'?'FUNY PIN · 카드샵':special?'FUNY PIN · 이벤트':'FUNY PIN · 부스';
+    if(booth.id==='photo'){
+      const me=members.find(p=>p.id===self);
+      specials.photo(me,async()=>{
+        const {base,variant,key}=avatarParts(me.avatar,me.colors);
+        const url=await generatedAtlas(me.avatar,base,variant,me.colors,key);
+        if(!url)throw Error('AVATAR_NOT_READY');
+        return url.slice(5,-2);
+      });
+    }else if(booth.id==='garapon')specials.garapon(client);
+    else if(vendor)void vendor.open(booth.id);
+    paintBooths();
   });
   $('booth-close').addEventListener('click',()=>boothDialog.close());
-  boothDialog.addEventListener('close',()=>{if(!boothDialog.open&&boothView)closeViewer();paintBooths();if(!$('booth-prompt').hidden)$('booth-open').focus({preventScroll:true});});
+  boothDialog.addEventListener('close',()=>{specials.reset();if(!boothDialog.open&&boothView)closeViewer();paintBooths();if(!$('booth-prompt').hidden)$('booth-open').focus({preventScroll:true});});
   function orderWorld(){
     const people=members.map(person=>{
       const at=displayAt(person), point=project(at);
@@ -677,10 +706,22 @@
   }
   function positionWorld(){
     if(!playing||!camera.w||!camera.h) return;
-    const {w,h}=camera, at=project(pos), scale=Math.max(w/stage.width,h/stage.height,.83);
-    const x=clamp(w/2-at.x*scale,Math.min(0,w-stage.width*scale),0);
-    const y=clamp(h*.54-at.y*scale,Math.min(0,h-stage.height*scale),0);
-    world.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+    const {w,h}=camera, at=project(pos);
+    const normal=Math.max(w/stage.width,h/stage.height,.83);
+    let scale=normal;
+    const t=arrival?1:clamp((zoomUntil-performance.now())/360,0,1);
+    const blend=t*t*(3-2*t);
+    const wideScreen=w>=820&&w>h;
+    const wide=wideScreen?Math.min(w/stage.width,h/stage.height):Math.min(normal,w/668,h/880);
+    scale+=(wide-normal)*blend;
+    const screenX=w*(.5-.105*blend),screenY=h*(.54+.105*blend);
+    const x=clamp(screenX-at.x*scale,Math.min(0,w-stage.width*scale),0);
+    const y=screenY-at.y*scale;
+    // Pad the short sides of the hall instead of hiding the player under the HUD or joystick.
+    const yPos=clamp(y,Math.min(h*.18,h-stage.height*scale-h*.09),Math.max(h*.18,h-stage.height*scale));
+    const tx=wideScreen?x*(1-blend)+(w-stage.width*scale)*.5*blend:x;
+    const ty=wideScreen?yPos*(1-blend)+(h-stage.height*scale)*.5*blend:yPos;
+    world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
   }
   function resizeWorld(){camera={w:map.clientWidth,h:map.clientHeight};positionWorld();}
   if(typeof ResizeObserver==='function')new ResizeObserver(resizeWorld).observe(map);
@@ -689,9 +730,18 @@
     if(!playing||$('leave').disabled||boothDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
     const rect=world.getBoundingClientRect(), sc=rect.width/stage.width;
     if(!sc)return;
-    const [x,y]=unprojectVector((event.clientX-rect.left)/sc-358.8,(event.clientY-rect.top)/sc-124.4);
-    if(x<18||x>982||y<44||y>575)return;
-    if(clear(bounded(x,y))){target=bounded(x,y);held.clear();}
+    const [x,y]=unprojectVector((event.clientX-rect.left)/sc-485,(event.clientY-rect.top)/sc-245);
+    // A tap on the visible top or front walks to the counter rather than its rear.
+    const booth=booths.find(b=>{
+      const height=b.id==='garapon'?72:b.id==='07'?56:48;
+      // Raising the tap plane moves the inverse point along both positive axes.
+      const low=Math.max(0,(b.x-x-4)*.59587/.473,(b.y-y-4)*.59587/.76);
+      const high=Math.min(height,(b.x+b.w-x+4)*.59587/.473,(b.y+b.h-y+4)*.59587/.76);
+      return low<=high;
+    });
+    if(!booth&&(x< -120||x>1200||y<0||y>660))return;
+    const goal=booth?(booth.side==='east'?{x:booth.x+booth.w+32,y:booth.y+booth.h/2}:{x:booth.x+booth.w/2,y:booth.y+booth.h+32}):bounded(x,y);
+    route=layout.path(pos,goal);target=route.shift()||null;held.clear();
     map.focus({preventScroll:true});
   });
   const keyboard=navigator.virtualKeyboard;
@@ -854,6 +904,9 @@
   function enterWorld(data,message,{focus=true,fresh=false}={}){
     if(!data||!uuid.test(data.self||''))throw Error('invalid room state');
     playing=true;pos={...SPAWN};readState(data,{joining:true});if(fresh||!clear(pos))pos={...SPAWN};
+    route=[];zoomUntil=0;
+    arrival=(fresh||Math.hypot(pos.x-SPAWN.x,pos.y-SPAWN.y)<6)&&(window.innerWidth>=820||window.innerHeight>window.innerWidth);
+    $('show-arrival').hidden=!arrival;
     dismissInvite();$('welcome').hidden=true;$('game').hidden=false;$('leave').hidden=false;
     $('shell').classList.add('playing');resizeWorld();lastSync=performance.now();
     errorSince=0;status(message);render();void vendor?.refreshNames();if(focus)$('map').focus({preventScroll:true});
@@ -997,12 +1050,12 @@
     if(actionPending||syncing)return;
     const changed=!reportedPos||Math.hypot(pos.x-reportedPos.x,pos.y-reportedPos.y)>=2;
     if(now-lastSync<(changed?360:1700)) return;
-    const own={x:Math.round(pos.x),y:Math.round(pos.y)}, version=generation;
+    const own=toWire(pos), version=generation;
     syncing=true; lastSync=now;
     try{
       const data=await rpc('sync',own);
       if(version!==generation||!playing||$('leave').disabled) return;
-      reportedPos=own;
+      reportedPos=fromWire(own.x,own.y);
       readState(data);
       if(errorSince){errorSince=0;status('라운지에 다시 연결됐어요.');render();}
     }catch(error){
@@ -1032,11 +1085,11 @@
         const to=project(target), from=project(pos), dist=Math.hypot(to.x-from.x,to.y-from.y);
         const ratio=dist?Math.min(1,166*dt/dist):1;
         moving=walk((target.x-pos.x)*ratio,(target.y-pos.y)*ratio);
-        if(!moving||ratio===1)target=null;
+        if(!moving||ratio===1)target=ratio===1?route.shift()||null:null;
       }
     }
     if(!moving&&wasMoving)stride=0;
-    if(moving||wasMoving)render();
+    if(moving||wasMoving)render();else if(zoomUntil){positionWorld();if(now>=zoomUntil)zoomUntil=0;}
     sync(now);
     frame=requestAnimationFrame(tick);
   }

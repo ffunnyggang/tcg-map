@@ -230,10 +230,11 @@ const client={from(table){
    const store=document.querySelector('.vendor-shop'),info=store.textContent;
    assert(info.includes('매장 주소 '+i)&&info.includes('11:00~18:00')&&shopReads===i,'refresh only when reopened');
    assert(info.includes('포켓몬')&&info.includes('싱글카드')&&!info.includes('원피스'),'only current titles and services');
-   assert(!store.querySelector('.shop-gallery')&&store.querySelectorAll('.shop-action').length===1&&store.querySelector('.shop-detail').getAttribute('href')==='/shops.html#/shop/KR-SEO-046','unsafe images and links omitted');
-   const insta=store.querySelector('.shop-action'),contact=insta.nextElementSibling;
+   assert(!store.querySelector('.shop-gallery')&&!store.querySelector('.shop-action')&&document.querySelectorAll('.booth-links .shop-action').length===1&&store.querySelector('.shop-detail').getAttribute('href')==='/shops.html#/shop/KR-SEO-046','unsafe images and links omitted');
+   const insta=document.querySelector('.booth-links .shop-action'),contact=insta.nextElementSibling;
    assert(insta.textContent==='인스타그램'&&contact.href==='https://open.kakao.com/o/TestOnly'&&contact.querySelector('svg')&&contact.textContent.includes('문의하기')&&e('booth-content').querySelectorAll('.vendor-kakao').length===1,'single shop Kakao button right after Instagram');
-   assert(!document.querySelector('.vendor-edit')&&document.querySelector('.vendor-gallery-head .hint').textContent==='0 / 10','shop permission and product isolation');
+   assert(!document.querySelector('.vendor-edit')&&!document.querySelector('.vendor-gallery-head')&&e('booth-tab-sales').hidden,'shop permission and product isolation');
+   assert(e('booth-tab-info').getAttribute('aria-selected')==='true'&&!e('booth-pane-info').hidden&&e('booth-tab-books').hidden,'shop defaults to information, no empty visitor tabs');
    e('booth-close').click();await sleep(80);
   }
   const get=selector=>document.querySelector(selector);
@@ -241,7 +242,7 @@ const client={from(table){
    staff=admin;e('booth-open').click();await wait(()=>get('.shop-info'),'shop detail');
   }
   async function settings(){
-   get('.fp-booth-products .vendor-book-add').click();await wait(()=>get('.fp-toggle'),'catalog options');
+   e('booth-tab-sales').click();get('.fp-booth-products .vendor-book-add').click();await wait(()=>get('.fp-toggle'),'catalog options');
   }
   async function save(){
    get('.fp-selector .fp-footer .primary').click();await wait(()=>!get('.fp-selector'),'saved');
@@ -252,13 +253,20 @@ const client={from(table){
   get('.fp-toggle').click();get('.fp-choice input').click();
   get('.fp-selector [data-kind="graded"]').click();get('.fp-choice input').click();
   await save();await closeShop();await openShop(false);
+  assert(get('.booth-tabs').firstElementChild===e('booth-tab-info')&&get('[role=tab][aria-selected=true]')===e('booth-tab-info')&&e('booth-pane-sales').hidden,'store info first even with products');
+  e('booth-tab-sales').click();
   assert(!get('.fp-booth-products .vendor-book-add')&&get('.fp-linked-item').textContent.includes('전시 박스'),'visitor sees chosen box');
-  assert(!get('.fp-booth-products').textContent.includes('제외한 박스'),'unselected product not present');
-  get('.fp-booth-products [data-kind="graded"]').click();
-  assert(get('.fp-linked-item').textContent.includes('가격 문의')&&get('.fp-linked-item').href.includes(one),'linked inquiry item, no fake price');
+  assert(!e('booth-pane-sales').textContent.includes('제외한 박스'),'unselected product not present');
+  assert(get('.booth-filters [data-kind=all]').getAttribute('aria-pressed')==='true'&&get('#booth-tab-sales .booth-count').textContent==='2','all items selected on entry');
+  get('.booth-filters [data-kind=graded]').click();
+  const grade=get('.fp-linked-item:not([hidden])');
+  assert(grade.textContent.includes('가격 문의')&&grade.href.includes(one)&&get('[data-product-kind=box]').hidden,'linked inquiry item, no fake price');
+  assert(!get('.booth-links').hidden&&get('.vendor-kakao').getClientRects().length,'inquiry stays visible on sales');
+  e('booth-tab-info').click();e('booth-tab-sales').click();
+  assert(grade.getClientRects().length&&get('[data-product-kind=box]').hidden,'filters survive tab change');
   await closeShop();await openShop(true);await settings();
   get('.fp-toggle').click();await save();await closeShop();await openShop(false);
-  assert(get('.fp-booth-products').hidden&&!get('.fp-linked-item'),'OFF is hidden for visitors');
+  assert(e('booth-tab-sales').hidden&&!get('.fp-linked-item'),'OFF is hidden for visitors');
   await closeShop();await openShop(true);await settings();get('.fp-toggle').click();
   assert(get('.fp-choice input').checked,'OFF retains choices');
   get('.fp-selector .trade-icon').click();await closeShop();
@@ -270,7 +278,7 @@ const client={from(table){
   const toggle=e('booth-price-toggle'),menu=e('moa-viewer-select');
   const choose=id=>{menu.value=id;menu.dispatchEvent(new Event('change'));};
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();await wait(()=>$('.vendor-book-open'),'visitor binder');
-  assert(priceCalls===0,'no price lookup in booth list');
+  e('booth-tab-books').click();assert(priceCalls===0,'no price lookup in booth list');
   $('.vendor-book-open').click();
   await wait(()=>e('viewer').open&&!toggle.hidden&&!e('page-img').hidden,'public price control');
   assert(toggle.getAttribute('aria-checked')==='false'&&!labels().length,'price display starts off');
@@ -300,7 +308,7 @@ const client={from(table){
   const reopen=async()=>{e('booth-close').click();await sleep(75);e('booth-open').click();await wait(()=>$('#booth-dialog[data-vendor-loaded]'),'booth reloaded');};
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();await wait(()=>$('#booth-dialog[data-vendor-loaded]'),'visitor');
   assert(!$('.vendor-book-add')&&$('.vendor-books').hidden,'visitor has no management UI');
-  staff=true;await reopen();
+  staff=true;await reopen();e('booth-tab-books').click();
   $('.vendor-book-add').click();
   await wait(()=>all('.vendor-shelf input').length===2,'show public binders');
   assert($('.vendor-book-save').disabled&&$('.vendor-shelf-link').href.includes('binder.html?view=mine'),'shelf controls');
@@ -311,20 +319,26 @@ const client={from(table){
   $('.vendor-book-add').click();await wait(()=>all('.vendor-book-tag').length===2,'duplicate guard');$('.vendor-shelf').close();
   staff=false;await reopen();
   assert(!$('.vendor-book-add')&&!$('.vendor-book-remove')&&all('.vendor-book-open').length===2,'visitor after admin left');
-  assert($('.vendor-books').clientWidth===e('booth-content').clientWidth&&$('.vendor-grid').clientWidth===e('booth-content').clientWidth,'booth content fills sheet');
+  assert(!e('booth-tab-info')&&e('booth-tab-sales').getAttribute('aria-selected')==='true'&&e('booth-pane-books').hidden,'personal booth starts on sales');
+  const gridWidth=$('.vendor-grid').clientWidth;
+  e('booth-tab-books').click();
+  assert(gridWidth>0&&$('.vendor-books').clientWidth===gridWidth&&e('booth-pane-sales').hidden,'binder and sales content have the same available width');
   $('.vendor-book-open').click();await wait(()=>e('viewer').open&&e('page-img').src.startsWith('blob:'),'booth read outside zone');
   assert(e('table-toggle').dataset.inside==='false'&&e('booth-dialog').open&&e('viewer-title').textContent===demoBooks[0].title,'separate booth viewer');
   e('next').click();await wait(()=>e('page-no').textContent.includes('1페이지'),'next page');
   e('moa-viewer-select').value=two;e('moa-viewer-select').dispatchEvent(new Event('change'));
   await wait(()=>e('viewer-title').textContent===demoBooks[1].title&&!e('page-img').hidden,'second binder');e('mode-all').click();assert(e('binder-overview').children.length===3,'overview');
   $('[data-close="viewer"]').click();assert(!e('viewer').open&&e('booth-dialog').open&&!e('page-img').hasAttribute('src'),'close returns to booth and clears preview');
+  assert(!e('booth-pane-books').hidden,'viewer returns to selected tab');
   staff=true;await reopen();$('.vendor-edit').click();$('.vendor-editor input').value='draft';
   $('.vendor-book-remove').click();await wait(()=>all('.vendor-book-open').length===1,'remove');
   assert($('.vendor-editor input').value==='draft'&&linked[0]===two&&demoBooks.length===2,'draft and originals preserved');
   staff=false;await reopen();assert(all('.vendor-book-open').length===1&&$('.vendor-book-meta strong').textContent===demoBooks[1].title,'removed for visitor');
+  products=[];await reopen();
+  assert(e('booth-tab-sales').hidden&&e('booth-tab-books').getAttribute('aria-selected')==='true','binder-only booth opens on books');
   unavailable=true;$('.vendor-book-open').click();
   await wait(()=>!e('viewer').open&&$('.vendor-books').hidden,'private unlisted');
-  assert(!e('page-img').hasAttribute('src')&&shareIds.length===0,'no stale binder');
+  assert(!e('page-img').hasAttribute('src')&&shareIds.length===0&&e('booth-tab-books').hidden&&!e('booth-pane-sales').hidden,'no stale binder or stranded tab');
  }else{
   const audience=document.querySelector('.trade-chat-channel');
   assert(audience.textContent==='주변'&&!audience.disabled,'nearby channel outside trade zone');
@@ -335,7 +349,7 @@ const client={from(table){
   assert(!shopReads&&!document.querySelector('.vendor-shop'),'other booths do not read store data');
   assert(e('booth-content').querySelector('.vendor-kakao').hostname==='open.kakao.com','valid Kakao link');
   assert(e('booth-content').querySelector('.vendor-kakao').getAttribute('aria-label')==='문의하기'&&e('booth-content').querySelector('.vendor-kakao svg'),'Kakao inquiry label and graphic');
-  assert(e('booth-content').querySelectorAll('.vendor-thumb').length===9&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='9 / 10','nine of ten thumbnails shown');
+  assert(e('booth-content').querySelectorAll('.vendor-thumb').length===9&&!e('booth-content').querySelector('.vendor-gallery-head')&&e('booth-tab-sales').querySelector('.booth-count').textContent==='9','nine of ten thumbnails shown');
   assert(e('booth-content').querySelector('.vendor-product-title').textContent==='01'&&!e('booth-content').querySelector('.vendor-add'),'visitor sees default product number only');
   assert(getComputedStyle(e('booth-close')).outlineStyle==='none','no autofocus outline in touch mode');
   e('booth-content').querySelector('.vendor-thumb').click();await wait(()=>document.querySelector('.trade-vendor-full').open&&!document.querySelector('.trade-vendor-full img').hidden,'product full');
@@ -414,7 +428,7 @@ const client={from(table){
   sale('.trade-vendor-full').close();
   }
   await wait(()=>e('booth-content').querySelectorAll('.vendor-thumb').length===10,'tenth photo uploaded');
-  assert(!e('booth-content').querySelector('.vendor-add')&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='10 / 10','full gallery no add');
+  assert(!e('booth-content').querySelector('.vendor-add')&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='부스 상품 10 / 10','full gallery no add');
   e('booth-dialog').querySelector('.vendor-edit').click();
   const form=e('booth-content').querySelector('form'), inputs=form.querySelectorAll('input');inputs[0].value='퍼니카드';inputs[1].value='https://example.com/shop';inputs[2].value='https://open.kakao.com/o/abc123';const names=e('booth-content').querySelectorAll('[data-product-name]');assert(names.length===10&&names[0].placeholder==='01'&&names[9].placeholder==='10','default numbers in edit mode');names[0].value='테스트 카드';
   if(location.protocol!=='file:'){

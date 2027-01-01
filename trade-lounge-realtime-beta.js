@@ -631,7 +631,7 @@
     }
     messages=new Map(list(data.bubbles).filter(b=>uuid.test(b?.id||'')&&typeof b.body==='string').slice(0,100).map(b=>[b.id,cleanText(b.body,120)]));
     $('room-title').textContent=data.room_title===DEFAULT_TITLE?'퍼니카드쇼 · 실시간 베타':cleanText(data.room_title,90,DEFAULT_TITLE);
-    if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
+    if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&inTable(displayAt(p))&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
     render();
   }
   // World art and collision geometry use the expanded 1320 × 660 floor.
@@ -908,13 +908,15 @@
     if($('table-toggle').dataset.inside!==String(here))$('table-toggle').dataset.inside=String(here);
     $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'보라색 러그 위로 이동해 주세요.';
     $('chat').disabled=!reportedPos||!!errorSince;
-    $('send').disabled=$('chat').disabled||actionPending;
+    if(!chatUI)$('send').disabled=$('chat').disabled||actionPending;
     $('binders').disabled=actionPending;
     $('withdraw').hidden=!sharing();
     $('withdraw').disabled=actionPending;
     chatUI?.update();
     refreshBinderSwitches(!!confirmedHere);
-    if(viewerUser&&!confirmedHere) closeViewer('테이블을 나가서 보기를 닫았어요.');
+    if(viewerUser&&(!confirmedHere||!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&inTable(displayAt(p))))){
+      closeViewer('공유가 끝났거나 트레이드존을 벗어났어요.');
+    }
     const key=JSON.stringify([!!confirmedHere,same.map(p=>[p.id,p.name,p.shared,p.binderCount,muted.has(p.id)])]);
     if(key===rosterKey) return;
     rosterKey=key;
@@ -1165,6 +1167,7 @@
       // Drain any poll with older state before sending a change.
       while((syncing||resumeTask)&&version===generation)await new Promise(resolve=>setTimeout(resolve,30));
       if(version!==generation||!playing||$('leave').disabled)return false;
+      if(action==='chat'&&payload.scope==='trade'&&!(onTable()&&reportedPos&&inTable(reportedPos)))throw Error('TABLE_REQUIRED');
       const data=await rpc(action,payload);
       if(version!==generation||!playing||$('leave').disabled)return false;
       readState(data);return true;
@@ -1175,7 +1178,17 @@
       throw error;
     }finally{if(version===generation){actionPending=false;render();}}
   }
-  const chatUI=window.FUNY_TRADE_CHAT?.mount({getClient:()=>client,isPlaying:()=>playing,isTrade:()=>onTable()&&!!reportedPos&&inTable(reportedPos),canSend:()=>playing&&!!reportedPos&&!errorSince&&!actionPending&&!$('leave').disabled,sendMessage:(body,scope)=>roomAction('chat',{text:body,scope}),muted,onMuteChange:()=>{rosterKey='';render();},onModal:()=>{held.clear();target=null;stopJoystick();}});
+  function chatSpeaker(id){
+    const peer=members.find(p=>p.id===id);
+    if(!peer)return null;
+    return {
+      look:appearanceKey(peer.avatar,peer.colors),
+      paint:sprite=>styleSprite(sprite,peer.avatar,peer.colors),
+      canView:playing&&onTable()&&!!reportedPos&&inTable(reportedPos)&&!errorSince&&!document.hidden&&navigator.onLine!==false&&
+        id!==self&&!muted.has(id)&&peer.shared&&inTable(peer)&&inTable(displayAt(peer))
+    };
+  }
+  const chatUI=window.FUNY_TRADE_CHAT?.mount({speaker:chatSpeaker,openBinder:id=>{if(chatSpeaker(id)?.canView)void openViewer(id);},getClient:()=>client,isPlaying:()=>playing,isTrade:()=>onTable()&&!!reportedPos&&inTable(reportedPos),canSend:()=>playing&&!!reportedPos&&!errorSince&&!actionPending&&!$('leave').disabled,sendMessage:(body,scope)=>roomAction('chat',{text:body,scope}),muted,onMuteChange:()=>{rosterKey='';render();},onModal:()=>{held.clear();target=null;stopJoystick();}});
   if(!chatUI){
   $('chat-form').addEventListener('submit',async event=>{
     event.preventDefault();
@@ -1239,7 +1252,7 @@
   // Viewer-only binder showcase: session-gated, bounded image prefetch, atomic decoded swaps.
   let cache=new Map(),cacheEpoch=0,turnSerial=0,shownIndex=-1,shownPath=null,viewMode='single',coverTitle='',coverColor='#b9a6ca',overviewObs=null,overviewEpoch=0;
   const downloads=[];let activeDownloads=0;
-  const viewerOK=()=>playing&&!document.hidden&&!errorSince&&navigator.onLine!==false&&$('viewer').open&&(boothView?vendor?.displaying(boothView.booth):viewerUser&&onTable()&&!!reportedPos&&inTable(reportedPos)&&members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&p.revision===viewerRevision));
+  const viewerOK=()=>playing&&!document.hidden&&!errorSince&&navigator.onLine!==false&&$('viewer').open&&(boothView?vendor?.displaying(boothView.booth):viewerUser&&onTable()&&!!reportedPos&&inTable(reportedPos)&&members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&inTable(displayAt(p))&&p.revision===viewerRevision));
   // Booth-only, read-only. The same server RPC as binder.js redacts non-public
   // amounts and rejects cards whose photo path no longer matches the publication.
   function exhibitPriceControls(){
@@ -1356,7 +1369,7 @@
     pages=[];pageIndex=0;swipe=null;clearImage();$('moa-viewer-select').replaceChildren();
     $('moa-viewer-selector').hidden=true;$('viewer-description').textContent='';$('viewer-title').textContent='공개 바인더';
   }
-  function closeViewer(message){resetView();if($('viewer').open)$('viewer').close();if(message&&playing)$('chat-note').textContent=message;}
+  function closeViewer(message){resetView();if($('viewer').open)$('viewer').close();if(message&&playing){if(chatUI)chatUI.msg(message,true);else $('chat-note').textContent=message;}}
   $('viewer').addEventListener('close',()=>{if(!$('viewer').open)resetView();});
   for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',button.dataset.close==='picker'?closePicker:()=>closeViewer());
   function showPageCount(){$('page-no').textContent=pages.length?(pageIndex===0?'표지':pageIndex+'페이지')+' · '+Math.max(0,pages.length-1)+'면':'';$('prev').disabled=pageIndex<=0||!pages.length||viewMode!=='single';$('next').disabled=pageIndex>=pages.length-1||viewMode!=='single';}

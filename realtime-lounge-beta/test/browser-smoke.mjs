@@ -167,18 +167,28 @@ const client={from(table){
   toggles[1].click();await wait(()=>toggles[1].getAttribute('aria-checked')==='true','share on 2');
   toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='false','share off 1');
  }else if(scenario==='chat'){
-  const find=(selector,text)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.trim()===text);
-  await wait(()=>document.querySelector('.trade-chat-toolbar')&&find('.trade-chat-channel','트레이딩 존')&&!find('.trade-chat-channel','트레이딩 존').disabled,'chat controls enabled');
+  const $=s=>document.querySelector(s),find=(selector,text)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.trim()===text);
+  await wait(()=>document.querySelector('.trade-chat-toolbar')&&find('.trade-chat-channel','트레이드존')&&!find('.trade-chat-channel','트레이드존').disabled,'chat controls enabled');
   await wait(()=>!e('trade-chat-notice').hidden,'admin notice visible');
   e('chat').value='안녕하세요';e('chat-form').requestSubmit();
   await wait(()=>sent.length===1,'nearby send');assert(sent[0].scope==='nearby'&&sent[0].text==='안녕하세요','nearby payload');
-  await sleep(2050);find('.trade-chat-channel','트레이딩 존').click();find('.trade-chat-action','빠른 말').click();
-  find('.trade-chat-phrase','감사합니다!').click();await wait(()=>sent.length===2,'quick trade send');assert(sent[1].scope==='trade'&&sent[1].text==='감사합니다!','trade payload');
+  await wait(()=>e('chat-dock').offsetHeight===64,'one-row composer');
+  await sleep(2050);$('.trade-chat-target').click();find('.trade-chat-channel','트레이드존').click();find('.trade-chat-action','빠른 말').click();
+  assert($('.trade-chat-quick').scrollWidth<=$('.trade-chat-quick').clientWidth,'no horizontal phrase strip');
+  find('.trade-chat-phrase','감사합니다!').click();await sleep(60);
+  assert(sent.length===1&&e('chat').value==='감사합니다!'&&document.activeElement!==e('chat'),'quick phrase stages without sending or keyboard');
+  e('send').click();await wait(()=>sent.length===2,'quick trade send');assert(sent[1].scope==='trade'&&sent[1].text==='감사합니다!','trade payload');
   const beforeMapHeight=e('map').clientHeight;find('.trade-chat-action','최근 대화').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('트레이딩 존 테스트 대화'),'history rendered');
   assert(e('map').clientHeight===beforeMapHeight&&beforeMapHeight>0,'history overlay retains map size');
-  find('.trade-chat-mini','숨기기').click();await wait(()=>!document.querySelector('.trade-chat-log').textContent.includes('트레이딩 존 테스트 대화'),'mute hides log');
+  await wait(()=>$('.chat-open-binder'),'binder link for sharing peer');
+  $('.chat-open-binder').click();await wait(()=>e('viewer').open&&e('viewer-title').textContent==='테스트 바인더','chat binder read');
+  e('viewer').querySelector('[data-close]').click();await wait(()=>!e('viewer').open,'back to chat');
+  assert(!$('.trade-chat-history').hidden,'keep chat on binder return');
+  peerShared=false;
+  await wait(()=>!$('.chat-open-binder'),'share revoked removes link');
+  $('.chat-more').click();find('.trade-chat-mini','숨기기').click();await wait(()=>!document.querySelector('.trade-chat-log').textContent.includes('트레이딩 존 테스트 대화'),'mute hides log');
   document.querySelector('.trade-chat-muted summary').click();find('.trade-chat-muted-list button','참가자 · 표시').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('트레이딩 존 테스트 대화'),'unmute restores log');
-  find('.trade-chat-mini','신고').click();await wait(()=>[...document.querySelectorAll('.trade-chat-dialog')].some(x=>x.open&&x.getAttribute('aria-label')==='메시지 신고'),'report dialog');
+  $('.chat-more').click();find('.trade-chat-mini','신고').click();await wait(()=>[...document.querySelectorAll('.trade-chat-dialog')].some(x=>x.open&&x.getAttribute('aria-label')==='메시지 신고'),'report dialog');
   find('.trade-chat-dialog button','신고 보내기').click();await wait(()=>didReport&&!!find('.trade-chat-mini','신고됨'),'report success');
   find('.trade-chat-action','운영').click();await wait(()=>!!find('.trade-chat-dialog button','처리 완료'),'admin reports');
   document.querySelector('.trade-chat-dialog[aria-label="채팅 운영"] textarea').value='새로운 공지';
@@ -288,7 +298,7 @@ const client={from(table){
   await wait(()=>!e('viewer').open&&$('.vendor-books').hidden,'private unlisted');
   assert(!e('page-img').hasAttribute('src')&&shareIds.length===0,'no stale binder');
  }else{
-  assert([...document.querySelectorAll('.trade-chat-channel')].find(x=>x.textContent==='트레이딩 존')?.disabled,'outside trade channel disabled');
+  assert([...document.querySelectorAll('.trade-chat-channel')].find(x=>x.textContent==='트레이드존')?.disabled,'outside trade channel disabled');
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();
   await wait(()=>e('booth-dialog').dataset.vendorLoaded,'vendor loaded');
   assert(!e('booth-dialog').querySelector('.vendor-edit'),'visitor cannot edit');

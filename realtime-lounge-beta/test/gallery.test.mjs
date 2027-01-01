@@ -102,6 +102,39 @@ test('local guides and mascots do not occupy a booth or change walking and shari
  assert.match(events,/if\(companion\)/);
  assert(!events.includes('localStorage'));
 });
+test('local patrols use smooth, independent, passable routes around their own exhibit',()=>{
+ const layout=createRequire(import.meta.url)('../../trade-show-layout.js');
+ const {castRoute}=layout;
+ const ids=['guide','shuffle','heart'];
+ const visitors=ids.map(castRoute);
+ for(const w of visitors){
+   const i=visitors.indexOf(w),id=ids[i],origin={...w.at};
+   const [x,y,width,height]=html.match(new RegExp('id="show-'+id+'" data-bounds="([0-9,]+)"'))[1].split(',').map(Number);
+   assert.deepEqual(origin,{x:x+width/2,y:y+height/2});
+   let moved=0,rests=0,range=0;
+   for(let n=0;n<2600;n++){
+     const before=w.point;
+     w.advance(1/60);
+     const p=w.at;
+     assert(clear(p));assert(!inPhoto(p));assert.equal(inTrade(p),id==='shuffle');
+     if(i===0)assert(p.x<222&&p.y>=385&&p.y<540);
+     if(i===2)assert(p.x>=870&&p.x<=1130&&p.y>=110&&p.y<300);
+     for(const [l,t,r,b] of boxes)assert(Math.hypot(Math.max(l-p.x,0,p.x-r),Math.max(t-p.y,0,p.y-b))>38,id);
+     assert.deepEqual(w.point,project(p));assert.equal(w.depth,w.point.y);
+     assert(Math.hypot(w.point.x-before.x,w.point.y-before.y)<1.6);
+     range=Math.max(range,Math.hypot(p.x-origin.x,p.y-origin.y));
+     assert(w.phase>=0&&w.phase<1);
+     if(w.moving)moved++;else if(moved)rests++;
+   }
+   assert(range>72&&moved>500&&rests>250);
+   while(!w.moving)w.advance(.04);
+   const stopped={...w.at};
+   for(let n=0;n<100;n++)w.advance(.04,true);
+   assert.deepEqual(w.at,stopped);assert(!w.moving);
+   w.advance(20);assert(Math.hypot(w.at.x-stopped.x,w.at.y-stopped.y)<8);
+   w.reset();assert.deepEqual(w.at,origin);assert(!w.moving);
+ }
+});
 test('photo wall, shop permissions, and inactive Garapon are separate surfaces',()=>{
  const events=src('trade-show-events.js');
  assert.match(events,/story\?1920:1350/);assert.match(events,/w=1080/);

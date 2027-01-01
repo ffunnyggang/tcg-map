@@ -414,16 +414,44 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 .world #show-talk{pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;background:none;padding:0;box-shadow:none;border:none;cursor:pointer;overflow:visible}
 .show-cast img,.cast-deck img,.cast-guide-art,.cast-arrival{image-rendering:pixelated;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .cast-guide-art{display:block;flex:none;width:55px;aspect-ratio:216/268;background:url("./assets/location/female2.png") 91.26% 2.6% / 390.74% auto no-repeat}
-#show-talk .cast-guide-art{position:absolute;bottom:1px;left:4.5px}
-.cast-tag{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);display:block;white-space:nowrap;font-size:15px;line-height:24px;color:#292141;background:#8bf4da;border:2px solid #2c1b49;letter-spacing:-.4px;padding:0 10px;border-radius:20px;font-weight:800;box-shadow:0 3px 0 #2c1b4926}
-.cast-hand{position:absolute;left:-6px;bottom:23px;width:23px;height:24px;opacity:0;transform-origin:55% 100%;pointer-events:none}
+/* Walking is phased by distance in the same projected plane as the avatar. */
+.world .show-cast{will-change:transform}
+.world .show-cast::before{transform:translateX(-50%) scaleX(var(--cast-shadow,1));pointer-events:none}
+#show-guide::before{width:35px;height:9px;bottom:-1px}
+#show-talk .cast-guide-sprite{position:absolute;left:50%;margin:0 0 0 -30px;bottom:0;width:60px;height:60px;transform-origin:50% 94%}
+#show-guide:not(.cast-walk) .cast-guide-sprite{animation:cast-rest 3.4s ease-in-out 2s infinite}
+#show-guide.cast-walk .cast-guide-sprite{animation:cast-stride .34s ease-in-out infinite}
+@keyframes cast-rest{0%,100%{transform:none}52%{transform:scaleY(.975) rotate(.8deg)}}
+@keyframes cast-stride{0%,100%{transform:none}50%{transform:translateY(-1.7px)}}
+.cast-pet{position:absolute;transform-origin:50% 85%;pointer-events:none}
+#show-shuffle .cast-pet{bottom:-11px;left:-7px;width:78px;height:78px}
+#show-heart .cast-pet{bottom:-4px;left:3px;width:58px;height:58px}
+#show-heart .cast-pet img{display:block;width:100%;height:100%}
+.show-cast:not(.cast-walk) .cast-pet img{transform-origin:50% 86%}
+#show-shuffle:not(.cast-walk) .cast-deck:not(.is-shuffling) img{animation:cast-rest 2.4s ease-in-out infinite}
+#show-heart:not(.cast-walk):not(.is-hopping) img{animation:cast-rest 1.85s ease-in-out infinite}
+/* Animate the original pixel layers: alternating front paws, then springy ears.
+   Only the walking nodes are segmented. Feedback, photos and cards stay intact. */
+#show-shuffle.cast-walk .cast-deck::before,#show-shuffle.cast-walk .cast-deck::after,
+#show-heart.cast-walk .cast-pet::before{
+ content:"";position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;
+ background:var(--cast-art) 0 0/100% 100% no-repeat
+}
+#show-shuffle.cast-walk .cast-deck img{
+ clip-path:polygon(0 0,100% 0,100% 100%,54.6% 100%,54.6% 76%,43% 76%,43% 100%,38% 100%,38% 74%,26% 74%,26% 100%,0 100%)
+}
+#show-shuffle.cast-walk .cast-deck::before{clip-path:inset(73% 62% 0 26%);transform:translateY(var(--paw-left,0))}
+#show-shuffle.cast-walk .cast-deck::after{clip-path:inset(75% 45.4% 0 43%);transform:translateY(var(--paw-right,0))}
+#show-heart.cast-walk .cast-pet img{clip-path:inset(35% 0 0)}
+#show-heart.cast-walk .cast-pet::before{clip-path:inset(0 0 61%);transform-origin:45% 40%;transform:rotate(var(--ear-angle,0deg))}
+.cast-tag{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);display:block;white-space:nowrap;font-size:15px;line-height:24px;color:#292141;background:#8bf4da;border:2px solid #2c1b49;letter-spacing:-.4px;padding:0 10px;border-radius:20px;font-weight:800;box-shadow:0 3px 0 #2c1b4926}
+.cast-hand{position:absolute;left:-1px;bottom:19px;width:19px;height:20px;opacity:0;transform-origin:55% 100%;pointer-events:none}
 .is-waving .cast-hand{animation:cast-wave 1.65s .25s ease-in-out both}
-.is-waving .cast-guide-art{animation:cast-greet 1.65s .25s ease-in-out both}
+.is-waving:not(.cast-walk) .cast-guide-sprite{animation:cast-greet 1.65s .25s ease-in-out backwards}
 @keyframes cast-wave{0%,100%{opacity:0;transform:translateY(6px) scale(.3)}15%,44%,73%{opacity:1;transform:rotate(-24deg)}30%,58%,86%{opacity:1;transform:rotate(20deg)}}
 @keyframes cast-greet{0%,100%{transform:none}18%,62%{transform:translateY(-5px) rotate(2deg)}38%,81%{transform:translateY(1px)}}
 .cast-deck{position:relative;width:78px;height:78px;flex:none;pointer-events:none}
 .cast-deck img{display:block;width:100%;height:100%}
-#show-shuffle .cast-deck{position:absolute;bottom:-11px;left:-7px}
 .cast-deck i{position:absolute;width:16px;height:21px;display:grid;place-items:center;background:#fff7df;color:#d72e40;line-height:1;border:1.5px solid #41213e;border-radius:4px;font:800 12px/1 system-ui;opacity:0;left:52px;top:23px;box-shadow:1px 2px 0 #5b2b5559}
 .cast-deck i:nth-of-type(1){--dx:-45px;--turn:-28deg}
 .cast-deck i:nth-of-type(2){--dx:-22px;--turn:-4deg;color:#392849}
@@ -440,7 +468,6 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  88%{opacity:1;transform:translate(-2px,-6px) rotate(15deg)}
 }
 @keyframes cast-pounce{0%,100%{transform:none}17%,72%{transform:translateY(3px) scale(1.05,.93)}35%{transform:translateY(-6px) rotate(-5deg)}52%{transform:translateY(-3px) rotate(4deg)}}
-#show-heart img{position:absolute;bottom:-1px;left:3px;width:58px;height:58px}
 .show-cast img:not([src]){visibility:hidden}
 #show-heart.is-hopping img{animation:cast-hop .72s ease-out both}
 @keyframes cast-hop{0%,100%{transform:none}12%,80%{transform:translateY(2px) scale(1.05,.91)}40%{transform:translateY(-17px) rotate(6deg)}}

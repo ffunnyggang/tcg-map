@@ -23,7 +23,7 @@
     await img.decode();return img;
   }
   // Local characters never join the realtime roster or participate in physics.
-  function mountCast({openBoard,walkToTrade,canTalk}){
+  function mountCast({openBoard,walkToTrade,canTalk,layout,screenDirection,styleGuide}){
     const guide=$('show-guide'),shuffle=$('show-shuffle'),heart=$('show-heart');
     const trigger=$('show-talk'),picker=$('picker'),booth=$('booth-dialog');
     const deck=shuffle.querySelector('.cast-deck'),panel=$('table-panel');
@@ -33,6 +33,107 @@
     const mini=deck.cloneNode(true);mini.setAttribute('aria-hidden','true');
     feedback.append(mini,element('span','','바인더를 공유했어요!'));
     $('picker-status').after(feedback);
+    const sprite=trigger.querySelector('.cast-guide-sprite');
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hover=window.matchMedia('(hover: hover) and (pointer: fine)');
+    const walkers=[guide,shuffle,heart].map(node=>{
+      const id=node.id.slice(5);
+      const patrol=layout.castRoute(id);
+      const pet=node.querySelector('.cast-pet');
+      const base={x:parseFloat(node.style.left),y:parseFloat(node.style.top)};
+      return Object.assign(patrol,{node,pet,id,base,face:1});
+    });
+    const [host,raccoon,bunny]=walkers;
+    let pressed=false,waiting=false,depthTime=0,changed=false,quiet=false;
+    const guideNear=pos=>Math.hypot(pos.x-host.at.x,pos.y-host.at.y)<=58;
+    const legs=['0%','50%','100%','50%'];
+    const rows={down:'0%',right:'33.3333%',up:'66.6667%',left:'100%'};
+    trigger.addEventListener('pointerdown',()=>{pressed=true;});
+    for(const type of ['pointerup','pointercancel','lostpointercapture','pointerleave','blur']){
+      trigger.addEventListener(type,()=>{pressed=false;});
+    }
+    function guidePose(direction,frame){
+      if(guide.dataset.direction!==direction){
+        guide.dataset.direction=direction;sprite.style.setProperty('--atlas-y',rows[direction]);
+      }
+      if(host.frame!==frame){
+        host.frame=frame;sprite.style.setProperty('--atlas-frame',legs[frame]);
+      }
+    }
+    function place(w){
+      const x=w.point.x-w.base.x,y=w.point.y-w.base.y;
+      w.node.style.transform='translate(-50%,-100%) translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';
+    }
+    function pose(w,pos){
+      const {node,pet,moving,phase}=w;
+      node.classList.toggle('cast-walk',moving);
+      if(w===host){
+        const dir=moving?screenDirection(w.from,w.to):waiting?screenDirection(w.at,pos,guide.dataset.direction):'down';
+        guidePose(dir,moving?Math.floor(phase*4):0);
+        return;
+      }
+      if(!moving){
+        pet.style.transform='scaleX('+w.face+')';
+        node.style.removeProperty('--cast-shadow');
+        return;
+      }
+      // The pets face left in the source art. Flip the body, never the ground shadow.
+      const dx=layout.project(w.to).x-layout.project(w.from).x;
+      if(Math.abs(dx)>4)w.face=dx>0?-1:1;
+      const beat=Math.sin(phase*2*Math.PI);
+      const lift=w===bunny?10*Math.sin(phase*Math.PI)**2:3.4*Math.abs(beat);
+      const squash=w===bunny?1+.008*lift-.073*Math.max(0,1-lift/2):1+.02*beat;
+      pet.style.transform='translateY(-'+lift.toFixed(2)+'px) scale('+w.face+','+squash.toFixed(3)+') rotate('+(beat*3.8).toFixed(2)+'deg)';
+      node.style.setProperty('--cast-shadow',String(1-.035*lift));
+      if(w===raccoon){
+        pet.style.setProperty('--paw-left',(-Math.max(0,beat)*3).toFixed(2)+'px');
+        pet.style.setProperty('--paw-right',(-Math.max(0,-beat)*3).toFixed(2)+'px');
+      }else{
+        pet.style.setProperty('--ear-angle',(-beat*8).toFixed(2)+'deg');
+      }
+    }
+    function home(){
+      pressed=waiting=changed=false;depthTime=0;
+      for(const w of walkers){
+        w.reset();w.face=1;place(w);pose(w,w.at);w.node.classList.remove('cast-behind');
+      }
+    }
+    function fade(pos){
+      for(const w of walkers)w.node.classList.toggle('cast-behind',
+        Math.abs(pos.x-w.at.x)<27&&Math.abs(pos.y-w.at.y)<28);
+    }
+    // Reuse the room's clock. No extra RAF, network movement or roster entries.
+    function tick(dt,pos){
+      if(!entered||document.hidden||!dt)return false;
+      if(motion.matches){
+        if(quiet)return false;
+        quiet=true;home();fade(pos);return true;
+      }
+      if(quiet){deck.classList.remove('is-shuffling');heart.classList.remove('is-hopping');quiet=false;}
+      const near=guideNear(pos);
+      waiting=near||(waiting&&Math.hypot(pos.x-host.at.x,pos.y-host.at.y)<69);
+      const pinned=pressed||(trigger===document.activeElement&&document.documentElement.classList.contains('keyboard-navigation'))||(hover.matches&&trigger.matches(':hover'));
+      for(const w of walkers){
+        const hold=w===host?(waiting||pinned||booth.open||$('show-board').open):
+          w===raccoon?deck.classList.contains('is-shuffling'):heart.classList.contains('is-hopping');
+        const moving=w.moving;
+        w.advance(dt,hold);
+        if(moving||w.moving){place(w);changed=true;}
+        if(moving||w.moving||w===host)pose(w,pos);
+      }
+      depthTime+=dt;
+      // Sort only when needed, never rebuild player UI just for a footstep.
+      if(changed&&(depthTime>=.1||near!==guideNear(pos))){
+        depthTime=0;changed=false;fade(pos);return true;
+      }
+      return false;
+    }
+    deck.addEventListener('animationend',e=>{
+      if(e.animationName==='cast-pounce')deck.classList.remove('is-shuffling');
+    });
+    heart.addEventListener('animationend',e=>{
+      if(e.animationName==='cast-hop')heart.classList.remove('is-hopping');
+    });
     function restart(node,cls){
       node.classList.remove(cls);
       void node.offsetWidth;
@@ -40,14 +141,16 @@
     }
     function arrive(){
       if(entered)return;
-      entered=true;
+      entered=true;home();
+      if(!sprite.dataset.atlas)styleGuide(sprite);
+      for(const w of [raccoon,bunny])w.pet.style.setProperty('--cast-art','url("'+w.pet.querySelector('img').dataset.castSrc+'")');
       for(const img of document.querySelectorAll('img[data-cast-src]')){
         if(!img.hasAttribute('src'))img.src=img.dataset.castSrc;
       }
       restart(guide,'is-waving');
     }
     function stop(){
-      queued=byPhoto=entered=false;lastPeer=0;
+      queued=byPhoto=entered=false;lastPeer=0;home();
       clearTimeout(latest);feedback.hidden=true;
       guide.classList.remove('is-waving');heart.classList.remove('is-hopping');
       for(const d of [deck,mini])d.classList.remove('is-shuffling');
@@ -55,11 +158,7 @@
     function nearby(pos,inPhoto){
       if(inPhoto&&!byPhoto)restart(heart,'is-hopping');
       byPhoto=inPhoto;
-      // Allow a real visitor to stand on a mascot without covering their sprite.
-      const near=(x,y)=>Math.abs(pos.x-x)<27&&Math.abs(pos.y-y)<28;
-      guide.classList.toggle('cast-behind',near(190,504));
-      shuffle.classList.toggle('cast-behind',near(772,486));
-      heart.classList.toggle('cast-behind',near(949,245));
+      fade(pos);
     }
     function flush(){
       if(!entered||!queued||picker.open||!panel.hidden||document.hidden)return;
@@ -108,7 +207,7 @@
       booth.showModal();booth.scrollTop=0;
     }
     trigger.addEventListener('click',e=>{e.stopPropagation();talk();});
-    return {arrive,stop,nearby,shared,unshared,flush,peerShared,talk};
+    return {walkers,tick,guideNear,arrive,stop,nearby,shared,unshared,flush,peerShared,talk};
   }
   function renderCard(avatar,banner,nickname,story,companion){
     const canvas=document.createElement('canvas'),w=1080,h=story?1920:1350;

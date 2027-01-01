@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {acceptMove,table} from '../src/core.mjs';
 const {boxes,spawn,clear,toWire,fromWire,path,project,unprojectVector,inPhoto}=createRequire(import.meta.url)('../../trade-show-layout.js');
 const src=n=>readFileSync(new URL('../../'+n,import.meta.url),'utf8');
-const html=src('trade-lounge-realtime-beta.html');
+const html=src('funycardshow.html');
 const booths=[...html.matchAll(/data-bounds="([.0-9,-]+)" data-booth="([^"]+)" data-side="(east|south)" data-booth-id="([^"]+)"/g)].map(m=>({box:m[1].split(',').map(Number),label:m[2],side:m[3],id:m[4]}));
 test('six personal booths, one separate shop, and a personal-size event counter align with their collision areas',()=>{
  assert.deepEqual(booths.map(b=>b.id),['01','02','03','04','05','06','07','garapon']);
@@ -19,7 +19,7 @@ test('six personal booths, one separate shop, and a personal-size event counter 
  assert(html.includes('TRADE ZONE'));assert(!html.includes('TRADING ZONE'));
  assert.deepEqual([...html.matchAll(/data-wall-poster="(\d+)"/g)].map(m=>m[1]), ['04','05','06']);
  assert.equal((html.match(/>모집중<\/text>/g)||[]).length,2);assert(html.includes('>FUNYFRAME</text>'));
- assert.equal((html.match(/trade-realtime-funnycardshow\.webp/g)||[]).length,1);
+ assert.equal((html.slice(html.indexOf('<body>')).match(/trade-realtime-funnycardshow\.webp/g)||[]).length,1);
  assert.equal((html.match(/trade-yongsan-gold\.png/g)||[]).length,2);
  assert(html.includes('viewBox="0 0 1460 1040"'));assert(html.includes('ENTRANCE'));
  assert(src('trade-lounge-realtime-beta.css').includes('width:1460px;height:1040px'));
@@ -73,4 +73,13 @@ test('photo wall, shop permissions, and inactive Garapon are separate surfaces',
  const sql=src('realtime-lounge-beta/sql/trade_show_v4.sql');
  assert(sql.includes("'07','용산골드카드'"));assert(!sql.includes('insert into metamon_lounge_internal.trade_vendor_admins'));
  assert(sql.includes("p_room<>'trade-realtime-beta' or (metamon_lounge_internal.show_near"));
+});
+
+test('public share URL has no beta filename or invitation data; old entry point is retired',()=>{
+ const code=src('trade-lounge-realtime-beta.js');
+ assert(html.includes('<link rel="canonical" href="https://funypin.kr/funycardshow">'));
+ assert(html.includes('property="og:url" content="https://funypin.kr/funycardshow"'));
+ assert(code.includes("const SHOW_PATH='/funycardshow'"));
+ assert(code.includes('new URL(SHOW_PATH,location.origin).href'));
+ assert.throws(()=>src('trade-lounge-realtime-beta.html'),{code:'ENOENT'});
 });

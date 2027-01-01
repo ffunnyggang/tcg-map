@@ -18,7 +18,7 @@ export function renderFixtures(html, source) {
  return output;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const htmlPath=fileURLToPath(new URL('../../trade-lounge-realtime-beta.html',import.meta.url));
+ const htmlPath=fileURLToPath(new URL('../../funycardshow.html',import.meta.url));
  const srcPath=fileURLToPath(new URL('../../trade-gallery-fixtures.svg',import.meta.url));
  const before=readFileSync(htmlPath,'utf8'),after=renderFixtures(before,readFileSync(srcPath,'utf8'));
  if(process.argv.includes('--check')){if(after!==before)throw Error('Inline fixtures are stale. Run the sync script.');}

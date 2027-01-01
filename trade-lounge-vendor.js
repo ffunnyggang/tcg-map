@@ -48,8 +48,182 @@ async function preparePhoto(file){
   if(!safeJpeg(thumb,61440)||!safeJpeg(photo,655360))throw Error('PHOTO_SIZE');return {thumb,photo};
  }finally{URL.revokeObjectURL(objectURL);img.src='';}
 }
+// Same read model and gallery order as TCG MAP. This is not editable vendor inventory.
+const GOLD_SHOP = 'KR-SEO-046';
+const SHOP_FIELDS = 'id,name,is_active,status,address,nearest_station,walk_minutes,hours_display,closed_display,parking_status,phone,naver_map_url,google_map_url,instagram_url,website_url,tcg,features,images';
+const titles = {pokemon:'포켓몬',one_piece:'원피스',dragon_ball:'드래곤볼',riftbound:'리프트바운드',other:'기타 TCG'};
+const services = {single:'싱글카드',graded:'등급카드',vintage:'빈티지카드',oripa:'오리파',box:'박스제품',pack:'낱개팩',supplies:'카드용품',buy:'카드매입',consignment:'위탁판매',grading:'등급대행',play_space:'플레이공간',unmanned:'무인매장',tax_free:'면세'};
+function shopPhotos(shop) {
+ const list = Array.isArray(shop.images) ? shop.images : [];
+ const images = [];
+ for (const row of list) {
+  if (row?.type !== 'gallery') continue;
+  const src = row.storage_path || row.source_path;
+  if (typeof src !== 'string' || !src.trim()) continue;
+  let url;
+  try { url = new URL(src, location.href); } catch { continue; }
+  const stored = url.origin === 'https://wdttzpbmqavaqfcbaywj.supabase.co' &&
+   url.pathname.startsWith('/storage/v1/object/public/shop-images/'+GOLD_SHOP+'/');
+  const local = url.origin === location.origin && url.pathname.startsWith('/images/shops/'+GOLD_SHOP+'/');
+  if ((!stored && !local) || !safeURL(url.href)) continue;
+  images.push({url:url.href,alt:clean(row.alt_text,120),order:Number(row.sort_order)||0});
+ }
+ return images.sort((a,b)=>a.order-b.order);
+}
+
+// Use native scrolling for touch, with the same controls and index in the full-size viewer.
+function shopGallery(images, expand) {
+ const root=el('div','shop-gallery'), track=el('div','shop-strip');
+ root.setAttribute('role','group');
+ root.setAttribute('aria-label','매장 사진');
+ const count=el('span','shop-count');
+ let current=0;
+ const slides=images.map((photo,i)=>{
+  const item=expand ? button('',()=>expand(i),'shop-slide') : el('div','shop-slide');
+  if(expand)item.setAttribute('aria-label','매장 사진 '+(i+1)+' 크게 보기');
+  const img=el('img');
+  img.alt=photo.alt||'매장 사진 '+(i+1);
+  img.decoding='async';
+  img.draggable=false;
+  img.addEventListener('error',()=>item.replaceChildren(el('span','','사진을 불러오지 못했어요.')),{once:true});
+  item.append(img);
+  track.append(item);
+  return img;
+ });
+ function setIndex(i){
+  current=Math.min(images.length-1,Math.max(0,i));
+  count.textContent=(current+1)+' / '+images.length;
+  // A store can have many full-resolution originals. Fetch only the visible image and neighbors.
+  for(const j of [current,current+1,current-1]){
+   if(slides[j]&&!slides[j].hasAttribute('src'))slides[j].src=images[j].url;
+  }
+ }
+ function move(i){
+  setIndex((i+images.length)%images.length);
+  track.scrollLeft=current*track.clientWidth;
+ }
+ root.append(track);
+ if(images.length>1){
+  for(const [step,label] of [[-1,'이전 사진'],[1,'다음 사진']]){
+   const arrow=button(step<0?'‹':'›',()=>move(current+step),'shop-arrow');
+   arrow.setAttribute('aria-label',label);
+   root.append(arrow);
+  }
+  root.append(count);
+  track.addEventListener('scroll',()=>{
+   if(!track.clientWidth)return;
+   const next=Math.round(track.scrollLeft/track.clientWidth);
+   if(next!==current)setIndex(next);
+  },{passive:true});
+ }
+ root.addEventListener('keydown',event=>{
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault();
+   move(current+(event.key==='ArrowLeft'?-1:1));
+  }
+ });
+ return {root,move,index:()=>current};
+}
+
+function shopPanel(client,active) {
+ const panel=el('section','vendor-shop');
+ let request=null, viewer=null;
+ function gallery(images){
+  if(!images.length)return;
+  const preview=shopGallery(images,index=>{
+   if(!active()||viewer)return;
+   const box=el('dialog','dialog shop-lightbox'), large=shopGallery(images);
+   box.setAttribute('aria-label','매장 사진 크게 보기');
+   const close=button('×',()=>box.close(),'shop-close');
+   close.setAttribute('aria-label','매장 사진 닫기');
+   large.root.append(close);
+   box.append(large.root);
+   box.addEventListener('close',()=>{
+    if(active())preview.move(large.index());
+    box.remove();
+    viewer=null;
+   },{once:true});
+   document.body.append(box);
+   viewer=box;
+   box.showModal();
+   large.move(index);
+   close.focus({preventScroll:true});
+  });
+  panel.append(preview.root);
+  preview.move(0);
+ }
+ function paint(shop) {
+  panel.replaceChildren();
+  gallery(shopPhotos(shop));
+  const top=el('div','shop-heading'), info=el('dl','shop-info');
+  top.append(el('h3','','매장 정보'),link('퍼니핀 상세 ↗','/shops.html#/shop/'+GOLD_SHOP,'shop-detail'));
+  panel.append(top,info);
+  function row(label,value) {
+   if(!value)return;
+   const dd=el('dd');
+   dd.append(value);
+   info.append(el('dt','',label),dd);
+   return dd;
+  }
+  const address=row('주소',clean(shop.address));
+  const station=clean(shop.nearest_station);
+  if(station){
+   const walk=Number.isInteger(shop.walk_minutes)&&shop.walk_minutes>0?' 도보 '+shop.walk_minutes+'분':'';
+   if(address)address.append(el('small','',station+walk));
+   else row('교통',station+walk);
+  }
+  row('영업시간',clean(shop.hours_display).replace(/\s+\/\s+/g,'\n'));
+  row('정기휴무',clean(shop.closed_display));
+  row('주차',clean(shop.parking_status));
+  const phone=clean(shop.phone,40).trim(), digits=phone.replace(/[ ()-]/g,'');
+  if(/^\+?\d{7,16}$/.test(digits)){
+   const tel=el('a','shop-phone',phone);
+   tel.href='tel:'+digits;
+   row('전화',tel);
+  }
+  row('취급 TCG',Object.keys(titles).filter(k=>shop.tcg?.[k]?.status===true).map(k=>titles[k]).join(' · '));
+  const tags=el('div','shop-tags');
+  for(const [k,label] of Object.entries(services)){
+   if(shop.features?.[k]?.value===true)tags.append(el('span','',label));
+  }
+  if(tags.childElementCount)panel.append(tags);
+  const links=el('div','shop-actions');
+  for(const [url,label] of [[shop.naver_map_url,'네이버지도'],[shop.google_map_url,'Google 지도'],[shop.instagram_url,'인스타그램'],[shop.website_url,'매장 홈페이지']]){
+   const href=safeURL(url);
+   if(href)links.append(link(label,href,'shop-action'));
+  }
+  if(links.childElementCount)panel.append(links);
+ }
+ async function load(){
+  if(!active()||request)return;
+  const controller=new AbortController();
+  request=controller;
+  const timeout=setTimeout(()=>controller.abort(),9000);
+  panel.replaceChildren(el('p','hint','매장 정보를 불러오는 중이에요.'));
+  try{
+   const {data,error}=await client().from('v_app_shops').select(SHOP_FIELDS)
+    .eq('id',GOLD_SHOP).eq('is_active',true).abortSignal(controller.signal).maybeSingle();
+   if(!active())return;
+   if(error)throw error;
+   if(!data||data.id!==GOLD_SHOP||data.is_active!==true||/폐업|영업종료|closed/i.test(data.status||'')){
+    panel.replaceChildren(el('p','hint','현재 공개된 매장 정보가 없어요.'));
+    return;
+   }
+   paint(data);
+  }catch{
+   if(active())panel.replaceChildren(el('p','hint','매장 정보를 불러오지 못했어요.'),button('다시 시도',()=>void load()));
+  }finally{
+   clearTimeout(timeout);
+   request=null;
+  }
+ }
+ void load();
+ return {panel,dispose(){request?.abort();viewer?.close();}};
+}
+
 function mount({client,isPlaying,onNames,openBoothBinder}){
  const dialog=document.getElementById('booth-dialog'),host=document.getElementById('booth-content'),title=document.getElementById('booth-title');
+ let shop=null;
  let selected=null,serial=0,namesSerial=0,record=null,busy=false,editing=false,photoSerial=0;
  const full=el('dialog','dialog trade-vendor-full');full.setAttribute('aria-label','상품 이미지 전체 보기');
  const fullHead=el('div','dialog-head'),fullTitle=el('h2','','상품 이미지');fullHead.append(fullTitle,button('×',()=>full.close(),'trade-icon'));
@@ -216,9 +390,15 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   if(record.admin)head.append(button(editing?'편집 닫기':'편집',()=>{editing=!editing;render();},'vendor-edit'));
   if(record.booth==='07'){
     const logo=el('img','show-shop-sign');logo.src='./trade-yongsan-gold.png';logo.alt='용산골드카드';
-    host.append(logo);
+    head.classList.add('shop-brand');
+    head.firstElementChild.replaceWith(logo);
   }
   host.append(head);
+  if(record.booth==='07'&&!editing){
+   const v=serial;
+   shop??=shopPanel(client,()=>ok('07',v));
+   host.append(shop.panel);
+  }
   if(record.description||record.booth!=='07')host.append(el('p','vendor-description',record.description||'아직 등록된 부스 소개가 없어요.'));
   const links=el('div','vendor-links');if(record.website)links.append(link('홈페이지',record.website,'vendor-link'));if(record.kakao)links.append(kakaoLink(record.kakao));if(links.childElementCount)host.append(links);
   let form=null;
@@ -260,11 +440,11 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   if(form){const save=el('button','primary vendor-save','저장');save.type='submit';save.setAttribute('form',form.id);host.append(save);}
   const p=el('p','hint');p.dataset.vendorStatus='';p.setAttribute('role','status');host.append(p);
  }
- async function open(id){if(!digits.test(id)||!isPlaying())return;dialog.scrollTop=0;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent=id==='07'?'용산골드카드':'부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
+ async function open(id){if(!digits.test(id)||!isPlaying())return;shop?.dispose();shop=null;dialog.scrollTop=0;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent=id==='07'?'용산골드카드':'부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
   try{const d=await rpc('detail',id);if(!ok(id,v))return;loadRecord(d);render();}
   catch(e){if(ok(id,v)){const msg=el('p','hint',message(e,'부스 정보를 불러오지 못했어요.'));host.replaceChildren(msg,button('다시 시도',()=>void open(id)));}}
  }
- function reset(){shelfToken++;showcaseVersion++;if(shelf.open)shelf.close();serial++;photoSerial++;namesSerial++;selected=null;record=null;busy=false;editing=false;if(full.open)full.close();if(source.open)source.close();sourceBooth=null;host.replaceChildren();}
+ function reset(){shop?.dispose();shop=null;shelfToken++;showcaseVersion++;if(shelf.open)shelf.close();serial++;photoSerial++;namesSerial++;selected=null;record=null;busy=false;editing=false;if(full.open)full.close();if(source.open)source.close();sourceBooth=null;host.replaceChildren();}
  dialog.addEventListener('close',()=>{if(!dialog.open)reset();});
  setInterval(()=>{if(isPlaying()&&!document.hidden)void refreshNames();},20000);
  return {open,refreshNames,reset,readBook,refreshBooks,displaying,bookStatus};

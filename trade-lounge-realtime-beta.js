@@ -1,5 +1,15 @@
 (() => {
   'use strict';
+  // Retired invitation URLs must not resume a session even with a cached HTML shell.
+  if(/^\/trade-lounge-realtime-beta(?:\.html)?\/?$/i.test(location.pathname)){
+    document.title='사용 종료된 링크';
+    document.body.textContent='더 이상 사용할 수 없는 링크입니다.';
+    return;
+  }
+  const SHOW_PATH='/funycardshow';
+  if(location.pathname===SHOW_PATH+'.html'){
+    history.replaceState(history.state,'',SHOW_PATH+location.search+location.hash);
+  }
   // Programmatic dialog autofocus must not paint a touch-mode focus ring.
   const setKeyboardNavigation=enabled=>document.documentElement.classList.toggle('keyboard-navigation',enabled);
   document.addEventListener('keydown',e=>{if(e.key==='Tab')setKeyboardNavigation(true);},true);
@@ -392,10 +402,10 @@
   $('entry-share-close').addEventListener('click',()=>linkDialog.close());
   let shareNoticeTimeout=0;
   $('entry-share').addEventListener('click',async()=>{
-    const url=new URL('./trade-lounge-realtime-beta.html',location.href).href;
+    const url=new URL(SHOW_PATH,location.origin).href;
     try{
       if(typeof navigator.share==='function'){
-        await navigator.share({title:$('join-title').textContent.trim(),url});
+        await navigator.share({title:'퍼니카드쇼 | FUNY PIN',url});
         return;
       }
     }catch(error){if(error?.name==='AbortError')return;}

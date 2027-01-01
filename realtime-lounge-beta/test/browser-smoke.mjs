@@ -229,6 +229,7 @@ const client={from(table){
    e('booth-open').click();
    await wait(()=>document.querySelector('.shop-info'),'shop read model');
    const store=document.querySelector('.vendor-shop'),info=store.textContent;
+   assert(!document.querySelector('.booth-byline')&&!store.querySelector('.shop-heading h3')&&store.querySelector('.shop-detail'),'no duplicate header or store title, detail link retained');
    assert(info.includes('매장 주소 '+i)&&info.includes('11:00~18:00')&&shopReads===i,'refresh only when reopened');
    assert(info.includes('포켓몬')&&info.includes('싱글카드')&&!info.includes('원피스'),'only current titles and services');
    assert(!store.querySelector('.shop-gallery')&&!store.querySelector('.shop-action')&&document.querySelectorAll('.booth-links .shop-action').length===1&&store.querySelector('.shop-detail').getAttribute('href')==='/shops.html#/shop/KR-SEO-046','unsafe images and links omitted');
@@ -244,7 +245,14 @@ const client={from(table){
    staff=admin;e('booth-open').click();await wait(()=>get('.shop-info'),'shop detail');
   }
   async function settings(){
-   e('booth-tab-sales').click();get('.fp-booth-products .vendor-book-add').click();await wait(()=>get('.fp-toggle'),'catalog options');
+   assert(get('.booth-shop-tag').nextElementSibling===get('.vendor-edit'),'shop tag precedes edit');
+   e('booth-tab-sales').click();
+   const filters=get('.booth-filters'),config=get('.fp-booth-products .vendor-book-add');
+   if(filters){
+    const f=filters.getBoundingClientRect(),b=config.getBoundingClientRect();
+    assert(f.right<=b.left&&Math.abs(f.top+f.height/2-b.top-b.height/2)<2,'settings beside filters');
+   }
+   config.click();await wait(()=>get('.fp-toggle'),'catalog options');
   }
   async function save(){
    get('.fp-selector .fp-footer .primary').click();await wait(()=>!get('.fp-selector'),'saved');
@@ -271,7 +279,11 @@ const client={from(table){
   assert(e('booth-tab-sales').hidden&&!get('.fp-linked-item'),'OFF is hidden for visitors');
   await closeShop();await openShop(true);await settings();get('.fp-toggle').click();
   assert(get('.fp-choice input').checked,'OFF retains choices');
-  get('.fp-selector .trade-icon').click();await closeShop();
+  get('.fp-selector .trade-icon').click();
+  get('.vendor-edit').click();
+  assert(get('.booth-shop-tag').nextElementSibling===get('.vendor-edit')&&get('.vendor-edit').textContent==='저장','shop tag precedes save');
+  assert(e('booth-dialog').classList.contains('booth-browse')&&getComputedStyle(e('booth-content')).overflowY==='auto','shop shared shell, scrolling edit body');
+  await closeShop();
  }else if(scenario==='booth-prices'){
   // The headless file runner can skip observer callbacks as its virtual clock jumps.
   // Exercise the bounded overview fallback here; HTTP mobile tests use real observers.
@@ -391,6 +403,7 @@ const client={from(table){
   assert(!sale('.vendor-edit')&&!sale('.vendor-delete'),'visitor cannot change links');
   e('booth-close').click();await sleep(80);staff=true;e('booth-open').click();
   await wait(()=>sale('.vendor-edit'),'edit after reopen');sale('.vendor-edit').click();
+  assert(e('booth-dialog').classList.contains('booth-browse')&&getComputedStyle(e('booth-content')).overflowY==='auto','personal shared shell, scrolling edit body');
   const detach=sale('.trade-linked-sale .vendor-delete');detach.click();detach.click();
   await wait(()=>sale('.vendor-add')&&!sale('.trade-linked-sale'),'unlink on booth only');
   assert(mySales.length===2&&attached.length===0,'original listing retained');

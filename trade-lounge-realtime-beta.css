@@ -364,7 +364,6 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 .shop-lightbox .shop-close{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));transform:none;background:#ffffff28}
 .shop-lightbox .shop-count{bottom:max(16px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);font-size:.9rem}
 .shop-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
-.shop-heading h3{margin:0;font-size:1rem}
 .shop-detail,.shop-action,.shop-phone{color:#654391;text-decoration:none;font-weight:700}
 .shop-detail{font-size:.8rem;padding:10px 0}
 .shop-info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;line-height:1.5;font-size:.84rem;margin:0}
@@ -659,7 +658,7 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  #booth-dialog .cast-welcome p,#booth-dialog .cast-topic p{font-size:.84rem}
 }
 
-/* Vendor sheets only: keep the game, special events and editor in their own layouts. */
+/* Vendor sheets: browse and edit share one fixed frame, independent of special events. */
 #booth-dialog.booth-browse[open]{
  --booth-pad:18px;--booth-ink:#282039;--booth-purple:#673ab9;
  display:flex;flex-direction:column;padding:0;height:min(90dvh,860px);overflow:hidden;
@@ -669,14 +668,11 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #booth-dialog.booth-browse>.dialog-head{position:static;flex:none;background:#fff;margin:0;padding:0 var(--booth-pad) 10px}
 #booth-dialog.booth-browse #booth-kicker{display:block;color:#79549c;font-size:11px;font-weight:760;letter-spacing:.07em;margin:0 0 3px}
 #booth-dialog.booth-browse #booth-close{background:#f6f4f9;border:none;border-radius:50%;color:#463a57;font-size:22px;width:42px;height:42px;padding:0;line-height:1}
-#booth-dialog.booth-browse #booth-icon-slot .booth-gold-mark{object-fit:cover;object-position:16.7% center}
+#booth-dialog.booth-browse #booth-icon-slot .booth-gold-mark,
+#booth-dialog.booth-browse .vendor-icon-sample .booth-gold-mark{object-fit:cover;object-position:16.7% center}
 #booth-dialog.booth-browse .booth-heading{flex:1}
 #booth-dialog.booth-browse #booth-title{font-size:clamp(16px,5vw,20px);letter-spacing:-.045em}
 .booth-shop-tag{flex:none;color:#835119;background:#fff1d7;font-weight:740;font-size:11px;border-radius:6px;padding:3px 6px}
-#booth-dialog.booth-browse .booth-byline{
- display:block;font-size:13px;color:#70677e;max-width:100%;min-width:0;line-height:1.55;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px
-}
 #booth-dialog.booth-browse .booth-content{display:flex;flex-direction:column;flex:1;min-height:0;margin:0;gap:0;overflow:hidden;padding:0}
 #booth-dialog .booth-intro{
  display:flex;align-items:flex-end;gap:10px;flex:none;margin:0 var(--booth-pad) 4px;
@@ -701,8 +697,8 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #booth-dialog .booth-pane:focus-visible{outline-offset:-3px}
 #booth-dialog .booth-pane .vendor-shop{padding:0;border-radius:0}
 #booth-dialog .booth-pane .shop-gallery{width:100%;margin:0;border-radius:15px}
-#booth-dialog .booth-pane .shop-heading{margin:9px 0}
-#booth-dialog .booth-pane .shop-heading h3{font-size:16px}
+#booth-dialog .booth-pane .shop-heading{margin:3px 0 6px;justify-content:flex-end}
+#booth-dialog .booth-pane .shop-detail{display:flex;align-items:center;min-height:44px}
 #booth-dialog .booth-pane .shop-info{font-size:14px;gap:10px 16px}
 #booth-dialog .booth-pane .shop-action{min-height:44px}
 #booth-dialog .booth-pane .vendor-books{margin:0}
@@ -711,8 +707,16 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #booth-dialog .booth-pane .vendor-book-open{min-height:72px}
 #booth-dialog .booth-pane .vendor-gallery-head{margin:0 0 12px;min-height:22px;justify-content:flex-end}
 #booth-dialog .booth-pane .vendor-gallery-head .hint{font-size:13px}
-.booth-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-#booth-dialog .booth-filters button{padding:6px 13px;color:#665a76;background:#f3f1f8;min-width:44px;min-height:38px;font-weight:670;border:0;border-radius:30px;white-space:nowrap;letter-spacing:-.035em;font-size:13px}
+.booth-sales-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 14px}
+.booth-sales-bar .booth-filters{
+ display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;
+ padding:2px 0;scrollbar-width:none;touch-action:pan-x pan-y
+}
+.booth-sales-bar .booth-filters::-webkit-scrollbar{display:none}
+#booth-dialog .booth-sales-bar .vendor-book-add{
+ flex:none;white-space:nowrap;border-radius:12px;font-size:13px;letter-spacing:-.035em;min-height:38px;padding:6px 11px
+}
+#booth-dialog .booth-filters button{flex:none;padding:6px 13px;color:#665a76;background:#f3f1f8;min-width:44px;min-height:38px;font-weight:670;border:0;border-radius:30px;white-space:nowrap;letter-spacing:-.035em;font-size:13px}
 #booth-dialog .booth-filters [aria-pressed=true]{background:#37264e;color:white}
 #booth-dialog .booth-pane .vendor-grid{gap:20px 12px;margin:0}
 #booth-dialog .booth-pane .vendor-thumb{display:block;border:none}
@@ -787,7 +791,33 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #booth-dialog .vendor-add-limit{font-size:12px;color:#746387;font-weight:550;line-height:1.4}
 @media(max-width:360px){#booth-dialog .booth-book-grid{gap:16px 12px}}
 @media(max-height:480px){
- #booth-dialog.booth-browse .booth-byline{display:none}
  #booth-dialog .booth-intro{font-size:13px;margin-bottom:0}
  .booth-intro p{-webkit-line-clamp:1}
+}
+
+/* Same sheet, grab handle, title row and close button; only the edit body scrolls. */
+#booth-dialog.booth-browse.booth-editing .booth-content{
+ display:block;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;
+ padding:14px var(--booth-pad) max(22px,env(safe-area-inset-bottom));border-top:1px solid #ece7f4
+}
+#booth-dialog.booth-editing .vendor-editor{
+ grid-template-columns:minmax(0,1fr);margin:0;padding:0;border:0;gap:14px
+}
+#booth-dialog.booth-editing .vendor-field{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;font-size:14px;font-weight:680;color:#423750}
+#booth-dialog.booth-editing .vendor-field input,#booth-dialog.booth-editing .vendor-field textarea{
+ font-size:16px;font-weight:450;min-height:44px;border-radius:12px;background:#faf9fd;letter-spacing:-.02em
+}
+#booth-dialog.booth-editing .vendor-thumbnail-editor{padding-bottom:14px}
+#booth-dialog.booth-editing .vendor-books,#booth-dialog.booth-editing .fp-booth-products,
+#booth-dialog.booth-editing .vendor-gallery-head{margin-top:20px;padding-top:16px;border-top:1px solid #ece7f4}
+#booth-dialog.booth-editing .vendor-books h3{font-size:1rem;margin:0 0 12px}
+#booth-dialog.booth-editing .vendor-toast{bottom:max(20px,env(safe-area-inset-bottom))}
+@media(max-width:420px){
+ #booth-dialog .booth-sales-bar.fp-booth-products{gap:6px}
+ #booth-dialog .booth-sales-bar.fp-booth-products .booth-filters{gap:4px}
+ #booth-dialog .booth-sales-bar.fp-booth-products .booth-filters button{min-width:40px;padding-inline:9px}
+}
+@media(max-width:360px){
+ #booth-dialog .booth-sales-bar.fp-booth-products .booth-filters button{font-size:12px;min-width:36px;padding-inline:7px}
+ #booth-dialog .booth-sales-bar .vendor-book-add{font-size:12px;padding-inline:9px}
 }

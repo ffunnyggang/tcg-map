@@ -502,7 +502,7 @@
     analog=[amount*dx/length,amount*dy/length];
   }
   joystick.addEventListener('pointerdown',event=>{
-    if(!playing||dragPointer!==null||event.button!==0||$('leave').disabled||boothDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open)return;
+    if(!playing||dragPointer!==null||event.button!==0||$('leave').disabled||boothDialog.open||boardDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open)return;
     event.preventDefault();dragPointer=event.pointerId;target=null;held.clear();
     joystick.setPointerCapture(event.pointerId);
     joystick.dataset.active='true';updateJoystick(event);
@@ -640,9 +640,20 @@
   });
   const specials=window.FUNY_SHOW_EVENTS;
   const boothDialog=$('booth-dialog');
-  const booths=scenery.filter(p=>p.node.dataset.booth).map(({node})=>{
+  const boardDialog=$('show-board');
+  const board=window.FUNY_SHOW_BOARD?.mount({dialog:boardDialog,client:()=>client,isPlaying:()=>playing,media:window.FUNY_TRADE_VENDOR?.media});
+  function openBoard(){
+    if(!playing||!board||$('leave').disabled||boardDialog.open||boothDialog.open)return;
+    held.clear();target=null;route=[];stopJoystick();
+    if(!$('table-panel').hidden)tablePanel(false);
+    board.open();paintBooths();
+  }
+  $('board-open').hidden=!board;
+  $('board-open').addEventListener('click',openBoard);
+  boardDialog.addEventListener('close',paintBooths);
+  const booths=scenery.filter(p=>p.node.dataset.booth||p.node.dataset.board).map(({node})=>{
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
-    return {id:node.dataset.boothId,name:node.dataset.booth,defaultName:node.dataset.booth,sign:node.querySelector('[data-booth-sign]'),side:node.dataset.side,x,y,w,h};
+    return {id:node.dataset.boothId,name:node.dataset.booth||node.dataset.board,defaultName:node.dataset.booth||node.dataset.board,sign:node.querySelector('[data-booth-sign]'),side:node.dataset.side,x,y,w,h};
   });
   function applyVendorNames(names={}) {
     for(const b of booths){if(!Object.prototype.hasOwnProperty.call(names,b.id))continue;
@@ -654,7 +665,7 @@
   }
   const vendor=window.FUNY_TRADE_VENDOR?.mount({client:()=>client,isPlaying:()=>playing,onNames:applyVendorNames,openBoothBinder});
   function nearbyBooth(){
-    if(!playing||boothDialog.open||$('game').classList.contains?.('typing')||!$('table-panel').hidden)return null;
+    if(!playing||boothDialog.open||boardDialog.open||$('game').classList.contains?.('typing')||!$('table-panel').hidden)return null;
     if(layout.inPhoto(pos))return {id:'photo',name:'포토월'};
     const close=booths.map(b=>{
       const east=b.side==='east',dx=pos.x-(b.x+(east?b.w:b.w/2)),dy=pos.y-(b.y+(east?b.h/2:b.h));
@@ -668,11 +679,12 @@
     $('booth-prompt').hidden=!booth;
     if(booth){
       $('booth-prompt-name').textContent=booth.name;
-      $('booth-open').textContent=booth.id==='photo'?'기념사진 찍기':booth.id==='garapon'?'이벤트 안내':'자세히 보기';
+      $('booth-open').textContent=booth.id==='board'?'열기':booth.id==='photo'?'기념사진 찍기':booth.id==='garapon'?'이벤트 안내':'자세히 보기';
     }
   }
   $('booth-open').addEventListener('click',()=>{
     const booth=nearbyBooth();if(!booth)return;
+    if(booth.id==='board'){openBoard();return;}
     held.clear();target=null;stopJoystick();
     $('booth-title').textContent=booth.name;
     $('booth-content').replaceChildren(make('p','hint','아직 등록된 부스 정보가 없어요.'));
@@ -737,13 +749,13 @@
   if(typeof ResizeObserver==='function')new ResizeObserver(resizeWorld).observe(map);
   window.addEventListener('resize',resizeWorld);
   map.addEventListener('click',event=>{
-    if(!playing||$('leave').disabled||boothDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
+    if(!playing||$('leave').disabled||boothDialog.open||boardDialog.open||chatUI?.modalOpen()||$('viewer').open||$('picker').open||typeof event.clientX!=='number')return;
     const rect=world.getBoundingClientRect(), sc=rect.width/stage.width;
     if(!sc)return;
     const [x,y]=unprojectVector((event.clientX-rect.left)/sc-485,(event.clientY-rect.top)/sc-245);
     // A tap on the visible top or front walks to the counter rather than its rear.
     const booth=booths.find(b=>{
-      const height=b.id==='garapon'?72:b.id==='07'?56:48;
+      const height=b.id==='board'?96:b.id==='garapon'?72:b.id==='07'?56:48;
       // Raising the tap plane moves the inverse point along both positive axes.
       const low=Math.max(0,(b.x-x-4)*.59587/.473,(b.y-y-4)*.59587/.76);
       const high=Math.min(height,(b.x+b.w-x+4)*.59587/.473,(b.y+b.h-y+4)*.59587/.76);
@@ -804,7 +816,7 @@
   $('table-toggle').addEventListener('click',()=>tablePanel($('table-panel').hidden));
   $('table-close').addEventListener('click',()=>tablePanel(false));
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&playing&&!boothDialog.open&&!chatUI?.modalOpen()&&!$('table-panel').hidden&&!$('viewer').open&&!$('picker').open){event.preventDefault();tablePanel(false);}
+    if(event.key==='Escape'&&playing&&!boothDialog.open&&!boardDialog.open&&!chatUI?.modalOpen()&&!$('table-panel').hidden&&!$('viewer').open&&!$('picker').open){event.preventDefault();tablePanel(false);}
   });
   function drawActor(person) {
     let actor=actors.get(person.id);
@@ -905,7 +917,7 @@
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer(); closePicker();
-    if(boothDialog.open)boothDialog.close();vendor?.reset();vendor?.clearWalls();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
+    board?.reset();if(boothDialog.open)boothDialog.close();vendor?.reset();vendor?.clearWalls();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
     if(frame) cancelAnimationFrame(frame); frame=0;
     status(message,error);updateLobby();
   }
@@ -1081,7 +1093,7 @@
     then=now;
     const wasMoving=moving;
     moving=false;
-    if(!$('leave').disabled&&!boothDialog.open&&!chatUI?.modalOpen()&&!$('viewer').open&&!$('picker').open){
+    if(!$('leave').disabled&&!boothDialog.open&&!boardDialog.open&&!chatUI?.modalOpen()&&!$('viewer').open&&!$('picker').open){
       if(held.size){
         target=null;
         const dirs=[...new Set([...held].map(key=>key.split(':').at(-1)))], delta=dirs.reduce(([x,y],dir)=>[x+vectors[dir][0],y+vectors[dir][1]],[0,0]);
@@ -1106,7 +1118,7 @@
   function motionKey(event) { return keyDirections[event.key] || keyDirections[event.key.toLowerCase()]; }
   window.addEventListener('keydown',event=>{
     const dir=motionKey(event);
-    if(!playing||!dir||event.ctrlKey||event.metaKey||event.altKey||boothDialog.open||chatUI?.modalOpen()||$('picker').open||$('viewer').open||event.target?.closest('input,textarea,button,[contenteditable],select,a'))return;
+    if(!playing||!dir||event.ctrlKey||event.metaKey||event.altKey||boothDialog.open||boardDialog.open||chatUI?.modalOpen()||$('picker').open||$('viewer').open||event.target?.closest('input,textarea,button,[contenteditable],select,a'))return;
     event.preventDefault();target=null;held.add('key:'+dir);
   });
   window.addEventListener('keyup',event=>{const dir=motionKey(event);if(dir)held.delete('key:'+dir);});

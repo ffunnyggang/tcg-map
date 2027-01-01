@@ -24,6 +24,12 @@ test('six personal booths, one separate shop, and a personal-size event counter 
  assert(html.includes('viewBox="0 0 1460 1040"'));assert(html.includes('ENTRANCE'));
  assert(src('trade-lounge-realtime-beta.css').includes('width:1460px;height:1040px'));
 });
+test('bulletin near the entrance is reachable without blocking the gate',()=>{
+ assert(html.includes('data-bounds="108,420,122,23" data-board="게시판"'));
+ assert(html.includes('id="board-open"')&&html.includes('id="show-board"'));
+ assert(!clear({x:169,y:431}));assert(clear({x:169,y:475}));
+ assert.deepEqual(path(spawn,{x:169,y:475}).at(-1),{x:169,y:475});
+});
 test('room and Worker agree at every trade edge, including fractional positions and rounded coordinates',()=>{
  const xs=[-100,379.99,380,381,759,760,760.01,1180];
  const ys=[30,289.99,290,291,529,530,530.01,628];
@@ -39,7 +45,7 @@ test('entrance, personal & shop fronts, trade, draw and photo reachable; routed 
  assert(clear(spawn));assert.deepEqual(toWire(spawn),{x:341,y:542});
  const points=booths.map(({box:[x,y,w,h],side})=>side==='east'?{x:x+w+32,y:y+h/2}:{x:x+w/2,y:y+h+32});
  const photo={x:1054,y:128};assert(inPhoto(photo));
- points.push(spawn,photo,{x:570,y:465},{x:570,y:335},{x:-80,y:610},{x:1142,y:610});
+ points.push(spawn,photo,{x:169,y:475},{x:570,y:465},{x:570,y:335},{x:-80,y:610},{x:1142,y:610});
  for(const start of points)for(const goal of points){
   if(start===goal)continue;
   assert(clear(start)&&clear(goal));

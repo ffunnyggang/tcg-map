@@ -21,7 +21,8 @@ let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8
  let linked=scenario==='booth-prices'?[one,two]:[],unavailable=false,priceCalls=0,publishedPrices=true,priceError=false;
  const testPockets=9;
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
-const detail=()=>({binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
+let mySales=[],attached=[];
+const detail=()=>({market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
 const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
 let shopReads=0, catalogEnabled=false, catalogKeys=[], catalogRev=0;
@@ -78,6 +79,9 @@ const client={from(table){
   if(action==='binder-unlink')linked=linked.filter(x=>x!==p.id);
   return {data:{booth:'01',binders:boothBooks()}};
  }
+ if(action==='market-mine'&&staff)return {data:{booth:'01',items:mySales.map(s=>({...s,linked:attached.includes(s.id)})),remaining:10-products.length-attached.length}};
+ if(action==='market-link'&&staff){attached.push(...p.ids);return {data:detail()};}
+ if(action==='market-unlink'&&staff){attached=attached.filter(x=>x!==p.id);return {data:detail()};}
  if(action==='names')return {data:{names:names()}};
  if(action==='detail'&&args.p_booth==='07')return {data:{...detail(),booth:'07',name:'용산골드카드',photos:[],catalog:catalogState()}};
  if(action==='catalog-options'&&staff&&args.p_booth==='07')return {data:{revision:catalogRev,enabled:catalogEnabled,items:catalogItems.map(i=>({...i,selected:selected(i)}))}};
@@ -294,6 +298,27 @@ const client={from(table){
   assert(e('booth-content').querySelector('.vendor-edit').textContent==='편집'&&e('booth-content').querySelector('.vendor-add'),'edit and last-slot add');
   const cols=getComputedStyle(e('booth-content').querySelector('.vendor-grid')).gridTemplateColumns.trim().split(/\s+/);assert(cols.length===2,'exact two-column grid');
   e('booth-content').querySelector('.vendor-add').click();await wait(()=>document.querySelector('.vendor-source').open,'photo source chooser');
+  const sale=s=>document.querySelector(s);
+  assert(sale('.vendor-market-open').textContent.startsWith('TCG 거래 상품 추가')&&sale('.vendor-manual-open').textContent.startsWith('신규 등록'),'two sale sources');
+  sale('.vendor-market-open').click();await wait(()=>sale('.trade-market-register'),'empty sales list');
+  assert(sale('.trade-market-register').getAttribute('href')==='/market.html#/register','registration route');
+  mySales=[{id:one,title:'판매글 1',price:12000,currency:'KRW',image:'javascript:void(0)'},{id:two,title:'판매글 2',price:9000,reserved:true}];
+  sale('.trade-market-reload').click();await wait(()=>sale('.trade-market-choice input'),'mine');
+  const picks=document.querySelectorAll('.trade-market-choice input');
+  picks[0].click();assert(picks[1].disabled,'nine photos leave one slot');
+  sale('.trade-market-footer button').click();
+  await wait(()=>sale('.trade-sale-link'),'linked listing');
+  assert(!sale('.vendor-add')&&sale('.trade-sale-link').getAttribute('href')==='/market.html#/listing/'+one,'linked tile and shared limit');
+  assert(sale('.trade-sale-link').textContent.includes('12,000원')&&!sale('.trade-sale-link img'),'price and unsafe thumbnail handling');
+  e('booth-close').click();await sleep(80);staff=false;e('booth-open').click();
+  await wait(()=>sale('.trade-sale-link'),'reopen as visitor');
+  assert(!sale('.vendor-edit')&&!sale('.vendor-delete'),'visitor cannot change links');
+  e('booth-close').click();await sleep(80);staff=true;e('booth-open').click();
+  await wait(()=>sale('.vendor-edit'),'edit after reopen');sale('.vendor-edit').click();
+  const detach=sale('.trade-linked-sale .vendor-delete');detach.click();detach.click();
+  await wait(()=>sale('.vendor-add')&&!sale('.trade-linked-sale'),'unlink on booth only');
+  assert(mySales.length===2&&attached.length===0,'original listing retained');
+  sale('.vendor-edit').click();sale('.vendor-add').click();sale('.vendor-manual-open').click();
   assert([...document.querySelectorAll('.vendor-source-choice')].map(x=>x.textContent).join(',')==='사진 촬영,사진 보관함','camera and library choices');
   if(location.protocol==='file:'){
    // The virtual-clock --dump-dom runner cannot reliably schedule image decoding; verify

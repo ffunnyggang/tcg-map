@@ -26,7 +26,7 @@
   const marketPageUrl=(route='')=>{
     const url=new URL('/market.html',location.origin);
     const params=new URLSearchParams(location.search);
-    url.searchParams.set('v','20270101-edit1');
+    url.searchParams.set('v','20270101-edit2');
     for(const key of ['app','appPlatform'])if(params.has(key))url.searchParams.set(key,params.get(key));
     return url.pathname+url.search+String(route||'');
   };

@@ -5,11 +5,11 @@ const el=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.cl
 const btn=(value,fn,cls='')=>{const n=el('button',cls,value);n.type='button';n.addEventListener('click',fn);return n;};
 const clean=(v,n=120)=>typeof v==='string'?Array.from(v).slice(0,n).join(''):'';
 const reasonLabels={abuse:'욕설·비방',spam:'스팸·광고',privacy:'개인정보 노출',other:'기타'};
-function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChange,onModal,speaker=()=>null,openBinder=()=>{}}){
+function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onModal,speaker=()=>null,openBinder=()=>{}}){
  const dock=$('chat-dock'),form=$('chat-form'),input=$('chat'),note=$('chat-note'),playfield=document.querySelector('.playfield');
  if(!dock||!form||!input||!note||!playfield)return null;
  let scope='nearby',expanded=false,admin=false,busy=false,lastSend=0,epoch=0,historySeq=0,statusSeq=0,historyBusy=false,statusBusy=false,rows=[],lastKey='',lastNotice='',currentNotice=null;
- let wasPlaying=false,wasTrade=false,wasReady=false;
+ let wasPlaying=false,wasReady=false;
  const mutedNames=new Map(),reported=new Set();
  const notice=el('div','trade-chat-notice');notice.id='trade-chat-notice';notice.hidden=true;notice.setAttribute('role','status');const noticeTitle=el('strong','','공지'),noticeBody=el('span');notice.append(noticeTitle,noticeBody);playfield.append(notice);
  const err=(e,fallback)=>{const t=String(e?.message||e||'');return /TABLE_REQUIRED/i.test(t)?'트레이드존에 입장한 뒤 이용해 주세요.':/SLOW_DOWN/i.test(t)?'잠시 뒤 다시 시도해 주세요.':/CHAT_UNAVAILABLE/i.test(t)?'현재 확인할 수 없는 메시지예요.':/BAD_MESSAGE/i.test(t)?'문자수와 연락처·링크 제한을 확인해 주세요.':/ADMIN_REQUIRED/i.test(t)?'운영자 권한이 필요해요.':/REJOIN_REQUIRED|ROOM_CLOSED/i.test(t)?'라운지에 다시 입장해 주세요.':fallback;};
@@ -37,29 +37,33 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
  const quick=tool(btn('',()=>toggle('quick'),'trade-chat-action'),'quick','빠른 말');
  const manage=btn('운영',()=>openAdmin(),'trade-chat-action chat-manage');manage.hidden=true;
  tool(sendButton,'send','보내기');tool(dismiss,'down','키패드 닫기');
- bar.prepend(scopeButton);bar.append(quick,history);
- const panels={},labels={nearby:'주변',trade:'트레이드존','':'범위 선택'};
+ const entry=el('div','chat-entry');
+ entry.append(scopeButton,input);bar.replaceChildren(history,quick,entry,sendButton);
+ history.setAttribute('aria-pressed','false');
+ for(const b of [history,quick])b.querySelector('.chat-sr').className='chat-button-label';
+ const panels={},labels={nearby:'주변',hall:'전체'};
  let opened='',editing=false,composing=false,timer=0,moreId='';
  function sheet(name,title,button,cls){
   const panel=el('section','chat-sheet '+cls),head=el('div','trade-chat-log-head');
   panel.id='chat-'+name+'-sheet';panel.setAttribute('aria-label',title);panel.hidden=true;
   button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
-  const close=tool(btn('',()=>{show('');button.focus({preventScroll:true});},'chat-dismiss'),'close',title+' 닫기');
+  const close=tool(btn('',()=>{if(name==='history')setHistory(false);else show('');button.focus({preventScroll:true});},'chat-dismiss'),'close',title+' 닫기');
   head.append(el('strong','',title),close);panel.append(head);dock.insertBefore(panel,form);
   panels[name]={button,panel,head};return panel;
  }
- const toolbar=sheet('scope','대화 범위',scopeButton,'trade-chat-toolbar');
+ const toolbar=sheet('scope','채팅 채널',scopeButton,'trade-chat-toolbar');
  const nearby=btn('주변',()=>choose('nearby'),'trade-chat-channel');
- const trade=btn('트레이드존',()=>choose('trade'),'trade-chat-channel');
+ const hall=btn('전체',()=>choose('hall'),'trade-chat-channel');
  const help=el('p','chat-channel-hint');
- trade.dataset.trade="";toolbar.append(nearby,trade,help);
+ hall.dataset.hall='';toolbar.append(nearby,hall,help);
+ help.textContent='전체 채팅은 모든 참여자가 최근 대화에서 볼 수 있어요. 말풍선은 두 채널 모두 주변에만 보여요.';
  const quickPanel=sheet('quick','빠른 말',quick,'trade-chat-quick');
  panels.quick.head.firstChild.after(el('small','','고른 문구는 입력창에 들어가요'));
  const phrases=el('div','chat-phrases');
  for(const phrase of ['바인더 볼 수 있을까요?','어떤 카드 찾으세요?','제 바인더도 열었어요!','감사합니다!']){
   phrases.append(btn(phrase,()=>{
    if(input.value.trim()){msg('작성 중인 글을 먼저 보내거나 지워 주세요.');return;}
-   if(!scope||!canSend()||busy)return;
+   if(!canSend()||busy)return;
    input.value=phrase;show('');refreshControls();
    if(document.documentElement.classList.contains('keyboard-navigation'))sendButton.focus({preventScroll:true});
   },'trade-chat-phrase'));
@@ -76,53 +80,134 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
   if(value)timer=setTimeout(()=>{note.hidden=true;note.textContent='';},error?3600:1950);
  }
  note.hidden=true;note.textContent='';
+ // The transcript stays pinned independently of the two temporary tools.
+ const stack=el('div','chat-stack');
+ dock.insertBefore(stack,form);stack.append(logPanel,toolbar,quickPanel);
+ const grip=el('button','chat-grip');grip.type='button';
+ grip.setAttribute('aria-controls','show-chat-log');log.id='show-chat-log';
+ grip.append(el('span',''));logPanel.prepend(grip);
+ let drag=null,requestHeight=0,frame=0,skipClick=false,lo=130,hi=440,rest=180;
+ const drafts={nearby:'',hall:''};
+ function scheduleLayout(){
+  if(!frame)frame=requestAnimationFrame(()=>{frame=0;layoutSheets();});
+ }
+ function layoutSheets(){
+  const floating=opened?panels[opened].panel:null;
+  if(!expanded&&!floating){playfield.style.removeProperty('--chat-lift');return;}
+  const typing=$('game').classList.contains('typing');
+  const field=playfield.getBoundingClientRect();
+  const available=Math.max(0,form.getBoundingClientRect().top-field.top);
+  const reserve=typing?12:Math.min(152,available*.35);
+  const max=Math.max(94,Math.floor(available-reserve));
+  const minLog=expanded?Math.min(118,Math.floor(max*.51)):0;
+  if(floating)floating.style.maxHeight=Math.max(45,max-minLog)+'px';
+  if(expanded){
+   hi=Math.max(64,Math.min(600,max-(floating?.offsetHeight||0)));
+   lo=Math.min(144,hi);
+   rest=Math.min(hi,Math.max(169,Math.min(206,Math.round(field.height*.29))));
+   const value=Math.max(lo,Math.min(hi,requestHeight||rest));
+   const atEnd=log.scrollHeight-log.clientHeight-log.scrollTop<32;
+   logPanel.classList.toggle('chat-tight',value<192);
+   logPanel.style.height=value+'px';
+   const large=value>rest+12;
+   grip.setAttribute('aria-expanded',String(large));
+   grip.title=large?'최근 대화 줄이기':'최근 대화 펼치기';
+   grip.setAttribute('aria-label',grip.title);
+   if(atEnd)log.scrollTop=log.scrollHeight;
+  }
+  const lift=stack.offsetHeight;
+  playfield.style.setProperty('--chat-lift',lift+'px');
+ }
+ function setHeight(value){
+  requestHeight=Math.min(hi,Math.max(lo,Math.round(value)));
+  scheduleLayout();
+ }
+ grip.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||drag)return;
+  skipClick=false;drag={id:e.pointerId,y:e.clientY,h:logPanel.offsetHeight};
+  grip.setPointerCapture(e.pointerId);
+ });
+ grip.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dy=drag.y-e.clientY;
+  if(Math.abs(dy)>4)skipClick=true;
+  if(skipClick)setHeight(drag.h+dy);
+ });
+ for(const event of ['lostpointercapture','pointercancel','pointerup'])grip.addEventListener(event,e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(event==='pointerup'&&Math.abs(drag.y-e.clientY)>4){
+   skipClick=true;setHeight(drag.h+drag.y-e.clientY);layoutSheets();
+  }
+  drag=null;
+ });
+ grip.addEventListener('click',e=>{
+  if(skipClick&&e.detail!==0){skipClick=false;return;}
+  setHeight(logPanel.offsetHeight>rest+12?rest:hi);
+ });
+ grip.addEventListener('keydown',e=>{
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  setHeight(e.key==='Home'?lo:e.key==='End'?hi:logPanel.offsetHeight+(e.key==='ArrowUp'?52:-52));
+ });
+ if(typeof ResizeObserver==='function'){
+  const sizes=new ResizeObserver(scheduleLayout);sizes.observe(playfield);sizes.observe(form);
+ }
+ window.addEventListener('resize',scheduleLayout);
+ window.visualViewport?.addEventListener('resize',scheduleLayout);
+ function clearHistory(){
+  historySeq++;rows=[];lastKey='';moreId='';unmute.open=false;log.replaceChildren();
+ }
+ function setHistory(value){
+  if(value===expanded)return;
+  expanded=value;logPanel.hidden=!value;
+  history.setAttribute('aria-expanded',String(value));history.setAttribute('aria-pressed',String(value));
+  clearHistory();
+  if(value){msg('');renderLog();void refreshHistory();}
+  else drag=null;
+  layoutSheets();
+ }
  function show(next){
   if(opened===next)return;
-  opened=next;expanded=next==='history';moreId='';unmute.open=false;
-  for(const [id,{button,panel}] of Object.entries(panels)){
-   panel.hidden=id!==next;button.setAttribute('aria-expanded',String(id===next));
+  opened=next;
+  for(const name of ['scope','quick']){
+   const {button,panel}=panels[name];panel.hidden=name!==next;button.setAttribute('aria-expanded',String(name===next));
   }
-  historySeq++;rows=[];lastKey='';log.replaceChildren();
-  if(next)msg('');
-  if(expanded){renderLog();void refreshHistory();}
+  if(next){msg('');unmute.open=false;}
+  layoutSheets();
  }
  function toggle(name){
-  if(!scope&&name!=='scope'){show('scope');return;}
-  if(editing&&name!=='scope')input.blur();
+  if(name==='history'){show('');setHistory(!expanded);return;}
+  if(name==='quick'&&editing)input.blur();
   show(opened===name?'':name);
  }
  function setScope(value){
   scope=value;dock.dataset.channel=scope;
   targetText.textContent=labels[scope];
-  scopeButton.setAttribute('aria-label','대화 범위: '+labels[scope]);
+  scopeButton.setAttribute('aria-label','채팅 채널: '+labels[scope]);
   nearby.setAttribute('aria-pressed',String(scope==='nearby'));
-  trade.setAttribute('aria-pressed',String(scope==='trade'));
-  input.placeholder=scope?'말 걸기…':'대화 범위를 골라 주세요';
-  const hint=scope?labels[scope]+'에 메시지 보내기':'대화 범위를 선택해 주세요';
+  hall.setAttribute('aria-pressed',String(scope==='hall'));
+  input.placeholder=scope==='hall'?'전체에 말 걸기':'말 걸기…';
+  const hint=scope==='hall'?'참여자 전체에 메시지 보내기':'가까운 사람에게 메시지 보내기';
   input.setAttribute('aria-label',hint);form.setAttribute('aria-label',hint);logTitle.textContent=labels[scope];
  }
  function choose(next){
-  if(busy||!isPlaying()||(next==='trade'&&!isTrade()))return;
-  setScope(next);show('');refreshControls();
+  if(busy||!isPlaying())return;
+  if(composing)input.blur();
+  if(scope!==next){
+   // Switching channels must never carry a local draft into the room-wide channel.
+   drafts[scope]=input.value;input.value=drafts[next];setScope(next);
+   clearHistory();
+   if(expanded){renderLog();void refreshHistory();}
+  }
+  show('');refreshControls();
   if(!editing)scopeButton.focus({preventScroll:true});
  }
- function loseTrade(){
-  // Never redirect an in-progress message to a different audience.
-  const draft=!!input.value||editing||composing;
-  show('');setScope(draft?'':'nearby');
-  msg(draft?'트레이드존을 나왔어요. 대화 범위를 다시 선택해 주세요.':'트레이드존을 나와 주변 채팅으로 바뀌었어요.',draft);
- }
  function refreshControls(){
-  const active=isPlaying(),here=active&&!!isTrade(),ready=active&&canSend()&&!busy;
-  if(scope==='trade'&&!here)loseTrade();
-  const draft=!!input.value.trim(),writing=draft||editing||composing;
-  dock.dataset.writing=String(writing);scopeButton.disabled=!active||busy;
-  trade.disabled=!here||busy;nearby.disabled=!active||busy;
-  help.textContent=here?'주변은 가까운 사람에게, 트레이드존은 같은 존에 있는 사람에게 보여요.':'트레이드존에 들어가면 전용 채팅을 선택할 수 있어요.';
-  quick.disabled=!ready||!scope;history.disabled=!active||!scope;
-  quick.hidden=writing;history.hidden=editing;sendButton.hidden=!writing;
-  sendButton.disabled=!scope||!ready||!draft;
-  for(const n of phrases.children)n.disabled=!ready||!scope;
+  const active=isPlaying(),ready=active&&canSend()&&!busy;
+  scopeButton.disabled=!active||busy;hall.disabled=nearby.disabled=!active||busy;
+  quick.disabled=!ready;history.disabled=!active;
+  sendButton.disabled=!ready||!input.value.trim();
+  for(const n of phrases.children)n.disabled=!ready;
  }
  input.addEventListener('focus',()=>{editing=true;show('');refreshControls();});
  input.addEventListener('blur',()=>{editing=composing=false;refreshControls();});
@@ -140,7 +225,7 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
  sendButton.addEventListener('click',e=>{if(e.detail>0&&composing)input.blur();});
  // Keep keyboard focus stable while selecting the audience or sending.
  dock.addEventListener('mousedown',e=>{
-  if(editing&&(scopeButton.contains(e.target)||toolbar.contains(e.target)||sendButton.contains(e.target)))e.preventDefault();
+  if(editing&&(scopeButton.contains(e.target)||toolbar.contains(e.target)||grip.contains(e.target)||sendButton.contains(e.target)))e.preventDefault();
  });
  document.addEventListener('pointerdown',e=>{if(opened&&!dock.contains(e.target)&&!e.target.closest('dialog'))show('');},true);
  document.addEventListener('keydown',e=>{
@@ -151,8 +236,6 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
  async function send(raw){
   const body=clean(raw,60).trim();
   if(!body||composing||confirming||!canSend()||busy||!isPlaying())return;
-  if(scope==='trade'&&!isTrade()){loseTrade();refreshControls();return;}
-  if(!scope){show('scope');return;}
   if(Date.now()-lastSend<2000){msg('2초에 한 번씩 보낼 수 있어요.');return;}
   const v=epoch,channel=scope;busy=true;refreshControls();
   try{
@@ -164,9 +247,7 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
    }
   }catch(e){
    if(v===epoch){
-    if(channel==='trade'&&/TABLE_REQUIRED/i.test(e?.message||'')){
-     if(scope==='trade')loseTrade();
-    }else msg(err(e,'메시지를 보내지 못했어요. 다시 시도해 주세요.'),true);
+    msg(err(e,'메시지를 보내지 못했어요. 다시 시도해 주세요.'),true);
    }
   }finally{if(v===epoch){busy=false;refreshControls();}}
  }
@@ -174,12 +255,12 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
  function paintMuted(){const ids=[...muted];unmute.querySelector('summary').textContent='숨김 '+ids.length+'명';mutedList.replaceChildren();for(const id of ids){const b=btn((mutedNames.get(id)||'참가자')+' · 표시',()=>{muted.delete(id);lastKey='';onMuteChange();renderLog();},'trade-chat-mini');mutedList.append(b);}}
  function toggleMute(item){mutedNames.set(item.actor_id,item.author_name);muted.add(item.actor_id);lastKey='';onMuteChange();renderLog();msg('이 참가자의 채팅을 숨겼어요.');}
  function reply(row){
-  if(!scope||!canSend())return;
+  if(!canSend())return;
   const prefix='@'+row.author_name+' ';
   const body=input.value.startsWith(prefix)?input.value:prefix+input.value;
   if(body.length>input.maxLength){msg('글자 수가 많아 답장할 이름을 넣을 수 없어요.',true);return;}
   input.value=body;show('');refreshControls();input.focus({preventScroll:true});
-  input.setSelectionRange(body.length,body.length);msg('비공개가 아닌 '+labels[scope]+' 대화예요.');
+  input.setSelectionRange(body.length,body.length);msg(scope==='hall'?'모든 참여자에게 보이는 답장이에요.':'주변에 보이는 답장이에요.');
  }
  function renderLog(){
   if(!expanded)return;
@@ -248,10 +329,10 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
  async function getReports(){const v=epoch;try{const d=await rpc('reports');if(v!==epoch||!adminDialog.open||!admin)return;reportsBox.replaceChildren();for(const r of (Array.isArray(d?.reports)?d.reports:[]).slice(0,30)){if(!uid.test(r?.id||''))continue;const row=el('article','trade-chat-line');row.append(el('strong','',clean(r.author_name,40)+' · '+(reasonLabels[r.reason]||'신고')),el('p','',clean(r.body,60)),btn('처리 완료',async()=>{try{await rpc('report-handled',{id:r.id});if(v===epoch)void getReports();}catch(e){if(v===epoch)adminStatus.textContent=err(e,'처리하지 못했어요.');}},'trade-chat-mini'));reportsBox.append(row);}if(!reportsBox.childElementCount)reportsBox.append(el('p','trade-chat-empty','미처리 신고가 없어요.'));}catch(e){if(v===epoch)reportsBox.replaceChildren(el('p','hint',err(e,'신고 목록을 불러오지 못했어요.')));}}
  let nextRosterCheck=0;
  function update(){
-  const active=isPlaying(),here=active&&!!isTrade(),ready=active&&!!canSend();
-  if(active!==wasPlaying||here!==wasTrade||ready!==wasReady){
+  const active=isPlaying(),ready=active&&!!canSend();
+  if(active!==wasPlaying||ready!==wasReady){
    const entering=active&&!wasPlaying;
-   wasPlaying=active;wasTrade=here;wasReady=ready;
+   wasPlaying=active;wasReady=ready;
    refreshControls();if(entering)void refreshStatus();nextRosterCheck=0;
   }
   if(expanded&&active&&performance.now()>=nextRosterCheck){
@@ -260,19 +341,20 @@ function mount({getClient,isPlaying,isTrade,canSend,sendMessage,muted,onMuteChan
   paintNotice();
  }
  function reset(){
-  epoch++;statusSeq++;show('');historySeq++;rows=[];lastKey='';reported.clear();mutedNames.clear();
+  epoch++;statusSeq++;show('');setHistory(false);clearHistory();reported.clear();mutedNames.clear();
+  requestHeight=0;drafts.nearby=drafts.hall='';
   admin=false;manage.hidden=true;historyBusy=statusBusy=busy=adminBusy=false;
   lastSend=0;currentNotice=null;lastNotice='';notice.hidden=true;noticeBody.textContent='';
   editing=composing=false;msg('');input.value='';
   if(reportDialog.open)reportDialog.close();if(adminDialog.open)adminDialog.close();
   reportsBox.replaceChildren();reportRow=null;
-  wasPlaying=wasTrade=wasReady=false;setScope('nearby');refreshControls();
+  wasPlaying=wasReady=false;setScope('nearby');refreshControls();
  }
  dock.classList.add('chat-compact');setScope('nearby');refreshControls();
  setInterval(()=>{if(isPlaying()&&!document.hidden&&expanded)void refreshHistory();},5000);
  setInterval(()=>{if(isPlaying()&&!document.hidden)void refreshStatus();},15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isPlaying()){void refreshStatus();if(expanded)void refreshHistory();}});
- update();return {update,reset,msg,refreshStatus,modalOpen:()=>reportDialog.open||adminDialog.open};
+ update();return {update,reset,msg,refreshStatus,scheduleLayout,modalOpen:()=>reportDialog.open||adminDialog.open};
 }
 window.FUNY_TRADE_CHAT={mount};
 })();

@@ -57,7 +57,7 @@ const client={from(table){
  }
  if(fn==='trade_lounge_chat'){
  if(action==='status')return {data:{admin:scenario==='chat',notice:currentNotice}};
- if(action==='history')return {data:{messages:[{id:photo,actor_id:b,author_name:'참가자',body:p.scope==='trade'?'트레이딩 존 테스트 대화':'주변 테스트 대화',sent_at:new Date().toISOString(),own:false}]}};
+ if(action==='history')return {data:{messages:[{id:photo,actor_id:b,author_name:'참가자',body:p.scope==='hall'?'전체 테스트 대화':'주변 테스트 대화',sent_at:new Date().toISOString(),own:false}]}};
  if(action==='report'){didReport=true;return {data:{ok:true}}}
  if(action==='notice-set'){currentNotice={body:p.text,expires_at:new Date(Date.now()+1200000).toISOString()};return {data:{ok:true}}}
  if(action==='notice-clear'){currentNotice=null;return {data:{ok:true}}}
@@ -168,26 +168,33 @@ const client={from(table){
   toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='false','share off 1');
  }else if(scenario==='chat'){
   const $=s=>document.querySelector(s),find=(selector,text)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.trim()===text);
-  await wait(()=>document.querySelector('.trade-chat-toolbar')&&find('.trade-chat-channel','트레이드존')&&!find('.trade-chat-channel','트레이드존').disabled,'chat controls enabled');
+  await wait(()=>document.querySelector('.trade-chat-toolbar')&&find('.trade-chat-channel','전체')&&!find('.trade-chat-channel','전체').disabled,'chat controls enabled');
   await wait(()=>!e('trade-chat-notice').hidden,'admin notice visible');
   e('chat').value='안녕하세요';e('chat-form').requestSubmit();
   await wait(()=>sent.length===1,'nearby send');assert(sent[0].scope==='nearby'&&sent[0].text==='안녕하세요','nearby payload');
   await wait(()=>e('chat-dock').offsetHeight===64,'one-row composer');
-  await sleep(2050);$('.trade-chat-target').click();find('.trade-chat-channel','트레이드존').click();find('.trade-chat-action','빠른 말').click();
+  await sleep(2050);$('.trade-chat-target').click();find('.trade-chat-channel','전체').click();find('.trade-chat-action','빠른 말').click();
   assert($('.trade-chat-quick').scrollWidth<=$('.trade-chat-quick').clientWidth,'no horizontal phrase strip');
   find('.trade-chat-phrase','감사합니다!').click();await sleep(60);
   assert(sent.length===1&&e('chat').value==='감사합니다!'&&document.activeElement!==e('chat'),'quick phrase stages without sending or keyboard');
-  e('send').click();await wait(()=>sent.length===2,'quick trade send');assert(sent[1].scope==='trade'&&sent[1].text==='감사합니다!','trade payload');
-  const beforeMapHeight=e('map').clientHeight;find('.trade-chat-action','최근 대화').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('트레이딩 존 테스트 대화'),'history rendered');
+  e('send').click();await wait(()=>sent.length===2,'quick hall send');assert(sent[1].scope==='hall'&&sent[1].text==='감사합니다!','trade payload');
+  const beforeMapHeight=e('map').clientHeight;find('.trade-chat-action','최근 대화').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('전체 테스트 대화'),'history rendered');
   assert(e('map').clientHeight===beforeMapHeight&&beforeMapHeight>0,'history overlay retains map size');
+  const logPanel=$('.trade-chat-history'),grip=$('.chat-grip'),startHeight=logPanel.offsetHeight;
+  grip.click();await wait(()=>logPanel.offsetHeight>startHeight,'expand pinned history');
+  e('chat').focus();assert(!logPanel.hidden,'typing retains history');
+  e('chat').blur();find('.trade-chat-action','빠른 말').click();
+  assert(!logPanel.hidden&&!$('.trade-chat-quick').hidden,'quick actions and history coexist');
+  find('.trade-chat-action','빠른 말').click();grip.click();await sleep(60);
+  assert(!logPanel.hidden&&e('map').clientHeight===beforeMapHeight,'close tools without hiding history');
   await wait(()=>$('.chat-open-binder'),'binder link for sharing peer');
   $('.chat-open-binder').click();await wait(()=>e('viewer').open&&e('viewer-title').textContent==='테스트 바인더','chat binder read');
   e('viewer').querySelector('[data-close]').click();await wait(()=>!e('viewer').open,'back to chat');
   assert(!$('.trade-chat-history').hidden,'keep chat on binder return');
   peerShared=false;
   await wait(()=>!$('.chat-open-binder'),'share revoked removes link');
-  $('.chat-more').click();find('.trade-chat-mini','숨기기').click();await wait(()=>!document.querySelector('.trade-chat-log').textContent.includes('트레이딩 존 테스트 대화'),'mute hides log');
-  document.querySelector('.trade-chat-muted summary').click();find('.trade-chat-muted-list button','참가자 · 표시').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('트레이딩 존 테스트 대화'),'unmute restores log');
+  $('.chat-more').click();find('.trade-chat-mini','숨기기').click();await wait(()=>!document.querySelector('.trade-chat-log').textContent.includes('전체 테스트 대화'),'mute hides log');
+  document.querySelector('.trade-chat-muted summary').click();find('.trade-chat-muted-list button','참가자 · 표시').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('전체 테스트 대화'),'unmute restores log');
   $('.chat-more').click();find('.trade-chat-mini','신고').click();await wait(()=>[...document.querySelectorAll('.trade-chat-dialog')].some(x=>x.open&&x.getAttribute('aria-label')==='메시지 신고'),'report dialog');
   find('.trade-chat-dialog button','신고 보내기').click();await wait(()=>didReport&&!!find('.trade-chat-mini','신고됨'),'report success');
   find('.trade-chat-action','운영').click();await wait(()=>!!find('.trade-chat-dialog button','처리 완료'),'admin reports');
@@ -298,7 +305,7 @@ const client={from(table){
   await wait(()=>!e('viewer').open&&$('.vendor-books').hidden,'private unlisted');
   assert(!e('page-img').hasAttribute('src')&&shareIds.length===0,'no stale binder');
  }else{
-  assert([...document.querySelectorAll('.trade-chat-channel')].find(x=>x.textContent==='트레이드존')?.disabled,'outside trade channel disabled');
+  assert([...document.querySelectorAll('.trade-chat-channel')].some(x=>x.textContent==='전체'&&!x.disabled),'hall channel outside trade zone');
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();
   await wait(()=>e('booth-dialog').dataset.vendorLoaded,'vendor loaded');
   assert(!e('booth-dialog').querySelector('.vendor-edit'),'visitor cannot edit');

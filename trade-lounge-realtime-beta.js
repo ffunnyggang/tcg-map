@@ -804,6 +804,7 @@
     shell.style.setProperty('--keyboard-inset',open?inset+'px':'0px');
     shell.style.setProperty('--scene-pan',pan+'px');
     $('game').classList.toggle('typing',open);
+    chatUI?.scheduleLayout?.();
     if(open){held.clear();target=null;stopJoystick();}
     if(!focused&&!open){
       lockedHeight=0;
@@ -1167,7 +1168,6 @@
       // Drain any poll with older state before sending a change.
       while((syncing||resumeTask)&&version===generation)await new Promise(resolve=>setTimeout(resolve,30));
       if(version!==generation||!playing||$('leave').disabled)return false;
-      if(action==='chat'&&payload.scope==='trade'&&!(onTable()&&reportedPos&&inTable(reportedPos)))throw Error('TABLE_REQUIRED');
       const data=await rpc(action,payload);
       if(version!==generation||!playing||$('leave').disabled)return false;
       readState(data);return true;
@@ -1188,7 +1188,7 @@
         id!==self&&!muted.has(id)&&peer.shared&&inTable(peer)&&inTable(displayAt(peer))
     };
   }
-  const chatUI=window.FUNY_TRADE_CHAT?.mount({speaker:chatSpeaker,openBinder:id=>{if(chatSpeaker(id)?.canView)void openViewer(id);},getClient:()=>client,isPlaying:()=>playing,isTrade:()=>onTable()&&!!reportedPos&&inTable(reportedPos),canSend:()=>playing&&!!reportedPos&&!errorSince&&!actionPending&&!$('leave').disabled,sendMessage:(body,scope)=>roomAction('chat',{text:body,scope}),muted,onMuteChange:()=>{rosterKey='';render();},onModal:()=>{held.clear();target=null;stopJoystick();}});
+  const chatUI=window.FUNY_TRADE_CHAT?.mount({speaker:chatSpeaker,openBinder:id=>{if(chatSpeaker(id)?.canView)void openViewer(id);},getClient:()=>client,isPlaying:()=>playing,canSend:()=>playing&&!!reportedPos&&!errorSince&&!actionPending&&!$('leave').disabled,sendMessage:(body,scope)=>roomAction('chat',{text:body,scope}),muted,onMuteChange:()=>{rosterKey='';render();},onModal:()=>{held.clear();target=null;stopJoystick();}});
   if(!chatUI){
   $('chat-form').addEventListener('submit',async event=>{
     event.preventDefault();

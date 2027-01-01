@@ -2160,7 +2160,7 @@ body.market-page .market-detail-map-link span{
   vertical-align:-1px!important
 }
 
-/* Owner menu can contain three actions without layout drift. */
+/* Owner menu can contain four actions without layout drift. */
 body.market-page .market-detail-more-menu{
   width:178px!important
 }
@@ -2822,3 +2822,40 @@ body.market-page .market-overlay-register-plus{
 #tradeRegionStatus{font-size:12px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 #tradeRegionRetry{border:1px solid #ded4f2;border-radius:9px;padding:6px 9px;min-height:36px;background:#fff;color:#6540ae;font:inherit;font-size:12px;flex:none;font-weight:700}
 #tradeRegionCredit{display:inline-block;color:#796c89;font-size:10px;line-height:1.45;margin-top:5px;text-decoration:underline;text-underline-offset:2px}
+
+/* Owner-only edit sheet. The original listing remains the source of commercial details. */
+#marketEditDialog{
+ position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,420px);max-width:100%;
+ max-height:92vh;max-height:92dvh;padding:0;margin:0 auto;border:0;border-radius:22px 22px 0 0;
+ color:#272032;background:#fff;overflow:hidden;box-shadow:0 -12px 48px #1c0e361f;
+}
+#marketEditDialog::backdrop{background:rgba(24,15,38,.44)}
+#marketEditDialog[open]{display:flex;flex-direction:column}
+#marketEditDialog [hidden]{display:none!important}
+#marketEditDialog .market-register-head{padding:0 10px 0 18px;height:56px}
+#marketEditDialog .market-register-close{cursor:pointer;width:42px;height:42px}
+#marketEditDialog .market-register-scroll{padding:0 18px 16px;overscroll-behavior:contain}
+#marketEditDialog .edit-origin{padding:12px 13px;background:#f6f3fb;border-radius:13px;line-height:1.5}
+#marketEditDialog .edit-origin strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#marketEditDialog .edit-origin p,#marketEditDialog .edit-tip{margin:4px 0 0;font-size:12px;color:#655a74;line-height:1.55;word-break:keep-all}
+#marketEditDialog .market-form-section{margin-top:16px}
+#marketEditDialog .market-form-label{font-size:13px;font-weight:750;color:#322940}
+#marketEditDialog .market-form-label span{color:#776e81;font-weight:500}
+#marketEditDialog .market-select,body.market-page #marketEditDialog .market-place-input{font-size:16px!important}
+#marketEditDialog .edit-types{display:flex;flex-wrap:wrap;gap:6px}
+#marketEditDialog .edit-types button{flex:1 0 auto;padding:0 7px;min-height:38px;border:1px solid #e6e1eb;border-radius:11px;background:#fff;color:#5a5364;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+#marketEditDialog .edit-types button[aria-pressed=true]{background:#f2edff;color:#5e38b6;border-color:#8765d3;font-weight:800}
+#marketEditDialog .edit-location-head,#marketEditDialog .edit-location{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#marketEditDialog .edit-location-head .market-form-label{margin:0}
+#marketEditDialog .edit-location-head button,#marketEditDialog .edit-location button{padding:7px 2px;margin:-6px 0;background:none;color:#6442b6;border:0;font-size:12px;font-weight:750;flex:none;cursor:pointer}
+#marketEditMap{margin-top:9px;width:100%;height:clamp(155px,24vh,220px);position:relative;overflow:hidden;border-radius:12px;border:1px solid #e7e1ee;background:#f4f2f6}
+#marketEditDialog .edit-location{margin-top:8px;font-size:13px;font-weight:700;color:#513d76;line-height:1.55}
+#marketEditDialog [data-credit]{display:inline-block;color:#716283;font-size:11px;line-height:1.6;margin-top:3px}
+#marketEditDialog .edit-feedback:not(:empty){color:#ac253d;padding:8px 16px;font-size:13px;line-height:1.5}
+#marketEditDialog .market-register-submit{height:48px;background:#6b46c2;color:white;margin:6px 18px max(14px,env(safe-area-inset-bottom));font-size:15px;cursor:pointer}
+#marketEditDialog .market-register-submit:disabled{background:#eeeaf3;color:#736781;opacity:1;cursor:default}
+#marketEditDialog :focus-visible{outline:2px solid #8862d7;outline-offset:1px}
+@media (max-width:365px){
+ #marketEditDialog .edit-types{gap:4px}
+ #marketEditDialog .edit-types button{font-size:11px;padding-inline:4px;letter-spacing:-.025em}
+}

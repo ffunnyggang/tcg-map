@@ -26,7 +26,7 @@
   const marketPageUrl=(route='')=>{
     const url=new URL('/market.html',location.origin);
     const params=new URLSearchParams(location.search);
-    url.searchParams.set('v','20270101-area1');
+    url.searchParams.set('v','20270101-edit1');
     for(const key of ['app','appPlatform'])if(params.has(key))url.searchParams.set(key,params.get(key));
     return url.pathname+url.search+String(route||'');
   };
@@ -594,7 +594,7 @@
   function syncNativeMarketOverlayState(){
     const ids=standaloneMarket?['marketRegisterOverlay','marketReportOverlay']:['marketOverlay','marketDetailOverlay','marketRegisterOverlay','marketReportOverlay','marketImageViewer'];
     const fabMenu=$('#marketFabWrap .market-fab-menu');
-    const fullOpen=ids.some(id=>{const el=$('#'+id);return !!el&&el.hidden===false});
+    const fullOpen=!!$('#marketEditDialog')?.open||ids.some(id=>{const el=$('#'+id);return !!el&&el.hidden===false});
     const menuOpen=!!fabMenu&&fabMenu.hidden===false;
     postNativeMarketOverlayState(fullOpen||menuOpen,fullOpen?'hide':'dim');
   }
@@ -1535,13 +1535,13 @@
     const returnUrl=location.pathname+location.search+'#/listing/'+encodeURIComponent(id);
     window.FUNY_DETAIL_ACCESS?.open(returnUrl,()=>renderDetail(id,syncRoute),()=>location.href===currentUrl,true);
   }
-  function renderDetail(id,syncRoute){
+  function renderDetail(id,syncRoute,recordView=true){
     const x=rows.find(r=>r.id===id);if(!x)return;
     const standaloneDetailHash='#/listing/'+encodeURIComponent(id);
     if(standaloneMarket&&syncRoute&&location.hash!==standaloneDetailHash)setStandaloneRoute(standaloneDetailHash);
     buildDetail();
-    const overlay=$('#marketDetailOverlay'),ended=['sold','expired','hidden'].includes(x.listing_status),sourceName=providerName(x),isOwner=A.session?.user?.id===x.seller_user_id,providerClass='provider-'+(x.provider||'external');
-    const body=$('#marketDetailBody');
+    const overlay=$('#marketDetailOverlay'),ended=['sold','expired','hidden'].includes(x.listing_status),sourceName=providerName(x),isOwner=!!x.seller_user_id&&A.session?.user?.id===x.seller_user_id,providerClass='provider-'+(x.provider||'external');
+    const body=$('#marketDetailBody');body.dataset.listingId=x.id;
     const detailImages=[...(Array.isArray(x.image_urls)?x.image_urls:[]),x.thumbnail_url].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i);
     overlay.classList.toggle('has-media',detailImages.length>0);overlay.classList.remove('is-scrolled');overlay.scrollTop=0;
     const hero=detailImages.length?'<div class="market-detail-carousel"><div class="market-detail-carousel-track" id="marketDetailCarousel">'+detailImages.map((u,i)=>'<button type="button" class="market-detail-slide" data-market-fullscreen="'+i+'" aria-label="이미지 전체화면 보기"><img src="'+esc(u)+'" alt="매물 이미지 '+(i+1)+'" referrerpolicy="no-referrer"></button>').join('')+'</div>'+(detailImages.length>1?'<div class="market-detail-page"><span id="marketDetailPageNow">1</span> / '+detailImages.length+'</div>':'')+'</div>':'<div class="market-detail-hero"><div class="market-detail-ph">NO IMAGE</div></div>';
@@ -1573,7 +1573,8 @@
       track?.addEventListener('scroll',()=>{if(!page)return;const w=track.clientWidth||1;page.textContent=String(Math.max(1,Math.min(detailImages.length,Math.round(track.scrollLeft/w)+1)))},{passive:true});
       body.querySelectorAll('[data-market-fullscreen]').forEach(btn=>btn.onclick=()=>openMarketImageViewer(detailImages,Number(btn.dataset.marketFullscreen)||0));
     }
-    if(Number.isFinite(+x.latitude)&&Number.isFinite(+x.longitude))setTimeout(()=>{
+    if(window.naver?.maps?.Map&&Number.isFinite(+x.latitude)&&Number.isFinite(+x.longitude))setTimeout(()=>{
+      if(body.dataset.listingId!==x.id||!rows.includes(x)||overlay.hidden)return;
       const map=new naver.maps.Map('marketDetailMap',{center:new naver.maps.LatLng(+x.latitude,+x.longitude),zoom:16,draggable:false,scrollWheel:false,disableDoubleClickZoom:true,zoomControl:false,mapDataControl:false,scaleControl:false,logoControl:false});
       new naver.maps.Marker({map,position:new naver.maps.LatLng(+x.latitude,+x.longitude),icon:markerIcon(true)});naver.maps.Event.trigger(map,'resize');
     },80);
@@ -1588,7 +1589,7 @@
           persistResolvedMarketLocation(x,address,resolved.roadAddress);
         }
       }
-      if(!address)return;
+      if(!address||!rows.includes(x)||body.dataset.listingId!==x.id)return;
       const loc=$('#marketDetailBody .market-detail-location-main');
       if(loc)loc.innerHTML=marketLocationHtml(x,address,true);
       renderListInto($('#marketSheetList'),marketFilter);renderListInto($('#marketOverlayList'),overlayFilter);
@@ -1597,15 +1598,17 @@
         if(m){try{popup?.close()}catch(_){}popup=new naver.maps.InfoWindow({content:popupHtml(x),borderWidth:0,backgroundColor:'transparent',anchorSize:new naver.maps.Size(0,0),pixelOffset:new naver.maps.Point(0,-8),disableAutoPan:true});popup.open(window.FUNY_NAVER_MAP_API?.getMap?.(),m)}
       }
     })();
-    updateMarketDetailStats(x.id,true);
+    updateMarketDetailStats(x.id,recordView);
     const more=$('#marketDetailMore'),moreMenu=$('#marketDetailMoreMenu');
     if(moreMenu)moreMenu.innerHTML=isOwner
-      ?'<button type="button" data-market-more-refresh>원본 정보 새로고침</button><button type="button" data-market-more-hide>매물 숨기기</button><button type="button" class="danger" data-market-more-delete>삭제하기</button>'
+      ?'<button type="button" data-market-more-refresh>원본 정보 새로고침</button><button type="button" data-market-more-hide>매물 숨기기</button><button type="button" data-market-more-edit>수정하기</button><button type="button" class="danger" data-market-more-delete>삭제하기</button>'
       :'<button type="button" data-market-more-block>이 사용자의 매물 보지 않기</button><button type="button" data-market-more-report>신고 · 권리침해 접수</button>';
     if(more)more.onclick=e=>{e.stopPropagation();if(moreMenu)moreMenu.hidden=!moreMenu.hidden};
     const moreRefresh=moreMenu?.querySelector('[data-market-more-refresh]'),moreHide=moreMenu?.querySelector('[data-market-more-hide]'),moreDelete=moreMenu?.querySelector('[data-market-more-delete]'),moreBlock=moreMenu?.querySelector('[data-market-more-block]'),moreReport=moreMenu?.querySelector('[data-market-more-report]');
     if(moreRefresh)moreRefresh.onclick=()=>{moreMenu.hidden=true;refreshOwnedListing(x.id,moreRefresh)};
     if(moreHide)moreHide.onclick=()=>{moreMenu.hidden=true;hideOwnedListing(x.id,moreHide)};
+    const moreEdit=moreMenu?.querySelector('[data-market-more-edit]');
+    if(moreEdit)moreEdit.onclick=()=>{moreMenu.hidden=true;editOwnedListing(x)};
     if(moreDelete)moreDelete.onclick=()=>{moreMenu.hidden=true;deleteOwnedListing(x)};
     if(moreBlock)moreBlock.onclick=()=>{moreMenu.hidden=true;blockMarketSeller(x)};
     if(moreReport)moreReport.onclick=()=>{moreMenu.hidden=true;openMarketReport(x.id)};
@@ -1617,6 +1620,7 @@
     $('#marketDetailTrade')?.addEventListener('click',e=>{if(ended){e.preventDefault();return}if(window.ReactNativeWebView){e.preventDefault();openExternalMarketUrl(x.external_url)}});
   }
   function closeDetail(){
+    $('#marketEditDialog')?.close();
     const el=$('#marketDetailOverlay');if(el){el.hidden=true;el.classList.remove('is-scrolled');el.onscroll=null}
     const floatingRegister=document.querySelector('body>.market-overlay-register');
     if(floatingRegister)floatingRegister.hidden=$('#marketOverlay')?.hidden!==false;
@@ -1625,6 +1629,126 @@
     if($('#marketOverlay')?.hidden!==false&&$('#marketRegisterOverlay')?.hidden!==false)document.body.style.overflow='';
     postNativeMarketDetailState(false,false,false);if(standaloneMarket)postNativeMarketRouteState('list');
     requestAnimationFrame(syncNativeMarketOverlayState);
+  }
+
+  // Edit the seller's own fields without resetting a pending new-listing draft.
+  function editOwnedListing(x){
+    if(!x?.id||!A.session?.user?.id||x.seller_user_id!==A.session.user.id||$('#marketEditDialog'))return;
+    const d=document.createElement('dialog');
+    d.id='marketEditDialog';d.setAttribute('aria-labelledby','marketEditHeading');
+    d.innerHTML='<header class="market-register-head"><strong id="marketEditHeading">매물 수정</strong><button type="button" class="market-register-close" aria-label="수정 취소" autofocus>×</button></header>'+
+      '<div class="market-register-scroll"><div class="edit-origin"><strong>'+esc(x.title)+'</strong><p>제목·가격·사진·설명은 '+esc(providerName(x))+'에서 수정한 뒤 더보기에서 ‘원본 정보 새로고침’을 눌러 주세요.</p></div>'+
+      '<div class="market-form-section"><label class="market-form-label" for="marketEditCategory">카테고리</label><select id="marketEditCategory" class="market-select">'+
+      Object.entries(categoryBadgeNames).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></div>'+
+      '<div class="market-form-section"><span class="market-form-label" id="marketEditTypeLabel">상품 구분</span><div class="edit-types" role="group" aria-labelledby="marketEditTypeLabel">'+
+      Object.entries(types).map(([v,t])=>'<button type="button" data-edit-type="'+v+'">'+t+'</button>').join('')+'</div></div>'+
+      '<div class="market-form-section"><div class="edit-location-head"><span class="market-form-label">거래 희망 위치</span><button type="button" data-reset hidden>기존 위치로</button></div>'+
+      '<div class="edit-tip">다른 위치를 선택하려면 지도를 눌러 주세요.</div>'+
+      '<div id="marketEditMap" aria-label="거래 위치 선택 지도"></div>'+
+      '<div class="edit-location"><span data-address role="status"></span><button type="button" data-retry hidden>다시 조회</button></div>'+
+      '<a data-credit hidden href="/assets/market-area/20261001/source.txt" target="_blank" rel="noopener noreferrer">행정동 기준 · 통계청 SGIS / vuski · CC BY 4.0</a></div>'+
+      '<div class="market-form-section"><label class="market-form-label" for="marketEditPlace">장소명 <span>(선택)</span></label>'+
+      '<div class="market-place-input-wrap"><input id="marketEditPlace" class="market-place-input" maxlength="30" placeholder="예: 용산역 1번 출구" autocomplete="off"><span class="market-place-count"></span></div></div></div>'+
+      '<div class="edit-feedback" role="alert"></div><button type="button" class="market-register-submit" disabled>수정 완료</button>';
+    const find=s=>d.querySelector(s),category=find('select'),place=find('#marketEditPlace'),submit=find('.market-register-submit');
+    const reset=find('[data-reset]'),retry=find('[data-retry]'),message=find('.edit-feedback'),close=find('.market-register-close');
+    const initial={lat:Number(x.latitude),lng:Number(x.longitude),label:displayAddress(x)};
+    let map,marker,debounce,pin=initial,type=x.item_type,busy=false;
+    category.value=x.tcg_category;place.value=x.place_name||'';
+    function changes(){
+      const patch={};
+      if(category.value!==x.tcg_category)patch.tcg_category=category.value;
+      if(type!==x.item_type)patch.item_type=type;
+      if(place.value.trim()!==(x.place_name||''))patch.place_name=place.value.trim();
+      if(pin!==initial&&pin.label)patch.pin={lat:pin.lat,lng:pin.lng,label:pin.label,road:!!pin.road};
+      return patch;
+    }
+    function paint(){
+      for(const b of d.querySelectorAll('[data-edit-type]'))b.setAttribute('aria-pressed',String(b.dataset.editType===type));
+      find('.market-place-count').textContent=place.value.length+'/30';
+      reset.hidden=pin===initial;
+      retry.hidden=!pin.failed||pin.invalid===true;
+      find('[data-credit]').hidden=!pin.credit;
+      find('[data-address]').textContent=pin.label||(pin.invalid?'국내 거래 위치를 선택해 주세요.':pin.failed?'주소를 확인하지 못했어요.':'주소를 확인하고 있어요.');
+      submit.disabled=busy||!category.value||!type||!pin.label||!Object.keys(changes()).length;
+      submit.textContent=busy?'저장 중...':'수정 완료';
+      find('.market-register-scroll').inert=busy;
+      close.disabled=busy;
+    }
+    const point=p=>new naver.maps.LatLng(p.lat,p.lng);
+    function choose(p){
+      if(busy||!d.open)return;
+      clearTimeout(debounce);message.textContent='';
+      if(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||p.lat<33||p.lat>39.5||p.lng<124||p.lng>132.5){
+        pin={invalid:true,failed:true};marker?.setMap(null);paint();return;
+      }
+      pin=p;
+      if(marker){marker.setPosition(point(pin));marker.setMap(map);}
+      paint();
+      if(p===initial)return;
+      debounce=setTimeout(async()=>{
+        const address=await reverseMarketRegistrationAddress(p.lat,p.lng).catch(()=>null);
+        if(!d.open||p!==pin)return;
+        if(address?.displayAddress&&!isGenericMarketLocation(address.displayAddress)){
+          p.label=address.displayAddress;p.road=!!address.roadAddress;p.credit=address.source?.startsWith('sgis');
+        }else p.failed=true;
+        paint();
+      },240);
+    }
+    category.onchange=place.oninput=paint;
+    for(const b of d.querySelectorAll('[data-edit-type]'))b.onclick=()=>{type=b.dataset.editType;paint()};
+    reset.onclick=()=>{choose(initial);map?.setCenter(point(initial))};
+    retry.onclick=()=>choose({lat:pin.lat,lng:pin.lng});
+    const dismiss=()=>{if(!busy&&d.open)d.close()};
+    close.onclick=dismiss;
+    d.oncancel=e=>{if(busy)e.preventDefault()};
+    d.onclose=()=>{
+      clearTimeout(debounce);
+      window.removeEventListener('funy:native-overlay-dismiss',dismiss);
+      try{marker?.setMap(null);map?.destroy?.()}catch(_){}
+      d.remove();syncNativeMarketOverlayState();
+    };
+    submit.onclick=async()=>{
+      const patch=changes(),owner=A.session?.user?.id;
+      if(busy||!d.open||submit.disabled||!Object.keys(patch).length||!owner||owner!==x.seller_user_id)return;
+      busy=true;message.textContent='';paint();
+      try{
+        const {data,error}=await A.client.functions.invoke('market-listing-owner-action-test',{
+          body:{action:'edit',listing_id:x.id,expected_updated_at:x.updated_at,changes:patch}
+        });
+        if(error)throw error;
+        if(!data?.ok||data.listing?.id!==x.id)throw Error(data?.error||'수정 내용을 저장하지 못했어요.');
+        if(A.session?.user?.id!==owner){if(d.open)d.close();return;}
+        const row={...x,...data.listing};
+        delete row._displayAddress;delete row._addressResolved;
+        rows=rows.map(old=>old.id===x.id?row:old);
+        if(markers.has(x.id)){markers.get(x.id).setMap(null);markers.delete(x.id);}
+        renderListInto($('#marketSheetList'),marketFilter);renderListInto($('#marketOverlayList'),overlayFilter);
+        updateCounts();void syncMarkers();
+        if(d.open){
+          d.close();
+          if(!$('#marketDetailOverlay').hidden)renderDetail(x.id,false,false);
+          marketToast('매물을 수정했어요.');
+        }
+      }catch(error){
+        message.textContent=await marketFunctionErrorMessage(error,'저장하지 못했어요. 다시 시도해 주세요.');
+      }finally{busy=false;if(d.open)paint();}
+    };
+    document.body.append(d);paint();d.showModal();
+    window.addEventListener('funy:native-overlay-dismiss',dismiss);syncNativeMarketOverlayState();
+    try{
+      map=new naver.maps.Map('marketEditMap',{center:point(initial),zoom:16,minZoom:7,maxZoom:19,zoomControl:false,mapDataControl:false,scaleControl:false,logoControl:false});
+      marker=new naver.maps.Marker({map,position:point(initial),title:'거래 희망 위치'});
+      const select=e=>{
+        const lat=+e.coord.lat().toFixed(6),lng=+e.coord.lng().toFixed(6);
+        choose(lat===+initial.lat.toFixed(6)&&lng===+initial.lng.toFixed(6)?initial:{lat,lng});
+      };
+      for(const event of ['click','longtap'])naver.maps.Event.addListener(map,event,select);
+      requestAnimationFrame(()=>{if(d.open)naver.maps.Event.trigger(map,'resize')});
+    }catch(_){
+      find('#marketEditMap').hidden=true;
+      find('.edit-tip').textContent='지도를 불러오지 못해 기존 위치가 유지됩니다.';
+    }
   }
 
   async function deleteOwnedListing(x){
@@ -1830,15 +1954,17 @@
     if(!row?.id||!display||isGenericMarketLocation(display))return;
     if(formatMarketRoadAddress(row.location_name)===display&&formatMarketRoadAddress(row.road_address)===road)return;
     try{
+      if(!rows.includes(row)||!row.updated_at)return;
       const update={location_name:display,updated_at:new Date().toISOString()};
       if(road)update.road_address=road;
       const {data,error}=await A.client.from('market_listings')
         .update(update)
         .eq('id',row.id)
         .eq('seller_user_id',A.session.user.id)
-        .select('id,road_address,location_name')
+        .eq('updated_at',row.updated_at)
+        .select('id,road_address,location_name,updated_at')
         .maybeSingle();
-      if(!error&&data?.id){row.location_name=display;if(road)row.road_address=road}
+      if(!error&&data?.id){row.updated_at=data.updated_at;row.location_name=display;if(road)row.road_address=road}
     }catch(_){}
   }
   async function reverseMarketAddress(row){
@@ -1910,6 +2036,7 @@
   }
 
   async function applyStandaloneRoute(){
+    $('#marketEditDialog')?.close();
     if(!standaloneMarket)return;
     const listing=location.hash.match(/^#\/listing\/([0-9a-f-]{36})$/i);
     const register=/^#\/register$/i.test(location.hash);

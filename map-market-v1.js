@@ -26,7 +26,7 @@
   const marketPageUrl=(route='')=>{
     const url=new URL('/market.html',location.origin);
     const params=new URLSearchParams(location.search);
-    url.searchParams.set('v','20270101-tradecheck2');
+    url.searchParams.set('v','20270101-area1');
     for(const key of ['app','appPlatform'])if(params.has(key))url.searchParams.set(key,params.get(key));
     return url.pathname+url.search+String(route||'');
   };
@@ -744,7 +744,7 @@
       '<div class="market-form-section"><span class="market-form-label">구분</span><div class="market-type-row">'+Object.entries(types).map(([v,l])=>'<button type="button" class="market-type-btn'+(v==='single'?' active':'')+'" data-register-type="'+v+'">'+l+'</button>').join('')+'</div></div>'+
       '<div class="market-form-section"><label class="market-form-label" for="marketRegisterUrl">외부 플랫폼 매물 링크</label><div class="market-url-row"><input id="marketRegisterUrl" class="market-url-input" value="" placeholder="당근 · 번개장터 · BREAK 매물 URL"><button id="marketRegisterLoad" class="market-url-load" type="button">불러오기</button></div><div id="marketPreviewStatus" class="market-preview-status">지원 플랫폼의 본인 매물 링크를 입력해주세요.</div><div id="marketPreview" class="market-preview"><div class="market-preview-meta-row"><div id="marketPreviewProvider" class="market-preview-provider"></div><div id="marketPreviewSellerVerified" class="market-preview-seller-verified" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.2 5.6 9.8 11 4.4"/></svg><span id="marketPreviewSellerVerifiedText"></span></div></div><div id="marketPreviewImages" class="market-preview-images"></div><div id="marketPreviewTitle" class="market-preview-title"></div><div id="marketPreviewPrice" class="market-preview-price"></div><div id="marketPreviewDesc" class="market-preview-desc"></div></div></div>'+
       '<div id="marketSellerVerifySection" class="market-form-section market-seller-verify-section" hidden><span class="market-form-label">판매자 인증</span><div class="market-external-verify-card"><div id="marketExternalVerifyStatus" class="market-external-verify-status">현재 매물의 판매자 인증이 필요합니다.</div><button id="marketExternalVerifyStart" class="market-external-verify-start" type="button">판매자 인증 시작</button><div id="marketExternalVerifyChallenge" class="market-external-verify-challenge" hidden><span>발급된 인증코드를 외부 플랫폼 게시글 설명 마지막에 추가하고 저장해주세요.</span><div class="market-external-code-row"><code id="marketExternalVerifyCode"></code><button id="marketExternalVerifyCopy" type="button">복사</button></div><small>외부 플랫폼에 저장이 완료된 뒤 아래 인증 확인 버튼을 눌러주세요. 인증 완료 후 코드는 원본 게시글에서 삭제해도 됩니다.</small><button id="marketExternalVerifyConfirm" class="market-external-verify-confirm" type="button">인증 확인</button></div></div></div>'+
-      '<div class="market-form-section"><span class="market-form-label">거래 희망 위치</span><div id="marketRegisterLocationTip" class="market-location-tip">지도를 터치해 핀을 선택해주세요. 현재 위치는 선택을 돕는 용도로만 사용합니다.</div><button id="marketRegisterHere" class="market-register-here" type="button" style="width:100%;margin-bottom:8px">현재 위치로 이동</button><div class="market-register-map-wrap"><div id="marketRegisterMap"></div></div><div class="market-place-input-wrap"><input id="marketRegisterPlaceName" class="market-place-input" type="text" maxlength="30" placeholder="(선택) 장소명을 입력해주세요" autocomplete="off"><span id="marketRegisterPlaceCount" class="market-place-count">0/30</span></div></div>'+
+      '<div class="market-form-section"><span class="market-form-label">거래 희망 위치</span><div id="marketRegisterLocationTip" class="market-location-tip">지도를 터치해 핀을 선택해주세요. 현재 위치는 선택을 돕는 용도로만 사용합니다.</div><button id="marketRegisterHere" class="market-register-here" type="button" style="width:100%;margin-bottom:8px">현재 위치로 이동</button><div class="market-register-map-wrap"><div id="marketRegisterMap"></div></div><div id="tradeRegionPanel" hidden><div class="region-line"><span id="tradeRegionStatus" role="status" aria-live="polite"></span><button type="button" id="tradeRegionRetry" hidden>다시 조회</button></div><a id="tradeRegionCredit" href="/assets/market-area/20261001/source.txt" target="_blank" rel="noopener noreferrer" hidden>행정동 기준 · 통계청 SGIS / vuski · CC BY 4.0</a></div><div class="market-place-input-wrap"><input id="marketRegisterPlaceName" class="market-place-input" type="text" maxlength="30" placeholder="(선택) 장소명을 입력해주세요" autocomplete="off"><span id="marketRegisterPlaceCount" class="market-place-count">0/30</span></div></div>'+
       '<div class="market-form-section market-consent-box"><span class="market-form-label">등록 확인</span>'+
       '<label class="market-consent-item market-consent-all"><input id="marketConsentAll" type="checkbox"><span>개인 판매자임을 확인하며, 외부 매물의 사진·설명을 FUNY PIN에 재게시할 권리가 있고 실제 거래·결제·배송·환불은 원본 외부 플랫폼에서 진행되는 것에 동의합니다.</span></label>'+
       '<label class="market-consent-item market-consent-dispute"><input id="marketDisputeConsent" type="checkbox"><span>본 거래는 회원 간 개인 거래이며, 거래 과정에서 발생하는 분쟁·사기·상품 하자·배송 문제는 거래 당사자 간 해결이 원칙이고 FUNY PIN은 거래 당사자가 아님을 확인했습니다.</span></label></div>'+
@@ -773,6 +773,7 @@
     $('#marketExternalVerifyConfirm').onclick=confirmExternalSellerVerification;
     $('#marketExternalVerifyCopy').onclick=copyExternalVerificationCode;
     $('#marketRegisterHere').onclick=moveRegisterToCurrent;
+    $('#tradeRegionRetry').onclick=()=>{if(!registerSubmitting&&registerCoordinate?.state==='failed')resolveTradePin(registerCoordinate);};
     $('#marketConsentAll')?.addEventListener('change',syncRegisterSubmitState);
     $('#marketDisputeConsent')?.addEventListener('change',syncRegisterSubmitState);
     $('#marketRegisterPlaceName')?.addEventListener('input',()=>{
@@ -1141,7 +1142,7 @@
     }
   }
   function registerConsentsOk(){return !!$('#marketConsentAll')?.checked&&!!$('#marketDisputeConsent')?.checked}
-  function syncRegisterSubmitState(){const btn=$('#marketRegisterSubmit');if(btn)btn.disabled=!(registerIdentityVerified&&registerProduct&&registerCoordinate&&registerConsentsOk()&&registerExternalVerified)}
+  function syncRegisterSubmitState(){const btn=$('#marketRegisterSubmit');if(btn)btn.disabled=registerSubmitting||!(registerIdentityVerified&&registerProduct&&registerCoordinate?.address?.displayAddress&&registerConsentsOk()&&registerExternalVerified)}
   function resetExternalVerification(message='외부 매물을 확인해주세요.'){
     registerExternalVerified=false;registerChallengeId='';registerVerifiedChallengeId='';registerExternalAccountId='';registerVerificationScope='';
     const status=$('#marketExternalVerifyStatus'),start=$('#marketExternalVerifyStart'),challenge=$('#marketExternalVerifyChallenge'),code=$('#marketExternalVerifyCode');
@@ -1279,16 +1280,53 @@
     }
     finally{$('#marketRegisterLoad').disabled=false}
   }
+  let registerSubmitting=false;
+  function paintTradeLocation(){
+    const pin=registerCoordinate,box=$('#tradeRegionPanel');
+    if(!box)return;
+    box.hidden=!pin;
+    if(!pin)return;
+    const status=$('#tradeRegionStatus'),retry=$('#tradeRegionRetry');
+    status.textContent=pin.state==='loading'?'선택한 위치의 주소를 확인하고 있어요.':
+      pin.state==='failed'?'주소를 확인하지 못했어요. 다시 조회하거나 가까운 도로를 선택해 주세요.':pin.address.displayAddress;
+    box.dataset.state=pin.state;
+    retry.hidden=pin.state!=='failed';retry.disabled=registerSubmitting;
+    $('#tradeRegionCredit').hidden=!pin.address?.source?.startsWith('sgis');
+  }
+  function resolveTradePin(pin){
+    clearTimeout(reverseTimer);
+    pin.state='loading';pin.address=null;
+    paintTradeLocation();syncRegisterSubmitState();
+    reverseTimer=setTimeout(async()=>{
+      if(pin!==registerCoordinate)return;
+      let result=null;
+      try{result=await reverseMarketRegistrationAddress(pin.lat,pin.lng);}catch{}
+      if(pin!==registerCoordinate)return;
+      if(result?.displayAddress&&!isGenericMarketLocation(result.displayAddress)){
+        pin.address=result;pin.state='resolved';registerLocation=result.displayAddress;
+      }else pin.state='failed';
+      paintTradeLocation();syncRegisterSubmitState();
+    },240);
+  }
   function selectRegisterLocation(lat,lng){
-    registerLat=+Number(lat).toFixed(6);registerLng=+Number(lng).toFixed(6);registerCoordinate={lat:registerLat,lng:registerLng};registerLocation='';
+    if(registerSubmitting)return;
+    const a=Number(lat),b=Number(lng);
+    if(!Number.isFinite(a)||!Number.isFinite(b)||a<33||a>39.5||b<124||b>132.5){
+      clearTimeout(reverseTimer);registerCoordinate=null;registerLat=registerLng=null;registerLocation='';
+      registerPin?.setMap(null);paintTradeLocation();syncRegisterSubmitState();
+      setRegisterError('대한민국 내 거래 희망 위치를 선택해 주세요.');return;
+    }
+    registerLat=+a.toFixed(6);registerLng=+b.toFixed(6);
+    if(registerCoordinate?.lat===registerLat&&registerCoordinate?.lng===registerLng){
+      if(registerCoordinate.state==='failed')resolveTradePin(registerCoordinate);
+      return;
+    }
+    registerCoordinate={lat:registerLat,lng:registerLng};registerLocation='';
     const pos=new naver.maps.LatLng(registerLat,registerLng);
     if(!registerPin)registerPin=new naver.maps.Marker({map:registerMap,position:pos,zIndex:220,title:'선택한 위치'});
     else{registerPin.setPosition(pos);registerPin.setMap(registerMap)}
-    syncRegisterSubmitState();
-    clearTimeout(reverseTimer);reverseTimer=setTimeout(async()=>{
-      try{registerLocation=(await reverseMarketRegistrationAddress(registerLat,registerLng)).displayAddress||''}catch(_){registerLocation=''}
-      syncRegisterSubmitState();
-    },180);
+    setRegisterError('');
+    resolveTradePin(registerCoordinate);
   }
   function clearRegisterCurrent(){
     try{registerCurrentPin?.setMap(null)}catch(_){}
@@ -1308,7 +1346,7 @@
   function resetRegisterDraft(){
     registerProduct=null;registerPreviewUrl='';registerType='single';registerDirectBuy=false;registerExternalVerified=false;registerChallengeId='';registerVerifiedChallengeId='';registerExternalAccountId='';registerVerificationScope='';
     registerLat=null;registerLng=null;registerLocation='';registerCoordinate=null;
-    clearTimeout(reverseTimer);
+    clearTimeout(reverseTimer);paintTradeLocation();
     try{registerPin?.setMap(null)}catch(_){}
     registerPin=null;clearRegisterCurrent();
     const category=$('#marketRegisterCategory');if(category)category.value='pokemon';
@@ -1328,20 +1366,23 @@
     syncRegisterSubmitState();
   }
   async function submitRegister(){
+    if(registerSubmitting)return;
     if(!registerIdentityVerified){setRegisterError('휴대폰 SMS 인증을 완료해주세요.');return}
-    if(!registerProduct)return;if(!registerExternalVerified){setRegisterError('외부 플랫폼 판매자 인증을 완료해주세요.');return}if(!registerCoordinate){setRegisterError('지도에서 거래 희망 위치를 선택해주세요.');return}if(!registerConsentsOk()){setRegisterError('등록 확인 항목에 전체 동의해주세요.');return}setRegisterError('');const btn=$('#marketRegisterSubmit');btn.disabled=true;btn.textContent='등록 중...';
+    if(!registerProduct)return;if(!registerExternalVerified){setRegisterError('외부 플랫폼 판매자 인증을 완료해주세요.');return}if(!registerCoordinate){setRegisterError('지도에서 거래 희망 위치를 선택해주세요.');return}if(!registerConsentsOk()){setRegisterError('등록 확인 항목에 전체 동의해주세요.');return}setRegisterError('');const btn=$('#marketRegisterSubmit');
+    const pin=registerCoordinate,product=registerProduct,resolvedLocation=pin.address;
+    if(!resolvedLocation?.displayAddress){paintTradeLocation();return;}
+    registerSubmitting=true;btn.disabled=true;btn.textContent='등록 중...';
     try{
       const profile=await A.getProfile(),user=A.session.user,nick=profile?.nickname||user.user_metadata?.nickname||user.user_metadata?.name||('FUNY회원'+String(user.id).replace(/-/g,'').slice(-4).toUpperCase());
-      const resolvedLocation=await reverseMarketRegistrationAddress(registerLat,registerLng);
-      if(!resolvedLocation.displayAddress)throw new Error('선택한 위치의 주소를 확인하지 못했습니다. 잠시 후 다시 시도해주세요.');
-      registerLocation=resolvedLocation.displayAddress;
+      if(pin!==registerCoordinate||product!==registerProduct||!registerConsentsOk()||!registerExternalVerified||!registerIdentityVerified)
+        throw new Error('등록 정보가 변경됐어요. 내용을 다시 확인해 주세요.');
       const listing={
         seller_nickname:nick,
         external_url:registerProduct.final_url||registerProduct.source_url||normalizedExternalMarketUrl($('#marketRegisterUrl').value),
         tcg_category:$('#marketRegisterCategory').value,
         item_type:registerType,
-        latitude:registerLat,
-        longitude:registerLng,
+        latitude:pin.lat,
+        longitude:pin.lng,
         road_address:resolvedLocation.roadAddress||null,
         location_name:resolvedLocation.displayAddress,
         place_name:($('#marketRegisterPlaceName')?.value||'').trim().slice(0,30)||null
@@ -1356,7 +1397,7 @@
       const data=registered.listing;
       resetRegisterDraft();closeRegister();await loadRows();openDetail(data.id);
     }catch(e){setRegisterError(await marketFunctionErrorMessage(e,'매물을 등록하지 못했습니다.'))}
-    finally{btn.disabled=false;btn.textContent='매물 등록하기'}
+    finally{registerSubmitting=false;btn.textContent='매물 등록하기';syncRegisterSubmitState()}
   }
 
   let marketToastTimer=0;
@@ -1728,39 +1769,40 @@
     if(land.name)parts.push(land.name);
     return formatMarketRoadAddress(parts.filter(Boolean).join(' '));
   }
+  function boundedAddressCall(task,limit){
+    let timer;
+    return Promise.race([task,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),limit)})])
+      .catch(()=>null).finally(()=>clearTimeout(timer));
+  }
   async function reverseMarketRegistrationAddress(lat,lng,allowServerFallback=true){
-    const a=Number(lat),b=Number(lng);
-    if(!Number.isFinite(a)||!Number.isFinite(b))return {displayAddress:'',roadAddress:'',source:''};
-    let displayAddress='',roadAddress='',source='',naverStatus='';
-    const ready=await waitForMarketGeocoder();
-    if(ready){
-      try{
+    const a=Number(lat),b=Number(lng),empty={displayAddress:'',roadAddress:'',source:''};
+    if(!Number.isFinite(a)||!Number.isFinite(b)||a<33||a>39.5||b<124||b>132.5)return empty;
+    // Keep the normal road-level label. Never use a full house number for the public label.
+    if(await boundedAddressCall(waitForMarketGeocoder(),950)){
+      const res=await boundedAddressCall(new Promise(resolve=>{
         const pos=new naver.maps.LatLng(a,b);
-        const res=await new Promise(resolve=>{
-          naver.maps.Service.reverseGeocode({coords:pos,orders:'roadaddr,addr,admcode,legalcode'},(status,response)=>{
-            naverStatus=String(status??'');
-            if(status===naver.maps.Service.Status.ERROR||!response){resolve(null);return}
-            resolve(response);
-          });
+        naver.maps.Service.reverseGeocode({coords:pos,orders:'roadaddr,addr,admcode,legalcode'},(status,response)=>{
+          resolve(status===naver.maps.Service.Status.OK||Number(status)===200?response:null);
         });
-        if(res){
-          roadAddress=marketRoadLevelAddressFromReverseResult(res);
-          displayAddress=roadAddress||marketRegionAddressFromReverseResult(res);
-          if(displayAddress)source='naver';
-        }
-      }catch(e){naverStatus=naverStatus||String(e?.message||e||'exception')}
-    }else naverStatus='service_unavailable';
-    if(!displayAddress&&allowServerFallback){
-      try{
-        const {data,error}=await A.client.functions.invoke('market-reverse-geocode-test',{body:{lat:a,lng:b,naver_status:naverStatus}});
-        if(!error&&data?.ok){
-          displayAddress=formatMarketRoadAddress(data.display_address||'');
-          roadAddress=formatMarketRoadAddress(data.road_address||'');
-          if(displayAddress)source=data.source||'server';
-        }
-      }catch(_){}
+      }),2500);
+      if(res){
+        const roadAddress=marketRoadLevelAddressFromReverseResult(res);
+        const displayAddress=roadAddress||marketRegionAddressFromReverseResult(res);
+        if(displayAddress&&!isGenericMarketLocation(displayAddress))return {displayAddress,roadAddress,source:'naver'};
+      }
     }
-    return {displayAddress,roadAddress,source};
+    if(!allowServerFallback)return empty;
+    // Look up the containing polygon from versioned, first-party shards.
+    // No pin coordinates are sent to a new geocoding provider.
+    const local=await boundedAddressCall(import('./assets/market-area/20261001/lookup.js')
+      .then(m=>m.tradeArea(a,b)),5500);
+    if(local)return {displayAddress:formatMarketRoadAddress(local),roadAddress:'',source:'sgis-admdongkor-20261001'};
+    if(local==='')return empty; // Not on a known polygon; never guess the nearest neighborhood.
+    const data=await boundedAddressCall(A.invokeFunction('market-reverse-geocode-test',{lat:a,lng:b}),6000);
+    if(data?.ok&&data.display_address){
+      return {displayAddress:formatMarketRoadAddress(data.display_address),roadAddress:formatMarketRoadAddress(data.road_address||''),source:data.source||'server'};
+    }
+    return empty;
   }
   function marketAddressFromReverseResult(res){
     const direct=res?.v2?.address||{};
@@ -1804,6 +1846,7 @@
     if(persistedRoad&&!isGenericMarketLocation(persistedRoad)){row._displayAddress=persistedRoad;row._addressResolved=true;return persistedRoad}
     const lat=Number(row?.latitude),lng=Number(row?.longitude);
     const plainFallback=String(row?.location_name||'').trim();
+    if(plainFallback&&!isGenericMarketLocation(plainFallback)&&/[읍면동리가]$/.test(plainFallback)){row._displayAddress=plainFallback;row._addressResolved=true;return plainFallback}
     if(!Number.isFinite(lat)||!Number.isFinite(lng)){
       const fallback=!isGenericMarketLocation(plainFallback)?plainFallback:'위치 정보 없음';
       row._displayAddress=fallback;row._addressResolved=true;return fallback;

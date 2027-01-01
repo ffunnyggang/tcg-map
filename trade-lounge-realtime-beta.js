@@ -17,7 +17,8 @@
   document.addEventListener('touchstart',()=>setKeyboardNavigation(false),{capture:true,passive:true});
   const $ = id => document.getElementById(id);
   const ROOM = 'trade-realtime-beta';
-  const DEFAULT_TITLE = '퍼니핀 트레이드 라운지 · 실시간 베타';
+  const DEFAULT_TITLE = '퍼니카드쇼';
+  const legacyTitles = new Set(['퍼니핀 트레이드 라운지 · 실시간 베타','퍼니카드쇼 · 실시간 베타']);
   const layout=window.FUNY_SHOW_LAYOUT;
   const {spawn:SPAWN,project,unprojectVector,bounded,clear,toWire,fromWire}=layout;
   const inTable = layout.inTrade;
@@ -630,7 +631,8 @@
       }
     }
     messages=new Map(list(data.bubbles).filter(b=>uuid.test(b?.id||'')&&typeof b.body==='string').slice(0,100).map(b=>[b.id,cleanText(b.body,120)]));
-    $('room-title').textContent=data.room_title===DEFAULT_TITLE?'퍼니카드쇼 · 실시간 베타':cleanText(data.room_title,90,DEFAULT_TITLE);
+    const roomTitle=cleanText(data.room_title,90,DEFAULT_TITLE);
+    $('room-title').textContent=legacyTitles.has(roomTitle)?DEFAULT_TITLE:roomTitle;
     if(viewerUser&&!members.some(p=>p.id===viewerUser&&p.shared&&inTable(p)&&inTable(displayAt(p))&&p.revision===viewerRevision)) closeViewer('공유가 끝났거나 상대가 테이블을 나갔어요.');
     render();
   }
@@ -905,7 +907,7 @@
     }
     const here=onTable(), confirmedHere=here&&reportedPos&&inTable(reportedPos), same=here?members.filter(p=>p.id!==self&&inTable(p)):[];
     $('count').textContent=members.filter(inTable).length+'명';
-    $('zone-label').textContent=here?'트레이딩 존 안':'미니 카드쇼 · 자유 이동';
+    $('zone-label').textContent=here?'트레이딩 존':'자유 이동';
     if($('table-toggle').dataset.inside!==String(here))$('table-toggle').dataset.inside=String(here);
     $('table-status').textContent=here?(confirmedHere?(same.length?'같은 테이블의 참가자예요.':'테이블에서 다른 참가자를 기다리고 있어요.'):'테이블 입장을 확인하고 있어요.'):'보라색 러그 위로 이동해 주세요.';
     $('chat').disabled=!reportedPos||!!errorSince;

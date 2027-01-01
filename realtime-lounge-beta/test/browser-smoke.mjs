@@ -23,7 +23,7 @@ let products=Array.from({length:scenario==='vendor'?49:9},(_,i)=>({id:i===0?phot
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 let mySales=[],attached=[];
 const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:50,photos:products.map(({id,name,price,thumb})=>({id,name,price,thumb}))});
-const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
+const state=()=>({self:a,room_title:scenario==='binder'?'퍼니핀 트레이드 라운지 · 실시간 베타':'퍼니카드쇼 · 실시간 베타',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
 let shopReads=0, catalogEnabled=false, catalogKeys=[], catalogRev=0;
 const catalogItems=[
@@ -152,6 +152,8 @@ const client={from(table){
   assert(e('entry-logout').hidden&&e('join').hidden&&signOutCalls===0,'no logout button for anonymous');
  }else{
  await wait(()=>!e('game').hidden,'entered lounge');
+ assert(document.querySelector('.header .eyebrow').textContent==='FUNY PIN · 온라인 카드쇼'&&e('room-title').textContent==='퍼니카드쇼'&&e('join-title').textContent==='퍼니카드쇼','online card show headings');
+ if(scenario==='binder'||scenario==='vendor')assert(e('zone-label').textContent===(scenario==='binder'?'트레이딩 존':'자유 이동'),'location label follows trade zone');
  if(scenario==='binder'){
   e('table-toggle').click();await wait(()=>[...e('people').querySelectorAll('button')].some(x=>x.textContent.includes('바인더 보기')),'peer binder');
   [...e('people').querySelectorAll('button')].find(x=>x.textContent.includes('바인더 보기')).click();

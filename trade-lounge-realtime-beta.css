@@ -303,3 +303,9 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 .trade-market-footer .primary{color:white;background:#63349c;font-weight:750;border:0;width:100%;min-height:46px}
 .vendor-source .trade-market-footer .primary:hover:not(:disabled){background:#502685}
 .trade-market-footer .primary:disabled{background:#e9e1f1;color:#5a4d67;opacity:1}
+
+/* Put the card shop's own inquiry link directly after Instagram, including at 320 px. */
+#booth-dialog .shop-contact{gap:6px}
+#booth-dialog .shop-contact>a{flex:1 1 24%;min-width:0;min-height:44px;border:0;padding:6px 2px;font-size:clamp(12px,3.45vw,14px);line-height:1.35;word-break:keep-all;border-radius:10px}
+#booth-dialog .shop-contact .vendor-kakao{gap:4px;color:#261f14;background:#fee500;white-space:nowrap}
+#booth-dialog .shop-contact .vendor-kakao svg{width:18px;height:18px}

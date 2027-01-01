@@ -42,7 +42,7 @@ const client={from(table){
   async maybeSingle(){
    if(table!=='v_app_shops'||filters.id!=='KR-SEO-046'||filters.is_active!==true||!this.fields.includes('images'))throw Error('wrong store query');
    shopReads++;
-   return {data:{id:filters.id,is_active:true,address:'매장 주소 '+shopReads,hours_display:'11:00~18:00',tcg:{pokemon:{status:true},one_piece:{status:false}},features:{single:{value:true}},images:[{type:'gallery',storage_path:'javascript:void(0)'}],instagram_url:'javascript:void(0)'}};
+   return {data:{id:filters.id,is_active:true,instagram_url:'https://www.instagram.com/example/',address:'매장 주소 '+shopReads,hours_display:'11:00~18:00',tcg:{pokemon:{status:true},one_piece:{status:false}},features:{single:{value:true}},images:[{type:'gallery',storage_path:'javascript:void(0)'}],website_url:'javascript:void(0)'}};
   }
  };
 },async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='binder_public_trade'){
@@ -83,7 +83,7 @@ const client={from(table){
  if(action==='market-link'&&staff){attached.push(...p.ids);return {data:detail()};}
  if(action==='market-unlink'&&staff){attached=attached.filter(x=>x!==p.id);return {data:detail()};}
  if(action==='names')return {data:{names:names()}};
- if(action==='detail'&&args.p_booth==='07')return {data:{...detail(),booth:'07',name:'용산골드카드',photos:[],catalog:catalogState()}};
+ if(action==='detail'&&args.p_booth==='07')return {data:{...detail(),booth:'07',name:'용산골드카드',kakao:'https://open.kakao.com/o/TestOnly',photos:[],catalog:catalogState()}};
  if(action==='catalog-options'&&staff&&args.p_booth==='07')return {data:{revision:catalogRev,enabled:catalogEnabled,items:catalogItems.map(i=>({...i,selected:selected(i)}))}};
  if(action==='catalog-save'&&staff&&args.p_booth==='07'&&p.revision===catalogRev){
   catalogRev++;catalogEnabled=p.enabled;catalogKeys=p.chosen;
@@ -188,7 +188,9 @@ const client={from(table){
    const store=document.querySelector('.vendor-shop'),info=store.textContent;
    assert(info.includes('매장 주소 '+i)&&info.includes('11:00~18:00')&&shopReads===i,'refresh only when reopened');
    assert(info.includes('포켓몬')&&info.includes('싱글카드')&&!info.includes('원피스'),'only current titles and services');
-   assert(!store.querySelector('.shop-gallery,.shop-action')&&store.querySelector('.shop-detail').getAttribute('href')==='/shops.html#/shop/KR-SEO-046','unsafe images and links omitted');
+   assert(!store.querySelector('.shop-gallery')&&store.querySelectorAll('.shop-action').length===1&&store.querySelector('.shop-detail').getAttribute('href')==='/shops.html#/shop/KR-SEO-046','unsafe images and links omitted');
+   const insta=store.querySelector('.shop-action'),contact=insta.nextElementSibling;
+   assert(insta.textContent==='인스타그램'&&contact.href==='https://open.kakao.com/o/TestOnly'&&contact.querySelector('svg')&&contact.textContent.includes('문의하기')&&e('booth-content').querySelectorAll('.vendor-kakao').length===1,'single shop Kakao button right after Instagram');
    assert(!document.querySelector('.vendor-edit')&&document.querySelector('.vendor-gallery-head .hint').textContent==='0 / 10','shop permission and product isolation');
    e('booth-close').click();await sleep(80);
   }

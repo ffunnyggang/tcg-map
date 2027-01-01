@@ -1188,7 +1188,7 @@
         id!==self&&!muted.has(id)&&peer.shared&&inTable(peer)&&inTable(displayAt(peer))
     };
   }
-  const chatUI=window.FUNY_TRADE_CHAT?.mount({speaker:chatSpeaker,openBinder:id=>{if(chatSpeaker(id)?.canView)void openViewer(id);},getClient:()=>client,isPlaying:()=>playing,canSend:()=>playing&&!!reportedPos&&!errorSince&&!actionPending&&!$('leave').disabled,sendMessage:(body,scope)=>roomAction('chat',{text:body,scope}),muted,onMuteChange:()=>{rosterKey='';render();},onModal:()=>{held.clear();target=null;stopJoystick();}});
+  const chatUI=window.FUNY_TRADE_CHAT?.mount({onHistoryOpen:stopJoystick,speaker:chatSpeaker,openBinder:id=>{if(chatSpeaker(id)?.canView)void openViewer(id);},getClient:()=>client,isPlaying:()=>playing,canSend:()=>playing&&!!reportedPos&&!errorSince&&!actionPending&&!$('leave').disabled,sendMessage:(body,scope)=>roomAction('chat',{text:body,scope}),muted,onMuteChange:()=>{rosterKey='';render();},onModal:()=>{held.clear();target=null;stopJoystick();}});
   if(!chatUI){
   $('chat-form').addEventListener('submit',async event=>{
     event.preventDefault();

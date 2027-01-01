@@ -168,24 +168,31 @@ const client={from(table){
   toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='false','share off 1');
  }else if(scenario==='chat'){
   const $=s=>document.querySelector(s),find=(selector,text)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.trim()===text);
-  await wait(()=>document.querySelector('.trade-chat-toolbar')&&find('.trade-chat-channel','전체')&&!find('.trade-chat-channel','전체').disabled,'chat controls enabled');
+  await wait(()=>document.querySelector('.chat-channels')&&find('.trade-chat-channel','전체')&&!find('.trade-chat-channel','전체').disabled,'chat controls enabled');
   await wait(()=>!e('trade-chat-notice').hidden,'admin notice visible');
   e('chat').value='안녕하세요';e('chat-form').requestSubmit();
   await wait(()=>sent.length===1,'nearby send');assert(sent[0].scope==='nearby'&&sent[0].text==='안녕하세요','nearby payload');
   await wait(()=>e('chat-dock').offsetHeight===64,'one-row composer');
-  await sleep(2050);$('.trade-chat-target').click();find('.trade-chat-channel','전체').click();find('.trade-chat-action','빠른 말').click();
+  const [recent,entry,fast,sendButton]=$('#chat-form .row').children;
+  assert(recent.getAttribute('aria-label')==='최근 대화'&&entry.contains(e('chat'))&&entry.querySelectorAll('.trade-chat-channel').length===2&&fast.getAttribute('aria-label')==='빠른 말'&&sendButton===e('send'),'chat bar order and inline selector');
+  assert(!recent.textContent&&!fast.textContent&&recent.querySelector('svg')&&fast.querySelector('svg'),'icons only');
+  assert(e('joystick').getClientRects().length>0,'joystick initially visible');
+  await sleep(2050);find('.trade-chat-channel','전체').click();$('.trade-chat-action[aria-label="빠른 말"]').click();
   assert($('.trade-chat-quick').scrollWidth<=$('.trade-chat-quick').clientWidth,'no horizontal phrase strip');
   find('.trade-chat-phrase','감사합니다!').click();await sleep(60);
   assert(sent.length===1&&e('chat').value==='감사합니다!'&&document.activeElement!==e('chat'),'quick phrase stages without sending or keyboard');
   e('send').click();await wait(()=>sent.length===2,'quick hall send');assert(sent[1].scope==='hall'&&sent[1].text==='감사합니다!','trade payload');
-  const beforeMapHeight=e('map').clientHeight;find('.trade-chat-action','최근 대화').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('전체 테스트 대화'),'history rendered');
+  const beforeMapHeight=e('map').clientHeight;$('.trade-chat-action[aria-label="최근 대화"]').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('전체 테스트 대화'),'history rendered');
   assert(e('map').clientHeight===beforeMapHeight&&beforeMapHeight>0,'history overlay retains map size');
+  assert(!e('joystick').getClientRects().length,'joystick hidden with pinned transcript');
+  recent.click();assert(e('joystick').getClientRects().length>0,'joystick returns on close');
+  recent.click();await wait(()=>$('.chat-open-binder'),'reopen recent');
   const logPanel=$('.trade-chat-history'),grip=$('.chat-grip'),startHeight=logPanel.offsetHeight;
   grip.click();await wait(()=>logPanel.offsetHeight>startHeight,'expand pinned history');
   e('chat').focus();assert(!logPanel.hidden,'typing retains history');
-  e('chat').blur();find('.trade-chat-action','빠른 말').click();
+  e('chat').blur();$('.trade-chat-action[aria-label="빠른 말"]').click();
   assert(!logPanel.hidden&&!$('.trade-chat-quick').hidden,'quick actions and history coexist');
-  find('.trade-chat-action','빠른 말').click();grip.click();await sleep(60);
+  $('.trade-chat-action[aria-label="빠른 말"]').click();grip.click();await sleep(60);
   assert(!logPanel.hidden&&e('map').clientHeight===beforeMapHeight,'close tools without hiding history');
   await wait(()=>$('.chat-open-binder'),'binder link for sharing peer');
   $('.chat-open-binder').click();await wait(()=>e('viewer').open&&e('viewer-title').textContent==='테스트 바인더','chat binder read');
@@ -197,8 +204,8 @@ const client={from(table){
   document.querySelector('.trade-chat-muted summary').click();find('.trade-chat-muted-list button','참가자 · 표시').click();await wait(()=>document.querySelector('.trade-chat-log').textContent.includes('전체 테스트 대화'),'unmute restores log');
   $('.chat-more').click();find('.trade-chat-mini','신고').click();await wait(()=>[...document.querySelectorAll('.trade-chat-dialog')].some(x=>x.open&&x.getAttribute('aria-label')==='메시지 신고'),'report dialog');
   find('.trade-chat-dialog button','신고 보내기').click();await wait(()=>didReport&&!!find('.trade-chat-mini','신고됨'),'report success');
-  find('.trade-chat-action','운영').click();await wait(()=>!!find('.trade-chat-dialog button','처리 완료'),'admin reports');
-  document.querySelector('.trade-chat-dialog[aria-label="채팅 운영"] textarea').value='새로운 공지';
+  assert(!$('.chat-manage').textContent&&$('.chat-manage svg'),'icon-only management');$('.chat-manage').click();await wait(()=>!!find('.trade-chat-dialog button','처리 완료'),'admin reports');
+  document.querySelector('.trade-chat-dialog[aria-label="채팅 관리"] textarea').value='새로운 공지';
   find('.trade-chat-dialog button','공지 등록').click();await wait(()=>e('trade-chat-notice').textContent.includes('새로운 공지'),'announcement updated');
   find('.trade-chat-dialog button','처리 완료').click();await wait(()=>handled,'handled report');
  }else if(scenario==='shop'){

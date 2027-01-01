@@ -73,7 +73,6 @@
 #chat-dock.chat-compact button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.25;gap:4px;letter-spacing:-.035em}
 #chat-dock.chat-compact [hidden]{display:none!important}
 #chat-dock.chat-compact svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#chat-dock.chat-compact .chat-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #chat-dock.chat-compact #chat{
  flex:1 1 0;min-width:0;width:0;height:44px;min-height:44px;padding:0 12px;background:#38294c;border:1px solid #59486d;
  color:#fff;font-size:16px;letter-spacing:-.035em;line-height:1.35;border-radius:15px;caret-color:#d3bcff;
@@ -81,9 +80,6 @@
 #chat-dock.chat-compact #chat:focus{border-color:#ba9df7}
 #chat-dock.chat-compact #chat::placeholder{color:#cec8e0;opacity:1}
 #chat-dock.chat-compact .row button{min-width:44px;width:44px;height:44px;min-height:44px;padding:0;flex:none;color:#f0e8ff;background:#392b50;border:none;border-radius:15px}
-#chat-dock.chat-compact .row .trade-chat-target{width:auto;padding:0 12px;font-size:14px;font-weight:750;gap:4px;background:#ddd0ff;color:#3d1e67}
-#chat-dock.chat-compact .row .trade-chat-target svg{width:15px;height:15px}
-#chat-dock.chat-compact[data-channel=hall] .row .trade-chat-target{background:#a8f3dc;color:#163f38}
 #chat-dock.chat-compact .row .trade-chat-action[aria-expanded=true]{background:#d7bcff;color:#231438}
 #chat-dock.chat-compact .row #send{background:#c7adff;color:#24123e}
 #chat-dock.chat-compact .row #keyboard-close{display:none}
@@ -116,11 +112,6 @@
 #chat-dock .chat-sheet .chat-dismiss{margin-left:auto;margin-right:-7px;width:40px;padding:0;background:transparent;color:#625974}
 #chat-dock .chat-phrases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:5px}
 #chat-dock .chat-phrases button{min-height:45px;padding:5px 2px;white-space:normal;word-break:keep-all;font-size:clamp(12px,3.5vw,14px)}
-#chat-dock .trade-chat-channel{width:calc(50% - 4px);min-height:44px;margin-top:5px}
-#chat-dock .trade-chat-channel+.trade-chat-channel{margin-left:8px}
-#chat-dock .trade-chat-channel[aria-pressed=true]{background:#e7d9ff;box-shadow:inset 0 0 0 1px #b896ff;color:#501ca6}
-#chat-dock [data-hall][aria-pressed=true]{background:#bbf7e5;box-shadow:inset 0 0 0 1px #70c8b1;color:#16473a}
-#chat-dock .chat-channel-hint{margin:10px 0 0;color:#695e80;font-size:13px;word-break:keep-all}
 #chat-dock .trade-chat-history .trade-chat-log-head{border-bottom:1px solid #eee9f4;padding-bottom:3px}
 #chat-dock .trade-chat-history .chat-manage{font-size:12px;padding:5px 8px;min-height:32px;margin-left:auto}
 #chat-dock .chat-manage:not([hidden])+.chat-dismiss{margin-left:0}
@@ -148,7 +139,6 @@
 .trade-chat-dialog .trade-chat-line{padding:10px 0;border-bottom:1px solid #e6dfee}
 .trade-chat-dialog .trade-chat-line p{overflow-wrap:anywhere;white-space:pre-wrap;margin:4px 0}
 @media(max-width:359px){
- #chat-dock.chat-compact .row .trade-chat-target{padding:0 8px;font-size:13px}
  #chat-dock.chat-compact #chat{padding:0 8px}
  #chat-dock .chat-sheet{padding-inline:10px}
  #chat-dock .chat-sheet .trade-chat-log-head{gap:5px}
@@ -182,11 +172,6 @@
 #chat-dock .trade-chat-history .trade-chat-log-head{margin-top:-3px}
 #chat-dock .trade-chat-history .trade-chat-log{flex:1 1 auto;max-height:none;overflow-y:auto;touch-action:pan-y;overflow-anchor:none}
 #chat-dock .trade-chat-muted-list{top:64px}
-#chat-dock.chat-compact .row .trade-chat-action{
- flex-direction:column;gap:2px;width:53px;height:44px;border-radius:13px;line-height:1;letter-spacing:-.5px
-}
-#chat-dock.chat-compact .row .chat-button-label{font-size:10.5px;font-weight:700}
-#chat-dock.chat-compact .row .trade-chat-action svg{width:18px;height:18px}
 #chat-dock.chat-compact .row [aria-controls="chat-quick-sheet"] svg{fill:#ffdf7e;stroke:#ffdf7e}
 #chat-dock.chat-compact .row [aria-controls="chat-quick-sheet"][aria-expanded=true] svg{stroke:#4d267d;fill:#4d267d}
 #chat-dock.chat-compact .chat-entry{
@@ -194,10 +179,29 @@
  background:#38294c;border:1px solid #59486d
 }
 #chat-dock.chat-compact .chat-entry:focus-within{border-color:#b996ff}
-#chat-dock.chat-compact .row .trade-chat-target{
- height:36px;min-height:36px;min-width:0;padding:0 8px;gap:2px;border-radius:11px;font-size:13px;letter-spacing:-.05em
+/* Audience switch is part of the composer. Both options are always visible. */
+#chat-dock.chat-compact .row .chat-channels{
+ position:relative;isolation:isolate;display:flex;align-items:center;flex:none;
+ height:36px;border-radius:12px;background:#211532;box-shadow:inset 0 0 0 1px #534368
 }
-#chat-dock.chat-compact .row .trade-chat-target svg{width:13px;height:13px}
+#chat-dock.chat-compact .chat-channels::before{
+ content:"";position:absolute;z-index:-1;left:2px;top:2px;bottom:2px;width:calc(50% - 2px);
+ border-radius:10px;background:#ddcfff;pointer-events:none;box-shadow:0 1px 3px #08001640
+}
+#chat-dock.chat-compact[data-channel=hall] .chat-channels::before{left:50%;background:#a8f3dc}
+#chat-dock.chat-compact .row .chat-channels .trade-chat-channel{
+ padding:0;min-width:0;width:43px;min-height:42px;height:42px;letter-spacing:-.04em;
+ font-size:13px;font-weight:740;color:#e5d9f8;line-height:1;border:0;border-radius:11px;background:transparent
+}
+#chat-dock.chat-compact .row .chat-channels [aria-pressed=true]{color:#321659}
+#chat-dock.chat-compact .row .chat-channels [data-hall][aria-pressed=true]{color:#143f39}
+@media(prefers-reduced-motion:no-preference){
+ #chat-dock.chat-compact .chat-channels::before{transition:left .14s ease-out,background .14s ease-out}
+}
+#game .playfield.chat-history-on .control-bar{display:none!important}
+#chat-dock.chat-compact .trade-chat-history .chat-manage{width:36px;min-height:36px;padding:0;border-radius:50%;color:#5b4383;background:#f2ecfc}
+#chat-dock.chat-compact .chat-manage svg{width:19px;height:19px}
+
 #chat-dock.chat-compact .chat-entry #chat{
  background:transparent;border:0;padding:0 7px;min-width:0;width:0;min-height:36px;height:36px;
  flex:1 1 0;outline-offset:-2px
@@ -214,16 +218,11 @@
 @media(max-width:359px){
  #chat-dock.chat-compact{--pad-l:max(6px,env(safe-area-inset-left));--pad-r:max(6px,env(safe-area-inset-right))}
  #chat-dock.chat-compact #chat-form .row{gap:4px}
- #chat-dock.chat-compact .row .trade-chat-action{width:47px}
- #chat-dock.chat-compact .row .trade-chat-target{padding:0 5px}
- #chat-dock.chat-compact .row .chat-button-label{font-size:10px}
+ #chat-dock.chat-compact .row .chat-channels .trade-chat-channel{font-size:12px;width:37px}
  #chat-dock.chat-compact .chat-entry #chat{padding:0 5px}
  #chat-dock.chat-compact .chat-entry #chat::placeholder{font-size:12px}
 }
-@media(min-width:660px){
- #chat-dock.chat-compact .row .trade-chat-action{width:auto;padding:0 13px;flex-direction:row;gap:6px}
- #chat-dock.chat-compact .row .chat-button-label{font-size:14px}
-}
+
 @media(min-width:860px){
  #game .playfield .control-bar{bottom:14px}
 }

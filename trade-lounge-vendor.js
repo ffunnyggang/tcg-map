@@ -1150,5 +1150,5 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  setInterval(()=>{if(isPlaying()&&!document.hidden)void refreshNames();},20000);
  return {open,refreshNames,reset,clearWalls,readBook,refreshBooks,displaying,bookStatus};
 }
-window.FUNY_TRADE_VENDOR={mount};
+window.FUNY_TRADE_VENDOR={mount,media:{preparePhoto,shopGallery,safeJpeg,kakaoLink}};
 })();

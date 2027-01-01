@@ -191,3 +191,39 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #booth-dialog .show-formats button[aria-pressed=false]{background:transparent;color:#564577;box-shadow:none}
 #booth-dialog .show-nickname input{color-scheme:light}
 #booth-dialog .show-button:active{background:#4b277e}
+
+/* 07 • TCG MAP store detail, separate from the vendor's product grid. */
+#booth-dialog .vendor-info.shop-brand{gap:14px;margin:6px 0 0}
+#booth-dialog .shop-brand .show-shop-sign{flex:1;min-width:0;height:50px;padding:6px;margin:0;border-radius:14px 14px 0 0}
+#booth-dialog .shop-brand:has(.vendor-edit) .show-shop-sign{border-radius:12px}
+#booth-dialog .shop-brand:has(.vendor-edit){margin-bottom:10px}
+.vendor-shop{background:white;padding:0 14px 14px;border-radius:0 0 14px 14px;overflow:hidden;min-width:0}
+.vendor-shop>.hint{font-size:.85rem;padding-top:12px;margin:0 0 4px}
+.vendor-shop .shop-gallery{width:calc(100% + 28px);margin:0 -14px;aspect-ratio:16/9;max-height:36dvh}
+.shop-gallery{position:relative;isolation:isolate;background:#211d24;overflow:hidden;color:#fff}
+.shop-strip{display:flex;position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.shop-strip::-webkit-scrollbar{display:none}
+#booth-dialog .shop-gallery .shop-slide,.shop-lightbox .shop-slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;display:grid;place-items:center;padding:0;border:none;border-radius:0;overflow:hidden;background:transparent;color:#fff;font-size:.85rem}
+#booth-dialog .shop-gallery .shop-slide{cursor:zoom-in}
+#booth-dialog .shop-gallery .shop-slide img,.shop-lightbox .shop-slide img{width:100%;height:100%;min-height:0;min-width:0;max-height:none;object-fit:cover;border-radius:0;margin:0}
+#booth-dialog .shop-gallery .shop-arrow,.shop-lightbox .shop-arrow,.shop-lightbox .shop-close{display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;background:#150f2096;color:white;border:0;border-radius:50%;font:normal 29px/1 Arial,sans-serif;padding:0 0 3px}
+.shop-arrow:first-of-type{left:7px}
+.shop-arrow+.shop-arrow{right:7px}
+.shop-count{position:absolute;bottom:10px;right:12px;background:#130c1dbd;color:white;font-weight:650;font-size:.75rem;line-height:1.4;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:24px;pointer-events:none}
+.shop-lightbox.dialog{margin:0;position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;padding:0;border:none;border-radius:0;overflow:hidden;background:#100d15}
+.shop-lightbox .shop-gallery{height:100%;background:transparent}
+.shop-lightbox .shop-slide img{object-fit:contain}
+.shop-lightbox .shop-close{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));transform:none;background:#ffffff28}
+.shop-lightbox .shop-count{bottom:max(16px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);font-size:.9rem}
+.shop-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
+.shop-heading h3{margin:0;font-size:1rem}
+.shop-detail,.shop-action,.shop-phone{color:#654391;text-decoration:none;font-weight:700}
+.shop-detail{font-size:.8rem;padding:10px 0}
+.shop-info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;line-height:1.5;font-size:.84rem;margin:0}
+.shop-info dt{color:#75687f;font-weight:550}
+.shop-info dd{margin:0;font-weight:550;overflow-wrap:anywhere;white-space:pre-line;word-break:keep-all}
+.shop-info dd small{display:block;color:#786889;font-size:.78rem;margin-top:2px}
+.shop-tags,.shop-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:13px}
+.shop-tags span{border-radius:6px;font-weight:550;font-size:.745rem;padding:3px 7px;background:#f4f1f6;color:#5c5068}
+.shop-actions{gap:8px}
+.shop-action{display:grid;place-items:center;text-align:center;background:#f1ebfa;border-radius:10px;flex:1 1 100px;min-height:42px;font-size:.84rem}

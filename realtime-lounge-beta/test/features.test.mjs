@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {renderFixtures} from '../scripts/sync-gallery-fixtures.mjs';
 const get=n=>readFileSync(new URL('../../'+n,import.meta.url),'utf8');
-const html=get('trade-lounge-realtime-beta.html'), js=get('trade-lounge-realtime-beta.js'), vendor=get('trade-lounge-vendor.js'), fixtures=get('trade-gallery-fixtures.svg'), css=get('trade-lounge-realtime-beta.css');
+const html=get('funycardshow.html'), js=get('trade-lounge-realtime-beta.js'), vendor=get('trade-lounge-vendor.js'), fixtures=get('trade-gallery-fixtures.svg'), css=get('trade-lounge-realtime-beta.css');
 test('vendor labels are local to the six depth-sorted SVG surfaces, and module loads first',()=>{
  assert.equal((html.match(/data-booth-sign/g)||[]).length,6);
  assert.equal((html.match(/data-booth-id="0[1-6]"/g)||[]).length,6);

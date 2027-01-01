@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 const root=fileURLToPath(new URL('../../',import.meta.url)), chrome=process.argv[2];
 if(!chrome)throw Error('usage: node browser-smoke.mjs /path/to/chrome');
 const temp=mkdtempSync(join(tmpdir(),'funy-lounge-smoke-'));
-const src=readFileSync(join(root,'trade-lounge-realtime-beta.html'),'utf8');
+const src=readFileSync(join(root,'funycardshow.html'),'utf8');
 const jpeg='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwClRRRX1B0n/9k=';
 function mock(scenario){
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',one='33333333-3333-4333-8333-333333333333',two='44444444-4444-4444-8444-444444444444',photo='55555555-5555-4555-8555-555555555555';
@@ -22,9 +22,22 @@ let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8
  const testPockets=9;
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 const detail=()=>({binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
-const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:219,y:(scenario==='binder'||scenario==='chat')?320:510,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
+const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
-const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='binder_public_trade'){
+let shopReads=0;
+const client={from(table){
+ const filters={};
+ return {
+  select(fields){this.fields=fields;return this;},
+  eq(key,value){filters[key]=value;return this;},
+  abortSignal(){return this;},
+  async maybeSingle(){
+   if(table!=='v_app_shops'||filters.id!=='KR-SEO-046'||filters.is_active!==true||!this.fields.includes('images'))throw Error('wrong store query');
+   shopReads++;
+   return {data:{id:filters.id,is_active:true,address:'매장 주소 '+shopReads,hours_display:'11:00~18:00',tcg:{pokemon:{status:true},one_piece:{status:false}},features:{single:{value:true}},images:[{type:'gallery',storage_path:'javascript:void(0)'}],instagram_url:'javascript:void(0)'}};
+  }
+ };
+},async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='binder_public_trade'){
   priceCalls++;
   if(args.p_binder!==one||!publishedPrices)return {data:{price_public:false,cards:[{page_id:'p1',slot:1,price_krw:987654}]}};
   if(priceError)return {error:{message:'not available'}};
@@ -59,6 +72,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   return {data:{booth:'01',binders:boothBooks()}};
  }
  if(action==='names')return {data:{names:names()}};
+ if(action==='detail'&&args.p_booth==='07')return {data:{...detail(),booth:'07',name:'용산골드카드',photos:[]}};
  if(action==='detail')return {data:detail()};
  if(action==='photo')return {data:{photo:dataURL}};
  if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
@@ -150,6 +164,18 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   document.querySelector('.trade-chat-dialog[aria-label="채팅 운영"] textarea').value='새로운 공지';
   find('.trade-chat-dialog button','공지 등록').click();await wait(()=>e('trade-chat-notice').textContent.includes('새로운 공지'),'announcement updated');
   find('.trade-chat-dialog button','처리 완료').click();await wait(()=>handled,'handled report');
+ }else if(scenario==='shop'){
+  for(let i=1;i<=2;i++){
+   await wait(()=>!e('booth-prompt').hidden,'shop approach');
+   e('booth-open').click();
+   await wait(()=>document.querySelector('.shop-info'),'shop read model');
+   const store=document.querySelector('.vendor-shop'),info=store.textContent;
+   assert(info.includes('매장 주소 '+i)&&info.includes('11:00~18:00')&&shopReads===i,'refresh only when reopened');
+   assert(info.includes('포켓몬')&&info.includes('싱글카드')&&!info.includes('원피스'),'only current titles and services');
+   assert(!store.querySelector('.shop-gallery,.shop-action')&&store.querySelector('.shop-detail').getAttribute('href')==='/shops.html#/shop/KR-SEO-046','unsafe images and links omitted');
+   assert(!document.querySelector('.vendor-edit')&&document.querySelector('.vendor-gallery-head .hint').textContent==='0 / 10','shop permission and product isolation');
+   e('booth-close').click();await sleep(80);
+  }
  }else if(scenario==='booth-prices'){
   // The headless file runner can skip observer callbacks as its virtual clock jumps.
   // Exercise the bounded overview fallback here; HTTP mobile tests use real observers.
@@ -218,6 +244,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
   await wait(()=>!e('booth-prompt').hidden,'approach booth');e('booth-open').click();
   await wait(()=>e('booth-content').querySelector('.vendor-chip'),'vendor loaded');
   assert(!e('booth-content').querySelector('.vendor-edit'),'visitor cannot edit');
+  assert(!shopReads&&!document.querySelector('.vendor-shop'),'other booths do not read store data');
   assert(e('booth-content').querySelector('.vendor-kakao').hostname==='open.kakao.com','valid Kakao link');
   assert(e('booth-content').querySelector('.vendor-kakao').getAttribute('aria-label')==='문의하기'&&e('booth-content').querySelector('.vendor-kakao svg'),'Kakao inquiry label and graphic');
   assert(e('booth-content').querySelectorAll('.vendor-thumb').length===9&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='9 / 10','nine of ten thumbnails shown');
@@ -253,7 +280,7 @@ const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{}
  });
 }
 try{
- for(const scenario of ['nickname','binder','vendor','logout','anonymous','chat','booth-binders','booth-prices']){
+ for(const scenario of ['nickname','binder','vendor','shop','logout','anonymous','chat','booth-binders','booth-prices']){
   const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);

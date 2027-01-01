@@ -300,6 +300,16 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 .trade-sale-copy small,.trade-sale-copy strong{color:#663c94}
 .trade-sale-copy small{font-weight:650;font-size:.75rem}
 .trade-sale-link .trade-sale-copy{margin:6px 2px}
+.trade-sale-labels{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:1px 0 2px}
+.trade-sale-label{display:inline-flex;align-items:center;min-height:18px;padding:2px 5px;border-radius:999px;background:#e8e5ed;color:#51495d;font-size:11px;font-weight:750;line-height:1.25;letter-spacing:-.025em;white-space:nowrap}
+.trade-sale-label.daangn{background:#ffe8d8;color:#9f4106}
+.trade-sale-label.bunjang{background:#ffe2e7;color:#a5213b}
+.trade-sale-label.break{background:#e3edff;color:#2452a8}
+.trade-sale-label.category{background:#e9e0ff;color:#5d3ba6}
+@media(max-width:380px){
+ .trade-sale-labels{gap:2px}
+ .trade-sale-label{font-size:10px;padding-inline:4px}
+}
 .trade-market-footer .primary{color:white;background:#63349c;font-weight:750;border:0;width:100%;min-height:46px}
 .vendor-source .trade-market-footer .primary:hover:not(:disabled){background:#502685}
 .trade-market-footer .primary:disabled{background:#e9e1f1;color:#5a4d67;opacity:1}

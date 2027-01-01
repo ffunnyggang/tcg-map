@@ -144,7 +144,7 @@ function shopGallery(images, expand, label='매장 사진') {
 function shopPanel(client,active) {
  const panel=el('section','vendor-shop');
  let request=null,viewer=null,store=null,contact='',website='';
- const actions=el('div','shop-actions'),footer=el('div','booth-links'),locationLine=el('span','booth-byline');
+ const actions=el('div','shop-actions'),footer=el('div','booth-links');
  function showActions(kakao,url){
   contact=kakao;website=url;
   actions.replaceChildren();footer.replaceChildren();
@@ -159,9 +159,6 @@ function shopPanel(client,active) {
   if(home&&home!==website&&home!==instagram&&(instagram||website))add('매장 홈페이지',home);
   footer.hidden=!footer.childElementCount;
   if(actions.childElementCount)panel.append(actions);else actions.remove();
-  const district=clean(store?.address).trim().split(/\s+/).slice(0,2).join(' ');
-  locationLine.textContent=[district,clean(store?.nearest_station)].filter(Boolean).join(' · ');
-  locationLine.hidden=!locationLine.textContent;
  }
  function gallery(images){
   if(!images.length)return;
@@ -191,7 +188,7 @@ function shopPanel(client,active) {
   panel.replaceChildren();
   gallery(shopPhotos(shop));
   const top=el('div','shop-heading'), info=el('dl','shop-info');
-  top.append(el('h3','','매장 정보'),link('퍼니핀 상세 ↗','/shops.html#/shop/'+GOLD_SHOP,'shop-detail'));
+  top.append(link('퍼니핀 상세 ↗','/shops.html#/shop/'+GOLD_SHOP,'shop-detail'));
   panel.append(top,info);
   function row(label,value) {
    if(!value)return;
@@ -249,7 +246,7 @@ function shopPanel(client,active) {
   }
  }
  void load();
- return {panel,footer,locationLine,showActions,dispose(){request?.abort();viewer?.close();}};
+ return {panel,footer,showActions,dispose(){request?.abort();viewer?.close();}};
 }
 
 // Only public, eligible records from the booth's linked shop reach these controls.
@@ -374,8 +371,8 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  }
  function clearBadge(){
   disposeCovers();browse=null;
-  dialog.classList.remove('booth-browse');
-  dialog.querySelectorAll('.booth-byline,.booth-shop-tag').forEach(n=>n.remove());
+  dialog.classList.remove('booth-browse','booth-editing');
+  titleRow.querySelector('.booth-shop-tag')?.remove();
   titleRow.querySelector('.vendor-edit')?.remove();iconSlot.replaceChildren();iconSlot.hidden=true;
   delete dialog.dataset.vendorLoaded;
  }
@@ -390,6 +387,8 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   const src=boothImage();
   if(src){
    const im=el('img');im.alt='';im.src=src;target.append(im);
+  }else if(record.booth==='07'){
+   const mark=el('img','booth-gold-mark');mark.src='./trade-yongsan-gold.png';mark.alt='';target.append(mark);
   }else{
    const text=record.name===record.booth?'':Array.from(record.name)[0];
    if(text)target.append(el('span','',text));
@@ -401,7 +400,10 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  function renderBadge(){
   clearBadge();dialog.dataset.vendorLoaded=selected;
   document.getElementById('booth-kicker').textContent='FUNY PIN · 부스';
+  dialog.classList.add('booth-browse');
+  dialog.classList.toggle('booth-editing',editing);
   iconSlot.hidden=false;fillIcon(iconSlot);
+  if(record.booth==='07')titleRow.append(el('span','booth-shop-tag','카드샵'));
   if(record.admin){
    // Associate the header control with the form even when the form scrolls offscreen.
    const edit=el('button','vendor-edit',editing?'저장':'편집');
@@ -411,7 +413,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
    }else{
     edit.onclick=()=>{
      if(busy||iconProcessing)return;
-     hideToast();editing=true;discardIcon();render();dialog.scrollTop=0;
+     hideToast();editing=true;discardIcon();render();host.scrollTop=0;
     };
    }
    edit.disabled=busy||iconProcessing;titleRow.append(edit);
@@ -1235,8 +1237,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  }
  // Keep linked catalog records out of the editable booth inventory.
  function renderStorefront(){
-  dialog.classList.add('booth-browse');
-  const isShop=record.booth==='07',heading=titleRow.parentElement;
+  const isShop=record.booth==='07';
   const nav=el('div','booth-tabs'),views=new Map();
   nav.setAttribute('role','tablist');nav.setAttribute('aria-label','부스 메뉴');
   if(record.description){
@@ -1291,12 +1292,6 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
    const info=addTab('info','매장 정보'),v=serial;
    shop??=shopPanel(client,()=>ok('07',v));
    shop.showActions(record.kakao,record.website);
-   if(!record.thumbnail){
-    const mark=el('img','booth-gold-mark');mark.src='./trade-yongsan-gold.png';mark.alt='';
-    iconSlot.replaceChildren(mark);
-   }
-   titleRow.append(el('span','booth-shop-tag','카드샵'));
-   heading.append(shop.locationLine);
    info.append(shop.panel);
    footer=shop.footer;
   }else{
@@ -1322,11 +1317,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
    salesPane.replaceChildren();
    const rows=isShop&&record.catalog?.enabled===true?catalogRows(record.catalog):[];
    total=rows.length+saleCount();
-   if(record.admin&&isShop){
-    const tools=el('div','vendor-gallery-head fp-booth-products');
-    tools.append(button('연동 설정',()=>void editCatalog(),'vendor-book-add'));
-    salesPane.append(tools);
-   }
+   const toolbar=el('div','booth-sales-bar');
    const grid=buildGrid(rows);
    const kinds=new Set([...grid.children].map(x=>x.dataset.productKind).filter(Boolean));
    if(isShop&&kinds.size>1){
@@ -1343,8 +1334,13 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
      });
      filter.dataset.kind=kind;filter.setAttribute('aria-pressed',String(kind==='all'));filters.append(filter);
     }
-    salesPane.append(filters);
+    toolbar.append(filters);
    }
+   if(record.admin&&isShop){
+    toolbar.classList.add('fp-booth-products');
+    toolbar.append(button('연동 설정',()=>void editCatalog(),'vendor-book-add'));
+   }
+   if(toolbar.childElementCount)salesPane.append(toolbar);
    salesPane.append(grid.childElementCount?grid:el('p','vendor-empty','등록된 상품이 없어요.'));
   }
   browse={sales,sync};

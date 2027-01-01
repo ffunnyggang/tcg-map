@@ -667,7 +667,7 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 }
 #booth-dialog.booth-browse::before{content:"";display:block;flex:none;margin:10px auto 13px;width:38px;height:4px;border-radius:4px;background:#d7d3df}
 #booth-dialog.booth-browse>.dialog-head{position:static;flex:none;background:#fff;margin:0;padding:0 var(--booth-pad) 10px}
-#booth-dialog.booth-browse #booth-kicker{display:none}
+#booth-dialog.booth-browse #booth-kicker{display:block;color:#79549c;font-size:11px;font-weight:760;letter-spacing:.07em;margin:0 0 3px}
 #booth-dialog.booth-browse #booth-close{background:#f6f4f9;border:none;border-radius:50%;color:#463a57;font-size:22px;width:42px;height:42px;padding:0;line-height:1}
 #booth-dialog.booth-browse #booth-icon-slot .booth-gold-mark{object-fit:cover;object-position:16.7% center}
 #booth-dialog.booth-browse .booth-heading{flex:1}
@@ -677,15 +677,14 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  display:block;font-size:13px;color:#70677e;max-width:100%;min-width:0;line-height:1.55;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px
 }
-#booth-dialog.booth-browse .booth-bio{
- border:0;min-height:24px;text-align:left;font-weight:500;background:none;
- display:flex;align-items:center;gap:6px;padding:0;letter-spacing:inherit
-}
-.booth-bio span{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.booth-bio:after{content:"";width:6px;height:6px;flex:none;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:0 3px 3px}
-.booth-bio[aria-expanded=true]:after{transform:rotate(225deg);margin:3px 3px 0}
-.booth-bio[aria-expanded=true] span{white-space:pre-line;overflow-wrap:anywhere;max-height:min(20dvh,152px);overflow-y:auto;overscroll-behavior:contain}
 #booth-dialog.booth-browse .booth-content{display:flex;flex-direction:column;flex:1;min-height:0;margin:0;gap:0;overflow:hidden;padding:0}
+#booth-dialog .booth-intro{
+ display:flex;align-items:flex-end;gap:10px;flex:none;margin:0 var(--booth-pad) 4px;
+ font-size:14px;font-weight:500;line-height:1.5;color:#554962;letter-spacing:-.022em
+}
+.booth-intro p{margin:0;flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.booth-intro.is-open p{display:block;max-height:min(22dvh,170px);overflow:auto;overscroll-behavior:contain}
+#booth-dialog .booth-intro .booth-intro-more{flex:none;min-width:42px;min-height:32px;font-size:13px;font-weight:700;color:#7143ad;background:none;border:0;padding:3px 0}
 .booth-tabs{display:flex;flex:none;gap:clamp(12px,5vw,26px);padding:0 var(--booth-pad);box-shadow:inset 0 -1px #ece7f4}
 #booth-dialog .booth-tabs .booth-tab{
  display:flex;align-items:center;justify-content:center;gap:4px;background:transparent;
@@ -706,12 +705,11 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 #booth-dialog .booth-pane .shop-heading h3{font-size:16px}
 #booth-dialog .booth-pane .shop-info{font-size:14px;gap:10px 16px}
 #booth-dialog .booth-pane .shop-action{min-height:44px}
-#booth-dialog .booth-pane .vendor-description{padding:14px 0 0;border-top:1px solid #eee9f4;margin:16px 0 0;font-size:14px}
 #booth-dialog .booth-pane .vendor-books{margin:0}
 #booth-dialog .booth-pane .vendor-books-head{justify-content:flex-end}
 #booth-dialog .booth-pane .vendor-book-row{margin-top:0;margin-bottom:10px}
 #booth-dialog .booth-pane .vendor-book-open{min-height:72px}
-#booth-dialog .booth-pane .vendor-gallery-head{margin:0 0 12px;min-height:22px}
+#booth-dialog .booth-pane .vendor-gallery-head{margin:0 0 12px;min-height:22px;justify-content:flex-end}
 #booth-dialog .booth-pane .vendor-gallery-head .hint{font-size:13px}
 .booth-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 #booth-dialog .booth-filters button{padding:6px 13px;color:#665a76;background:#f3f1f8;min-width:44px;min-height:38px;font-weight:670;border:0;border-radius:30px;white-space:nowrap;letter-spacing:-.035em;font-size:13px}
@@ -743,7 +741,7 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  background:#f1edf9;color:#534166;font-size:15px;font-weight:730;white-space:nowrap
 }
 #booth-dialog .booth-links a:not(.vendor-kakao)::after{content:"↗";font-size:13px}
-#booth-dialog .booth-links .vendor-kakao{background:#fee500;color:#291e1c;flex-grow:1.65}
+#booth-dialog .booth-links .vendor-kakao{background:#fee500;color:#291e1c;flex-grow:1}
 #booth-dialog.booth-browse [data-vendor-status]{flex:none;font-size:13px;color:#5c4480;text-align:center;padding:6px;margin:0}
 #booth-dialog.booth-browse [data-vendor-status]:empty{display:none}
 #booth-dialog.booth-browse .vendor-toast{bottom:calc(82px + env(safe-area-inset-bottom))}
@@ -762,4 +760,34 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  #booth-dialog .booth-links{padding-block:5px max(5px,env(safe-area-inset-bottom))}
  #booth-dialog .booth-links a{min-height:42px}
  #booth-dialog .booth-tabs .booth-tab{min-height:40px}
+}
+
+/* Use TALK's shared 3:4 book cover, spine and rim, with a title fallback. */
+#booth-dialog .booth-book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px 16px;padding:2px 0 10px}
+#booth-dialog .booth-book-grid .booth-book{min-width:0}
+#booth-dialog .booth-book-grid .vendor-book-open{
+ display:block;min-width:0;width:100%;min-height:0;border-radius:5px;padding:0;text-align:left;letter-spacing:-.025em
+}
+#booth-dialog .booth-cover{
+ position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3/4;overflow:hidden;
+ padding:14px 12px 14px 18px;background:linear-gradient(110deg,#0000000c,#ffffff25),var(--cover-color)
+}
+.booth-cover b{color:white;text-align:center;text-shadow:0 1px 4px #29183880;font-size:clamp(15px,4.3vw,19px);line-height:1.4;overflow-wrap:anywhere;white-space:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.booth-cover.has-cover b{visibility:hidden}
+#booth-dialog .booth-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;max-height:none;margin:0}
+#booth-dialog .booth-book .vendor-book-meta{margin-top:9px;gap:2px}
+#booth-dialog .booth-book .vendor-book-meta strong{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#booth-dialog .booth-book .vendor-book-remove{width:100%;margin-top:7px}
+#booth-dialog .vendor-grid .vendor-add,#booth-dialog .booth-book-grid .vendor-book-add{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+ width:100%;min-width:0;min-height:0;padding:0;color:#7959a7;
+ background:#f7f2fc;border:1.5px dashed #b9a7d6;border-radius:12px
+}
+#booth-dialog .booth-book-grid .vendor-book-add{aspect-ratio:3/4}
+#booth-dialog .vendor-add-limit{font-size:12px;color:#746387;font-weight:550;line-height:1.4}
+@media(max-width:360px){#booth-dialog .booth-book-grid{gap:16px 12px}}
+@media(max-height:480px){
+ #booth-dialog.booth-browse .booth-byline{display:none}
+ #booth-dialog .booth-intro{font-size:13px;margin-bottom:0}
+ .booth-intro p{-webkit-line-clamp:1}
 }

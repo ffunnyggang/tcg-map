@@ -23,7 +23,7 @@ let products=Array.from({length:scenario==='vendor'?49:9},(_,i)=>({id:i===0?phot
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 let mySales=[],attached=[];
 const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:50,photos:products.map(({id,name,price,thumb})=>({id,name,price,thumb}))});
-const state=()=>({self:a,room_title:scenario==='binder'?'퍼니핀 트레이드 라운지 · 실시간 베타':'퍼니카드쇼 · 실시간 베타',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
+const state=()=>({self:a,room_title:scenario==='binder'?'퍼니핀 트레이드 라운지 · 실시간 베타':'퍼니카드쇼 · 실시간 베타',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?(scenario==='chat'?1:2):0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
 let shopReads=0, catalogEnabled=false, catalogKeys=[], catalogRev=0;
 const catalogItems=[
@@ -112,8 +112,9 @@ const client={from(table){
  if(action==='resume'&&(scenario==='logout'||scenario==='anonymous'))return {error:{message:'REJOIN_REQUIRED'}};
  if(action==='resume'||action==='sync')return {data:state()};
  if(action==='chat'){sent.push(p);return {data:state()};}
- if(action==='mine')return {data:{binders:[{id:one,title:'내 바인더 1'},{id:two,title:'내 바인더 2'}],share_ids:shareIds}};
+ if(action==='mine')return {data:{binders:[{id:one,title:'내 바인더 1',cover:a+'/'+one+'/cover.jpg',count:6},{id:two,title:'내 바인더 2',count:3}],share_ids:shareIds}};
  if(action==='share'){if(p.enabled===true&&!shareIds.includes(p.binder_id))shareIds.push(p.binder_id);if(p.enabled===false)shareIds=shareIds.filter(x=>x!==p.binder_id);if(p.binder_id===null)shareIds=[];return {data:state()};}
+ if(action==='view'&&p.shelf)return {data:{binders:[{id:one,title:'공유 1',cover:b+'/'+one+'/cover.jpg',count:8},{id:two,title:'공유 2',color:'#557c99',count:3}]}};
  if(action==='view')return {data:{binder_id:p.binder_id||one,title:'테스트 바인더',description:'공개 바인더',pockets:9,cover_color:'#b9a6ca',cover:a+'/'+one+'/cover.jpg',pages:[{id:one,path:a+'/'+one+'/p1.jpg'},{id:two,path:a+'/'+one+'/p2.jpg'}],binders:[{id:one,title:'공유 1'},{id:two,title:'공유 2'}]}};
  return {data:state()};},storage:{from(){return {download:async()=>{await sleep(60);return {data:blob()};}};}}};
  window.confirm=()=>true;
@@ -155,8 +156,14 @@ const client={from(table){
  assert(document.querySelector('.header .eyebrow').textContent==='FUNY PIN · 온라인 카드쇼'&&e('room-title').textContent==='퍼니카드쇼'&&e('join-title').textContent==='퍼니카드쇼','online card show headings');
  if(scenario==='binder'||scenario==='vendor')assert(e('zone-label').textContent===(scenario==='binder'?'트레이딩 존':'자유 이동'),'location label follows trade zone');
  if(scenario==='binder'){
-  e('table-toggle').click();await wait(()=>[...e('people').querySelectorAll('button')].some(x=>x.textContent.includes('바인더 보기')),'peer binder');
-  [...e('people').querySelectorAll('button')].find(x=>x.textContent.includes('바인더 보기')).click();
+  assert(!e('picker').open&&e('count').textContent==='2권','entry stays on map, available count excludes self');
+  e('table-toggle').click();await wait(()=>document.querySelector('#people .tz-view'),'peer binder');
+  assert(e('picker').open&&e('tz-head-count').textContent==='참가자 2명'&&document.querySelector('#people .tz-view').textContent==='바인더 선택','shared participant first');
+  document.querySelector('.tz-more').click();assert(document.querySelector('.tz-mute').textContent==='말풍선 숨기기','mute under more');
+  document.querySelector('.tz-more').click();
+  document.querySelector('#people .tz-view').click();await wait(()=>e('tz-covers').children.length===2,'two covers');
+  assert(!e('viewer').open&&e('tz-covers').textContent.includes('8페이지'),'choose before opening');
+  e('tz-covers').firstElementChild.click();
   await wait(()=>e('viewer').open&&!e('page-img').hidden&&e('page-img').src.startsWith('blob:'),'cover loaded');
   assert(e('moa-viewer-select').options.length===2,'multi-binder selector');
   assert(e('booth-price-toggle').hidden&&priceCalls===0,'peer shares do not request booth prices');
@@ -164,11 +171,16 @@ const client={from(table){
   await wait(()=>e('page-img').src!==old&&!e('page-img').hidden,'next loaded');e('mode-all').click();
   await wait(()=>e('binder-overview').children.length===3,'overview pages');e('binder-overview').children[2].click();
   await wait(()=>!e('binder-single').hidden&&!e('page-img').hidden,'overview selects page');
-  e('viewer').close();await sleep(50);e('binders').click();
+  e('viewer').close();await sleep(50);assert(e('picker').open&&!e('tz-shelf').hidden,'back to covers');e('tz-back').click();e('binders').click();
   await wait(()=>e('binder-options').querySelectorAll('[data-binder-id]').length===2,'share toggles');
   const toggles=e('binder-options').querySelectorAll('[data-binder-id]');toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='true','share on 1');
   toggles[1].click();await wait(()=>toggles[1].getAttribute('aria-checked')==='true','share on 2');
   toggles[0].click();await wait(()=>toggles[0].getAttribute('aria-checked')==='false','share off 1');
+  assert(e('count').textContent==='2권'&&e('tz-mine-count').textContent==='1권','peer counts and own counts independent');
+  e('withdraw').click();assert(!e('tz-confirm').hidden&&shareIds.length===1,'ask first');
+  e('tz-cancel').click();assert(shareIds.length===1,'cancel retains ON');
+  e('withdraw').click();e('tz-accept').click();await wait(()=>!shareIds.length&&e('tz-confirm').hidden,'clear after confirmation');
+  e('table-close').click();assert(!e('picker').open,'back to game');
  }else if(scenario==='chat'){
   const $=s=>document.querySelector(s),find=(selector,text)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.trim()===text);
   await wait(()=>find('.trade-chat-channel','주변')&&!$('.trade-chat-channel').disabled,'chat controls enabled');

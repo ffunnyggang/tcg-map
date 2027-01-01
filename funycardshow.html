@@ -17,9 +17,9 @@
 <script defer src="./trade-entry-nickname.js?v=20261231-inline-nick1"></script>
 <script defer src="./trade-show-layout.js?v=20270102-walk1"></script>
 <script defer src="./trade-show-events.js?v=20270102-walk1"></script>
-<script defer src="./trade-lounge-realtime-beta.js?v=20270102-title1"></script>
+<script defer src="./trade-lounge-realtime-beta.js?v=20270102-zones1"></script>
 <link rel="stylesheet" href="./binder-cover.css?v=20261024-depth4">
-<link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20270102-boothui2">
+<link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20270102-zones1">
 <link rel="stylesheet" href="./trade-show-board.css?v=20270102-board1">
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -241,19 +241,14 @@
 <div id="avatars" class="avatars"></div><div id="bubbles" class="bubbles" aria-hidden="true"></div>
 </div></div>
 <div id="show-arrival" hidden>이동하면 내 캐릭터가 확대돼요</div>
-<div class="world-hud"><span id="zone-label">자유 이동</span><button id="table-toggle" type="button" aria-expanded="false" aria-controls="table-panel">트레이딩 존 <strong id="count">0명</strong></button></div>
+<div class="world-hud"><span id="zone-label">자유 이동</span><button id="table-toggle" type="button" aria-expanded="false" aria-controls="table-panel" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="tz-book"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 3v18M2 9h4m-4 6h4m6-6h5"/></svg><span id="tz-label">트레이딩 존</span> <strong id="count">0명</strong><span aria-hidden="true" class="tz-go">›</span></button></div>
 <div aria-live="polite" class="booth-prompt" id="booth-prompt" hidden><span id="booth-prompt-name"></span><button type="button" id="booth-open" aria-haspopup="dialog">자세히 보기</button></div>
 <div class="control-bar">
 <div id="joystick" class="joystick" role="group" tabindex="0" aria-label="360도 이동 조이스틱" aria-description="터치하거나 마우스로 끌어 이동합니다. 키보드는 방향키 또는 WASD를 사용하세요.">
 <span class="joystick-track" aria-hidden="true"></span><span id="joystick-knob" class="joystick-knob" aria-hidden="true"></span>
 </div>
 </div>
-<aside id="table-panel" class="panel side" aria-labelledby="table-title" hidden>
-<div class="side-title"><h2 id="table-title">트레이딩 존</h2><button type="button" id="table-close" aria-label="트레이딩 존 패널 닫기">×</button></div>
-<p id="table-status" class="hint">보라색 러그 위로 이동해 주세요.</p><ul id="people" class="people"></ul>
-<p class="hint">공유한 바인더는 같은 존의 참가자만 열어볼 수 있어요. 이 라운지에서는 바인더 열람만 가능해요.</p>
-<div class="binder-actions"><button id="binders" type="button">내 바인더 공유</button><button id="withdraw" type="button" hidden>전체 공유 해제</button><a class="lounge-binder-shelf" href="/binder.html?view=mine&amp;nativeHeader=1" target="_blank" rel="noopener noreferrer">내 바인더 보관함</a></div><p id="share-note" class="hint" aria-live="polite"></p>
-</aside>
+<div id="tz-toast" role="status" hidden><strong></strong><span></span></div>
 </div>
 <div class="game-dock" id="chat-dock">
 <p id="chat-note" class="hint" aria-live="polite">말풍선은 가까운 사람에게만 잠시 보여요.</p>
@@ -308,7 +303,41 @@
 <p id="avatar-status" class="hint" aria-live="polite"></p>
 <button id="save-avatar" class="primary" type="button">아바타 저장</button>
 </dialog>
-<dialog id="picker" class="dialog" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">내 바인더 공유</h2><button data-close="picker" type="button" aria-label="닫기">×</button></div><p id="picker-status" class="hint" role="status"></p><ul id="binder-options" class="people"></ul></dialog>
+<dialog id="picker" class="dialog tz-dialog" aria-labelledby="table-title">
+  <section id="table-panel" hidden>
+    <div class="tz-grip" aria-hidden="true"></div>
+    <div class="tz-heading">
+      <button type="button" id="tz-back" aria-label="참가자 목록으로" hidden>‹</button>
+      <h2 id="table-title">트레이딩 존</h2><span id="tz-head-count"></span>
+      <button type="button" id="table-close" data-close="picker" aria-label="트레이딩 존 닫기" autofocus>×</button>
+    </div>
+    <div id="tz-tabs" role="tablist" aria-label="트레이딩 존">
+      <button type="button" id="tz-browse" role="tab" aria-selected="true" aria-controls="tz-roster">바인더 보기 <span id="tz-available">0권</span></button>
+      <button type="button" id="tz-mine" role="tab" aria-selected="false" aria-controls="tz-personal">내 공유 <span id="tz-mine-count">0권</span></button>
+    </div>
+    <section id="tz-roster" role="tabpanel" aria-labelledby="tz-browse">
+      <p id="table-status" class="tz-note"></p>
+      <ul id="people" class="tz-list"></ul>
+      <button id="binders" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" class="tz-book"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 3v18M2 9h4m-4 6h4m6-6h5"/></svg><strong id="tz-own"></strong><span>공유 관리 〉</span></button>
+    </section>
+    <section id="tz-personal" role="tabpanel" aria-labelledby="tz-mine" hidden>
+      <p id="picker-status" class="tz-note" role="status"></p>
+      <ul id="binder-options" class="tz-list"></ul>
+      <div class="tz-actions">
+        <a class="lounge-binder-shelf" href="/binder.html?view=mine&amp;nativeHeader=1" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" class="tz-book"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 3v18M2 9h4m-4 6h4m6-6h5"/></svg>내 바인더 보관함 ↗</a>
+        <button id="withdraw" type="button">전체 공유 해제</button>
+      </div>
+      <div id="tz-confirm" hidden>
+        <strong>내 바인더 공유를 모두 해제할까요?</strong>
+        <div class="tz-actions"><button id="tz-cancel" type="button">취소</button><button id="tz-accept" type="button">전체 해제</button></div>
+      </div>
+    </section>
+    <section id="tz-shelf" hidden>
+      <div id="tz-covers"></div><p id="tz-shelf-note" class="tz-note" role="status"></p>
+    </section>
+    <p id="share-note" role="status"></p>
+  </section>
+</dialog>
 <dialog id="viewer" class="dialog" aria-labelledby="viewer-title"><div class="dialog-head"><h2 id="viewer-title">공개 바인더</h2><button data-close="viewer" type="button" aria-label="닫기">×</button></div>
 <p id="viewer-description" class="binder-description"></p><label id="moa-viewer-selector" hidden>공유 바인더 선택<select id="moa-viewer-select"></select></label>
 <div class="lounge-view-modes" aria-label="바인더 보기 방식"><button type="button" id="mode-single" aria-pressed="true">한 장 모드</button><button type="button" id="mode-all" aria-pressed="false">전체 모드</button><button type="button" id="booth-price-toggle" role="switch" aria-label="가격 보기" aria-checked="false" hidden>가격 보기 <span id="booth-price-state">OFF</span></button></div>

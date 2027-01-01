@@ -876,6 +876,13 @@
     const el=$('#marketIdentityMessage');if(!el)return;
     el.textContent=message;el.classList.toggle('error',!!error)
   }
+  // A verified trade contact is not a phone login for the current account.
+  async function linkedSellerContact(){
+    try{
+      const {data,error}=await A.client.rpc('market_linked_contact_status');
+      return !error&&typeof data==='string'&&Number.isFinite(Date.parse(data))?data:'';
+    }catch{return '';}
+  }
   async function loadMarketIdentityStatus(){
     if(registerIdentityLoading)return registerIdentityVerified;
     registerIdentityLoading=true;setMarketIdentityUi({loading:true});
@@ -893,6 +900,13 @@
       registerIdentityVerified=!!verificationResult?.data?.phone_verified_at&&Number(verificationResult?.data?.verification_level||0)>=2;
       registerIdentityConfigured=settingsResult?.data?.phone_sms_enabled===true;
       registerIdentityVerifiedAt=verificationResult?.data?.phone_verified_at||'';
+      if(!registerIdentityVerified&&userId){
+        const contact=await linkedSellerContact();
+        if(contact&&A.session?.user?.id===userId){
+          registerIdentityVerified=true;
+          registerIdentityVerifiedAt=contact;
+        }
+      }
 
       setMarketIdentityUi({loading:false,verified:registerIdentityVerified,configured:registerIdentityConfigured});
       syncRegisterSubmitState();
@@ -902,9 +916,10 @@
     }catch(e){
       try{
         const data=await A.invokeFunction('account-verification',{action:'status'});
-        registerIdentityVerified=!!data?.phone_verified;
+        const contact=data?.phone_verified?'':await linkedSellerContact();
+        registerIdentityVerified=!!data?.phone_verified||!!contact;
         registerIdentityConfigured=data?.phone_sms_enabled===true;
-        registerIdentityVerifiedAt=data?.phone_verified_at||'';
+        registerIdentityVerifiedAt=data?.phone_verified_at||contact||'';
         setMarketIdentityUi({loading:false,verified:registerIdentityVerified,configured:registerIdentityConfigured});
         syncRegisterSubmitState();
         return registerIdentityVerified;

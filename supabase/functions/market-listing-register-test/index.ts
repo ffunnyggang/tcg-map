@@ -52,9 +52,26 @@ async function sellerAllowed(_userId:string){
   return true;
 }
 
-async function requireVerifiedPhone(user:any){
+// TCG-only: check the authenticated caller's live, narrowly scoped contact grant.
+// The grant never sets a Supabase phone, issues a login, or replaces external seller checks.
+async function linkedSellerContact(auth: string): Promise<string | null> {
+  try {
+    const caller = createClient(SUPABASE_URL, ANON_KEY, {
+      global: { headers: { Authorization: auth } },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data, error } = await caller.rpc("market_linked_contact_status");
+    return !error && typeof data === "string" && Number.isFinite(Date.parse(data)) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function requireVerifiedPhone(user:any,auth:string){
   const verifiedAt=clean(user?.phone_confirmed_at);
   if(!clean(user?.phone)||!verifiedAt){
+    const prior = await linkedSellerContact(auth);
+    if(prior)return prior;
     throw new Error("매물 등록 전 휴대폰 SMS 인증을 완료해주세요.");
   }
   const now=new Date().toISOString();
@@ -130,7 +147,7 @@ Deno.serve(async(req:Request)=>{
       }),{status:403,headers:cors});
     }
 
-    const phoneVerifiedAt=await requireVerifiedPhone(user);
+    const phoneVerifiedAt=await requireVerifiedPhone(user,auth);
     const input=body?.listing||{};
     const externalUrl=clean(input?.external_url);
     const externalAccountId=clean(body?.external_account_id)||null;

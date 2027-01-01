@@ -30,7 +30,7 @@ tr.review-row td:nth-child(5){grid-column:3;grid-row:2;font-size:10px}
 .product-thumb{width:48px;height:61px}
 .price-input{height:35px!important;padding:4px!important;max-width:92px}
 }
-.manual-visibility{display:block;margin-top:6px;min-height:30px;padding:4px 10px;border:1px solid #ead9dc;border-radius:7px;background:#fff;color:#b23d50;font-size:11px;cursor:pointer}.manual-visibility:disabled{opacity:.5;cursor:wait}.seller-label-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.seller-label-line .seller-stats{margin:0;font-size:11px;font-weight:500;text-align:right} .input-modes{display:flex;flex-wrap:wrap;gap:10px 22px;border:0;padding:0;margin:18px 0 12px}.input-modes legend{font-size:12px;font-weight:700;margin-bottom:10px}.input-modes label{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px;cursor:pointer}.input-modes input{accent-color:#8062d8;width:17px;height:17px}#priceText{display:block;width:100%;min-height:190px;margin-top:8px;padding:12px;border:1px solid #ddd7e6;border-radius:10px;background:#fff;font:14px/1.6 inherit;resize:vertical}#textInput{margin-top:14px}</style></head><body><main class="wrap"><div class="heading"><h1>BOX 가격 관리</h1></div><div class="login" id="authNotice">관리자 로그인 상태를 확인하고 있습니다.</div><div id="app" hidden><div class="status" id="status" role="status" hidden></div><section class="panel"><h2>1. 가격표 등록</h2><div class="fields"><label class="field"><span class="seller-label-line"><span>판매처</span><span id="sellerStats" class="seller-stats">판매처 정보를 불러오는 중...</span></span><select id="seller"><option value="">판매처 선택</option><option value="__new__">+ 신규 등록</option></select><div id="newSellerControls" class="new-seller-controls" hidden><select id="shopSelect" aria-label="신규 판매처 카드샵 선택"><option value="">한국 카드샵 선택</option></select><button type="button" class="secondary" id="registerSeller">판매처 등록</button></div></label><label class="field">가격 기준일<input type="date" id="effectiveDate" required></label></div><fieldset class="input-modes"><legend>입력 방식</legend><label><input type="radio" name="inputMode" value="image" checked> 이미지 첨부</label><label><input type="radio" name="inputMode" value="text"> 직접 입력</label><label><input type="radio" name="inputMode" value="manual"> 상품별 가격 입력</label></fieldset><label class="upload" id="imageInput" for="file"><strong>가격표 이미지를 선택하거나 첨부하세요</strong><p class="muted">JPG·PNG·WebP / 장당 8MB 이하 · 최대 3장</p><input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp"><div id="imagePreviews" class="image-previews"></div></label><div id="textInput" hidden><label class="field" for="priceText">가격표 텍스트</label><textarea id="priceText" maxlength="20000" rows="9" placeholder="상품명과 가격을 한 줄씩 입력하거나 붙여넣으세요.&#10;예) EB-05 히로인즈 에디션 Vol.2 박스 (일어판) 155,000원&#10;메가 드림 ex 박스 (일어판) 130,000원"></textarea><p class="muted">상품명·언어·구성·가격 단위(원/만원)를 명확히 입력해 주세요. 최대 20,000자.</p></div><div id="manualInput" hidden><p class="muted">선택한 판매처에 기존 가격이 등록된 상품만 조회합니다. 가격이 같아도 적용 체크 후 저장하면 업데이트됩니다. 비노출 시 사용자 화면의 판매처 목록에서 제외되며 가격 이력은 유지됩니다. 다시 노출하려면 노출 버튼을 선택하세요. 수동 비노출은 가격 업데이트 후에도 유지됩니다.</p><div id="manualMessage" class="muted" role="status">판매처를 선택해 주세요.</div><div class="table-scroll"><table><thead><tr><th>적용</th><th>이미지</th><th>상품명</th><th>입력 가격 (원)</th><th>기존 가격</th></tr></thead><tbody id="manualRows"></tbody></table></div></div><p class="muted">퍼니핀에 등록된 BOX만 추출하며, 일반 BOX/논슈링크·팩 단위와 만원 단위 가격을 구분합니다. 기준일은 실제 가격표의 날짜를 지정하세요.</p><div class="actions"><button class="primary" id="extract">AI 가격 자동 추출</button></div></section><section class="panel" id="review" hidden><h2>2. 자동 추출 결과 확인 <span id="count" class="chip"></span></h2><p class="muted">잘못 인식된 제품은 선택 해제하고 가격을 수정하세요. 승인한 항목만 적용됩니다.</p><div class="table-scroll"><table><thead><tr><th>적용</th><th>이미지</th><th>상품명</th><th>추출 가격 (원)</th><th>신뢰도</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button class="secondary" id="reset">다시 입력</button><button class="primary" id="apply">확인한 가격 일괄 적용</button></div></section></div></main>
+.manual-visibility{display:block;margin-top:6px;min-height:30px;padding:4px 10px;border:1px solid #ead9dc;border-radius:7px;background:#fff;color:#b23d50;font-size:11px;cursor:pointer}.manual-visibility:disabled{opacity:.5;cursor:wait}.seller-label-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.seller-label-line .seller-stats{margin:0;font-size:11px;font-weight:500;text-align:right} .input-modes{display:flex;flex-wrap:wrap;gap:10px 22px;border:0;padding:0;margin:18px 0 12px}.input-modes legend{font-size:12px;font-weight:700;margin-bottom:10px}.input-modes label{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px;cursor:pointer}.input-modes input{accent-color:#8062d8;width:17px;height:17px}#priceText{display:block;width:100%;min-height:190px;margin-top:8px;padding:12px;border:1px solid #ddd7e6;border-radius:10px;background:#fff;font:14px/1.6 inherit;resize:vertical}#textInput{margin-top:14px}</style></head><body><main class="wrap"><div class="heading"><h1>BOX 가격 관리</h1></div><div class="login" id="authNotice">관리자 로그인 상태를 확인하고 있습니다.</div><div id="app" hidden><div class="status" id="status" role="status" hidden></div><section class="panel"><h2>1. 가격표 등록</h2><div class="fields"><label class="field"><span class="seller-label-line"><span>판매처</span><span id="sellerStats" class="seller-stats">판매처 정보를 불러오는 중...</span></span><select id="seller"><option value="">판매처 선택</option><option value="__new__">+ 신규 등록</option></select><div id="newSellerControls" class="new-seller-controls" hidden><select id="shopSelect" aria-label="신규 판매처 카드샵 선택"><option value="">한국 카드샵 선택</option></select><button type="button" class="secondary" id="registerSeller">판매처 등록</button></div></label><label class="field">가격 기준일<input type="date" id="effectiveDate" required></label></div><fieldset class="input-modes"><legend>입력 방식</legend><label><input type="radio" name="inputMode" value="image" checked> 이미지 첨부</label><label><input type="radio" name="inputMode" value="text"> 직접 입력</label><label><input type="radio" name="inputMode" value="manual"> 상품별 가격 입력</label></fieldset><label class="upload" id="imageInput" for="file"><strong>가격표 이미지를 선택하거나 첨부하세요</strong><p class="muted">JPG·PNG·WebP / 장당 8MB 이하 · 최대 3장</p><input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp"><div id="imagePreviews" class="image-previews"></div></label><div id="textInput" hidden><label class="field" for="priceText">가격표 텍스트</label><textarea id="priceText" maxlength="20000" rows="9" placeholder="상품명과 가격을 한 줄씩 입력하거나 붙여넣으세요.&#10;예) EB-05 히로인즈 에디션 Vol.2 박스 (일어판) 155,000원&#10;메가 드림 ex 박스 (일어판) 130,000원"></textarea><p class="muted">상품명·언어·구성·가격 단위(원/만원)를 명확히 입력해 주세요. 최대 20,000자.</p></div><div id="manualInput" hidden><button type="button" class="secondary" id="copyYesterday" disabled>전일 시세 일괄 불러오기</button><div class="muted" id="copyInfo" role="status"></div><p class="muted">선택한 판매처에 기존 가격이 등록된 상품만 조회합니다. 가격이 같아도 적용 체크 후 저장하면 업데이트됩니다. 비노출 시 사용자 화면의 판매처 목록에서 제외되며 가격 이력은 유지됩니다. 다시 노출하려면 노출 버튼을 선택하세요. 수동 비노출은 가격 업데이트 후에도 유지됩니다.</p><div id="manualMessage" class="muted" role="status">판매처를 선택해 주세요.</div><div class="table-scroll"><table><thead><tr><th>적용</th><th>이미지</th><th>상품명</th><th>입력 가격 (원)</th><th>기존 가격</th></tr></thead><tbody id="manualRows"></tbody></table></div></div><p class="muted">퍼니핀에 등록된 BOX만 추출하며, 일반 BOX/논슈링크·팩 단위와 만원 단위 가격을 구분합니다. 기준일은 실제 가격표의 날짜를 지정하세요.</p><div class="actions"><button class="primary" id="extract">AI 가격 자동 추출</button></div></section><section class="panel" id="review" hidden><h2>2. 가격 검토 <span id="count" class="chip"></span></h2><p class="muted">잘못 인식된 제품은 선택 해제하고 가격을 수정하세요. 승인한 항목만 적용됩니다.</p><div class="table-scroll"><table><thead><tr><th>적용</th><th>이미지</th><th>상품명</th><th>추출 가격 (원)</th><th>신뢰도</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button class="secondary" id="reset">다시 입력</button><button class="primary" id="apply">확인한 가격 일괄 적용</button></div></section></div></main>
 <script src="/web-auth.js?v=20261018-web-auth10"></script><script>
 const SUPA='https://wdttzpbmqavaqfcbaywj.supabase.co',KEY='sb_publishable__wrSzngSE-JbGnyE7PZX9w_2QaW8bpq';
 let session='',uploadId='',catalog=new Map(),raw=[],previous={},previewUrls=[],knownSellers=[],guardChecks=new Map();
@@ -40,8 +40,48 @@ function status(msg,persist=false){const el=$('adminToast');el.textContent=msg;e
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 $('effectiveDate').value=today();
 const getInputMode=()=>document.querySelector('input[name=inputMode]:checked')?.value||'image';
-function clearReview(){if(uploadId)discardReview();uploadId='';raw=[];guardChecks.clear();$('review').hidden=true;$('rows').replaceChildren()}
+function clearReview(){copiedReview=null;if(uploadId)discardReview();uploadId='';raw=[];guardChecks.clear();$('review').hidden=true;$('rows').replaceChildren()}
+let copiedReview=null;
 let manualProducts=[],manualRequest=0;
+function previousDay(date){
+ const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);
+}
+function copyRows(date,products){
+ const day=previousDay(date);
+ return products.filter(p=>p.current_date===day&&p.is_visible!==false&&p.is_active!==false&&p.price_enabled!==false)
+ .map(p=>({product_id:p.product_id,price_krw:Number(p.current_price_krw)}));
+}
+function showCopyInfo(date,products){
+ const rows=copyRows(date,products);
+ $('copyYesterday').disabled=!rows.length;
+ $('copyInfo').textContent=previousDay(date)+' → '+date+' · '+rows.length+'개 대상 · 기준일에 이미 가격이 있거나 전일 가격이 없는 상품, 수동 비노출 상품은 제외됩니다.';
+ return rows;
+}
+$('copyYesterday').addEventListener('click',async()=>{
+ const seller=$('seller').value,date=$('effectiveDate').value;
+ if(!seller||seller==='__new__'||!date||getInputMode()!=='manual'||$('copyYesterday').disabled||$('extract').disabled)return;
+ if(uploadId||$('manualRows').querySelector('input:checked')||Array.from($('manualRows').querySelectorAll('input[type=number]')).some((el,i)=>Number(el.value)!==Number(manualProducts[i].current_price_krw))){
+  status('작성 중인 가격을 먼저 저장하거나, 검토를 닫고 직접 입력한 값을 원래대로 돌려 주세요.');return;
+ }
+ const locked=Array.from($('app').querySelectorAll('input:enabled,select:enabled,button:enabled,textarea:enabled'));
+ locked.forEach(el=>el.disabled=true);
+ let products;
+ try{
+  const result=await call('manual_list',{seller,effective_date:date});
+  products=result.products;
+  const rows=copyRows(date,products);
+  if(!rows.length){status('전일 시세를 적용할 상품이 없습니다.');return}
+  const d=await call('manual_prepare',{seller,effective_date:date,rows});
+  const current=new Map(copyRows(date,d.catalog).map(x=>[x.product_id,x.price_krw]));
+  if(rows.some(x=>current.get(x.product_id)!==x.price_krw))throw Error('가격 또는 노출 상태가 변경되었습니다. 목록을 다시 불러와 주세요.');
+  uploadId=d.upload_id;catalog=new Map(d.catalog.map(x=>[x.product_id,x]));previous=d.previous_prices||{};raw=d.rows;guardChecks=new Map((d.checks||[]).map(c=>[c.product_id,c]));
+  copiedReview={uploadId,seller,date,rows};renderRows();$('review').hidden=false;
+  $('count').textContent=seller+' · '+previousDay(date)+' → '+date+' · '+raw.length+'개';
+  status('전일 시세를 불러왔습니다. 체크한 상품만 저장됩니다.');
+  $('review').scrollIntoView({block:'start'});
+ }catch(e){status('전일 시세 불러오기 실패 · '+e.message)}
+ finally{locked.forEach(el=>el.disabled=false);if(products)showCopyInfo(date,products)}
+});
 function renderManual(){
  const list=$('manualRows');list.replaceChildren();
  for(const p of manualProducts){
@@ -77,12 +117,12 @@ function renderManual(){
  $('manualMessage').textContent=manualProducts.length?manualProducts.length+'개 등록 상품 · 가격 변경 시 자동 선택됩니다. 같은 가격도 적용 체크 후 저장하면 갱신됩니다.':'해당 판매처에 등록된 가격 상품이 없습니다.';
 }
 async function loadManualProducts(){
- const request=++manualRequest;manualProducts=[];$('manualRows').replaceChildren();
+ $('copyYesterday').disabled=true;$('copyInfo').textContent='';const request=++manualRequest;manualProducts=[];$('manualRows').replaceChildren();
  const seller=$('seller').value,date=$('effectiveDate').value;
  if(getInputMode()!=='manual')return;
  if(!seller||seller==='__new__'||!date){$('manualMessage').textContent='판매처와 가격 기준일을 선택해 주세요.';return}
  $('manualMessage').textContent='등록 상품을 불러오는 중…';
- try{const d=await call('manual_list',{seller,effective_date:date});if(request!==manualRequest||getInputMode()!=='manual')return;manualProducts=d.products||[];renderManual()}
+ try{const d=await call('manual_list',{seller,effective_date:date});if(request!==manualRequest||getInputMode()!=='manual')return;manualProducts=d.products||[];renderManual();showCopyInfo(date,manualProducts)}
  catch(e){if(request===manualRequest)$('manualMessage').textContent='상품 조회 실패: '+e.message}
 }
 document.querySelectorAll('input[name=inputMode]').forEach(r=>r.addEventListener('change',()=>{
@@ -146,7 +186,7 @@ const draftKey=()=> 'box-review-v1:'+claims(session).sub;
 function keepReview(){
  if(!uploadId||!claims(session).sub)return;
  const edits=Array.from($('rows').rows,tr=>[tr.querySelector('input[type=checkbox]').checked,tr.querySelector('input[type=number]').value]);
- try{sessionStorage.setItem(draftKey(),JSON.stringify({time:Date.now(),seller:$('seller').value,date:$('effectiveDate').value,mode:getInputMode(),uploadId,raw,previous,edits,catalog:[...catalog],checks:[...guardChecks]}))}catch{status('임시 보관 공간이 부족합니다. 이 화면을 유지해 주세요.')}
+ try{sessionStorage.setItem(draftKey(),JSON.stringify({time:Date.now(),copiedReview,seller:$('seller').value,date:$('effectiveDate').value,mode:getInputMode(),uploadId,raw,previous,edits,catalog:[...catalog],checks:[...guardChecks]}))}catch{status('임시 보관 공간이 부족합니다. 이 화면을 유지해 주세요.')}
 }
 function discardReview(){try{sessionStorage.removeItem(draftKey())}catch{}}
 function restoreReview(){
@@ -157,7 +197,7 @@ function restoreReview(){
  $('seller').value=d.seller;$('effectiveDate').value=d.date;
  const radio=Array.from(document.querySelectorAll('input[name=inputMode]')).find(r=>r.value===d.mode);
  if(radio){radio.checked=true;radio.dispatchEvent(new Event('change'))}
- uploadId=d.uploadId;raw=d.raw;previous=d.previous;catalog=new Map(d.catalog);guardChecks=new Map(d.checks);
+ copiedReview=d.copiedReview||null;uploadId=d.uploadId;raw=d.raw;previous=d.previous;catalog=new Map(d.catalog);guardChecks=new Map(d.checks);
  renderRows();Array.from($('rows').rows).forEach((tr,i)=>{tr.querySelector('input[type=checkbox]').checked=d.edits[i][0];tr.querySelector('input[type=number]').value=d.edits[i][1]});
  $('review').hidden=false;$('count').textContent=raw.length+'개 복구';status('검토 내용을 복구했습니다. 저장 여부를 확인해 주세요.');
 }
@@ -228,6 +268,12 @@ for(const c of validation.checks||[]){
  acknowledgements.push(c.signature);
 }
 if(!confirm(items.length+'개 가격을 승인하고 저장할까요?'))return;
+if(copiedReview?.uploadId===uploadId){
+ const {seller,date,rows}=copiedReview;
+ const fresh=await call('manual_list',{seller,effective_date:date});
+ const eligible=new Map(copyRows(date,fresh.products).map(x=>[x.product_id,x.price_krw]));
+ if(items.some(x=>!eligible.has(x.product_id)||eligible.get(x.product_id)!==rows.find(y=>y.product_id===x.product_id)?.price_krw))throw Error('기준일 가격 또는 전일 시세, 노출 상태가 변경됐습니다. 다시 입력 후 전일 시세를 불러와 주세요.');
+}
 const d=await call('apply',{upload_id:uploadId,rows:items,acknowledgements});discardReview();status(d.applied+'개 상품 가격을 저장했습니다.');$('review').hidden=true;window.location.reload()}catch(e){status('저장 실패: '+e.message,true);$('status').hidden=false;$('status').textContent=e.message+' 검토 내용은 이 화면에 유지됩니다.'}finally{locked.forEach(el=>el.disabled=false);btn.disabled=false}});
 $('reset').addEventListener('click',()=>{discardReview();clearReview();$('priceText').value='';$('file').value='';$('imagePreviews').replaceChildren();previewUrls.forEach(URL.revokeObjectURL);previewUrls=[]});
 guard().catch(e=>{$('sellerStats').textContent='판매처 조회 실패 · 새로고침 후 다시 시도해 주세요';$('authNotice').hidden=false;$('authNotice').textContent='관리자 데이터 조회 실패: '+e.message;status('판매처 조회 실패: '+e.message)});

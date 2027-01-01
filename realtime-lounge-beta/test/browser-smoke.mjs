@@ -22,7 +22,7 @@ let products=Array.from({length:9},(_,i)=>({id:i===0?photo:'55555555-5555-4555-8
  const testPockets=9;
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 const detail=()=>({binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:10,photos:products});
-const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:150,y:(scenario==='binder'||scenario==='chat')?320:446,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
+const state=()=>({self:a,room_title:'테스트 라운지',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:219,y:(scenario==='binder'||scenario==='chat')?320:510,shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?2:0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
 const client={async rpc(fn,args){const action=args.p_action,p=args.p_payload||{};if(fn==='binder_public_trade'){
   priceCalls++;

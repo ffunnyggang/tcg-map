@@ -1,50 +1,76 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {acceptMove,table,project} from '../src/core.mjs';
-const html=readFileSync(new URL('../../trade-lounge-realtime-beta.html',import.meta.url),'utf8');
-const js=readFileSync(new URL('../../trade-lounge-realtime-beta.js',import.meta.url),'utf8');
-const fixtures=readFileSync(new URL('../../trade-gallery-fixtures.svg',import.meta.url),'utf8');
-const bounds=[...html.matchAll(/data-bounds="([0-9,]+)" data-booth="부스 (\d+)" data-side="(east|south)"/g)].map(m=>({box:m[1].split(',').map(Number),label:m[2],side:m[3]}));
-const clear=p=>!!acceptMove(p,{...p,seq:1},200);
-test('gallery has six identically sized open booths with wall-facing orientation and no plants',()=>{
- assert.equal(bounds.length,6);
- assert(!html.includes('#plant-'));assert(!fixtures.includes('plant-'));
- for(const {box:[x,y,w,h],label,side} of bounds){
-  assert.deepEqual([w,h],side==='east'?[39,76]:[76,39]);
-  assert(!clear({x:x+w/2,y:y+h/2}),label);
+import {createRequire} from 'node:module';
+import {acceptMove,table} from '../src/core.mjs';
+const {boxes,spawn,clear,toWire,fromWire,path,project,unprojectVector,inPhoto}=createRequire(import.meta.url)('../../trade-show-layout.js');
+const src=n=>readFileSync(new URL('../../'+n,import.meta.url),'utf8');
+const html=src('trade-lounge-realtime-beta.html');
+const booths=[...html.matchAll(/data-bounds="([.0-9,-]+)" data-booth="([^"]+)" data-side="(east|south)" data-booth-id="([^"]+)"/g)].map(m=>({box:m[1].split(',').map(Number),label:m[2],side:m[3],id:m[4]}));
+test('six personal booths, one separate shop, and a personal-size event counter align with their collision areas',()=>{
+ assert.deepEqual(booths.map(b=>b.id),['01','02','03','04','05','06','07','garapon']);
+ for(const {box:[x,y,w,h],id,side} of booths){
+   assert.deepEqual([w,h],id==='07'?[184,60]:side==='east'?[39,76]:[76,39]);
+   assert(boxes.some(([l,t,r,b])=>l===x&&t===y&&r===x+w&&b===y+h));
+   assert(!clear({x:x+w/2,y:y+h/2}));
  }
- const client=JSON.parse(js.match(/const obstacles=(\[\[.*?\]\]);/)[1]);
- assert.deepEqual(client,[[506,369,644,432],...bounds.map(({box:[x,y,w,h]})=>[x,y,x+w,y+h])]);
- for(const p of [{x:36,y:78},{x:941,y:100},{x:940,y:509}])assert(clear(p));
+ assert.equal(booths[6].box[0]-booths[2].box[0]-booths[2].box[2],193);
+ assert(!html.includes('#plant-'));assert(!html.includes('class="zone-sign"'));
+ assert(html.includes('TRADE ZONE'));assert(!html.includes('TRADING ZONE'));
+ assert.deepEqual([...html.matchAll(/data-wall-poster="(\d+)"/g)].map(m=>m[1]), ['04','05','06']);
+ assert.equal((html.match(/>모집중<\/text>/g)||[]).length,2);assert(html.includes('>FUNYFRAME</text>'));
+ assert.equal((html.match(/trade-realtime-funnycardshow\.webp/g)||[]).length,1);
+ assert.equal((html.match(/trade-yongsan-gold\.png/g)||[]).length,2);
+ assert(html.includes('viewBox="0 0 1460 1040"'));assert(html.includes('ENTRANCE'));
+ assert(src('trade-lounge-realtime-beta.css').includes('width:1460px;height:1040px'));
 });
-test('spawn, each booth front and central trading zone are walkable and reachable',()=>{
- const spawn={x:225,y:475}, q=[spawn], keys=new Set([spawn.x+','+spawn.y]);const step=5;
- for(let i=0;i<q.length;i++){const p=q[i];for(const [dx,dy] of [[step,0],[-step,0],[0,step],[0,-step]]){const v={x:p.x+dx,y:p.y+dy};const k=v.x+','+v.y;if(keys.has(k)||!acceptMove(p,{...v,seq:1},200))continue;keys.add(k);q.push(v)}}
- for(const {box:[x,y,w,h],side,label} of bounds){const targets=q.filter(p=>{const east=side==='east';const outward=east?p.x-(x+w):p.y-(y+h);const lateral=east?p.y-(y+h/2):p.x-(x+w/2);return outward>=10&&outward<=40&&Math.abs(lateral)<(east?h:w)/2});assert(targets.length,label);}
- assert(q.some(p=>table(p)));assert(clear(spawn));
+test('room and Worker agree at every trade edge, including fractional positions and rounded coordinates',()=>{
+ const xs=[-100,379.99,380,381,759,760,760.01,1180];
+ const ys=[30,289.99,290,291,529,530,530.01,628];
+ for(let i=0;i<130;i++){xs.push(i*9.8-100);ys.push(30+4.6*i)}
+ for(const x of xs)for(const y of ys){
+  const w=toWire({x,y}),round=fromWire(w.x,w.y);
+  assert.equal(table(w),table({x,y}));assert.equal(table(round),table({x,y}));
+  assert(Math.hypot(round.x-x,round.y-y)<3.7);
+  if(clear({x,y}))assert(acceptMove(w,{...w,seq:1},200));
+ }
+});
+test('entrance, personal & shop fronts, trade, draw and photo reachable; routed steps accepted by current Worker',()=>{
+ assert(clear(spawn));assert.deepEqual(toWire(spawn),{x:341,y:542});
+ const points=booths.map(({box:[x,y,w,h],side})=>side==='east'?{x:x+w+32,y:y+h/2}:{x:x+w/2,y:y+h+32});
+ const photo={x:1054,y:128};assert(inPhoto(photo));
+ points.push(spawn,photo,{x:570,y:465},{x:570,y:335},{x:-80,y:610},{x:1142,y:610});
+ for(const start of points)for(const goal of points){
+  if(start===goal)continue;
+  assert(clear(start)&&clear(goal));
+  const route=path(start,goal);assert.deepEqual(route.at(-1),goal);
+  let a=start,w=toWire(a);
+  for(const b of route){
+    const p=project(a),q=project(b),n=Math.max(1,Math.ceil(Math.hypot(p.x-q.x,p.y-q.y)/33.2));
+    for(let j=1;j<=n;j++){
+      const loc={x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n};
+      assert(clear(loc));const dest=toWire(loc);
+      assert(acceptMove(w,{...dest,seq:j},200),JSON.stringify([a,b,w,dest]));w=dest;
+    }
+    a=b;
+  }
+ }
+});
+test('isometric floor projection and tap inverse agree',()=>{
+ for(const v of [spawn,{x:-100,y:628},{x:1180,y:30},{x:1054,y:141}]){
+  const at=project(v),[x,y]=unprojectVector(at.x-485,at.y-245);
+  assert(Math.abs(x-v.x)<1e-6&&Math.abs(y-v.y)<1e-6);
+  assert(at.x>0&&at.x<1460&&at.y>0&&at.y<1040);
+ }
 });
 
-test('rear row has clear separation from booth 03, labels follow floor and panel planes',()=>{
- const third=bounds[2].box;
- for(const {box} of bounds.slice(3))assert(box[1]+box[3]+14<=third[1],'rear row must not overlap left booth front');
- assert(!html.includes('class="zone-sign"'));
- assert(!fixtures.includes('rect x="-12"'));
- const world=readFileSync(new URL('../../trade-gallery-world.svg',import.meta.url),'utf8');
- assert(world.includes('TRADE ZONE')); assert(!world.includes('TRADING ZONE'));
- assert.deepEqual([...world.matchAll(/data-wall-poster="(\d+)"/g)].map(m=>m[1]), ['04','05','06']);
- assert.equal((world.match(/>모집중<\/text>/g)||[]).length,2); assert(world.includes('>FUNYFRAME</text>'));
- const css=readFileSync(new URL('../../trade-lounge-realtime-beta.css',import.meta.url),'utf8');
- assert(css.includes('width:182px;height:96px'));
- assert(world.includes('viewBox="0 0 1200 820"'));
-});
-test('projection matches the wider floor and interaction inverse',()=>{
- const pjs=js.match(/const project=(.*?);/)[1], invjs=js.match(/const unprojectVector=(.*?);/)[1];
- const projectClient=Function('return '+pjs)(), inverse=Function('return '+invjs)();
- const origin=projectClient({x:0,y:0});
- const edge=projectClient({x:0,y:600});
- const [x,y]=inverse(edge.x-origin.x,edge.y-origin.y);
- assert(Math.abs(x)<.00001); assert(Math.abs(y-600)<.00001);
- assert(Math.abs(Math.hypot(edge.x-origin.x,edge.y-origin.y)/Math.hypot(.43*600,.56*600)-1.1)<.00001);
- for(const q of [{x:20,y:48},{x:980,y:568},{x:400,y:320}]){const p=projectClient(q);assert.deepEqual([p.x,p.y],project(q));assert(p.x>=0&&p.x<1200&&p.y>=0&&p.y<820);}
+test('photo wall, shop permissions, and inactive Garapon are separate surfaces',()=>{
+ const events=src('trade-show-events.js');
+ assert.match(events,/story\?1920:1350/);assert.match(events,/w=1080/);
+ assert.match(events,/check.checked=false/);assert.match(events,/navigator.canShare/);
+ assert.match(events,/GARAPON_EVENT_ID=''/);assert(!events.includes('garapon_join_event'));
+ assert.match(src('trade-lounge-vendor.js'),/record\.booth==='07'/);
+ const sql=src('realtime-lounge-beta/sql/trade_show_v4.sql');
+ assert(sql.includes("'07','용산골드카드'"));assert(!sql.includes('insert into metamon_lounge_internal.trade_vendor_admins'));
+ assert(sql.includes("p_room<>'trade-realtime-beta' or (metamon_lounge_internal.show_near"));
 });

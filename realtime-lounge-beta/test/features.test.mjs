@@ -33,11 +33,11 @@ test('vendor upload is bounded and links are safe, UI uses RPC-derived admin',()
  assert.match(vendor,/rpc\('photo',booth/);
 });
 
-test('all eight fixture paintings are inline with isolated SVG paint servers and match canonical assets',()=>{
+test('seven retained fixture paintings are inline with isolated SVG paint servers and match canonical assets',()=>{
  assert.equal(renderFixtures(html,fixtures),html);assert(!html.includes('trade-gallery-fixtures.svg?'));
- const ids=[...html.matchAll(/id="(trade-inline-[^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,56);assert.equal(new Set(ids).size,56);
+ const ids=[...html.matchAll(/id="(trade-inline-[^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,49);assert.equal(new Set(ids).size,49);
  for(const m of html.matchAll(/url\(#(trade-inline-[^)]+)\)/g))assert(ids.includes(m[1]),m[1]);
- assert.equal((html.match(/<!-- fixture:[\w-]+:start -->/g)||[]).length,8);
+ assert.equal((html.match(/<!-- fixture:[\w-]+:start -->/g)||[]).length,7);
 });
 test('vendor gallery and focus handling support ten items and touch-first controls',()=>{
  assert(vendor.includes('const PHOTO_LIMIT=10'));assert(vendor.includes("editing?'편집 닫기':'편집'"));

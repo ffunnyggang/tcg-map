@@ -1,7 +1,7 @@
 /* Trade beta vendor booth module. Server derives vendor permissions from authenticated membership. */
 (() => {
 'use strict';
-const digits=/^0[1-6]$/, uid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const digits=/^0[1-7]$/, uid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PHOTO_LIMIT=10, PRODUCT_NAME_LIMIT=50;
 const jpeg=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
@@ -212,9 +212,14 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  function field(label,value,type,limit){const wrap=el('label','vendor-field',label),input=el(type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;input.value=value;input.maxLength=limit;wrap.append(input);return [wrap,input];}
  function render(draft=null){
   if(!record)return;host.replaceChildren();
-  const head=el('div','vendor-info');head.append(el('span','vendor-chip','VENDOR '+record.booth));
+  const head=el('div','vendor-info');head.append(el('span','vendor-chip',record.booth==='07'?'CARD SHOP':'VENDOR '+record.booth));
   if(record.admin)head.append(button(editing?'편집 닫기':'편집',()=>{editing=!editing;render();},'vendor-edit'));
-  host.append(head,el('p','vendor-description',record.description||'아직 등록된 부스 소개가 없어요.'));
+  if(record.booth==='07'){
+    const logo=el('img','show-shop-sign');logo.src='./trade-yongsan-gold.png';logo.alt='용산골드카드';
+    host.append(logo);
+  }
+  host.append(head);
+  if(record.description||record.booth!=='07')host.append(el('p','vendor-description',record.description||'아직 등록된 부스 소개가 없어요.'));
   const links=el('div','vendor-links');if(record.website)links.append(link('홈페이지',record.website,'vendor-link'));if(record.kakao)links.append(kakaoLink(record.kakao));if(links.childElementCount)host.append(links);
   let form=null;
   if(editing&&record.admin){
@@ -255,7 +260,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   if(form){const save=el('button','primary vendor-save','저장');save.type='submit';save.setAttribute('form',form.id);host.append(save);}
   const p=el('p','hint');p.dataset.vendorStatus='';p.setAttribute('role','status');host.append(p);
  }
- async function open(id){if(!digits.test(id)||!isPlaying())return;dialog.scrollTop=0;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent='부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
+ async function open(id){if(!digits.test(id)||!isPlaying())return;dialog.scrollTop=0;selected=id;record=null;editing=false;busy=false;const v=++serial;title.textContent=id==='07'?'용산골드카드':'부스 '+id;host.replaceChildren(el('p','hint','부스 정보를 불러오는 중이에요.'));
   try{const d=await rpc('detail',id);if(!ok(id,v))return;loadRecord(d);render();}
   catch(e){if(ok(id,v)){const msg=el('p','hint',message(e,'부스 정보를 불러오지 못했어요.'));host.replaceChildren(msg,button('다시 시도',()=>void open(id)));}}
  }

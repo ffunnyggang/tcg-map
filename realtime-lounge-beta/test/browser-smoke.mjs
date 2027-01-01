@@ -90,9 +90,13 @@ const client={from(table){
   return {data:catalogState()};
  }
  if(action==='detail')return {data:detail()};
- if(action==='photo')return {data:{photo:dataURL}};
+ if(action==='photo')return {data:{photo:dataURL,revision:0,...products.find(x=>x.id===p.id)}};
+ if(action==='product-set'){
+  if(!staff)return {error:{message:'ADMIN_REQUIRED'}};
+  const x=products.find(row=>row.id===p.id);Object.assign(x,p.product,{name:p.product.title});return {data:detail()};
+ }
  if(action==='set'){if(!staff)return {error:{message:'ADMIN_REQUIRED'}};name=p.name;vendorDescription=p.description;site=p.website;kakao=p.kakao;for(const product of products)if(Object.hasOwn(p.photo_names||{},product.id))product.name=p.photo_names[product.id];return {data:detail()};}
- if(action==='upload'){if(!staff||products.length>=10)return {error:{message:'PHOTO_LIMIT'}};products.push({id:p.id,thumb:p.thumb,name:''});return {data:detail()};}
+ if(action==='upload'){if(!staff||products.length>=10)return {error:{message:'PHOTO_LIMIT'}};products.push({id:p.id,thumb:p.thumb,...p.product,name:p.product.title});return {data:detail()};}
  return {data:detail()};
  }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname}}};
  if(action==='resume')resumeCalls++;
@@ -333,7 +337,21 @@ const client={from(table){
    document.querySelector('.vendor-source').close();products.push({id:'66666666-6666-4666-8666-666666666666',thumb:dataURL,name:''});
    e('booth-close').click();await sleep(80);e('booth-open').click();
   }else{
-  const sourceInput=document.querySelector('.vendor-source input:not([capture])');const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#8657bc';ctx.fillRect(0,0,32,32);const png=await new Promise(r=>canvas.toBlob(r,'image/png'));const dt=new DataTransfer();dt.items.add(new File([png],'test.png',{type:'image/png'}));sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
+  const sourceInput=document.querySelector('.vendor-source input[type=file]:not([capture])');const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#8657bc';ctx.fillRect(0,0,32,32);const png=await new Promise(r=>canvas.toBlob(r,'image/png'));const dt=new DataTransfer();dt.items.add(new File([png],'test.png',{type:'image/png'}));sourceInput.files=dt.files;sourceInput.dispatchEvent(new Event('change'));
+  await wait(()=>!sale('.vendor-product-save').disabled,'photo prepared');
+  assert(products.length===9,'selecting a photo does not publish');
+  const setField=(k,v)=>{sale('.vendor-product-form [name='+k+']').value=v;};
+  setField('title','테스트 상품');setField('price','15,000');setField('details','상세 전용 문구');setField('url','javascript:void(0)');
+  sale('.vendor-product-save').click();
+  assert(products.length===9&&sale('.product-notice').textContent.includes('https://'),'unsafe link blocked');
+  setField('url','https://example.com/product');sale('.vendor-product-save').click();
+  await wait(()=>sale('.vendor-product-price'),'price shown after upload');
+  const last=[...document.querySelectorAll('.vendor-tile')].at(-1);
+  assert(last.textContent==='테스트 상품15,000원'&&!last.querySelector('a'),'only title and price on tile');
+  last.querySelector('.vendor-thumb').click();
+  await wait(()=>sale('.trade-vendor-full .vendor-product-url'),'product detail link');
+  assert(sale('.vendor-product-details').textContent==='상세 전용 문구'&&sale('.vendor-product-url').href==='https://example.com/product','details and URL in viewer');
+  sale('.trade-vendor-full').close();
   }
   await wait(()=>e('booth-content').querySelectorAll('.vendor-thumb').length===10,'tenth photo uploaded');
   assert(!e('booth-content').querySelector('.vendor-add')&&e('booth-content').querySelector('.vendor-gallery-head .hint').textContent==='10 / 10','full gallery no add');
@@ -341,7 +359,7 @@ const client={from(table){
   const form=e('booth-content').querySelector('form'), inputs=form.querySelectorAll('input');inputs[0].value='퍼니카드';inputs[1].value='https://example.com/shop';inputs[2].value='https://open.kakao.com/o/abc123';const names=e('booth-content').querySelectorAll('[data-product-name]');assert(names.length===10&&names[0].placeholder==='01'&&names[9].placeholder==='10','default numbers in edit mode');names[0].value='테스트 카드';form.requestSubmit();
   await wait(()=>e('booth-title').textContent==='퍼니카드','edited title saved');
   assert(document.querySelector('[data-booth-id="01"] [data-booth-sign]').textContent==='퍼니카드','front panel text updated');
-  assert(e('booth-content').querySelector('.vendor-product-title').textContent==='테스트 카드'&&[...e('booth-content').querySelectorAll('.vendor-product-title')].at(-1).textContent==='10','saved product title and default tenth name');
+  assert(e('booth-content').querySelector('.vendor-product-title').textContent==='테스트 카드'&&[...e('booth-content').querySelectorAll('.vendor-product-title')].at(-1).textContent===(location.protocol==='file:'?'10':'테스트 상품'),'saved title and existing product preserved');
  }
  }
  assert(!document.body.dataset.smokeError,'unexpected runtime '+document.body.dataset.smokeError);

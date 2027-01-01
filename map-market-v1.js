@@ -26,6 +26,7 @@
   const marketPageUrl=(route='')=>{
     const url=new URL('/market.html',location.origin);
     const params=new URLSearchParams(location.search);
+    url.searchParams.set('v','20270101-tradecheck2');
     for(const key of ['app','appPlatform'])if(params.has(key))url.searchParams.set(key,params.get(key));
     return url.pathname+url.search+String(route||'');
   };
@@ -818,8 +819,8 @@
     postNativeMarketOverlayState(true);if(standaloneMarket)postNativeMarketRouteState('register');
     const scroll=el.querySelector('.market-register-scroll');if(scroll){scroll.scrollTop=0;requestAnimationFrame(()=>scroll.scrollTo({top:0,left:0,behavior:'auto'}))}
 
-    loadMarketIdentityStatus();
-    loadSellerVerificationStatus();
+    const sellerCheck=loadSellerVerificationStatus();
+    void loadMarketIdentityStatus(sellerCheck);
     if(!registerMap){
       const initial=new naver.maps.LatLng(MARKET_REGISTER_FALLBACK.lat,MARKET_REGISTER_FALLBACK.lng);
       registerMap=new naver.maps.Map('marketRegisterMap',{center:initial,zoom:MARKET_REGISTER_FALLBACK.zoom,minZoom:7,maxZoom:19,zoomControl:false,mapDataControl:false,scaleControl:false,logoControl:false});
@@ -883,53 +884,71 @@
       return !error&&typeof data==='string'&&Number.isFinite(Date.parse(data))?data:'';
     }catch{return '';}
   }
-  async function loadMarketIdentityStatus(){
+  // The same authenticated seller-status response controls both the registration
+  // form and the server-side marketplace gate. A missing/failed RPC is not an
+  // instruction to request a second SMS from an already linked seller.
+  async function loadMarketIdentityStatus(sellerCheck){
     if(registerIdentityLoading)return registerIdentityVerified;
-    registerIdentityLoading=true;setMarketIdentityUi({loading:true});
+    const userId=A.session?.user?.id;
+    registerIdentityLoading=true;
+    registerIdentityVerified=false;
+    registerIdentityVerifiedAt='';
+    setMarketIdentityUi({loading:true});
+    syncRegisterSubmitState();
     try{
-      const userId=A.session?.user?.id;
-      const [verificationResult,settingsResult]=await Promise.all([
-        userId
-          ?A.client.from('user_verifications').select('phone_verified_at,verification_level').eq('user_id',userId).maybeSingle()
-          :Promise.resolve({data:null,error:null}),
-        A.client.from('account_verification_settings').select('phone_sms_enabled,sms_provider').eq('id',1).maybeSingle()
-      ]);
-      if(verificationResult?.error)throw verificationResult.error;
-      if(settingsResult?.error)throw settingsResult.error;
-
-      registerIdentityVerified=!!verificationResult?.data?.phone_verified_at&&Number(verificationResult?.data?.verification_level||0)>=2;
-      registerIdentityConfigured=settingsResult?.data?.phone_sms_enabled===true;
-      registerIdentityVerifiedAt=verificationResult?.data?.phone_verified_at||'';
-      if(!registerIdentityVerified&&userId){
-        const contact=await linkedSellerContact();
-        if(contact&&A.session?.user?.id===userId){
-          registerIdentityVerified=true;
-          registerIdentityVerifiedAt=contact;
-        }
-      }
-
-      setMarketIdentityUi({loading:false,verified:registerIdentityVerified,configured:registerIdentityConfigured});
-      syncRegisterSubmitState();
-
-      A.invokeFunction('account-verification',{action:'status'}).catch(()=>{});
-      return registerIdentityVerified;
-    }catch(e){
+      let configured=false,ordinary=false,at='',readOK=false;
       try{
-        const data=await A.invokeFunction('account-verification',{action:'status'});
-        const contact=data?.phone_verified?'':await linkedSellerContact();
-        registerIdentityVerified=!!data?.phone_verified||!!contact;
-        registerIdentityConfigured=data?.phone_sms_enabled===true;
-        registerIdentityVerifiedAt=data?.phone_verified_at||contact||'';
-        setMarketIdentityUi({loading:false,verified:registerIdentityVerified,configured:registerIdentityConfigured});
-        syncRegisterSubmitState();
-        return registerIdentityVerified;
-      }catch(_){
-        registerIdentityVerified=false;registerIdentityConfigured=false;
-        setMarketIdentityUi({loading:false,verified:false,configured:false,message:'휴대폰 인증 상태를 확인하지 못했습니다.'});
-        syncRegisterSubmitState();
+        const [verification,settings]=await Promise.all([
+          userId?A.client.from('user_verifications').select('phone_verified_at,verification_level').eq('user_id',userId).maybeSingle():Promise.resolve({data:null}),
+          A.client.from('account_verification_settings').select('phone_sms_enabled,sms_provider').eq('id',1).maybeSingle()
+        ]);
+        if(verification.error||settings.error)throw Error('CONTACT_READ');
+        ordinary=!!verification.data?.phone_verified_at&&Number(verification.data.verification_level||0)>=2;
+        at=verification.data?.phone_verified_at||'';
+        configured=settings.data?.phone_sms_enabled===true;
+        readOK=true;
+      }catch{
+        try{
+          const data=await A.invokeFunction('account-verification',{action:'status'});
+          ordinary=data?.phone_verified===true;
+          at=data?.phone_verified_at||'';
+          configured=data?.phone_sms_enabled===true;
+          readOK=true;
+        }catch{}
+      }
+      const status=await sellerCheck;
+      if(!userId||userId!==A.session?.user?.id)return false;
+      const gate=status?.ok===true?status.public_open_gate?.phone_sms_verified:undefined;
+      let linked=false;
+      if(typeof gate==='boolean'){
+        registerIdentityVerified=gate;
+        linked=gate&&!ordinary;
+      }else{
+        const contact=ordinary?'':await linkedSellerContact();
+        if(userId!==A.session?.user?.id)return false;
+        registerIdentityVerified=ordinary||!!contact;
+        linked=!!contact;
+        at=at||contact;
+      }
+      registerIdentityConfigured=configured;
+      registerIdentityVerifiedAt=registerIdentityVerified?(at||status?.identity?.verified_at||''):'';
+      if(!registerIdentityVerified&&typeof gate!=='boolean'&&!readOK){
+        setMarketIdentityUi({verified:false,configured:false,message:'휴대폰 인증 상태를 확인하지 못했습니다.'});
         return false;
       }
-    }finally{registerIdentityLoading=false}
+      setMarketIdentityUi({verified:registerIdentityVerified,configured});
+      if(linked){
+        const section=$('#marketIdentitySection');
+        if(section)section.hidden=false;
+        const title=$('#marketIdentityStatus'),help=$('#marketIdentityHelp');
+        if(title)title.textContent='TCG 거래용 휴대폰 확인 완료 ✓';
+        if(help)help.textContent='추가 SMS 인증 없이 거래 등록을 진행할 수 있어요.';
+      }
+      return registerIdentityVerified;
+    }finally{
+      registerIdentityLoading=false;
+      syncRegisterSubmitState();
+    }
   }
   function saveMarketIdentityDraft(){
     try{
@@ -1109,11 +1128,12 @@
     if(registerSellerStatusLoading)return;
     registerSellerStatusLoading=true;
     try{
-      const {data,error}=await A.client.functions.invoke('market-external-seller-verify-test',{body:{action:'status'}});
-      if(error)throw error;
+      const data=await A.invokeFunction('market-external-seller-verify-test',{action:'status'});
+      if(!data?.ok)throw Error('SELLER_STATUS');
       registerVerifiedAccounts=Array.isArray(data?.external_accounts)?data.external_accounts.filter(x=>x?.verification_status==='verified'):[];
       registerSellerStatusLoading=false;
       if(registerProduct&&!registerExternalVerified)syncSellerVerificationForProduct(registerProduct).catch(()=>{});
+      return data;
     }catch(_){
       registerVerifiedAccounts=[];
       registerSellerStatusLoading=false;

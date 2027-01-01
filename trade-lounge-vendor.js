@@ -504,7 +504,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
    if(!sourceActive(t))return;
    if(data?.booth!==id||!Array.isArray(data.items)||!Number.isInteger(data.remaining))throw Error('BAD_MARKET');
    const items=marketRows(data.items),remaining=Math.max(0,Math.min(PHOTO_LIMIT,data.remaining));
-   const register=link('TCG 거래에 판매글 등록 ↗','/market.html#/register','trade-market-register');
+   const register=link('TCG 거래에 판매글 등록 ↗','/market.html?v=20270101-tradecheck2#/register','trade-market-register');
    const actions=el('div','trade-market-tools');actions.append(register,refresh);
    if(!items.length){
     note.textContent='연결할 판매글이 없어요. 퍼니핀에 판매글을 등록한 뒤 새로고침해 주세요.';

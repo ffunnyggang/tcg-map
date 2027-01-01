@@ -303,7 +303,7 @@ const client={from(table){
   const sale=s=>document.querySelector(s);
   assert(sale('.vendor-market-open').textContent.startsWith('TCG 거래 상품 추가')&&sale('.vendor-manual-open').textContent.startsWith('신규 등록'),'two sale sources');
   sale('.vendor-market-open').click();await wait(()=>sale('.trade-market-register'),'empty sales list');
-  assert(sale('.trade-market-register').getAttribute('href')==='/market.html#/register','registration route');
+  assert(sale('.trade-market-register').getAttribute('href')==='/market.html?v=20270101-tradecheck2#/register','registration route');
   mySales=[{id:one,title:'판매글 1',price:12000,currency:'KRW',image:'javascript:void(0)'},{id:two,title:'판매글 2',price:9000,reserved:true}];
   sale('.trade-market-reload').click();await wait(()=>sale('.trade-market-choice input'),'mine');
   const picks=document.querySelectorAll('.trade-market-choice input');

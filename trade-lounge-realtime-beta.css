@@ -821,3 +821,86 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  #booth-dialog .booth-sales-bar.fp-booth-products .booth-filters button{font-size:12px;min-width:36px;padding-inline:7px}
  #booth-dialog .booth-sales-bar .vendor-book-add{font-size:12px;padding-inline:9px}
 }
+
+/* FUNY CARD SHOW • live trading zone */
+.tz-book{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#table-toggle{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:12px;min-height:42px;font-size:13px;font-weight:740}
+#table-toggle strong{font-size:inherit;margin:0}
+#table-toggle .tz-go{font:20px/1 Arial}
+#table-toggle[data-inside=false] .tz-book{display:none}
+#table-toggle[data-inside=true]{background:#6a43b2;border-color:#6941b0}
+#avatars .actor-label{display:flex;align-items:center;gap:4px;max-width:128px;width:max-content;line-height:19px}
+.tz-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tz-badge{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:#fff;flex:none}
+.tz-badge svg{width:13px;height:13px;color:#8eefd8}
+#tz-toast{position:absolute;bottom:calc(28px + var(--chat-lift,0px));right:max(14px,env(safe-area-inset-right));padding:10px 13px;border-radius:14px;background:#2f1c4cef;box-shadow:0 3px 10px #19092924;color:white;max-width:min(57%,265px);font-size:13px;font-weight:600;line-height:1.5;word-break:keep-all;pointer-events:none;z-index:4}
+#tz-toast strong{display:block;font-size:12px;color:#a0f3db;margin-bottom:3px}
+#game.typing #tz-toast,#game .booth-prompt:not([hidden])~#tz-toast{display:none}
+#picker.tz-dialog{--pad:18px;position:fixed;inset:auto 0 0;width:min(100%,540px);padding:0 var(--pad) max(18px,env(safe-area-inset-bottom));max-height:90dvh;letter-spacing:-.035em;background:white;color:#281f39;border:0;border-radius:24px 24px 0 0;color-scheme:light;overscroll-behavior:contain}
+#picker::backdrop{background:#20133170}
+#picker #table-panel{display:flex;flex-direction:column;max-height:calc(90dvh - max(18px,env(safe-area-inset-bottom)))}
+#picker .tz-grip{margin:10px auto 13px;width:39px;height:4px;border-radius:6px;background:#d6d2dd;flex:none}
+#picker .tz-heading{display:flex;align-items:center;gap:9px;min-height:42px;flex:none}
+#table-title{margin:0;min-width:0;font-size:20px;line-height:1.32;overflow-wrap:anywhere;letter-spacing:-.045em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tz-head-count{color:#6b568f;background:#f4effd;padding:4px 9px;border-radius:8px;font-weight:700;font-size:13px;white-space:nowrap}
+#picker #table-close,#picker #tz-back{width:42px;min-width:42px;height:42px;margin-left:auto;flex:none;padding:0;background:#f5f3f9;color:#514468;font-size:22px;border-radius:50%;border:0}
+#picker #tz-back{margin:0 0 0 -8px;background:transparent;min-width:34px;width:34px;font-size:29px}
+#tz-tabs{display:flex;gap:25px;margin:5px 0 0;padding:0;box-shadow:inset 0 -1px #ebe4f4;flex:none}
+#picker #tz-tabs button{border:0;border-radius:0;background:none;font-size:15px;font-weight:650;letter-spacing:inherit;min-height:47px;padding:0;color:#706781}
+#picker #tz-tabs button[aria-selected=true]{box-shadow:inset 0 -3px #673ab9;color:#673ab9;font-weight:800}
+#tz-tabs span{font-size:13px}
+#tz-roster,#tz-personal,#tz-shelf{display:flex;flex-direction:column;min-height:0}
+#picker .tz-note,#share-note{font-size:13px;line-height:1.5;color:#685d78;word-break:keep-all;margin:0;padding:12px 0 9px;flex:none}
+#picker #share-note:empty{display:none}
+#picker #share-note{color:#6a419c;text-align:center;padding-bottom:0}
+#picker .tz-list{padding:0;margin:0;max-height:none;list-style:none;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:7px}
+#picker .tz-list li{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-height:72px;padding:11px 0;border-bottom:1px solid #eee9f4}
+.tz-face{flex:none;width:46px;height:46px;background:#efe9fc;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+.tz-list li:nth-child(even) .tz-face{background:#e0f6ef}
+#picker .tz-face .sprite[data-atlas]{width:46px;height:46px;margin:0;transform:none}
+.tz-meta{min-width:0;display:flex;flex-direction:column;flex:1;gap:3px;text-align:left;letter-spacing:-.035em}
+.tz-meta strong{font-size:15px;line-height:1.35;overflow-wrap:anywhere;white-space:normal;color:#2c203d}
+.tz-meta small{font-weight:500;font-size:12.5px;color:#726582}
+#picker .tz-view{background:#f1ebfd;color:#6136a6;font-size:13px;font-weight:750;padding:8px 10px;letter-spacing:inherit;border:0;border-radius:11px;min-height:40px}
+.tz-view:after{content:"›";font:18px/1 Arial;margin-left:6px}
+#picker .tz-more{border:none;background:none;min-height:42px;width:38px;margin:0;padding:0;color:#75618f;font-size:22px}
+#picker .tz-mute{flex:1 0 100%;min-height:42px;border:none;background:#f4f0fb;color:#50326e;font-size:14px}
+#picker #binders{background:#ebf9f4;color:#1c6454;display:flex;align-items:center;gap:7px;padding:12px 14px;min-height:50px;font-size:14px;letter-spacing:inherit;text-align:left;border:0;border-radius:14px;margin-top:16px;flex:none}
+#binders span{margin-left:auto;font-size:13px;white-space:nowrap;font-weight:700}
+#picker .tz-actions{display:flex;flex:none;gap:8px;margin-top:16px}
+#picker .tz-actions>*{flex:1;min-width:0;min-height:46px;border:1px solid #e4daee;border-radius:12px;color:#594870;letter-spacing:inherit;padding:6px 2px;font-weight:700;line-height:1.3;font-size:14px;word-break:keep-all}
+#picker .tz-actions .lounge-binder-shelf{display:flex;align-items:center;justify-content:center;gap:4px;background:#f3eff8;color:#5b3e82;border-color:transparent}
+#tz-confirm{flex:none;padding:12px 0 0;text-align:center;font-size:14px}
+#picker #tz-accept{background:#7045b4;color:white;border:0}
+#picker .moa-share-switch{border:0;border-radius:22px;background:#e8e4ee;color:#6d6579;display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:7px;padding:5px 10px 5px 5px;font:700 12px/1 system-ui,sans-serif;min-width:67px;min-height:34px;position:relative}
+#picker .moa-share-switch:after{content:'';width:23px;height:23px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #25173322}
+#picker .moa-share-switch:before{content:'';position:absolute;inset:-6px 0}
+#picker .moa-share-switch[aria-checked=true]{flex-direction:row;background:#6e40b7;color:white;padding:5px 5px 5px 10px}
+#tz-covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;overflow:auto;overscroll-behavior:contain;min-height:0;padding:4px 1px;margin-top:13px}
+#picker .tz-book-open{border:0;padding:0;display:flex;flex-direction:column;gap:10px;background:none;min-width:0;justify-content:flex-start}
+#picker .tz-cover{position:relative;display:grid;place-items:center;aspect-ratio:3/4;width:100%;overflow:hidden;padding:12px 10px 12px 18px;background:linear-gradient(110deg,#0000000c,#ffffff25),var(--cover-color);color:white;flex:none}
+#picker .tz-cover b{font-size:16px;font-weight:750;line-height:1.4;letter-spacing:-.035em;overflow-wrap:anywhere;white-space:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #25103680}
+#picker .tz-mini{width:39px;padding:0;border-radius:2px 6px 6px 2px}
+#picker .tz-mini:before{left:4px;width:3px}
+#picker .tz-mini b,#picker .tz-loaded b{visibility:hidden}
+#picker .tz-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#picker #tz-shelf-note{padding-bottom:0}
+#picker .cast-feedback{flex:none}
+@media(max-width:359px){
+ #picker.tz-dialog{--pad:13px}
+ #picker .tz-list li{gap:6px}
+ #picker .tz-actions>*{font-size:12.5px}
+ #picker #binders{padding-inline:10px;font-size:13px}
+ #picker .tz-view{padding-inline:7px}
+ #table-title{font-size:18px}
+ #picker .tz-meta strong{font-size:14px}
+}
+@media(max-height:500px){
+ #picker.tz-dialog{max-height:98dvh;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #picker #table-panel{max-height:calc(98dvh - max(8px,env(safe-area-inset-bottom)))}
+ #picker .tz-grip{margin:5px auto}
+ #picker .tz-note{padding:5px 0}
+ #picker #tz-tabs button{min-height:38px}
+ #picker .cast-feedback{display:none}
+ #picker #binders,#picker .tz-actions{margin-top:7px}
+}

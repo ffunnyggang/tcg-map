@@ -17,7 +17,7 @@ test('six personal booths, one separate shop, and a personal-size event counter 
  assert.equal(booths[6].box[0]-booths[2].box[0]-booths[2].box[2],193);
  assert(!html.includes('#plant-'));assert(!html.includes('class="zone-sign"'));
  assert(html.includes('TRADE ZONE'));assert(!html.includes('TRADING ZONE'));
- assert.deepEqual([...html.matchAll(/data-wall-poster="(\d+)"/g)].map(m=>m[1]), ['04','05','06']);
+ assert.deepEqual([...html.matchAll(/data-wall-poster="(\d+)"/g)].map(m=>m[1]), ['01','02','03','04','05','06']);
  assert.equal((html.match(/>모집중<\/text>/g)||[]).length,2);assert(html.includes('>FUNYFRAME</text>'));
  assert.equal((html.slice(html.indexOf('<body>')).match(/trade-realtime-funnycardshow\.webp/g)||[]).length,1);
  assert.equal((html.match(/trade-yongsan-gold\.png/g)||[]).length,2);

@@ -280,12 +280,15 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  const dialog=document.getElementById('booth-dialog'),host=document.getElementById('booth-content'),title=document.getElementById('booth-title');
  let shop=null;
  let selected=null,serial=0,namesSerial=0,record=null,busy=false,editing=false,photoSerial=0;
- const full=el('dialog','dialog trade-vendor-full');full.setAttribute('aria-label','상품 이미지 전체 보기');
+ const full=el('dialog','dialog trade-vendor-full');full.setAttribute('aria-label','상품 상세');
+ const priceLabel=p=>Number.isSafeInteger(p)&&p>=0?p.toLocaleString('ko-KR')+'원':'';
+ const fullBody=el('section','vendor-product-detail');
  const fullHead=el('div','dialog-head'),fullTitle=el('h2','','상품 이미지');fullHead.append(fullTitle,button('×',()=>full.close(),'trade-icon'));
- const picture=el('img');picture.alt='상품 이미지';picture.hidden=true;const fullStatus=el('p','hint');full.append(fullHead,picture,fullStatus);document.body.append(full);
- full.addEventListener('close',()=>{if(full.open)return;photoSerial++;picture.hidden=true;picture.removeAttribute('src');});
+ const picture=el('img');picture.alt='상품 이미지';picture.hidden=true;const fullStatus=el('p','hint');fullHead.lastElementChild.setAttribute('aria-label','상품 상세 닫기');
+ full.append(fullHead,picture,fullStatus,fullBody);document.body.append(full);
+ full.addEventListener('close',()=>{if(full.open)return;photoSerial++;fullBody.replaceChildren();picture.hidden=true;picture.removeAttribute('src');});
  function ok(id,v){return isPlaying()&&dialog.open&&selected===id&&serial===v;}
- function message(error,fallback){const e=String(error?.message||'');return e.includes('BINDER_NOT_ELIGIBLE')?'사진이 있는 내 공개 바인더만 등록할 수 있어요.':e.includes('BINDER_UNAVAILABLE')?'이미 전시가 끝난 바인더예요. 부스를 다시 열어 주세요.':e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('MARKET_CHANGED')?'연결할 수 없는 판매글이 있어요. 목록을 새로고침해 주세요.':e.includes('PHOTO_LIMIT')?'사진과 거래 상품을 합쳐 10개까지 추가할 수 있어요.':e.includes('BAD_PHOTO_NAME')?'상품명을 확인해 주세요. (최대 50자)':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_PHOTO')?'이미지를 읽지 못했어요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
+ function message(error,fallback){const e=String(error?.message||'');return e.includes('PRODUCT_CHANGED')?'상품이 바뀌었어요. 부스를 다시 열어 확인해 주세요.':e.includes('BAD_PRICE')?'원 단위 가격을 확인해 주세요.':e.includes('BAD_PRODUCT_URL')?'https:// 상품 주소를 확인해 주세요.':e.includes('BAD_PRODUCT')?'상품 정보를 확인해 주세요.':e.includes('BINDER_NOT_ELIGIBLE')?'사진이 있는 내 공개 바인더만 등록할 수 있어요.':e.includes('BINDER_UNAVAILABLE')?'이미 전시가 끝난 바인더예요. 부스를 다시 열어 주세요.':e.includes('ADMIN_REQUIRED')?'이 부스를 편집할 권한이 없어요.':e.includes('MARKET_CHANGED')?'연결할 수 없는 판매글이 있어요. 목록을 새로고침해 주세요.':e.includes('PHOTO_LIMIT')?'사진과 거래 상품을 합쳐 10개까지 추가할 수 있어요.':e.includes('BAD_PHOTO_NAME')?'상품명을 확인해 주세요. (최대 50자)':e.includes('PHOTO_SIZE')?'사진 용량이 너무 커요. 다른 사진을 선택해 주세요.':e.includes('BAD_PHOTO')?'이미지를 읽지 못했어요. 다른 사진을 선택해 주세요.':e.includes('BAD_WEBSITE')?'홈페이지는 https:// 주소로 입력해 주세요.':e.includes('BAD_KAKAO')?'카카오 오픈채팅 초대 링크를 확인해 주세요.':/REJOIN_REQUIRED|ROOM_CLOSED|ACCESS_DENIED/.test(e)?'라운지에 다시 입장해 주세요.':fallback;}
  async function rpc(action,id=null,payload={}){
   if(!isPlaying())throw Error('REJOIN_REQUIRED');
   const c=client();if(!c?.rpc)throw Error('REJOIN_REQUIRED');
@@ -408,8 +411,20 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  async function showPhoto(id){
   if(!record||!uid.test(id))return;const booth=selected,v=serial,t=++photoSerial;
   const index=record.photos.findIndex(p=>p.id===id);fullTitle.textContent=index<0?'상품 이미지':(record.photos[index].name||String(index+1).padStart(2,'0'));
-  picture.hidden=true;picture.removeAttribute('src');fullStatus.textContent='이미지를 불러오는 중이에요.';if(!full.open)full.showModal();
-  try{const d=await rpc('photo',booth,{id});if(!ok(booth,v)||t!==photoSerial||!full.open)return;const url=safeJpeg(d?.photo,655360);if(!url)throw Error('BAD_PHOTO');picture.src=url;picture.hidden=false;fullStatus.textContent='';}
+  fullBody.replaceChildren();full.scrollTop=0;picture.hidden=true;picture.removeAttribute('src');fullStatus.textContent='이미지를 불러오는 중이에요.';if(!full.open)full.showModal();
+  try{const d=await rpc('photo',booth,{id});if(!ok(booth,v)||t!==photoSerial||!full.open)return;const url=safeJpeg(d?.photo,655360);if(!url)throw Error('BAD_PHOTO');picture.src=url;picture.hidden=false;fullStatus.textContent='';
+   fullTitle.textContent=clean(d.name,50)||fullTitle.textContent;
+   picture.alt=fullTitle.textContent;
+   const price=priceLabel(d.price),details=clean(d.details,2000),href=safeURL(d.url);
+   if(price)fullBody.append(el('strong','vendor-product-price',price));
+   if(details)fullBody.append(el('p','vendor-product-details',details));
+   if(href){
+    const visit=link('상품 링크 열기 ↗',href,'vendor-product-url');
+    visit.referrerPolicy='no-referrer';visit.append(el('small','',new URL(href).hostname));
+    fullBody.append(visit);
+   }
+   full.scrollTop=0;
+  }
   catch(e){if(ok(booth,v)&&t===photoSerial)fullStatus.textContent=message(e,'이미지를 불러오지 못했어요.');}
  }
  const saleCount=()=>record.photos.length+record.market.length;
@@ -477,7 +492,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  let sourceBooth=null,sourceSerial=0,sourceRequest=0,linking=false;
  const sourceActive=t=>source.open&&t===sourceRequest&&ok(sourceBooth,sourceSerial)&&record?.admin;
  function sourcePage(label,first=false){
-  sourceRequest++;
+  sourceRequest++;source.classList.remove('product-sheet');
   sourceBack.disabled=sourceClose.disabled=false;
   sourceBack.hidden=first;
   sourceHeading.textContent=label;
@@ -492,23 +507,110 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   const market=button('TCG 거래 상품 추가',()=>void pickListings(),'vendor-source-choice vendor-market-open');
   const manual=button('신규 등록',photoSources,'vendor-source-choice vendor-manual-open');
   market.append(el('small','','퍼니핀에 올린 내 판매글을 연결해요.'));
-  manual.append(el('small','','사진을 촬영하거나 보관함에서 골라요.'));
+  manual.append(el('small','','사진과 상품 정보를 직접 등록해요.'));
   source.append(market,manual);
  }
- function photoSources(){
-  const booth=sourceBooth,v=sourceSerial;
-  sourcePage('신규 등록');
-  for(const [capture,label] of [[true,'사진 촬영'],[false,'사진 보관함']]){
-   const input=el('input');input.type='file';input.accept='image/*';input.hidden=true;if(capture)input.setAttribute('capture','environment');
-   input.addEventListener('change',()=>{
-    const file=input.files?.[0];input.value='';
-    if(file&&ok(booth,v)&&record?.admin&&saleCount()<PHOTO_LIMIT)void mutate('upload',{file});
-   });
-   source.append(button(label,()=>{
-    if(!ok(booth,v))return;
-    input.value='';input.click();if(source.open)source.close();
-   },'vendor-source-choice'),input);
+ function photoSources(){void productForm();}
+ async function productForm(existing=null){
+  if(!record?.admin||busy||linking||!dialog.open)return;
+  sourceBooth=selected;sourceSerial=serial;
+  const booth=selected,v=serial,t=sourcePage(existing?'상품 수정':'신규 등록',!!existing);
+  source.classList.add('product-sheet');
+  if(!source.open)source.showModal();
+  const note=el('p','product-notice');note.setAttribute('role','status');
+  source.append(note);
+  let saved=null;
+  if(existing){
+   note.textContent='상품 정보를 불러오는 중이에요.';
+   try{
+    saved=await rpc('photo',booth,{id:existing.id});
+    if(!sourceActive(t))return;
+    if(!Number.isSafeInteger(saved?.revision))throw Error('PRODUCT_CHANGED');
+    note.textContent='';
+   }catch(e){if(sourceActive(t))note.textContent=message(e,'상품을 불러오지 못했어요. 다시 열어 주세요.');return;}
   }
+  const form=el('form','vendor-product-form');form.noValidate=true;
+  const scroll=el('div','vendor-product-scroll'),photos=el('div','vendor-product-files');
+  const preview=el('img','vendor-product-preview');preview.alt='선택한 상품 사진';
+  const empty=el('span','vendor-product-blank','사진');
+  const frame=el('div','vendor-product-frame');frame.append(preview,empty);photos.append(frame);
+  let image=null,pickSerial=0,pending=false,requestId='';
+  preview.hidden=!existing;empty.hidden=!!existing;
+  if(existing){
+   preview.src=existing.thumb;
+   photos.append(el('span','vendor-product-current','등록된 상품 사진'));
+  }
+  const [nameBox,name]=field('제목',existing?(readDraft()?.photo_names?.[existing.id]??saved.name??existing.name):'','text',PRODUCT_NAME_LIMIT);
+  const [detailBox,details]=field('자세한 내용',saved?.details||'','textarea',2000);
+  const [priceBox,price]=field('가격 (원)',saved?.price==null?'':String(saved.price),'text',15);
+  const [urlBox,url]=field('링크 URL',saved?.url||'','url',2048);
+  name.name='title';details.name='details';price.name='price';url.name='url';
+  name.placeholder='미입력 시 상품 번호로 표시';details.placeholder='상품 상태, 구성, 거래 방법 등';details.rows=3;
+  price.inputMode='numeric';price.placeholder='예: 15,000';url.placeholder='https://';url.autocapitalize='none';url.autocomplete='off';
+  const moneyText=n=>Number(n).toLocaleString('ko-KR');
+  const digitsOf=value=>value.trim().replace(/,/g,'');
+  const validAmount=value=>/^([0-9]{1,12}|[0-9]{1,3}(,[0-9]{3}){1,3})$/.test(value.trim());
+  const formatPrice=()=>{if(validAmount(price.value))price.value=moneyText(digitsOf(price.value));};
+  formatPrice();price.onblur=formatPrice;
+  price.oninput=event=>{
+   if(event.isComposing||!price.value.includes(',')||!/^[\d,]+$/.test(price.value))return;
+   const end=digitsOf(price.value.slice(0,price.selectionStart)).length;
+   price.value=digitsOf(price.value);price.setSelectionRange(end,end);
+  };
+  const save=el('button','primary vendor-product-save',existing?'수정 완료':'상품 등록');
+  save.type='submit';
+  const error=(text,node)=>{note.textContent=text;note.dataset.error='true';if(node)node.focus();};
+  if(!existing){
+   const choices=el('div','vendor-product-choices');
+   for(const [capture,label] of [[true,'사진 촬영'],[false,'사진 보관함']]){
+    const input=el('input');input.type='file';input.accept='image/*';input.hidden=true;
+    if(capture)input.setAttribute('capture','environment');
+    input.onchange=async()=>{
+     const file=input.files?.[0];input.value='';
+     if(!file||!sourceActive(t)||linking)return;
+     const token=++pickSerial;image=null;pending=true;save.disabled=true;preview.hidden=true;empty.hidden=false;
+     note.dataset.error='false';note.textContent='사진을 준비하고 있어요.';
+     try{
+      const prepared=await preparePhoto(file);
+      if(!sourceActive(t)||token!==pickSerial)return;
+      image=prepared;requestId=crypto.randomUUID();preview.src=image.thumb;preview.hidden=false;empty.hidden=true;note.textContent='';
+     }catch(e){if(sourceActive(t)&&token===pickSerial)error(message(e,'사진을 확인해 주세요.'));}
+     finally{if(sourceActive(t)&&token===pickSerial){pending=false;save.disabled=!image;}}
+    };
+    choices.append(button(label,()=>{if(sourceActive(t)&&!linking)input.click();},'vendor-source-choice'),input);
+   }
+   photos.append(choices);save.disabled=true;
+  }
+  scroll.append(photos,nameBox,detailBox,priceBox,urlBox,
+   el('p','product-help','자세한 내용과 링크는 상품을 선택하면 보여요.'));
+  form.append(scroll,note,save);source.append(form);
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   if(linking||busy||pending||!sourceActive(t)||(!existing&&!image))return;
+   const title=name.value.trim(),descr=details.value.trim(),cost=price.value.trim(),raw=url.value.trim();
+   if(Array.from(title).length>50||/[\x00-\x1f\x7f]/.test(title))return error('제목은 50자 이내로 입력해 주세요.',name);
+   if(Array.from(descr).length>2000)return error('자세한 내용은 2,000자 이내로 입력해 주세요.',details);
+   if(cost&&!validAmount(cost))return error('가격은 12자리 이내의 원 단위 숫자로 입력해 주세요.',price);
+   const href=safeURL(raw);
+   if(raw&&(!href||href.length>2048||!/^https:\/\//i.test(raw)||/[<>\x00-\x1f\\]/.test(raw)))return error('https://로 시작하는 상품 링크를 입력해 주세요.',url);
+   const product={title,details:descr,price:cost?Number(digitsOf(cost)):null,url:href};
+   const payload=existing?{id:existing.id,revision:saved.revision,product}:{id:requestId,...image,product};
+   const draft=readDraft();
+   if(existing&&draft)delete draft.photo_names[existing.id];
+   linking=true;sourceBack.disabled=sourceClose.disabled=save.disabled=true;scroll.inert=true;
+   note.dataset.error='false';note.textContent='상품을 저장하고 있어요.';
+   try{
+    const result=await rpc(existing?'product-set':'upload',booth,payload);
+    if(!sourceActive(t))return;
+    loadRecord(result);editing=!!draft&&record.admin;
+    source.close();render(draft);status(existing?'상품 정보를 수정했어요.':'상품을 등록했어요.');
+   }catch(e){if(sourceActive(t))error(message(e,'저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.'));}
+   finally{
+    if(t===sourceRequest&&ok(booth,v)){
+     linking=false;sourceBack.disabled=sourceClose.disabled=save.disabled=false;scroll.inert=false;
+    }
+   }
+  };
  }
  async function pickListings(){
   const id=sourceBooth,t=sourcePage('TCG 거래 상품 추가');
@@ -578,6 +680,11 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   }
  }
  source.addEventListener('cancel',e=>{if(linking)e.preventDefault();});
+ source.addEventListener('close',()=>{
+  if(!source.open&&source.classList.contains('product-sheet')){
+   sourceRequest++;source.classList.remove('product-sheet');source.replaceChildren();
+  }
+ });
  document.body.append(source);
  function chooseProduct(){
   if(!record?.admin||busy||saleCount()>=PHOTO_LIMIT||!dialog.open)return;
@@ -593,10 +700,9 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
  async function mutate(action,payload){
   if(!record?.admin||busy||!selected)return;const booth=selected,v=serial;
   const draft=editing&&action!=='set'?readDraft():null;
-  busy=true;host.querySelectorAll('button,input,textarea').forEach(n=>n.disabled=true);status(action==='upload'?'이미지를 등록하는 중이에요.':'저장하는 중이에요.');
+  busy=true;host.querySelectorAll('button,input,textarea').forEach(n=>n.disabled=true);status('저장하는 중이에요.');
   try{
-   if(action==='upload')payload={id:crypto.randomUUID(),...await preparePhoto(payload.file)};
-   if(!ok(booth,v))return;const d=await rpc(action,booth,payload);if(!ok(booth,v))return;loadRecord(d);editing=!!draft&&record.admin;busy=false;render(draft);status(action==='set'?'부스 정보를 저장했어요.':action==='upload'?'상품 이미지를 등록했어요.':action==='market-unlink'?'부스에서만 연동을 해제했어요.':'상품 이미지를 삭제했어요.');void refreshNames();
+   if(!ok(booth,v))return;const d=await rpc(action,booth,payload);if(!ok(booth,v))return;loadRecord(d);editing=!!draft&&record.admin;busy=false;render(draft);status(action==='set'?'부스 정보를 저장했어요.':action==='market-unlink'?'부스에서만 연동을 해제했어요.':'상품을 삭제했어요.');void refreshNames();
   }catch(e){if(ok(booth,v)){busy=false;host.querySelectorAll('button,input,textarea').forEach(n=>n.disabled=false);status(message(e,'저장하지 못했어요. 다시 시도해 주세요.'),true);}}
   finally{if(ok(booth,v))busy=false;}
  }
@@ -805,11 +911,17 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
   const grid=el('div','vendor-grid');
   for(const [index,p] of record.photos.entries()){
    const number=String(index+1).padStart(2,'0'),display=p.name||number;
-   const tile=el('article','vendor-tile'),open=button('',()=>void showPhoto(p.id),'vendor-thumb'),im=el('img');im.src=p.thumb;im.alt=display;im.loading='lazy';open.setAttribute('aria-label',display+' 이미지 보기');open.append(im);tile.append(open);
+   const tile=el('article','vendor-tile'),open=button('',()=>void showPhoto(p.id),'vendor-thumb'),im=el('img');im.src=p.thumb;im.alt=display;im.loading='lazy';open.setAttribute('aria-label',display+' 상품 상세 보기');open.append(im);tile.append(open);
    if(editing&&record.admin){
     const input=el('input','vendor-product-name');input.type='text';input.maxLength=PRODUCT_NAME_LIMIT;input.value=draft?.photo_names?.[p.id]??p.name;input.placeholder=number;input.dataset.productName=p.id;input.setAttribute('aria-label',number+' 상품명');input.setAttribute('form','vendor-editor-form');tile.append(input);
+    tile.append(button('상품 수정',()=>void productForm(p),'vendor-product-edit'));
     let armed=false;const del=button('삭제',()=>{if(!armed){armed=true;del.textContent='삭제 확인';return;}void mutate('remove',{id:p.id});},'vendor-delete');tile.append(del);
-   }else{tile.append(el('p','vendor-product-title',display));}
+   }else{
+    const caption=button('',()=>void showPhoto(p.id),'vendor-product-caption');
+    caption.append(el('span','vendor-product-title',display));
+    const cost=priceLabel(p.price);if(cost)caption.append(el('strong','vendor-product-price',cost));
+    tile.append(caption);
+   }
    grid.append(tile);
   }
   for(const item of record.market)grid.append(saleTile(item));
@@ -817,7 +929,7 @@ function mount({client,isPlaying,onNames,openBoothBinder}){
    const plus=button('',chooseProduct,'vendor-add');plus.setAttribute('aria-label','상품 추가');plus.append(el('span','vendor-add-plus','+'),el('span','vendor-add-label','상품 추가'));
    const tile=el('article','vendor-tile vendor-add-tile');tile.append(plus);grid.append(tile);
   }
-  if(grid.childElementCount)host.append(grid);else host.append(el('p','vendor-empty','등록된 상품 이미지가 없어요.'));
+  if(grid.childElementCount)host.append(grid);else host.append(el('p','vendor-empty','등록된 상품이 없어요.'));
   if(form){const save=el('button','primary vendor-save','저장');save.type='submit';save.setAttribute('form',form.id);host.append(save);}
   const p=el('p','hint');p.dataset.vendorStatus='';p.setAttribute('role','status');host.append(p);
  }

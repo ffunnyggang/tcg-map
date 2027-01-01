@@ -5,18 +5,18 @@ const el=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.cl
 const btn=(value,fn,cls='')=>{const n=el('button',cls,value);n.type='button';n.addEventListener('click',fn);return n;};
 const clean=(v,n=120)=>typeof v==='string'?Array.from(v).slice(0,n).join(''):'';
 const reasonLabels={abuse:'욕설·비방',spam:'스팸·광고',privacy:'개인정보 노출',other:'기타'};
-function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onModal,speaker=()=>null,openBinder=()=>{}}){
+function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onModal,onHistoryOpen,speaker=()=>null,openBinder=()=>{}}){
  const dock=$('chat-dock'),form=$('chat-form'),input=$('chat'),note=$('chat-note'),playfield=document.querySelector('.playfield');
  if(!dock||!form||!input||!note||!playfield)return null;
  let scope='nearby',expanded=false,admin=false,busy=false,lastSend=0,epoch=0,historySeq=0,statusSeq=0,historyBusy=false,statusBusy=false,rows=[],lastKey='',lastNotice='',currentNotice=null;
  let wasPlaying=false,wasReady=false;
  const mutedNames=new Map(),reported=new Set();
  const notice=el('div','trade-chat-notice');notice.id='trade-chat-notice';notice.hidden=true;notice.setAttribute('role','status');const noticeTitle=el('strong','','공지'),noticeBody=el('span');notice.append(noticeTitle,noticeBody);playfield.append(notice);
- const err=(e,fallback)=>{const t=String(e?.message||e||'');return /TABLE_REQUIRED/i.test(t)?'트레이드존에 입장한 뒤 이용해 주세요.':/SLOW_DOWN/i.test(t)?'잠시 뒤 다시 시도해 주세요.':/CHAT_UNAVAILABLE/i.test(t)?'현재 확인할 수 없는 메시지예요.':/BAD_MESSAGE/i.test(t)?'문자수와 연락처·링크 제한을 확인해 주세요.':/ADMIN_REQUIRED/i.test(t)?'운영자 권한이 필요해요.':/REJOIN_REQUIRED|ROOM_CLOSED/i.test(t)?'라운지에 다시 입장해 주세요.':fallback;};
+ const err=(e,fallback)=>{const t=String(e?.message||e||'');return /TABLE_REQUIRED/i.test(t)?'트레이드존에 입장한 뒤 이용해 주세요.':/SLOW_DOWN/i.test(t)?'잠시 뒤 다시 시도해 주세요.':/CHAT_UNAVAILABLE/i.test(t)?'현재 확인할 수 없는 메시지예요.':/BAD_MESSAGE/i.test(t)?'문자수와 연락처·링크 제한을 확인해 주세요.':/ADMIN_REQUIRED/i.test(t)?'관리자 권한이 필요해요.':/REJOIN_REQUIRED|ROOM_CLOSED/i.test(t)?'라운지에 다시 입장해 주세요.':fallback;};
  async function rpc(action,payload={}){if(!isPlaying())throw Error('REJOIN_REQUIRED');const c=getClient();if(!c?.rpc)throw Error('REJOIN_REQUIRED');const r=await c.rpc('trade_lounge_chat',{p_action:action,p_payload:payload});if(r.error)throw r.error;return r.data;}
- const bar=form.querySelector('.row'),sendButton=$('send'),dismiss=$('keyboard-close');
+ const bar=form.querySelector('.row'),sendButton=$('send');
  const paths={
-  down:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18 18 6',
+  manage:'M12 2 4 5v6c0 5 3.3 8.7 8 11 4.7-2.3 8-6 8-11V5L12 2ZM8.6 11.7l2.2 2.2 4.8-5',close:'M6 6l12 12M6 18 18 6',
   quick:'M14 2 3 14h8l-1 8 11-13h-8Z',history:'M6 18.5 2.5 21l.8-6.2A9.5 9.5 0 1 1 6 18.5ZM8 10h8m-8 4h5',
   reply:'M9 5 3 11l6 6m-6-6h10q8 0 8 9',send:'M12 20V4m-7 7 7-7 7 7',
   book:'M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM9 3v18m-7-6h4M2 9h4m6-1h5',
@@ -29,18 +29,22 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
   svg.append(p);return svg;
  }
  function tool(b,name,label){
-  b.title=label;b.setAttribute('aria-label',label);b.replaceChildren(icon(name),el('span','chat-sr',label));return b;
+  b.title=label;b.setAttribute('aria-label',label);b.replaceChildren(icon(name));return b;
  }
- const scopeButton=btn('',()=>toggle('scope'),'trade-chat-target');
- const targetText=el('span','');scopeButton.append(targetText,icon('down'));
+ const channels=el('div','chat-channels');
+ channels.setAttribute('role','group');channels.setAttribute('aria-label','채팅 채널');
+ const nearby=btn('주변',()=>choose('nearby'),'trade-chat-channel');
+ const hall=btn('전체',()=>choose('hall'),'trade-chat-channel');
+ nearby.dataset.nearby='';hall.dataset.hall='';
+ nearby.title='가까운 참여자에게만 보내기';hall.title='카드쇼 전체에 보내기 · 말풍선은 주변만';
+ channels.append(nearby,hall);
  const history=tool(btn('',()=>toggle('history'),'trade-chat-action'),'history','최근 대화');
  const quick=tool(btn('',()=>toggle('quick'),'trade-chat-action'),'quick','빠른 말');
- const manage=btn('운영',()=>openAdmin(),'trade-chat-action chat-manage');manage.hidden=true;
- tool(sendButton,'send','보내기');tool(dismiss,'down','키패드 닫기');
+ const manage=tool(btn('',()=>openAdmin(),'trade-chat-action chat-manage'),'manage','채팅 관리');manage.setAttribute('aria-haspopup','dialog');manage.hidden=true;
+ tool(sendButton,'send','보내기');
  const entry=el('div','chat-entry');
- entry.append(scopeButton,input);bar.replaceChildren(history,quick,entry,sendButton);
+ entry.append(channels,input);bar.replaceChildren(history,entry,quick,sendButton);
  history.setAttribute('aria-pressed','false');
- for(const b of [history,quick])b.querySelector('.chat-sr').className='chat-button-label';
  const panels={},labels={nearby:'주변',hall:'전체'};
  let opened='',editing=false,composing=false,timer=0,moreId='';
  function sheet(name,title,button,cls){
@@ -51,12 +55,6 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
   head.append(el('strong','',title),close);panel.append(head);dock.insertBefore(panel,form);
   panels[name]={button,panel,head};return panel;
  }
- const toolbar=sheet('scope','채팅 채널',scopeButton,'trade-chat-toolbar');
- const nearby=btn('주변',()=>choose('nearby'),'trade-chat-channel');
- const hall=btn('전체',()=>choose('hall'),'trade-chat-channel');
- const help=el('p','chat-channel-hint');
- hall.dataset.hall='';toolbar.append(nearby,hall,help);
- help.textContent='전체 채팅은 모든 참여자가 최근 대화에서 볼 수 있어요. 말풍선은 두 채널 모두 주변에만 보여요.';
  const quickPanel=sheet('quick','빠른 말',quick,'trade-chat-quick');
  panels.quick.head.firstChild.after(el('small','','고른 문구는 입력창에 들어가요'));
  const phrases=el('div','chat-phrases');
@@ -80,9 +78,9 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
   if(value)timer=setTimeout(()=>{note.hidden=true;note.textContent='';},error?3600:1950);
  }
  note.hidden=true;note.textContent='';
- // The transcript stays pinned independently of the two temporary tools.
+ // Quick phrases float below the pinned transcript.
  const stack=el('div','chat-stack');
- dock.insertBefore(stack,form);stack.append(logPanel,toolbar,quickPanel);
+ dock.insertBefore(stack,form);stack.append(logPanel,quickPanel);
  const grip=el('button','chat-grip');grip.type='button';
  grip.setAttribute('aria-controls','show-chat-log');log.id='show-chat-log';
  grip.append(el('span',''));logPanel.prepend(grip);
@@ -159,7 +157,9 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  }
  function setHistory(value){
   if(value===expanded)return;
+  if(value)onHistoryOpen?.();
   expanded=value;logPanel.hidden=!value;
+  playfield.classList.toggle('chat-history-on',value);
   history.setAttribute('aria-expanded',String(value));history.setAttribute('aria-pressed',String(value));
   clearHistory();
   if(value){msg('');renderLog();void refreshHistory();}
@@ -169,9 +169,8 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  function show(next){
   if(opened===next)return;
   opened=next;
-  for(const name of ['scope','quick']){
-   const {button,panel}=panels[name];panel.hidden=name!==next;button.setAttribute('aria-expanded',String(name===next));
-  }
+  quickPanel.hidden=next!=='quick';
+  quick.setAttribute('aria-expanded',String(!quickPanel.hidden));
   if(next){msg('');unmute.open=false;}
   layoutSheets();
  }
@@ -182,11 +181,9 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  }
  function setScope(value){
   scope=value;dock.dataset.channel=scope;
-  targetText.textContent=labels[scope];
-  scopeButton.setAttribute('aria-label','채팅 채널: '+labels[scope]);
   nearby.setAttribute('aria-pressed',String(scope==='nearby'));
   hall.setAttribute('aria-pressed',String(scope==='hall'));
-  input.placeholder=scope==='hall'?'전체에 말 걸기':'말 걸기…';
+  input.placeholder=scope==='hall'?'전체 채팅':'말 걸기…';
   const hint=scope==='hall'?'참여자 전체에 메시지 보내기':'가까운 사람에게 메시지 보내기';
   input.setAttribute('aria-label',hint);form.setAttribute('aria-label',hint);logTitle.textContent=labels[scope];
  }
@@ -200,11 +197,11 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
    if(expanded){renderLog();void refreshHistory();}
   }
   show('');refreshControls();
-  if(!editing)scopeButton.focus({preventScroll:true});
+  if(!editing&&document.documentElement.classList.contains('keyboard-navigation'))(scope==='hall'?hall:nearby).focus({preventScroll:true});
  }
  function refreshControls(){
   const active=isPlaying(),ready=active&&canSend()&&!busy;
-  scopeButton.disabled=!active||busy;hall.disabled=nearby.disabled=!active||busy;
+  hall.disabled=nearby.disabled=!active||busy;
   quick.disabled=!ready;history.disabled=!active;
   sendButton.disabled=!ready||!input.value.trim();
   for(const n of phrases.children)n.disabled=!ready;
@@ -225,7 +222,7 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  sendButton.addEventListener('click',e=>{if(e.detail>0&&composing)input.blur();});
  // Keep keyboard focus stable while selecting the audience or sending.
  dock.addEventListener('mousedown',e=>{
-  if(editing&&(scopeButton.contains(e.target)||toolbar.contains(e.target)||grip.contains(e.target)||sendButton.contains(e.target)))e.preventDefault();
+  if(editing&&(channels.contains(e.target)||grip.contains(e.target)||sendButton.contains(e.target)))e.preventDefault();
  });
  document.addEventListener('pointerdown',e=>{if(opened&&!dock.contains(e.target)&&!e.target.closest('dialog'))show('');},true);
  document.addEventListener('keydown',e=>{
@@ -323,7 +320,7 @@ function mount({getClient,isPlaying,canSend,sendMessage,muted,onMuteChange,onMod
  const reportDialog=el('dialog','dialog trade-chat-dialog'),reportTitle=el('h2','','메시지 신고');reportDialog.setAttribute('aria-label','메시지 신고');const reportMessage=el('p','trade-chat-report-body');const reason=el('select');reason.setAttribute('aria-label','신고 이유');for(const [v,l] of Object.entries(reasonLabels)){const o=el('option','',l);o.value=v;reason.append(o);}const reportStatus=el('p','hint'),reportSend=btn('신고 보내기',()=>void report(),'primary');const reportActions=el('div','trade-chat-dialog-actions');reportActions.append(btn('취소',()=>reportDialog.close()),reportSend);reportDialog.append(reportTitle,reportMessage,reason,reportStatus,reportActions);document.body.append(reportDialog);let reportRow=null;
  reportDialog.addEventListener('close',()=>{reportRow=null;reportStatus.textContent='';});function openReport(row){if(!isPlaying()||row.own||reported.has(row.id))return;reportRow=row;reportMessage.textContent=row.author_name+' · '+row.body;reason.value='abuse';reportStatus.textContent='';onModal?.();reportDialog.showModal();}
  async function report(){const row=reportRow,v=epoch;if(!row||reportSend.disabled)return;reportSend.disabled=true;try{await rpc('report',{id:row.id,reason:reason.value});if(v!==epoch)return;reported.add(row.id);if(reportDialog.open)reportDialog.close();lastKey='';renderLog();msg('신고를 접수했어요.');}catch(e){if(v===epoch&&reportDialog.open)reportStatus.textContent=err(e,'신고하지 못했어요.');}finally{reportSend.disabled=false;}}
- const adminDialog=el('dialog','dialog trade-chat-dialog');adminDialog.setAttribute('aria-label','채팅 운영');const ah=el('div','trade-chat-log-head');ah.append(el('h2','','채팅 운영'),btn('닫기',()=>adminDialog.close()));const announcement=el('textarea');announcement.maxLength=120;announcement.rows=3;announcement.placeholder='공지 내용 (최대 120자, 20분간 표시)';announcement.setAttribute('aria-label','공지 내용');const adminStatus=el('p','hint');const adminActions=el('div','trade-chat-dialog-actions');adminActions.append(btn('공지 등록',()=>void postNotice(false),'primary'),btn('공지 내리기',()=>void postNotice(true)));const reportHead=el('div','trade-chat-log-head');reportHead.append(el('h3','','미처리 신고'),btn('새로고침',()=>void getReports()));const reportsBox=el('div','trade-chat-report-list');adminDialog.append(ah,announcement,adminActions,adminStatus,reportHead,reportsBox);document.body.append(adminDialog);
+ const adminDialog=el('dialog','dialog trade-chat-dialog');adminDialog.setAttribute('aria-label','채팅 관리');const ah=el('div','trade-chat-log-head');ah.append(el('h2','','채팅 관리'),btn('닫기',()=>adminDialog.close()));const announcement=el('textarea');announcement.maxLength=120;announcement.rows=3;announcement.placeholder='공지 내용 (최대 120자, 20분간 표시)';announcement.setAttribute('aria-label','공지 내용');const adminStatus=el('p','hint');const adminActions=el('div','trade-chat-dialog-actions');adminActions.append(btn('공지 등록',()=>void postNotice(false),'primary'),btn('공지 내리기',()=>void postNotice(true)));const reportHead=el('div','trade-chat-log-head');reportHead.append(el('h3','','미처리 신고'),btn('새로고침',()=>void getReports()));const reportsBox=el('div','trade-chat-report-list');adminDialog.append(ah,announcement,adminActions,adminStatus,reportHead,reportsBox);document.body.append(adminDialog);
  function openAdmin(){if(!admin||!isPlaying())return;announcement.value=clean(currentNotice?.body,120);adminStatus.textContent='';onModal?.();adminDialog.showModal();void getReports();}
  let adminBusy=false;async function postNotice(clear){if(!admin||adminBusy)return;const body=announcement.value.trim();if(!clear&&!body){adminStatus.textContent='공지 내용을 입력해 주세요.';return;}const v=epoch;adminBusy=true;try{await rpc(clear?'notice-clear':'notice-set',{text:body});if(v!==epoch)return;adminStatus.textContent=clear?'공지를 내렸어요.':'공지를 등록했어요.';if(clear)announcement.value='';currentNotice=clear?null:{body,expires_at:new Date(Date.now()+1200000).toISOString()};paintNotice();void refreshStatus();}catch(e){if(v===epoch)adminStatus.textContent=err(e,'공지를 저장하지 못했어요.');}finally{if(v===epoch)adminBusy=false;}}
  async function getReports(){const v=epoch;try{const d=await rpc('reports');if(v!==epoch||!adminDialog.open||!admin)return;reportsBox.replaceChildren();for(const r of (Array.isArray(d?.reports)?d.reports:[]).slice(0,30)){if(!uid.test(r?.id||''))continue;const row=el('article','trade-chat-line');row.append(el('strong','',clean(r.author_name,40)+' · '+(reasonLabels[r.reason]||'신고')),el('p','',clean(r.body,60)),btn('처리 완료',async()=>{try{await rpc('report-handled',{id:r.id});if(v===epoch)void getReports();}catch(e){if(v===epoch)adminStatus.textContent=err(e,'처리하지 못했어요.');}},'trade-chat-mini'));reportsBox.append(row);}if(!reportsBox.childElementCount)reportsBox.append(el('p','trade-chat-empty','미처리 신고가 없어요.'));}catch(e){if(v===epoch)reportsBox.replaceChildren(el('p','hint',err(e,'신고 목록을 불러오지 못했어요.')));}}

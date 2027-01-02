@@ -1,5 +1,5 @@
 import {imageSource} from './binder-images.mjs?v=20261024-images10';
-import {layouts,esc,newDraft,newPage,filled,MAX_PAGES,message,TCG_TYPES,normalizeTypes,spreadSlots,visibleSpreads} from './binder-core.mjs?v=20261024-paired16';
+import {LIMIT,layouts,esc,newDraft,newPage,filled,MAX_PAGES,message,TCG_TYPES,normalizeTypes,spreadSlots,visibleSpreads} from './binder-core.mjs?v=20270103-quotas1';
 import {capturePhoto,editPhoto} from './binder-photo.mjs?v=20261212-retake2';
 import {BinderTrade,PURPOSES} from './binder-trade.mjs?v=20261218-cardphoto1';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal'),A=window.FUNY_WEB_AUTH;
@@ -45,16 +45,34 @@ async function counts(bid){const [l,c,v]=await Promise.all(['binder_likes','bind
 function metrics(b){return `좋아요 ${b?.binder_likes?.[0]?.count||0} · 댓글 ${b?.binder_comments?.[0]?.count||0} · 조회 ${b?.binder_views?.[0]?.count||0}`}
 function createTile(){return '<button class="create-tile" data-act="create"><span>+</span><b>내 바인더 만들기</b></button>'}
 function shelfAuthor(author,timestamp){const time=date(timestamp);return (/^https:\/\//.test(author.avatar_url||'')?'<img class="avatar" src="'+esc(author.avatar_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="avatar" aria-hidden="true"></span>')+'<div class="shelf-identity"><span>'+esc(author.author_nickname||'수집가')+'</span><time datetime="'+esc(timestamp)+'">'+esc(time)+'</time></div>'}
+async function myShelfLimit(){
+ try{
+  const n=check(await db.rpc('my_binder_limit'));
+  if(Number.isInteger(n)&&n>=LIMIT&&n<=10)return n;
+ }catch(_){}
+ return null;
+}
 async function list(){const mine=view!=='feed';draft=null;listRows.clear();listPublications.clear();setHeader(mine?'바인더 보관함':'바인더 자랑하기');
  app.innerHTML=`<section class="intro"><p class="eyebrow">MY CARD COLLECTION</p><h1>${mine?'한 장씩 채우는<br>나의 수집 이야기':'취향이 담긴 바인더,<br>함께 넘겨봐요'}</h1><p>${mine?'좋아하는 카드와 쌓아온 시간을 담아보세요.':'수집가들의 소중한 컬렉션을 만나보세요.'}</p>${mine?'<p class="shelf-publish-note">※ 보관함의 바인더는 ‘자랑하기’를 설정해야 자랑 목록에 공개돼요.</p><a class="binder-showcase-link" href="/talk.html?tab=binders" data-act="browse-showcase" aria-label="TALK 바인더 자랑 탭으로 이동">바인더 자랑 보러가기 <span aria-hidden="true">→</span></a>':''}</section><div id="binderList" class="grid"></div><div id="more"></div>`;
- let offset=0;const profile=mine?check(await db.from('profiles').select('nickname,avatar_url').eq('user_id',uid).maybeSingle()):null;
+ let offset=0;
+ const [profile,capacity]=mine?await Promise.all([
+  Promise.resolve(db.from('profiles').select('nickname,avatar_url').eq('user_id',uid).maybeSingle()).then(check),
+  myShelfLimit()
+ ]):[null,null];
  const load=async()=>{let query=db.from(mine?'binders':'binder_publications').select(mine?'*':'*,binder_likes(count),binder_comments(count),binder_views(count)').order(mine?'updated_at':'published_at',{ascending:false}).range(offset,offset+19);if(mine)query=query.eq('user_id',uid);else query=query.eq('is_public',true).eq('is_listed',true).eq('hidden',false);const rows=check(await query);
  let publications=[];if(mine&&rows.length)publications=check(await db.from('binder_publications').select('*,binder_likes(count),binder_comments(count),binder_views(count)').in('id',rows.map(x=>x.id)));
  for(const p of publications)listPublications.set(p.id,p);for(const b of rows)listRows.set(b.id,b);
   const purposeByBinder=new Map();if(!mine&&rows.length){const r=await db.rpc('binder_public_trade_purposes',{p_binders:rows.map(b=>b.id)});if(!r.error&&Array.isArray(r.data))for(const entry of r.data)purposeByBinder.set(entry.binder_id,entry.purpose);}
  if(!rows.length&&!offset&&!mine){$('#binderList').className='empty';$('#binderList').innerHTML='<div class="empty-art">▤</div><b>첫 번째 바인더를 기다리고 있어요</b>보관함에서 자랑하기를 선택하면 이곳에 보여요.';return;}
- $('#binderList').insertAdjacentHTML('beforeend',rows.map(b=>{const pub=mine?listPublications.get(b.id):b,author=mine?{author_nickname:profile?.nickname||'수집가',avatar_url:profile?.avatar_url}:b;return `<article class="binder-card"><a data-funy-link-mode="inapp" data-funy-inapp-presentation="page" href="/binder.html?view=${mine?'edit':'detail'}&id=${b.id}" aria-label="${esc(b.title)} ${mine?'편집':'보기'}"><div style="position:relative">${cover(b)}${mine&&pub?.is_listed?'<span class="status">자랑 중</span>':''}</div></a><div class="binder-author">${shelfAuthor(author,b.updated_at||b.created_at||b.published_at)}${mine?`<button type="button" class="list-more" data-shelf-menu data-act="list-menu" data-id="${b.id}" aria-label="${esc(b.title)} 더보기" aria-haspopup="menu" aria-expanded="false">⋮</button>`:''}</div><div class="stats">${metrics(pub)}</div>${!mine&&purposeByBinder.get(b.id)&&purposeByBinder.get(b.id)!=='collection'?'<span class="binder-purpose-feed-tag">'+esc(PURPOSES[purposeByBinder.get(b.id)]||'컬렉션')+'</span>':''}</article>`}).join(''));if(mine&&rows.length<3)$('#binderList').insertAdjacentHTML('beforeend',createTile());loadImages();
- offset+=rows.length;$('#more').innerHTML=rows.length===20?'<div class="toolbar"><button class="btn wide" id="loadMore">더 보기</button></div>':mine&&rows.length===3?'<p class="hint shelf-limit">바인더는 최대 3개까지 보관할 수 있어요.</p>':'';if($('#loadMore'))$('#loadMore').onclick=()=>run(load);
+ $('#binderList').insertAdjacentHTML('beforeend',rows.map(b=>{const pub=mine?listPublications.get(b.id):b,author=mine?{author_nickname:profile?.nickname||'수집가',avatar_url:profile?.avatar_url}:b;return `<article class="binder-card"><a data-funy-link-mode="inapp" data-funy-inapp-presentation="page" href="/binder.html?view=${mine?'edit':'detail'}&id=${b.id}" aria-label="${esc(b.title)} ${mine?'편집':'보기'}"><div style="position:relative">${cover(b)}${mine&&pub?.is_listed?'<span class="status">자랑 중</span>':''}</div></a><div class="binder-author">${shelfAuthor(author,b.updated_at||b.created_at||b.published_at)}${mine?`<button type="button" class="list-more" data-shelf-menu data-act="list-menu" data-id="${b.id}" aria-label="${esc(b.title)} 더보기" aria-haspopup="menu" aria-expanded="false">⋮</button>`:''}</div><div class="stats">${metrics(pub)}</div>${!mine&&purposeByBinder.get(b.id)&&purposeByBinder.get(b.id)!=='collection'?'<span class="binder-purpose-feed-tag">'+esc(PURPOSES[purposeByBinder.get(b.id)]||'컬렉션')+'</span>':''}</article>`}).join(''));if(mine&&listRows.size<(capacity??LIMIT))$('#binderList').insertAdjacentHTML('beforeend',createTile());loadImages();
+ offset+=rows.length;$('#more').innerHTML=rows.length===20?'<div class="toolbar"><button class="btn wide" id="loadMore">더 보기</button></div>':'';
+ if(mine&&listRows.size>=(capacity??LIMIT)){
+  $('#more').innerHTML=capacity===null
+   ?'<p class="hint shelf-limit">보관 한도를 확인하지 못했어요. <button class="btn" id="retryShelfLimit">다시 시도</button></p>'
+   :`<p class="hint shelf-limit">바인더는 최대 ${capacity}개까지 보관할 수 있어요.</p>`;
+  if($('#retryShelfLimit'))$('#retryShelfLimit').onclick=()=>run(list);
+ }
+ if($('#loadMore'))$('#loadMore').onclick=()=>run(load);
  };await load();}
 function layoutChoices(){return `<fieldset class="binder-layout"><legend>바인더 종류</legend><div class="inline-choices">${Object.entries(layouts).filter(([n])=>n!=='6').map(([n,l])=>`<button type="button" class="layout-choice ${Number(n)===draft.pockets?'on':''}" data-act="layout" data-pockets="${n}" aria-pressed="${Number(n)===draft.pockets}"><b>${n}구</b><small>${l.cols} × ${l.rows}</small></button>`).join('')}</div></fieldset>`}
 function typeChoices(){return '<fieldset class="binder-types"><legend>바인더 유형 <small>중복 선택 가능</small></legend><div class="type-chips">'+TCG_TYPES.map(t=>'<button type="button" data-act="tcg-type" data-type="'+t+'" aria-pressed="'+normalizeTypes(draft.tcg_types).includes(t)+'">'+t+'</button>').join('')+'</div></fieldset>'}

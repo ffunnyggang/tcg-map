@@ -209,62 +209,85 @@
     trigger.addEventListener('click',e=>{e.stopPropagation();talk();});
     return {walkers,tick,guideNear,arrive,stop,nearby,shared,unshared,flush,peerShared,talk};
   }
-  function renderCard(avatar,banner,nickname,story,companion){
-    const canvas=document.createElement('canvas'),w=1080,h=story?1920:1350;
-    canvas.width=w;canvas.height=h;
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#251358';ctx.fillRect(0,0,w,h);
-    const rect=(x,y,width,height,r,fill,stroke='',widthPx=4)=>{
-      const d=ctx;d.beginPath();d.moveTo(x+r,y);d.arcTo(x+width,y,x+width,y+height,r);
-      d.arcTo(x+width,y+height,x,y+height,r);d.arcTo(x,y+height,x,y,r);d.arcTo(x,y,x+width,y,r);
-      d.closePath();d.fillStyle=fill;d.fill();if(stroke){d.strokeStyle=stroke;d.lineWidth=widthPx;d.stroke()}
-    };
-    rect(32,32,w-64,h-64,45,'#251358','#c3b0fb',5);
-    rect(55,55,w-110,h-110,27,'#251358','#7752c4',3);
-    const bh=story?460:340, bw=bh*banner.naturalWidth/banner.naturalHeight;
-    ctx.drawImage(banner,(w-bw)/2,story?157:85,bw,bh);
-    const cy=story?1050:747;
-    function disc(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-    function star(x,y,r,c){
-      ctx.save();ctx.translate(x,y);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-r);
-      for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]])ctx.quadraticCurveTo(0,0,a*r,b*r);
-      ctx.fill();ctx.restore();
+  // Both approved 4:5 templates contain only event artwork. The avatar,
+  // optional Hatring and opt-in display name are rendered locally per visitor.
+  const photoBackgrounds={light:'./show-photo-light-v1.webp',dark:'./show-photo-dark-v1.webp'};
+  const heartPosition={light:[729,1073,226],dark:[754,1072,305]};
+  function drawCutout(ctx,img,frame,x,bottom,size,border=0,angle=0){
+    const tile=frame===null?img.naturalWidth:img.naturalWidth/3;
+    const layer=document.createElement('canvas'),pad=border+6;
+    layer.width=layer.height=size+2*pad;
+    const d=layer.getContext('2d');
+    d.imageSmoothingEnabled=frame===null;
+    const draw=(dx=0,dy=0)=>d.drawImage(img,(frame||0)*tile,0,tile,tile,pad+dx,pad+dy,size,size);
+    if(border){
+      for(let a=0;a<Math.PI*2;a+=.15)draw(Math.cos(a)*border,Math.sin(a)*border);
+      d.globalCompositeOperation='source-in';d.fillStyle='#fff';d.fillRect(0,0,layer.width,layer.height);
+      d.globalCompositeOperation='source-over';
     }
-    ctx.save();ctx.translate(540,cy);ctx.scale(story?1:.79,story?1:.79);
-    disc(0,0,435,'#39216f');disc(0,0,372,'#573498');disc(0,0,304,'#8764d5');
-    for(const k of [-1,1]){
-      ctx.save();ctx.translate(290*k,22);ctx.rotate(.28*k);
-      rect(-106,-155,212,310,20,k===-1?'#61c8c9':'#f087b5','#fff8ea',10);
-      rect(-90,-139,180,278,12,'transparent','#fff9ee',3);
-      star(0,0,80,'#fff5cb');ctx.restore();
-    }
-    star(-390,-186,75,'#fff2b5');star(346,-247,52,'#91ffdc');star(427,160,26,'#f1add7');
-    ctx.fillStyle='#2b175477';ctx.beginPath();ctx.ellipse(0,267,195,36,0,0,Math.PI*2);ctx.fill();
-    const tile=avatar.naturalWidth/3;
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(avatar,tile,0,tile,tile,-333,-354,666,666);
-    if(companion){
-      ctx.fillStyle='#28143b7a';ctx.beginPath();ctx.ellipse(296,267,84,19,0,0,Math.PI*2);ctx.fill();
-      ctx.drawImage(companion,175,50,242,242);
-      star(396,58,21,'#ffd7f0');
+    draw();
+    ctx.save();ctx.translate(x,bottom-size*.43);ctx.rotate(angle);
+    if(border){ctx.shadowColor='#3d17694a';ctx.shadowBlur=27;ctx.shadowOffsetY=18;}
+    ctx.drawImage(layer,-layer.width/2,-layer.height/2);ctx.restore();
+    layer.width=layer.height=1;
+  }
+  function drawPhotoName(ctx,name,light){
+    if(!name)return;
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold 57px "Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif';
+    if('letterSpacing' in ctx)ctx.letterSpacing='-1px';
+    const fitted=Math.min(700,ctx.measureText(name).width);
+    if(light){
+      const half=Math.max(216,Math.ceil(fitted/2)+82);
+      ctx.translate(540,1144);ctx.rotate(-.048);
+      ctx.beginPath();ctx.moveTo(54-half,-54);
+      ctx.arc(half-54,0,54,-Math.PI/2,Math.PI/2);
+      ctx.arc(54-half,0,54,Math.PI/2,Math.PI*1.5);
+      ctx.closePath();ctx.fillStyle='#2b1458';ctx.fill();
+      ctx.lineWidth=10;ctx.strokeStyle='white';ctx.stroke();
+      for(const x of [50-half,half-50]){
+        ctx.beginPath();ctx.moveTo(x,-16);
+        for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]])ctx.quadraticCurveTo(x,0,x+a*16,b*16);
+        ctx.fillStyle='#a6fce5';ctx.fill();
+      }
+      ctx.fillStyle='#fff';ctx.fillText(name,0,-2,700);
+    }else{
+      ctx.lineJoin='round';ctx.lineWidth=9;ctx.strokeStyle='#22164a';
+      ctx.strokeText(name,540,1161,820);ctx.fillStyle='#fff';ctx.fillText(name,540,1161,820);
     }
     ctx.restore();
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    const lineY=story?1563:1147;
-    if(nickname){
-      rect(122,lineY-53,836,106,53,'#92f5db');
-      ctx.font='bold 52px system-ui, sans-serif';ctx.fillStyle='#23163f';
-      ctx.fillText(nickname,540,lineY,746);
+  }
+  function renderCard(avatar,background,nickname,theme,companion){
+    const canvas=document.createElement('canvas'),w=1080,h=1350;
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d'),light=theme==='light';
+    ctx.drawImage(background,0,0,w,h);
+    if(light)drawCutout(ctx,avatar,1,companion?451:520,1039,companion?736:772,18,-.05);
+    else drawCutout(ctx,avatar,0,companion?454:540,1068,759);
+    if(light){
+      // Lift the sticker heart clear of Hatring's ears in the two-shot.
+      ctx.save();ctx.translate(772,companion?741:846);ctx.rotate(.14);
+      const rows=['01100110','11111111','11111111','01111110','00111100','00011000'];
+      for(const front of [false,true])rows.forEach((row,y)=>[...row].forEach((cell,x)=>{
+        if(cell!=='1')return;
+        ctx.fillStyle=front?(y<2?'#ff8aca':'#ff43a2'):'#fff';
+        const pad=front?0:9;ctx.fillRect(x*15-pad,y*15-pad,16+2*pad,16+2*pad);
+      }));
+      ctx.fillStyle='#ffe6fd';ctx.fillRect(15,15,15,15);ctx.restore();
     }
-    ctx.font='bold 32px system-ui, sans-serif';ctx.fillStyle='#f4eaff';
-    ctx.fillText('FUNY PIN    •    I WAS HERE',540,lineY+(nickname?102:12));
-    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
+    if(companion)drawCutout(ctx,companion,null,...heartPosition[theme],light?8:0);
+    drawPhotoName(ctx,nickname,light);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+      canvas.width=canvas.height=1;
+      if(blob)resolve(blob);else reject(Error('PNG'));
+    },'image/png'));
   }
   function photo(me,getAtlas){
     reset();const token=revision,host=$('booth-content');
     const group=element('div','show-wall'),bar=element('div','show-formats');
-    const story=element('button','','스토리 9:16'),feed=element('button','','피드 4:5');
-    bar.append(story,feed);
+    const light=element('button','','밝은버전'),dark=element('button','','다크버전');
+    bar.setAttribute('role','group');bar.setAttribute('aria-label','포토월 디자인 선택');
+    bar.append(light,dark);
     const picture=element('img','show-picture');picture.alt='내 아바타로 만든 퍼니카드쇼 참석 이미지';picture.hidden=true;
     const check=element('input','');check.type='checkbox';check.checked=false;
     const name=element('label','show-nickname');name.append(check,document.createTextNode('내 닉네임 표시'));name.hidden=!me?.name;
@@ -278,17 +301,25 @@
     const hint=element('p','hint','이미지를 만들고 있어요.');hint.setAttribute('role','status');
     actions.append(save,share);actions.hidden=true;
     group.append(bar,box,options,actions,hint);host.replaceChildren(group);
-    let vertical=true,renderId=0,photoFile;
-    const assets=Promise.all([getAtlas().then(image),image('./trade-realtime-funnycardshow.webp?v=20261230-products10')]);
+    let theme='light',renderId=0,photoFile;
+    const companionChoice={light:false,dark:true};
+    const backgrounds=new Map();
+    const avatarImage=getAtlas().then(image);
+    function loadBackground(style){
+      if(!backgrounds.has(style))backgrounds.set(style,image(photoBackgrounds[style]).catch(err=>{
+        backgrounds.delete(style);throw err;
+      }));
+      return backgrounds.get(style);
+    }
     async function refresh(hop=false){
-      const id=++renderId,withHeart=together.checked;
+      const id=++renderId,style=theme,withHeart=together.checked;
       box.querySelector('.cast-arrival')?.remove();
       const wasSolo=picture.dataset.solo==='true'&&!picture.hidden;
       const jumping=hop===true&&withHeart&&wasSolo&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-      story.setAttribute('aria-pressed',String(vertical));feed.setAttribute('aria-pressed',String(!vertical));
+      light.setAttribute('aria-pressed',String(style==='light'));dark.setAttribute('aria-pressed',String(style==='dark'));
       actions.hidden=true;picture.hidden=!jumping;photoFile=null;save.removeAttribute('href');hint.textContent='이미지를 만들고 있어요.';
       try{
-        const [avatar,banner]=await assets;
+        const [avatar,background]=await Promise.all([avatarImage,loadBackground(style)]);
         if(!valid(token)||renderId!==id)return;
         if(withHeart){
           try{await icon.decode();}catch{
@@ -301,15 +332,14 @@
           }
         }
         if(!valid(token)||renderId!==id)return;
-        const blob=await renderCard(avatar,banner,check.checked?me.name:'',vertical,withHeart?icon:null);
+        const blob=await renderCard(avatar,background,check.checked?me.name:'',style,withHeart?icon:null);
         if(!valid(token)||renderId!==id)return;
         if(jumping){
           const guest=element('img','cast-arrival');guest.alt='';guest.src=icon.src;
-          // Match the companion's final PNG placement in both preview aspect ratios.
-          const sc=vertical?1:.79,cy=vertical?1050:747;
-          guest.style.left=((540+175*sc)/1080*100)+'%';
-          guest.style.top=((cy+50*sc)/(vertical?1920:1350)*100)+'%';
-          guest.style.width=(242*sc/1080*100)+'%';box.append(guest);
+          const [x,bottom,size]=heartPosition[style];
+          guest.style.left=((x-size/2)/1080*100)+'%';
+          guest.style.top=((bottom-size*.93)/1350*100)+'%';
+          guest.style.width=(size/1080*100)+'%';box.append(guest);
           const bounce=guest.animate?.([{transform:'translate(38%,-30%) scale(.6)',opacity:0},{transform:'translate(16%,-42%) scale(1.05)',opacity:1,offset:.4},{transform:'translate(0,4%) scale(1.03,.94)',offset:.82},{transform:'none',opacity:1}],{duration:440,easing:'ease-out'});
           if(bounce)await bounce.finished.catch(()=>{});
           guest.remove();
@@ -318,7 +348,7 @@
         if(previewUrl)URL.revokeObjectURL(previewUrl);
         previewUrl=URL.createObjectURL(blob);picture.src=previewUrl;
         picture.dataset.solo=String(!withHeart);picture.alt=withHeart?'내 아바타와 하트링의 퍼니카드쇼 기념사진':'내 아바타로 만든 퍼니카드쇼 참석 이미지';
-        const fileName='FUNY-CARD-SHOW-'+(vertical?'story':'feed')+(withHeart?'-hatring':'')+'.png';
+        const fileName='FUNY-CARD-SHOW-'+style+(withHeart?'-hatring':'')+'.png';
         save.href=previewUrl;save.download=fileName;
         try{photoFile=new File([blob],fileName,{type:'image/png'});
           share.hidden=!(navigator.share&&navigator.canShare?.({files:[photoFile]}));
@@ -327,10 +357,14 @@
         hint.textContent=withHeart?'하트링과 함께 찍었어요. 다른 참가자는 사진에 담기지 않아요.':'내 아바타만 담겨요. 저장이 안 되면 이미지를 길게 눌러 주세요.';
       }catch{if(valid(token)&&renderId===id)hint.textContent='이미지를 만들지 못했어요. 창을 닫고 다시 시도해 주세요.';}
     }
-    story.onclick=()=>{if(!vertical){vertical=true;void refresh()}};
-    feed.onclick=()=>{if(vertical){vertical=false;void refresh()}};
+    function select(style){
+      if(theme===style&&picture.src&&!picture.hidden)return;
+      theme=style;together.checked=!together.disabled&&companionChoice[theme];
+      void refresh();
+    }
+    light.onclick=()=>select('light');dark.onclick=()=>select('dark');
     check.onchange=()=>void refresh();
-    together.onchange=()=>void refresh(together.checked);
+    together.onchange=()=>{companionChoice[theme]=together.checked;void refresh(together.checked);};
     share.onclick=async()=>{
       if(!photoFile||!valid(token))return;
       try{await navigator.share({files:[photoFile]});}

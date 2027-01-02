@@ -137,7 +137,16 @@ test('local patrols use smooth, independent, passable routes around their own ex
 });
 test('photo wall, shop permissions, and inactive Garapon are separate surfaces',()=>{
  const events=src('trade-show-events.js');
- assert.match(events,/story\?1920:1350/);assert.match(events,/w=1080/);
+ assert.match(events,/w=1080,h=1350/);assert(!events.includes('9:16'));
+ assert(events.includes('밝은버전')&&events.includes('다크버전'));
+ for(const style of ['light','dark']){
+   const asset='show-photo-'+style+'-v1.webp';
+   assert(events.includes(asset));
+   const bytes=readFileSync(new URL('../../'+asset,import.meta.url));
+   assert.equal(bytes.toString('ascii',8,12),'WEBP');
+   assert(bytes.length<600000);
+ }
+ assert(events.includes('check.checked?me.name'));
  assert.match(events,/check.checked=false/);assert.match(events,/navigator.canShare/);
  assert.match(events,/GARAPON_EVENT_ID=''/);assert(!events.includes('garapon_join_event'));
  assert.match(src('trade-lounge-vendor.js'),/record\.booth==='07'/);

@@ -920,7 +920,8 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 }
 .host-tag{
  position:absolute;left:50%;bottom:59px;transform:translateX(-50%);
- font:800 10px/14px system-ui,sans-serif;letter-spacing:.4px;
+ font:750 12px/17px system-ui,sans-serif;letter-spacing:-.2px;
+ width:max-content;max-width:100px;overflow:hidden;text-overflow:ellipsis;unicode-bidi:isolate;
  padding:0 5px;background:#3b285a;color:#c3fbe9;border:1px solid #f7efff;
  border-radius:7px;box-shadow:0 1px 3px #24153540;white-space:nowrap
 }
@@ -929,4 +930,5 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  .booth-host.host-walk .sprite{animation:cast-stride .42s ease-in-out infinite}
 }
 
-.booth-host[data-side="south"] .host-tag{left:0;bottom:43px}
+.booth-host .host-tag:empty{display:none}
+.booth-host[data-side="south"] .host-tag{left:auto;right:50px;bottom:41px;transform:none;max-width:84px}

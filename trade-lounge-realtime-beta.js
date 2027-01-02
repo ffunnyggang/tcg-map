@@ -690,8 +690,9 @@
       const node=make('div','booth-host'),sprite=make('span','sprite');
       node.dataset.host=booth.id;node.dataset.side=booth.side;node.style.pointerEvents='none';
       node.setAttribute('aria-hidden','true');
-      node.append(sprite,make('span','host-tag','NPC'));
-      const w=Object.assign(layout.boothRoute(booth),{node,sprite,face:booth.side==='east'?'right':'down'});
+      const tag=make('span','host-tag');
+      node.append(sprite,tag);
+      const w=Object.assign(layout.boothRoute(booth),{node,sprite,tag,face:booth.side==='east'?'right':'down'});
       byBooth.set(booth.id,w);draw(w);world.append(node);return w;
     }
     function update(offline){
@@ -705,6 +706,8 @@
           continue;
         }
         if(!w)w=create(booth);
+        const name=cleanText(look.name,40).trim();
+        if(w.tag.textContent!==name)w.tag.textContent=name;
         const colors=cleanColors(look.colors),key=appearanceKey(look.avatar,colors);
         if(w.sprite.dataset.appearance!==key)styleSprite(w.sprite,look.avatar,colors);
       }

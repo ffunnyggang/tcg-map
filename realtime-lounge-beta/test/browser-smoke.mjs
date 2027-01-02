@@ -23,7 +23,7 @@ let products=Array.from({length:scenario==='vendor'?49:9},(_,i)=>({id:i===0?phot
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 let mySales=[],attached=[];
 const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:50,photos:products.map(({id,name,price,thumb})=>({id,name,price,thumb}))});
-const offline=scenario==='hosts'?{'01':{avatar:3212},'02':{avatar:10239,colors:{hair:'#88ccee'}},'03':{avatar:14212},'05':{avatar:16660},'06':{avatar:17110}}:{};
+const offline=scenario==='hosts'?{'01':{name:'행복한수집가',avatar:3212},'02':{name:'bluecat',avatar:10239,colors:{hair:'#88ccee'}},'03':{name:'딸기',avatar:14212},'05':{name:'별사탕',avatar:16660},'06':{name:'바인더가게',avatar:17110}}:{};
 const state=()=>({self:a,booth_hosts:offline,room_title:scenario==='binder'?'퍼니핀 트레이드 라운지 · 실시간 베타':'퍼니카드쇼 · 실시간 베타',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?(scenario==='chat'?1:2):0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 const needsName=['nickname','assigned4','assigned6'].includes(scenario);
 const originalName=({nickname:'',assigned4:'FUNY회원1111',assigned6:'FUNY회원111111',logout:'FUNY회원별콩'})[scenario]??'나';
@@ -170,12 +170,18 @@ const client={from(table){
   assert(document.querySelectorAll('.actor').length===2,'hosts are not players');
   assert(host('02').querySelector('.sprite').dataset.avatar==='10239','saved booth look');
   assert(nodes().every(n=>getComputedStyle(n).pointerEvents==='none'&&+n.style.zIndex<+document.querySelector('[data-booth-id="'+n.dataset.host+'"]').style.zIndex),'behind table, not interactive');
+  const tag=id=>host(id).querySelector('.host-tag');
+  assert(nodes().every(n=>tag(n.dataset.host).textContent===offline[n.dataset.host].name),'profile names instead of NPC');
+  const before=host('03');
+  offline['03'].name='별콩';
+  await wait(()=>tag('03').textContent==='별콩','nickname updated on sync');
+  assert(host('03')===before,'name refresh keeps the walker');
   const look=offline['02'];delete offline['02'];
   await wait(()=>!host('02'),'online owner removes stand-in');
   assert(nodes().length===4,'only that stand-in removed');
   offline['02']={...look,avatar:14211};
   await wait(()=>host('02')?.querySelector('.sprite').dataset.avatar==='14211','new look on return');
-  assert(nodes().length===5,'no duplicate on update');
+  assert(nodes().length===5&&tag('02').textContent==='bluecat','no duplicate on update, name restored');
   e('leave').click();await wait(()=>e('game').hidden,'left');
   assert(!nodes().length,'stand-ins removed on leave');
  }else if(scenario==='binder'){

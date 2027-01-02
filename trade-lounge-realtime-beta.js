@@ -916,7 +916,7 @@
   async function refreshEntry({initialize=false}={}){
     const request=++entrySerial;
     const data=await rpc('entry');
-    if(request!==entrySerial||playing||$('invite-dialog').open)return;
+    if(request!==entrySerial||playing||$('invite-dialog').open||$('show-entry-guide').open)return;
     if(!Number.isInteger(data?.count)||!Number.isInteger(data?.capacity)||
        !Number.isInteger(data?.avatar)||data.avatar<STOCK||data.avatar>MAX_AVATAR) throw Error('invalid entry');
     $('entry-count').textContent='접속 중 '+data.count+' / '+data.capacity+'명';
@@ -959,7 +959,7 @@
     finally{for(const control of controls)control.disabled=false;}
   });
   function updateLobby(){
-    if(lobbyReady&&!playing&&!$('invite-dialog').open&&!document.hidden&&!$('save-avatar').disabled)refreshEntry().catch(()=>{});
+    if(lobbyReady&&!playing&&!$('invite-dialog').open&&!$('show-entry-guide').open&&!document.hidden&&!$('save-avatar').disabled)refreshEntry().catch(()=>{});
   }
   setInterval(updateLobby,15000);
   window.addEventListener('pageshow',updateLobby);
@@ -1584,11 +1584,24 @@
   $('login').addEventListener('click',()=>window.FUNY_WEB_AUTH?.goLogin?.(location.href));
   $('retry').addEventListener('click',authenticate);
   const inviteDialog=$('invite-dialog'), inviteCode=$('code'), inviteSubmit=$('invite-submit');
+  // Acknowledge for a single entry attempt, never as a persistent dismissal.
+  // A failed code can be corrected in the same sheet; a new entry starts unchecked.
+  const guide=$('show-entry-guide'),guideCheck=$('show-entry-guide-check'),guideNext=$('show-entry-guide-continue');
+  let acknowledgedFor=null;
+  function resetGuide(){
+    acknowledgedFor=null;
+    guideCheck.checked=false;guideNext.disabled=true;
+    if(guide.open)guide.close();
+  }
+  $('show-entry-guide-close').addEventListener('click',resetGuide);
+  guide.addEventListener('cancel',event=>{event.preventDefault();resetGuide();});
+  guideCheck.addEventListener('change',()=>{guideNext.disabled=!guideCheck.checked;});
   function inviteStatus(message,error=false){
     $('invite-status').textContent=message;
     $('invite-status').classList.toggle('error',error);
   }
   function dismissInvite(){
+    resetGuide();
     if(inviteDialog.open)inviteDialog.close();
     entryName.clear();inviteCode.value='';inviteCode.removeAttribute('aria-invalid');inviteStatus('');
   }
@@ -1597,8 +1610,14 @@
     $('invite-close').disabled=busy;$('join-button').disabled=busy;
   }
   $('join-button').addEventListener('click',()=>{
-    if(!lobbyReady||playing||inviteDialog.open)return;
-    ++entrySerial;status('');inviteStatus('');const initialFocus=entryName.prepare();inviteDialog.showModal();initialFocus.focus();
+    if(!lobbyReady||playing||inviteDialog.open||guide.open)return;
+    ++entrySerial;status('');inviteStatus('');
+    resetGuide();guide.showModal();guide.scrollTop=0;
+  });
+  guideNext.addEventListener('click',()=>{
+    if(!guide.open||!guideCheck.checked||guideNext.disabled||!lobbyReady||playing||inviteDialog.open)return;
+    resetGuide();acknowledgedFor=entryAuthSerial;
+    const initialFocus=entryName.prepare();inviteDialog.showModal();initialFocus.focus();
   });
   $('invite-close').addEventListener('click',()=>{if(!inviteSubmit.disabled)dismissInvite();});
   inviteDialog.addEventListener('cancel',event=>{
@@ -1607,6 +1626,7 @@
   inviteCode.addEventListener('input',()=>{if(!inviteSubmit.disabled){inviteCode.removeAttribute('aria-invalid');inviteStatus('');}});
   $('invite-form').addEventListener('submit',async event=>{
     event.preventDefault(); if(inviteSubmit.disabled||playing||!inviteDialog.open||!lobbyReady) return;
+    if(acknowledgedFor!==entryAuthSerial){dismissInvite();return;}
     const nicknameFields=entryName.fields();if(!nicknameFields)return;
     const code=inviteCode.value.trim(), avatar=savedAvatar;
     if(!/^(?:[0-9]{6}|[A-Za-z0-9_-]{16,80})$/.test(code)){

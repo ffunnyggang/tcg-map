@@ -209,7 +209,7 @@
   }
   // Both approved 4:5 templates contain only event artwork. The avatar,
   // optional Neon and opt-in display name are rendered locally per visitor.
-  const photoBackgrounds={day:'./show-photo-day-v3.webp',night:'./show-photo-night-v3.webp'};
+  const photoBackgrounds={day:'./show-photo-day-v4.webp',night:'./show-photo-night-v4.webp'};
   const companionPosition=[711,1089,247];
   function drawCutout(ctx,img,frame,x,bottom,size,border=0,angle=0){
     const tile=frame===null?img.naturalWidth:img.naturalWidth/3;

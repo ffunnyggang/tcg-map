@@ -145,7 +145,7 @@ test('photo wall, shop permissions, and inactive Garapon are separate surfaces',
  assert(events.includes("$('show-companion').querySelector('img').dataset.castSrc"));
  assert(events.includes('네온과 같이 찍기')&&events.includes("'-neon'"));
  for(const style of ['day','night']){
-   const asset='show-photo-'+style+'-v3.webp';
+   const asset='show-photo-'+style+'-v4.webp';
    assert(events.includes(asset));
    const bytes=readFileSync(new URL('../../'+asset,import.meta.url));
    assert.equal(bytes.toString('ascii',8,12),'WEBP');

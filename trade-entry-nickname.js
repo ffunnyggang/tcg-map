@@ -5,9 +5,18 @@
   const $ = id => document.getElementById(id);
   const name = $('entry-nickname'), group = $('entry-nickname-fields');
   const code = $('code'), submit = $('invite-submit');
+  const requireChosenName = group.hasAttribute('data-require-chosen-name');
   let nickname = '', account = '';
+  // Mirrors the 4-digit / 6-digit account suffixes used by handle_new_user_profile.
+  // Do not hide other members' chosen names just because they start with FUNY회원.
+  function isAssigned(value) {
+    if (!requireChosenName || !account) return false;
+    const id = account.replaceAll('-', '').toUpperCase();
+    return value === 'FUNY회원'+id.slice(-4) || value === 'FUNY회원'+id.slice(-6);
+  }
   function profile(value) {
     nickname = typeof value === 'string' ? value.trim() : '';
+    if (isAssigned(nickname)) nickname = '';
     $('profile-name').textContent = nickname || (account ? '미설정' : '수집가');
   }
   function prepare() {
@@ -34,6 +43,10 @@
     const value = name.value.trim();
     if (!/^[가-힣A-Za-z0-9]{2,12}$/.test(value)) {
       invalid(value ? '한글, 영문, 숫자로 2~12자를 입력해 주세요.' : '입장하려면 닉네임을 입력해 주세요.');
+      return null;
+    }
+    if (requireChosenName && /^FUNY회원[0-9A-F]{4}([0-9A-F]{2})?$/i.test(value)) {
+      invalid('자동 생성된 이름 대신 사용할 닉네임을 입력해 주세요.');
       return null;
     }
     return {initial_nickname:value,nickname_for:account};

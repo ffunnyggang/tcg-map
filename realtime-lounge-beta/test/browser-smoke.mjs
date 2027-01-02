@@ -23,7 +23,8 @@ let products=Array.from({length:scenario==='vendor'?49:9},(_,i)=>({id:i===0?phot
  const boothBooks=()=>demoBooks.filter(x=>linked.includes(x.id)&&!unavailable);
 let mySales=[],attached=[];
 const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:50,photos:products.map(({id,name,price,thumb})=>({id,name,price,thumb}))});
-const state=()=>({self:a,room_title:scenario==='binder'?'퍼니핀 트레이드 라운지 · 실시간 베타':'퍼니카드쇼 · 실시간 베타',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?(scenario==='chat'?1:2):0,binder_revision:peerShared?'r1':null}],bubbles:[]});
+const offline=scenario==='hosts'?{'01':{avatar:3212},'02':{avatar:10239,colors:{hair:'#88ccee'}},'03':{avatar:14212},'05':{avatar:16660},'06':{avatar:17110}}:{};
+const state=()=>({self:a,booth_hosts:offline,room_title:scenario==='binder'?'퍼니핀 트레이드 라운지 · 실시간 베타':'퍼니카드쇼 · 실시간 베타',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?(scenario==='chat'?1:2):0,binder_revision:peerShared?'r1':null}],bubbles:[]});
 const needsName=['nickname','assigned4','assigned6'].includes(scenario);
 const originalName=({nickname:'',assigned4:'FUNY회원1111',assigned6:'FUNY회원111111',logout:'FUNY회원별콩'})[scenario]??'나';
 let nickname=originalName,resumeCalls=0,joinCalls=0;
@@ -162,7 +163,22 @@ const client={from(table){
  await wait(()=>!e('game').hidden,'entered lounge');
  assert(document.querySelector('.header .eyebrow').textContent==='FUNY PIN · 온라인 카드쇼'&&e('room-title').textContent==='퍼니카드쇼'&&e('join-title').textContent==='퍼니카드쇼','online card show headings');
  if(scenario==='binder'||scenario==='vendor')assert(e('zone-label').textContent===(scenario==='binder'?'트레이딩 존':'자유 이동'),'location label follows trade zone');
- if(scenario==='binder'){
+ if(scenario==='hosts'){
+  const nodes=()=>[...document.querySelectorAll('.booth-host')];
+  const host=id=>nodes().find(n=>n.dataset.host===id);
+  assert(nodes().length===5&&!host('04')&&!host('07'),'only five assigned booth hosts');
+  assert(document.querySelectorAll('.actor').length===2,'hosts are not players');
+  assert(host('02').querySelector('.sprite').dataset.avatar==='10239','saved booth look');
+  assert(nodes().every(n=>getComputedStyle(n).pointerEvents==='none'&&+n.style.zIndex<+document.querySelector('[data-booth-id="'+n.dataset.host+'"]').style.zIndex),'behind table, not interactive');
+  const look=offline['02'];delete offline['02'];
+  await wait(()=>!host('02'),'online owner removes stand-in');
+  assert(nodes().length===4,'only that stand-in removed');
+  offline['02']={...look,avatar:14211};
+  await wait(()=>host('02')?.querySelector('.sprite').dataset.avatar==='14211','new look on return');
+  assert(nodes().length===5,'no duplicate on update');
+  e('leave').click();await wait(()=>e('game').hidden,'left');
+  assert(!nodes().length,'stand-ins removed on leave');
+ }else if(scenario==='binder'){
   assert(!e('picker').open&&e('count').textContent==='2권','entry stays on map, available count excludes self');
   e('table-toggle').click();await wait(()=>document.querySelector('#people .tz-view'),'peer binder');
   assert(e('picker').open&&e('tz-head-count').textContent==='참가자 2명'&&document.querySelector('#people .tz-view').textContent==='바인더 선택','shared participant first');
@@ -502,7 +518,7 @@ const client={from(table){
  });
 }
 try{
- for(const scenario of ['nickname','assigned4','assigned6','binder','vendor','shop','logout','anonymous','chat','booth-binders','booth-prices']){
+ for(const scenario of ['nickname','assigned4','assigned6','hosts','binder','vendor','shop','logout','anonymous','chat','booth-binders','booth-prices']){
   const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);

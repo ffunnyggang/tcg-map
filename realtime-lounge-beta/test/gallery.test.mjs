@@ -154,3 +154,22 @@ test('public share URL has no beta filename or invitation data; old entry point 
  assert(code.includes('new URL(SHOW_PATH,location.origin).href'));
  assert.throws(()=>src('trade-lounge-realtime-beta.html'),{code:'ENOENT'});
 });
+
+test('booth hosts take only small steps behind the matching counter, on the walkable floor',()=>{
+ const {boothRoute}=createRequire(import.meta.url)('../../trade-show-layout.js');
+ for(const {box:[x,y,w,h],id,side} of booths.filter(b=>/^0[1-6]$/.test(b.id))){
+   const host=boothRoute({x,y,w,h,id,side}),start={...host.at};
+   let walked=false,rested=false;
+   for(let i=0;i<1200;i++){
+     host.advance(.025);
+     const at=host.at;
+     assert(clear(at)&&at.x>=-100&&at.y>=30);
+     assert(side==='east'?at.x<x-10:at.y<y-10);
+     assert(Math.hypot(start.x-at.x,start.y-at.y)<=13);
+     if(host.moving)walked=true;
+     if(walked&&!host.moving)rested=true;
+   }
+   assert(walked&&rested);
+   host.reset();assert.deepEqual(host.at,start);
+ }
+});

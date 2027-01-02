@@ -79,8 +79,19 @@
     heart:{speed:69,cycle:26,stops:[[949,245,1.7,-6],[882,181,1.15,-7],[915,124,1.8,5],
       [901,232,.9,6],[1016,285,1.55,-4],[1112,273,2.35,6]]}
   };
-  function castRoute(id){
-    const {speed,cycle,stops}=walks[id];
+  function castRoute(id){return walkPath(walks[id]);}
+  // Walk one short step along the rear edge and settle facing the aisle.
+  // Stagger each stand so the hall does not move in unison.
+  function boothRoute({id,x,y,w,h,side}){
+    const i=Number(id),sign=i%2?1:-1;
+    const stop=(offset,rest,bend)=>side==='east'?
+      [x-23,y+h/2+offset,rest,bend]:[x+w/2-13+offset,y-29,rest,bend];
+    return walkPath({speed:20+i%3,cycle:20,stops:[
+      stop(0,1.2+(i*1.3)%4,1.4),stop(sign*12,3.1+i*.24,-1.3),
+      stop(-sign*10,2.7+(i%4)*.5,.8)
+    ]});
+  }
+  function walkPath({speed,cycle,stops}){
     const points=stops.map(([x,y,rest,bend])=>({x,y,rest,bend}));
     const legs=points.map((a,i)=>{
       const b=points[(i+1)%points.length],p=project(a),q=project(b);
@@ -118,7 +129,7 @@
     }
     reset();return state;
   }
-  const api={castRoute,spawn,project,unprojectVector,bounded,boxes,clear,toWire,fromWire,inTrade,inPhoto,path};
+  const api={castRoute,boothRoute,spawn,project,unprojectVector,bounded,boxes,clear,toWire,fromWire,inTrade,inPhoto,path};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else window.FUNY_SHOW_LAYOUT=api;
 })();

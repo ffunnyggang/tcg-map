@@ -85,7 +85,7 @@ test('isometric floor projection and tap inverse agree',()=>{
 
 test('local guides and mascots do not occupy a booth or change walking and sharing boundaries',()=>{
  const nodes=[...html.matchAll(/class="scene-prop show-cast" id="([^"]+)" data-bounds="([0-9,]+)" style="left:([0-9]+)px;top:([0-9]+)px"/g)];
- assert.deepEqual(nodes.map(n=>n[1]),['show-guide','show-shuffle','show-heart']);
+ assert.deepEqual(nodes.map(n=>n[1]),['show-guide','show-shuffle','show-companion']);
  for(const [,id,bounds,left,top] of nodes){
   const [x,y,w,h]=bounds.split(',').map(Number),at={x:x+w/2,y:y+h/2};
   assert(clear(at),id);assert.deepEqual(path(spawn,at).at(-1),at);
@@ -105,7 +105,7 @@ test('local guides and mascots do not occupy a booth or change walking and shari
 test('local patrols use smooth, independent, passable routes around their own exhibit',()=>{
  const layout=createRequire(import.meta.url)('../../trade-show-layout.js');
  const {castRoute}=layout;
- const ids=['guide','shuffle','heart'];
+ const ids=['guide','shuffle','companion'];
  const visitors=ids.map(castRoute);
  for(const w of visitors){
    const i=visitors.indexOf(w),id=ids[i],origin={...w.at};
@@ -141,8 +141,11 @@ test('photo wall, shop permissions, and inactive Garapon are separate surfaces',
  assert(events.includes('낮 버전')&&events.includes('밤 버전'));
  assert(events.includes('companion?459:540'));
  assert(events.includes('together.checked=true'));
+ assert.match(html,/id="show-companion"[^>]*>\s*<div class="cast-pet"><img [^>]*data-cast-src="\.\/assets\/funymon\/10-neon\.png"/);
+ assert(events.includes("$('show-companion').querySelector('img').dataset.castSrc"));
+ assert(events.includes('네온과 같이 찍기')&&events.includes("'-neon'"));
  for(const style of ['day','night']){
-   const asset='show-photo-'+style+'-v2.webp';
+   const asset='show-photo-'+style+'-v3.webp';
    assert(events.includes(asset));
    const bytes=readFileSync(new URL('../../'+asset,import.meta.url));
    assert.equal(bytes.toString('ascii',8,12),'WEBP');

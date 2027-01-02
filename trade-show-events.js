@@ -24,7 +24,7 @@
   }
   // Local characters never join the realtime roster or participate in physics.
   function mountCast({openBoard,walkToTrade,canTalk,layout,screenDirection,styleGuide}){
-    const guide=$('show-guide'),shuffle=$('show-shuffle'),heart=$('show-heart');
+    const guide=$('show-guide'),shuffle=$('show-shuffle'),mascot=$('show-companion');
     const trigger=$('show-talk'),picker=$('picker'),booth=$('booth-dialog');
     const deck=shuffle.querySelector('.cast-deck'),panel=$('table-panel');
     let queued=false,byPhoto=false,entered=false,latest=0,lastPeer=0;
@@ -36,14 +36,14 @@
     const sprite=trigger.querySelector('.cast-guide-sprite');
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
     const hover=window.matchMedia('(hover: hover) and (pointer: fine)');
-    const walkers=[guide,shuffle,heart].map(node=>{
+    const walkers=[guide,shuffle,mascot].map(node=>{
       const id=node.id.slice(5);
       const patrol=layout.castRoute(id);
       const pet=node.querySelector('.cast-pet');
       const base={x:parseFloat(node.style.left),y:parseFloat(node.style.top)};
       return Object.assign(patrol,{node,pet,id,base,face:1});
     });
-    const [host,raccoon,bunny]=walkers;
+    const [host,raccoon,buddy]=walkers;
     let pressed=false,waiting=false,depthTime=0,changed=false,quiet=false;
     const guideNear=pos=>Math.hypot(pos.x-host.at.x,pos.y-host.at.y)<=58;
     const legs=['0%','50%','100%','50%'];
@@ -81,15 +81,13 @@
       const dx=layout.project(w.to).x-layout.project(w.from).x;
       if(Math.abs(dx)>4)w.face=dx>0?-1:1;
       const beat=Math.sin(phase*2*Math.PI);
-      const lift=w===bunny?10*Math.sin(phase*Math.PI)**2:3.4*Math.abs(beat);
-      const squash=w===bunny?1+.008*lift-.073*Math.max(0,1-lift/2):1+.02*beat;
+      const lift=w===buddy?7*Math.sin(phase*Math.PI)**2:3.4*Math.abs(beat);
+      const squash=w===buddy?1+.008*lift-.073*Math.max(0,1-lift/2):1+.02*beat;
       pet.style.transform='translateY(-'+lift.toFixed(2)+'px) scale('+w.face+','+squash.toFixed(3)+') rotate('+(beat*3.8).toFixed(2)+'deg)';
       node.style.setProperty('--cast-shadow',String(1-.035*lift));
       if(w===raccoon){
         pet.style.setProperty('--paw-left',(-Math.max(0,beat)*3).toFixed(2)+'px');
         pet.style.setProperty('--paw-right',(-Math.max(0,-beat)*3).toFixed(2)+'px');
-      }else{
-        pet.style.setProperty('--ear-angle',(-beat*8).toFixed(2)+'deg');
       }
     }
     function home(){
@@ -109,13 +107,13 @@
         if(quiet)return false;
         quiet=true;home();fade(pos);return true;
       }
-      if(quiet){deck.classList.remove('is-shuffling');heart.classList.remove('is-hopping');quiet=false;}
+      if(quiet){deck.classList.remove('is-shuffling');mascot.classList.remove('is-hopping');quiet=false;}
       const near=guideNear(pos);
       waiting=near||(waiting&&Math.hypot(pos.x-host.at.x,pos.y-host.at.y)<69);
       const pinned=pressed||(trigger===document.activeElement&&document.documentElement.classList.contains('keyboard-navigation'))||(hover.matches&&trigger.matches(':hover'));
       for(const w of walkers){
         const hold=w===host?(waiting||pinned||booth.open||$('show-board').open):
-          w===raccoon?deck.classList.contains('is-shuffling'):heart.classList.contains('is-hopping');
+          w===raccoon?deck.classList.contains('is-shuffling'):mascot.classList.contains('is-hopping');
         const moving=w.moving;
         w.advance(dt,hold);
         if(moving||w.moving){place(w);changed=true;}
@@ -131,8 +129,8 @@
     deck.addEventListener('animationend',e=>{
       if(e.animationName==='cast-pounce')deck.classList.remove('is-shuffling');
     });
-    heart.addEventListener('animationend',e=>{
-      if(e.animationName==='cast-hop')heart.classList.remove('is-hopping');
+    mascot.addEventListener('animationend',e=>{
+      if(e.animationName==='cast-hop')mascot.classList.remove('is-hopping');
     });
     function restart(node,cls){
       node.classList.remove(cls);
@@ -143,7 +141,7 @@
       if(entered)return;
       entered=true;home();
       if(!sprite.dataset.atlas)styleGuide(sprite);
-      for(const w of [raccoon,bunny])w.pet.style.setProperty('--cast-art','url("'+w.pet.querySelector('img').dataset.castSrc+'")');
+      raccoon.pet.style.setProperty('--cast-art','url("'+raccoon.pet.querySelector('img').dataset.castSrc+'")');
       for(const img of document.querySelectorAll('img[data-cast-src]')){
         if(!img.hasAttribute('src'))img.src=img.dataset.castSrc;
       }
@@ -152,11 +150,11 @@
     function stop(){
       queued=byPhoto=entered=false;lastPeer=0;home();
       clearTimeout(latest);feedback.hidden=true;
-      guide.classList.remove('is-waving');heart.classList.remove('is-hopping');
+      guide.classList.remove('is-waving');mascot.classList.remove('is-hopping');
       for(const d of [deck,mini])d.classList.remove('is-shuffling');
     }
     function nearby(pos,inPhoto){
-      if(inPhoto&&!byPhoto)restart(heart,'is-hopping');
+      if(inPhoto&&!byPhoto)restart(mascot,'is-hopping');
       byPhoto=inPhoto;
       fade(pos);
     }
@@ -210,9 +208,9 @@
     return {walkers,tick,guideNear,arrive,stop,nearby,shared,unshared,flush,peerShared,talk};
   }
   // Both approved 4:5 templates contain only event artwork. The avatar,
-  // optional Hatring and opt-in display name are rendered locally per visitor.
-  const photoBackgrounds={day:'./show-photo-day-v2.webp',night:'./show-photo-night-v2.webp'};
-  const heartPosition=[710,1072,223];
+  // optional Neon and opt-in display name are rendered locally per visitor.
+  const photoBackgrounds={day:'./show-photo-day-v3.webp',night:'./show-photo-night-v3.webp'};
+  const companionPosition=[711,1089,247];
   function drawCutout(ctx,img,frame,x,bottom,size,border=0,angle=0){
     const tile=frame===null?img.naturalWidth:img.naturalWidth/3;
     const layer=document.createElement('canvas'),pad=border+6;
@@ -255,7 +253,7 @@
     const ctx=canvas.getContext('2d');
     ctx.drawImage(background,0,0,w,h);
     // The same centered pose in both halls. Re-center the owner alone if
-    // Hatring is deselected; the background carries no participant data.
+    // Neon is deselected; the background carries no participant data.
     const x=companion?459:540;
     function shadow(cx,cy,rx,ry){
       ctx.fillStyle=theme==='day'?'#886ec43b':'#10052f88';
@@ -265,7 +263,7 @@
     drawCutout(ctx,avatar,1,x,1072,567,14,-.048);
     if(companion){
       shadow(711,1075,80,15);
-      drawCutout(ctx,companion,null,...heartPosition,8);
+      drawCutout(ctx,companion,null,...companionPosition,8);
     }
     drawPhotoName(ctx,nickname);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
@@ -283,10 +281,10 @@
     const check=element('input','');check.type='checkbox';check.checked=false;
     const name=element('label','show-nickname');name.append(check,document.createTextNode('내 닉네임 표시'));name.hidden=!me?.name;
     const together=element('input','');together.type='checkbox';together.checked=true;together.id='show-together';
-    const heartOption=element('label','show-nickname cast-choice');
-    const icon=element('img','');icon.src=$('show-heart').querySelector('img').dataset.castSrc;icon.alt='';
-    heartOption.append(together,icon,document.createTextNode('하트링과 같이 찍기'));
-    const options=element('div','cast-photo-options');options.append(heartOption,name);
+    const companionOption=element('label','show-nickname cast-choice');
+    const icon=element('img','');icon.src=$('show-companion').querySelector('img').dataset.castSrc;icon.alt='';
+    companionOption.append(together,icon,document.createTextNode('네온과 같이 찍기'));
+    const options=element('div','cast-photo-options');options.append(companionOption,name);
     const box=element('div','cast-preview');box.append(picture);
     const actions=element('div','show-photo-actions'),save=element('a','show-button','이미지 저장'),share=element('button','show-button','공유하기');
     const hint=element('p','hint','이미지를 만들고 있어요.');hint.setAttribute('role','status');
@@ -302,31 +300,31 @@
       return backgrounds.get(style);
     }
     async function refresh(hop=false){
-      const id=++renderId,style=theme,withHeart=together.checked;
+      const id=++renderId,style=theme,withCompanion=together.checked;
       box.querySelector('.cast-arrival')?.remove();
       const wasSolo=picture.dataset.solo==='true'&&!picture.hidden;
-      const jumping=hop===true&&withHeart&&wasSolo&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const jumping=hop===true&&withCompanion&&wasSolo&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
       day.setAttribute('aria-pressed',String(style==='day'));night.setAttribute('aria-pressed',String(style==='night'));
       actions.hidden=true;picture.hidden=!jumping;photoFile=null;save.removeAttribute('href');hint.textContent='이미지를 만들고 있어요.';
       try{
         const [avatar,background]=await Promise.all([avatarImage,loadBackground(style)]);
         if(!valid(token)||renderId!==id)return;
-        if(withHeart){
+        if(withCompanion){
           try{await icon.decode();}catch{
             if(valid(token)&&renderId===id){
               together.checked=false;together.disabled=true;
               await refresh();
-              if(valid(token)&&together.disabled)hint.textContent='하트링 이미지를 불러오지 못해 혼자 찍기로 바꿨어요.';
+              if(valid(token)&&together.disabled)hint.textContent='네온 이미지를 불러오지 못해 혼자 찍기로 바꿨어요.';
             }
             return;
           }
         }
         if(!valid(token)||renderId!==id)return;
-        const blob=await renderCard(avatar,background,check.checked?me.name:'',style,withHeart?icon:null);
+        const blob=await renderCard(avatar,background,check.checked?me.name:'',style,withCompanion?icon:null);
         if(!valid(token)||renderId!==id)return;
         if(jumping){
           const guest=element('img','cast-arrival');guest.alt='';guest.src=icon.src;
-          const [x,bottom,size]=heartPosition;
+          const [x,bottom,size]=companionPosition;
           guest.style.left=((x-size/2)/1080*100)+'%';
           guest.style.top=((bottom-size*.93)/1350*100)+'%';
           guest.style.width=(size/1080*100)+'%';box.append(guest);
@@ -337,14 +335,14 @@
         if(!valid(token)||renderId!==id)return;
         if(previewUrl)URL.revokeObjectURL(previewUrl);
         previewUrl=URL.createObjectURL(blob);picture.src=previewUrl;
-        picture.dataset.solo=String(!withHeart);picture.alt=withHeart?'내 아바타와 하트링의 퍼니카드쇼 기념사진':'내 아바타로 만든 퍼니카드쇼 참석 이미지';
-        const fileName='FUNY-CARD-SHOW-'+style+(withHeart?'-hatring':'')+'.png';
+        picture.dataset.solo=String(!withCompanion);picture.alt=withCompanion?'내 아바타와 네온의 퍼니카드쇼 기념사진':'내 아바타로 만든 퍼니카드쇼 참석 이미지';
+        const fileName='FUNY-CARD-SHOW-'+style+(withCompanion?'-neon':'')+'.png';
         save.href=previewUrl;save.download=fileName;
         try{photoFile=new File([blob],fileName,{type:'image/png'});
           share.hidden=!(navigator.share&&navigator.canShare?.({files:[photoFile]}));
         }catch{share.hidden=true;}
         picture.hidden=false;actions.hidden=false;
-        hint.textContent=withHeart?'하트링과 함께 찍었어요. 다른 참가자는 사진에 담기지 않아요.':'내 아바타만 담겨요. 저장이 안 되면 이미지를 길게 눌러 주세요.';
+        hint.textContent=withCompanion?'네온과 함께 찍었어요. 다른 참가자는 사진에 담기지 않아요.':'내 아바타만 담겨요. 저장이 안 되면 이미지를 길게 눌러 주세요.';
       }catch{if(valid(token)&&renderId===id)hint.textContent='이미지를 만들지 못했어요. 창을 닫고 다시 시도해 주세요.';}
     }
     function select(style){

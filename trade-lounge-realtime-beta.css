@@ -576,15 +576,13 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 @keyframes cast-stride{0%,100%{transform:none}50%{transform:translateY(-1.7px)}}
 .cast-pet{position:absolute;transform-origin:50% 85%;pointer-events:none}
 #show-shuffle .cast-pet{bottom:-11px;left:-7px;width:78px;height:78px}
-#show-heart .cast-pet{bottom:-4px;left:3px;width:58px;height:58px}
-#show-heart .cast-pet img{display:block;width:100%;height:100%}
+#show-companion .cast-pet{bottom:-9px;left:-2px;width:68px;height:68px}
+#show-companion .cast-pet img{display:block;width:100%;height:100%}
 .show-cast:not(.cast-walk) .cast-pet img{transform-origin:50% 86%}
 #show-shuffle:not(.cast-walk) .cast-deck:not(.is-shuffling) img{animation:cast-rest 2.4s ease-in-out infinite}
-#show-heart:not(.cast-walk):not(.is-hopping) img{animation:cast-rest 1.85s ease-in-out infinite}
-/* Animate the original pixel layers: alternating front paws, then springy ears.
-   Only the walking nodes are segmented. Feedback, photos and cards stay intact. */
-#show-shuffle.cast-walk .cast-deck::before,#show-shuffle.cast-walk .cast-deck::after,
-#show-heart.cast-walk .cast-pet::before{
+#show-companion:not(.cast-walk):not(.is-hopping) img{animation:cast-rest 1.85s ease-in-out infinite}
+/* Only split the walking Shuffleling’s front paws. Keep Neon and its orbit intact. */
+#show-shuffle.cast-walk .cast-deck::before,#show-shuffle.cast-walk .cast-deck::after{
  content:"";position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;
  background:var(--cast-art) 0 0/100% 100% no-repeat
 }
@@ -593,8 +591,6 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 }
 #show-shuffle.cast-walk .cast-deck::before{clip-path:inset(73% 62% 0 26%);transform:translateY(var(--paw-left,0))}
 #show-shuffle.cast-walk .cast-deck::after{clip-path:inset(75% 45.4% 0 43%);transform:translateY(var(--paw-right,0))}
-#show-heart.cast-walk .cast-pet img{clip-path:inset(35% 0 0)}
-#show-heart.cast-walk .cast-pet::before{clip-path:inset(0 0 61%);transform-origin:45% 40%;transform:rotate(var(--ear-angle,0deg))}
 .cast-tag{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);display:block;white-space:nowrap;font-size:15px;line-height:24px;color:#292141;background:#8bf4da;border:2px solid #2c1b49;letter-spacing:-.4px;padding:0 10px;border-radius:20px;font-weight:800;box-shadow:0 3px 0 #2c1b4926}
 .cast-hand{position:absolute;left:-1px;bottom:19px;width:19px;height:20px;opacity:0;transform-origin:55% 100%;pointer-events:none}
 .is-waving .cast-hand{animation:cast-wave 1.65s .25s ease-in-out both}
@@ -620,7 +616,7 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 }
 @keyframes cast-pounce{0%,100%{transform:none}17%,72%{transform:translateY(3px) scale(1.05,.93)}35%{transform:translateY(-6px) rotate(-5deg)}52%{transform:translateY(-3px) rotate(4deg)}}
 .show-cast img:not([src]){visibility:hidden}
-#show-heart.is-hopping img{animation:cast-hop .72s ease-out both}
+#show-companion.is-hopping img{animation:cast-hop .72s ease-out both}
 @keyframes cast-hop{0%,100%{transform:none}12%,80%{transform:translateY(2px) scale(1.05,.91)}40%{transform:translateY(-17px) rotate(6deg)}}
 .cast-feedback{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;color:#532989;font-size:.9rem;font-weight:750;background:#eee6fa;border-radius:13px;margin:8px 0}
 .cast-feedback .cast-deck{zoom:.72}

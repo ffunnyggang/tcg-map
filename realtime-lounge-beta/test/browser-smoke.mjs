@@ -131,7 +131,7 @@ const client={from(table){
  if(needsName){
   await wait(()=>!e('join-button').hidden,'lobby');
   assert(!resumeCalls&&e('game').hidden,'no auto-resume for missing or assigned name');
-  assert(e('profile-name').textContent==='미설정','prompt for a chosen name');
+  assert(e('profile-name').textContent==='닉네임 설정 필요'&&e('entry-next').textContent==='닉네임과 입장코드 입력','prompt for a chosen name');
   e('join-button').click();
   const field=e('entry-nickname'),code=e('code'),submit=e('invite-submit');
   assert(e('invite-dialog').open&&!field.disabled&&document.activeElement===field,'inline nickname field');
@@ -153,8 +153,12 @@ const client={from(table){
  }else if(scenario==='logout'){
   await wait(()=>!e('entry-logout').hidden&&!e('join').hidden&&!e('join-button').hidden,'authenticated entry');
   assert(e('entry-logout').closest('.entry-profile')&&e('profile-name').textContent===originalName,'logout adjacent to profile');
+  assert(e('entry-next').textContent==='입장코드 입력하기'&&e('entry-login-help').hidden,'existing profile CTA');
+  assert(e('entry-count').textContent==='접속 중 2 / 100명','current occupancy');
+  e('poster-open').click();assert(e('poster-dialog').open&&e('poster-full').src.endsWith('/show-entry-hall-v1.webp'),'full event poster');e('poster-close').click();
   e('join-button').click();assert(e('entry-nickname-fields').hidden&&e('entry-nickname').disabled,'named account code only');e('invite-close').click();
   e('entry-logout').click();await wait(()=>!e('login').hidden&&e('join').hidden&&e('entry-logout').hidden,'signed out entry');
+  assert(!e('entry-login-help').hidden&&e('entry-count').textContent==='정원 100명','clear occupancy after logout');
   assert(signOutCalls===1&&e('profile-name').textContent==='수집가'&&e('game').hidden,'single logout and clean state');
  }else if(scenario==='anonymous'){
   await wait(()=>!e('login').hidden,'logged out entry');

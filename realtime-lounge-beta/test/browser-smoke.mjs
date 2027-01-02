@@ -153,6 +153,20 @@ const client={from(table){
  }else if(scenario==='logout'){
   await wait(()=>!e('entry-logout').hidden&&!e('join').hidden&&!e('join-button').hidden,'authenticated entry');
   assert(e('entry-logout').closest('.entry-profile')&&e('profile-name').textContent===originalName,'logout adjacent to profile');
+  const saved=e('avatar-compact').dataset.avatar;
+  e('edit-avatar').click();
+  const hero=e('avatar-preview'),pick=(id,index)=>e(id).children[index].click();
+  assert(e('avatar-dialog').open&&e('avatar-sheet').dataset.part==='1'&&hero.dataset.avatar===saved,'hair opens with saved look');
+  assert(e('avatar-options').children[0].textContent==='볼캡','atlas hair label');
+  e('avatar-next').click();e('avatar-walk').click();
+  assert(hero.style.getPropertyValue('--atlas-y')==='33.33333%'&&hero.classList.contains('av-moving'),'turn and walk preview');
+  pick('avatar-options',1);pick('avatar-palette',3);
+  assert(hero.dataset.avatar!==saved&&e('avatar-compact').dataset.avatar===saved,'draft only');
+  e('avatar-reset').click();
+  assert(hero.dataset.avatar===saved&&!hero.classList.contains('av-moving'),'reset without saving');
+  pick('avatar-tabs',0);pick('avatar-options',1);pick('avatar-tabs',1);
+  assert(e('avatar-options').children[0].textContent==='단발','alternate atlas labels');
+  e('cancel-avatar').click();assert(e('avatar-compact').dataset.avatar===saved,'cancel does not write');
   assert(e('entry-next').textContent==='입장코드 입력하기'&&e('entry-login-help').hidden,'existing profile CTA');
   assert(e('entry-count').textContent==='접속 중 2 / 100명','current occupancy');
   e('poster-open').click();assert(e('poster-dialog').open&&e('poster-full').src.endsWith('/show-entry-hall-v2.webp'),'full event poster');e('poster-close').click();

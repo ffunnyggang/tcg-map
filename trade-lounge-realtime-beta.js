@@ -695,8 +695,19 @@
       const w=Object.assign(layout.boothRoute(booth),{node,sprite,tag,face:booth.side==='east'?'right':'down'});
       byBooth.set(booth.id,w);draw(w);world.append(node);return w;
     }
+    // Booth 07 has a house character, not a member account. Do not add it
+    // to room presence or require a personal avatar in the host roster.
     function update(offline){
       if(!layout.boothRoute)return;
+      const shop=booths.find(b=>b.id==='07');
+      if(playing&&shop&&!byBooth.has(shop.id)){
+        const w=create(shop);
+        w.sprite.dataset.atlas='true';
+        w.sprite.style.setProperty('--avatar','url("./assets/location/gold-host.png")');
+        w.tag.textContent='용산골드카드';
+      }else if(!playing&&byBooth.has('07')){
+        byBooth.get('07').node.remove();byBooth.delete('07');
+      }
       for(const booth of booths){
         if(!/^0[1-6]$/.test(booth.id))continue;
         const look=offline?.[booth.id];

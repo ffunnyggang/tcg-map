@@ -160,6 +160,20 @@ const client={from(table){
   assert(e('avatar-options').children[0].textContent==='볼캡','atlas hair label');
   e('avatar-next').click();e('avatar-walk').click();
   assert(hero.style.getPropertyValue('--atlas-y')==='33.33333%'&&hero.classList.contains('av-moving'),'turn and walk preview');
+  // Five independent hair styles × five garments, without changing saved IDs.
+  const combinations=new Set();
+  for(let h=0;h<5;h++){
+   pick('avatar-tabs',1);assert(e('avatar-options').children.length===5,'five hair styles');
+   pick('avatar-options',h);
+   pick('avatar-tabs',3);assert(e('avatar-options').children.length===5,'five garments');
+   for(let o=0;o<5;o++){
+    pick('avatar-options',o);
+    assert(Number(hero.dataset.avatar)===2212+1600*h+4*o,'stable wardrobe slots');
+    combinations.add(hero.dataset.avatar);
+   }
+  }
+  assert(combinations.size===25,'all combinations are independent');
+  e('avatar-reset').click();pick('avatar-tabs',1);
   pick('avatar-options',1);pick('avatar-palette',3);
   assert(hero.dataset.avatar!==saved&&e('avatar-compact').dataset.avatar===saved,'draft only');
   e('avatar-reset').click();

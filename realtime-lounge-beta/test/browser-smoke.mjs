@@ -24,7 +24,9 @@ let products=Array.from({length:scenario==='vendor'?49:9},(_,i)=>({id:i===0?phot
 let mySales=[],attached=[];
 const detail=()=>({thumbnail:icon,thumbnail_revision:iconVersion,market:mySales.filter(x=>attached.includes(x.id)),binders:boothBooks(),booth:'01',name,description:vendorDescription,website:site,kakao,admin:staff,limit:50,photos:products.map(({id,name,price,thumb})=>({id,name,price,thumb}))});
 const state=()=>({self:a,room_title:scenario==='binder'?'퍼니핀 트레이드 라운지 · 실시간 베타':'퍼니카드쇼 · 실시간 베타',shared_binder:shareIds[0]||null,share_ids:shareIds,people:[{id:a,name:'나',avatar:2212,x:(scenario==='binder'||scenario==='chat')?450:(scenario==='shop'?341:219),y:(scenario==='binder'||scenario==='chat')?320:(scenario==='shop'?189:510),shared:shareIds.length>0,binder_revision:shareIds.join(','),binder_count:shareIds.length},{id:b,name:'참가자',avatar:2212,x:500,y:350,shared:peerShared,binder_count:peerShared?(scenario==='chat'?1:2):0,binder_revision:peerShared?'r1':null}],bubbles:[]});
-let nickname=scenario==='nickname'?'':'나',resumeCalls=0,joinCalls=0;
+const needsName=['nickname','assigned4','assigned6'].includes(scenario);
+const originalName=({nickname:'',assigned4:'FUNY회원1111',assigned6:'FUNY회원111111',logout:'FUNY회원별콩'})[scenario]??'나';
+let nickname=originalName,resumeCalls=0,joinCalls=0;
 let shopReads=0, catalogEnabled=false, catalogKeys=[], catalogRev=0;
 const catalogItems=[
  {id:'pack_1',title:'전시 박스',kind:'box',price:10000},
@@ -101,7 +103,7 @@ const client={from(table){
  return {data:detail()};
  }if(action==='entry')return {data:{count:2,capacity:100,avatar:2212,colors:{},profile:{nickname}}};
  if(action==='resume')resumeCalls++;
- if(action==='join'&&scenario==='nickname'){
+ if(action==='join'&&needsName){
   joinCalls++;
   if(p.avatar!==2212||p.nickname_for!==a)return {error:{message:'LOGIN_REQUIRED'}};
   if(p.code!=='518672')return {data:{join_error:'BAD_CODE'}};
@@ -125,17 +127,22 @@ const client={from(table){
  window.addEventListener('error',event=>{document.body.dataset.smokeError=String(event.message);});
  window.addEventListener('DOMContentLoaded',async()=>{
  try{
- if(scenario==='nickname'){
+ if(needsName){
   await wait(()=>!e('join-button').hidden,'lobby');
-  assert(!resumeCalls&&e('game').hidden,'no auto-resume for missing name');
+  assert(!resumeCalls&&e('game').hidden,'no auto-resume for missing or assigned name');
+  assert(e('profile-name').textContent==='미설정','prompt for a chosen name');
   e('join-button').click();
   const field=e('entry-nickname'),code=e('code'),submit=e('invite-submit');
   assert(e('invite-dialog').open&&!field.disabled&&document.activeElement===field,'inline nickname field');
   code.value='111111';field.value='!';submit.click();await sleep(25);
   assert(!joinCalls&&field.getAttribute('aria-invalid')==='true','malformed nickname blocked');
+  for(const value of ['FUNY회원1111','FUNY회원111111','FUNY회원B7C9','funy회원abcdef']){
+   field.value=value;field.dispatchEvent(new Event('input'));submit.click();await sleep(25);
+   assert(!joinCalls&&e('invite-status').textContent.includes('자동 생성'),'assigned format blocked');
+  }
   field.value='수집가12';field.dispatchEvent(new Event('input'));submit.click();
   await wait(()=>!submit.disabled&&code.getAttribute('aria-invalid')==='true','incorrect invite');
-  assert(!nickname&&field.value==='수집가12','wrong invite keeps draft, no save');
+  assert(nickname===originalName&&field.value==='수집가12','wrong invite keeps draft, no save');
   code.value='518672';code.dispatchEvent(new Event('input'));field.value='중복';submit.click();
   await wait(()=>!submit.disabled&&e('invite-status').textContent.includes('이미 사용'),'duplicate shown');
   assert(code.value==='518672'&&e('game').hidden,'duplicate preserves code');
@@ -144,7 +151,7 @@ const client={from(table){
   assert(nickname==='수집가12'&&!e('invite-dialog').open&&e('profile-name').textContent===nickname,'profile saved');
  }else if(scenario==='logout'){
   await wait(()=>!e('entry-logout').hidden&&!e('join').hidden&&!e('join-button').hidden,'authenticated entry');
-  assert(e('entry-logout').closest('.entry-profile')&&e('profile-name').textContent==='나','logout adjacent to profile');
+  assert(e('entry-logout').closest('.entry-profile')&&e('profile-name').textContent===originalName,'logout adjacent to profile');
   e('join-button').click();assert(e('entry-nickname-fields').hidden&&e('entry-nickname').disabled,'named account code only');e('invite-close').click();
   e('entry-logout').click();await wait(()=>!e('login').hidden&&e('join').hidden&&e('entry-logout').hidden,'signed out entry');
   assert(signOutCalls===1&&e('profile-name').textContent==='수집가'&&e('game').hidden,'single logout and clean state');
@@ -495,7 +502,7 @@ const client={from(table){
  });
 }
 try{
- for(const scenario of ['nickname','binder','vendor','shop','logout','anonymous','chat','booth-binders','booth-prices']){
+ for(const scenario of ['nickname','assigned4','assigned6','binder','vendor','shop','logout','anonymous','chat','booth-binders','booth-prices']){
   const inline='const jpeg='+JSON.stringify(jpeg)+';('+mock.toString()+')('+JSON.stringify(scenario)+');';
   const page=src.replace(/<script defer src="\.\/web-auth\.js[^"]*"><\/script>/, '<script>'+inline+'</script>').replace('<head>','<head><base href="'+pathToFileURL(root.endsWith('/')||root.endsWith('\\')?root:root+'/').href+'">');
   const p=join(temp,scenario+'.html');writeFileSync(p,page);

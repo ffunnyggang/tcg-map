@@ -2,28 +2,42 @@
 .shell:not(.playing) #welcome {
   width:100%;height:100vh;height:100dvh;max-height:none;min-height:0;
   display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
-  border-radius:0;background:#23125c;
+  border-radius:0;
 }
 #welcome,#invite-dialog {font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.045em;-webkit-font-smoothing:antialiased}
 #welcome button,#invite-dialog button,#invite-dialog input{letter-spacing:inherit;font-family:inherit}
 .show-entry-stage{position:relative;flex:1 0 calc(178px + env(safe-area-inset-top));min-height:0;isolation:isolate;overflow:hidden;margin-bottom:-26px}
+/* The artwork has alpha around the hall. Paint one soft pool of light on
+   the container rather than stretching and blurring another copy behind it.
+   Keep the logo on its original navy even when the poster is letterboxed. */
+.show-entry-stage,#poster-dialog {
+  --glow-x:50%;
+  --glow-y:76%;
+  --glow-width:84%;
+  --glow-height:44%;
+  background:
+    radial-gradient(ellipse var(--glow-width) var(--glow-height) at var(--glow-x) var(--glow-y),
+      rgb(160 114 251 / 52%),rgb(136 86 232 / 37%) 37%,rgb(121 76 221 / 13%) 72%,transparent 100%),
+    linear-gradient(#23125c 35%,#281563 52%,#341e77 83%,#301b70);
+}
+#poster-dialog {
+  --glow-y:calc(50% + min(26dvh,32vw));
+  --glow-height:min(44dvh,54vw);
+  background:
+    radial-gradient(ellipse var(--glow-width) var(--glow-height) at 50% var(--glow-y),
+      rgb(160 114 251 / 55%),rgb(136 86 232 / 34%) 37%,rgb(121 76 221 / 12%) 72%,transparent 100%),
+    #23125c;
+}
 #welcome #poster-open,#welcome #poster-open:hover {
   position:absolute;inset:0;width:100%;height:100%;max-height:none;
-  display:block;border:0;margin:0;padding:0;aspect-ratio:auto;
-  background:linear-gradient(#23125c 38%,#39207d 72%,#442487);
+  display:block;border:0;margin:0;padding:0;aspect-ratio:auto;background:transparent;
 }
-#welcome #poster-open::after{display:none}
-#welcome #poster-open::before{
-  content:"";position:absolute;inset:env(safe-area-inset-top) 0 0;pointer-events:none;
-  background:url("./show-entry-hall-v1.webp") center/100% 100% no-repeat;
-  filter:blur(16px);opacity:.32;
-}
+#welcome #poster-open::after,#welcome #poster-open::before{display:none}
 #welcome #poster-open>img{
   inset:env(safe-area-inset-top) 0 22px;margin:auto;width:auto;height:auto;max-width:100%;
   max-height:calc(100% - 22px - env(safe-area-inset-top));object-fit:contain;
-  mask-image:linear-gradient(transparent,#000 4%,#000 94%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
-  mask-composite:intersect;
 }
+
 #welcome #entry-close,#welcome #entry-share{height:44px;width:44px;border:1px solid #ffffff38;background:#ffffff12;color:white;box-shadow:none;top:calc(15px + env(safe-area-inset-top));backdrop-filter:none}
 .enlarge{position:absolute;bottom:calc(8% + 16px);left:5.5%;font-size:11px;color:white;display:flex;align-items:center;gap:5px;line-height:1;font-weight:500;letter-spacing:-.02em}
 .show-entry-card{color-scheme:light;position:relative;flex:0 0 auto;background:white;color:#211737;border-radius:28px 28px 0 0;padding:26px 21px calc(21px + env(safe-area-inset-bottom));box-shadow:0 -5px 25px #14033922;text-align:left}
@@ -116,7 +130,11 @@ body:has(#invite-dialog[open]) #welcome .enlarge{visibility:hidden}
 }
 @media (min-width:720px) and (min-aspect-ratio:6/5), (orientation:landscape) and (min-width:570px) and (max-height:540px) {
   .shell:not(.playing){width:min(100%,1080px);max-width:1080px}
-  .shell:not(.playing) #welcome{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(318px,1fr);grid-template-rows:minmax(100%,auto);align-items:stretch}
+  .show-entry-stage{background:transparent}
+  .shell:not(.playing) #welcome{background:
+    radial-gradient(ellipse 53% 40% at 26% 74%,rgb(150 94 245 / 52%),rgb(129 75 212 / 24%) 52%,transparent 100%),
+    linear-gradient(#23125c 35%,#2a1767 55%,#341d76 86%,#2f1a6c);
+    display:grid;grid-template-columns:minmax(0,1.12fr) minmax(318px,1fr);grid-template-rows:minmax(100%,auto);align-items:stretch}
   .show-entry-stage{margin:0}
   #welcome #poster-open>img{bottom:0;max-height:calc(100% - env(safe-area-inset-top))}
   .show-entry-card{align-self:center;display:flex;flex-direction:column;justify-content:center;border-radius:24px 0 0 24px;padding-right:max(18px,env(safe-area-inset-right));padding-top:max(20px,env(safe-area-inset-top))}

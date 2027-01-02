@@ -155,7 +155,7 @@ const client={from(table){
   assert(e('entry-logout').closest('.entry-profile')&&e('profile-name').textContent===originalName,'logout adjacent to profile');
   assert(e('entry-next').textContent==='입장코드 입력하기'&&e('entry-login-help').hidden,'existing profile CTA');
   assert(e('entry-count').textContent==='접속 중 2 / 100명','current occupancy');
-  e('poster-open').click();assert(e('poster-dialog').open&&e('poster-full').src.endsWith('/show-entry-hall-v1.webp'),'full event poster');e('poster-close').click();
+  e('poster-open').click();assert(e('poster-dialog').open&&e('poster-full').src.endsWith('/show-entry-hall-v2.webp'),'full event poster');e('poster-close').click();
   e('join-button').click();assert(e('entry-nickname-fields').hidden&&e('entry-nickname').disabled,'named account code only');e('invite-close').click();
   e('entry-logout').click();await wait(()=>!e('login').hidden&&e('join').hidden&&e('entry-logout').hidden,'signed out entry');
   assert(!e('entry-login-help').hidden&&e('entry-count').textContent==='정원 100명','clear occupancy after logout');

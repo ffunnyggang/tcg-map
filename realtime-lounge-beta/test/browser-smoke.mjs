@@ -166,22 +166,23 @@ const client={from(table){
  if(scenario==='hosts'){
   const nodes=()=>[...document.querySelectorAll('.booth-host')];
   const host=id=>nodes().find(n=>n.dataset.host===id);
-  assert(nodes().length===5&&!host('04')&&!host('07'),'only five assigned booth hosts');
+  assert(nodes().length===6&&!host('04')&&host('07'),'five assigned hosts plus the shop keeper');
+  assert(host('07').querySelector('.sprite').style.getPropertyValue('--avatar').includes('gold-host.png'),'shop artwork');
   assert(document.querySelectorAll('.actor').length===2,'hosts are not players');
   assert(host('02').querySelector('.sprite').dataset.avatar==='10239','saved booth look');
   assert(nodes().every(n=>getComputedStyle(n).pointerEvents==='none'&&+n.style.zIndex<+document.querySelector('[data-booth-id="'+n.dataset.host+'"]').style.zIndex),'behind table, not interactive');
   const tag=id=>host(id).querySelector('.host-tag');
-  assert(nodes().every(n=>tag(n.dataset.host).textContent===offline[n.dataset.host].name),'profile names instead of NPC');
+  assert(nodes().every(n=>tag(n.dataset.host).textContent===(n.dataset.host==='07'?'용산골드카드':offline[n.dataset.host].name)),'profile names instead of NPC');
   const before=host('03');
   offline['03'].name='별콩';
   await wait(()=>tag('03').textContent==='별콩','nickname updated on sync');
   assert(host('03')===before,'name refresh keeps the walker');
   const look=offline['02'];delete offline['02'];
   await wait(()=>!host('02'),'online owner removes stand-in');
-  assert(nodes().length===4,'only that stand-in removed');
+  assert(nodes().length===5&&host('07'),'only that stand-in removed');
   offline['02']={...look,avatar:14211};
   await wait(()=>host('02')?.querySelector('.sprite').dataset.avatar==='14211','new look on return');
-  assert(nodes().length===5&&tag('02').textContent==='bluecat','no duplicate on update, name restored');
+  assert(nodes().length===6&&tag('02').textContent==='bluecat','no duplicate on update, name restored');
   e('leave').click();await wait(()=>e('game').hidden,'left');
   assert(!nodes().length,'stand-ins removed on leave');
  }else if(scenario==='binder'){

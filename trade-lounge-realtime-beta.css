@@ -932,3 +932,8 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 
 .booth-host .host-tag:empty{display:none}
 .booth-host[data-side="south"] .host-tag{left:auto;right:50px;bottom:41px;transform:none;max-width:84px}
+
+/* Same scale as booth keepers, with the gold shop's nameplate. */
+.booth-host[data-host="07"] .host-tag{
+ background:#45280f;color:#fff0ae;border-color:#fce295;
+}

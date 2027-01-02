@@ -157,7 +157,7 @@ const client={from(table){
   e('edit-avatar').click();
   const hero=e('avatar-preview'),pick=(id,index)=>e(id).children[index].click();
   assert(e('avatar-dialog').open&&e('avatar-sheet').dataset.part==='1'&&hero.dataset.avatar===saved,'hair opens with saved look');
-  assert(e('avatar-options').children[0].textContent==='크롭컷'&&e('avatar-options').children[1].textContent==='리젠트컷','two short haircuts');
+  assert(e('avatar-options').children[0].textContent==='숏 크롭컷'&&e('avatar-options').children[1].textContent==='아이비리그컷','two short haircuts');
   // Real-clock browser: verify the hi-res atlas is present, not the 88px
   // offline fallback. --dump-dom's virtual clock can outrun image decoding.
   if(location.protocol!=='file:'){

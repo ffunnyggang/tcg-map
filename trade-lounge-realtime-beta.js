@@ -72,7 +72,7 @@
   const STUDIO=2212, MAX_AVATAR=STUDIO+16000-1;
   const studioNames=[
     ['남자','여자'],
-    ['크롭컷','리젠트컷','가르마','내추럴 펌','볼캡'],
+    ['숏 크롭컷','아이비리그컷','가르마','내추럴 펌','볼캡'],
     ['기본','볼터치','둥근 안경','미소','주근깨'],
     ['티셔츠','맨투맨','후디','데님 셔츠','카디건']
   ];
@@ -582,7 +582,7 @@
         img.onerror=()=>reject(Error('Wardrobe unavailable'));
         img.onload=()=>img.naturalWidth===1100&&img.naturalHeight===1944?
           resolve(img):reject(Error('Unexpected wardrobe dimensions'));
-        img.src='./show-look-parts-v1.webp';
+        img.src='./show-look-parts-v2.webp';
       }).catch(err=>{lookbook=null;throw err;});
     }
     return lookbook;
@@ -630,8 +630,9 @@
         if(v<20)continue;
         const warm=r>186&&r>g+10&&g>b+6;
         if(head){
-          const cheek=row===0?dy>=-77&&Math.abs(dx)<63:
-            row===1?dy>=-76&&dx>-40:dy>=-36&&Math.abs(dx)>36;
+          const short=!sex&&h<2;
+          const cheek=row===0?dy>=-77&&Math.abs(dx)<(short?65:63):
+            row===1?dy>=-76&&dx>-40:dy>=-36&&(Math.abs(dx)>36||short&&dy>=-9);
           if(cheek&&(skinMask[i/4]||warm&&r>215)){
             if(r<g+6||g<=b+3||r<84)continue;
             if(complexion&&!(row===0&&Math.abs(dx)<10&&dy>-20&&dy<-8&&g<171))dye(data,i,complexion,v,224);
@@ -665,7 +666,7 @@
     return part;
   }
   function lookExpression(c,face,side,sex,h){
-    const eye=side?[[34,30,33,35,39,33,31,36,35,39][5*sex+h]]:[-22,22];
+    const eye=side?[[35,35,33,35,39,33,31,36,35,39][5*sex+h]]:[-22,22];
     c.save();c.translate(110,side?127:sex?130:129);c.lineCap='round';
     if(face===2){
       c.lineWidth=3.8;c.strokeStyle='#301e39';c.fillStyle='#d4eaff2e';

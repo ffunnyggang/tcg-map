@@ -211,8 +211,8 @@
   }
   // Both approved 4:5 templates contain only event artwork. The avatar,
   // optional Hatring and opt-in display name are rendered locally per visitor.
-  const photoBackgrounds={light:'./show-photo-light-v1.webp',dark:'./show-photo-dark-v1.webp'};
-  const heartPosition={light:[729,1073,226],dark:[754,1072,305]};
+  const photoBackgrounds={day:'./show-photo-day-v2.webp',night:'./show-photo-night-v2.webp'};
+  const heartPosition=[710,1072,223];
   function drawCutout(ctx,img,frame,x,bottom,size,border=0,angle=0){
     const tile=frame===null?img.naturalWidth:img.naturalWidth/3;
     const layer=document.createElement('canvas'),pad=border+6;
@@ -231,52 +231,43 @@
     ctx.drawImage(layer,-layer.width/2,-layer.height/2);ctx.restore();
     layer.width=layer.height=1;
   }
-  function drawPhotoName(ctx,name,light){
+  function drawPhotoName(ctx,name){
     if(!name)return;
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold 57px "Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif';
+    ctx.font='bold 51px "Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif';
     if('letterSpacing' in ctx)ctx.letterSpacing='-1px';
-    const fitted=Math.min(700,ctx.measureText(name).width);
-    if(light){
-      const half=Math.max(216,Math.ceil(fitted/2)+82);
-      ctx.translate(540,1144);ctx.rotate(-.048);
-      ctx.beginPath();ctx.moveTo(54-half,-54);
-      ctx.arc(half-54,0,54,-Math.PI/2,Math.PI/2);
-      ctx.arc(54-half,0,54,Math.PI/2,Math.PI*1.5);
-      ctx.closePath();ctx.fillStyle='#2b1458';ctx.fill();
-      ctx.lineWidth=10;ctx.strokeStyle='white';ctx.stroke();
-      for(const x of [50-half,half-50]){
-        ctx.beginPath();ctx.moveTo(x,-16);
-        for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]])ctx.quadraticCurveTo(x,0,x+a*16,b*16);
-        ctx.fillStyle='#a6fce5';ctx.fill();
-      }
-      ctx.fillStyle='#fff';ctx.fillText(name,0,-2,700);
-    }else{
-      ctx.lineJoin='round';ctx.lineWidth=9;ctx.strokeStyle='#22164a';
-      ctx.strokeText(name,540,1161,820);ctx.fillStyle='#fff';ctx.fillText(name,540,1161,820);
+    const half=Math.max(192,Math.ceil(Math.min(700,ctx.measureText(name).width)/2)+78);
+    ctx.translate(540,1160);ctx.rotate(-.047);
+    ctx.beginPath();ctx.moveTo(48-half,-49);
+    ctx.arcTo(half,-49,half,49,48);ctx.arcTo(half,49,-half,49,48);
+    ctx.arcTo(-half,49,-half,-49,48);ctx.arcTo(-half,-49,half,-49,48);
+    ctx.closePath();ctx.fillStyle='#35185e';ctx.fill();ctx.lineWidth=8;ctx.strokeStyle='white';ctx.stroke();
+    for(const x of [47-half,half-47]){
+      ctx.beginPath();ctx.moveTo(x,-15);
+      for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]])ctx.quadraticCurveTo(x,0,x+a*15,b*15);
+      ctx.fillStyle='#a6fce5';ctx.fill();
     }
-    ctx.restore();
+    ctx.fillStyle='#fff';ctx.fillText(name,0,-2,700);ctx.restore();
   }
   function renderCard(avatar,background,nickname,theme,companion){
     const canvas=document.createElement('canvas'),w=1080,h=1350;
     canvas.width=w;canvas.height=h;
-    const ctx=canvas.getContext('2d'),light=theme==='light';
+    const ctx=canvas.getContext('2d');
     ctx.drawImage(background,0,0,w,h);
-    if(light)drawCutout(ctx,avatar,1,companion?451:520,1039,companion?736:772,18,-.05);
-    else drawCutout(ctx,avatar,0,companion?454:540,1068,759);
-    if(light){
-      // Lift the sticker heart clear of Hatring's ears in the two-shot.
-      ctx.save();ctx.translate(772,companion?741:846);ctx.rotate(.14);
-      const rows=['01100110','11111111','11111111','01111110','00111100','00011000'];
-      for(const front of [false,true])rows.forEach((row,y)=>[...row].forEach((cell,x)=>{
-        if(cell!=='1')return;
-        ctx.fillStyle=front?(y<2?'#ff8aca':'#ff43a2'):'#fff';
-        const pad=front?0:9;ctx.fillRect(x*15-pad,y*15-pad,16+2*pad,16+2*pad);
-      }));
-      ctx.fillStyle='#ffe6fd';ctx.fillRect(15,15,15,15);ctx.restore();
+    // The same centered pose in both halls. Re-center the owner alone if
+    // Hatring is deselected; the background carries no participant data.
+    const x=companion?459:540;
+    function shadow(cx,cy,rx,ry){
+      ctx.fillStyle=theme==='day'?'#886ec43b':'#10052f88';
+      ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill();
     }
-    if(companion)drawCutout(ctx,companion,null,...heartPosition[theme],light?8:0);
-    drawPhotoName(ctx,nickname,light);
+    shadow(x+8,1081,187,25);
+    drawCutout(ctx,avatar,1,x,1072,567,14,-.048);
+    if(companion){
+      shadow(711,1075,80,15);
+      drawCutout(ctx,companion,null,...heartPosition,8);
+    }
+    drawPhotoName(ctx,nickname);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
       canvas.width=canvas.height=1;
       if(blob)resolve(blob);else reject(Error('PNG'));
@@ -285,13 +276,13 @@
   function photo(me,getAtlas){
     reset();const token=revision,host=$('booth-content');
     const group=element('div','show-wall'),bar=element('div','show-formats');
-    const light=element('button','','밝은버전'),dark=element('button','','다크버전');
+    const day=element('button','','낮 버전'),night=element('button','','밤 버전');
     bar.setAttribute('role','group');bar.setAttribute('aria-label','포토월 디자인 선택');
-    bar.append(light,dark);
+    bar.append(day,night);
     const picture=element('img','show-picture');picture.alt='내 아바타로 만든 퍼니카드쇼 참석 이미지';picture.hidden=true;
     const check=element('input','');check.type='checkbox';check.checked=false;
     const name=element('label','show-nickname');name.append(check,document.createTextNode('내 닉네임 표시'));name.hidden=!me?.name;
-    const together=element('input','');together.type='checkbox';together.checked=false;together.id='show-together';
+    const together=element('input','');together.type='checkbox';together.checked=true;together.id='show-together';
     const heartOption=element('label','show-nickname cast-choice');
     const icon=element('img','');icon.src=$('show-heart').querySelector('img').dataset.castSrc;icon.alt='';
     heartOption.append(together,icon,document.createTextNode('하트링과 같이 찍기'));
@@ -301,8 +292,7 @@
     const hint=element('p','hint','이미지를 만들고 있어요.');hint.setAttribute('role','status');
     actions.append(save,share);actions.hidden=true;
     group.append(bar,box,options,actions,hint);host.replaceChildren(group);
-    let theme='light',renderId=0,photoFile;
-    const companionChoice={light:false,dark:true};
+    let theme='day',renderId=0,photoFile;
     const backgrounds=new Map();
     const avatarImage=getAtlas().then(image);
     function loadBackground(style){
@@ -316,7 +306,7 @@
       box.querySelector('.cast-arrival')?.remove();
       const wasSolo=picture.dataset.solo==='true'&&!picture.hidden;
       const jumping=hop===true&&withHeart&&wasSolo&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-      light.setAttribute('aria-pressed',String(style==='light'));dark.setAttribute('aria-pressed',String(style==='dark'));
+      day.setAttribute('aria-pressed',String(style==='day'));night.setAttribute('aria-pressed',String(style==='night'));
       actions.hidden=true;picture.hidden=!jumping;photoFile=null;save.removeAttribute('href');hint.textContent='이미지를 만들고 있어요.';
       try{
         const [avatar,background]=await Promise.all([avatarImage,loadBackground(style)]);
@@ -336,7 +326,7 @@
         if(!valid(token)||renderId!==id)return;
         if(jumping){
           const guest=element('img','cast-arrival');guest.alt='';guest.src=icon.src;
-          const [x,bottom,size]=heartPosition[style];
+          const [x,bottom,size]=heartPosition;
           guest.style.left=((x-size/2)/1080*100)+'%';
           guest.style.top=((bottom-size*.93)/1350*100)+'%';
           guest.style.width=(size/1080*100)+'%';box.append(guest);
@@ -359,12 +349,12 @@
     }
     function select(style){
       if(theme===style&&picture.src&&!picture.hidden)return;
-      theme=style;together.checked=!together.disabled&&companionChoice[theme];
+      theme=style;
       void refresh();
     }
-    light.onclick=()=>select('light');dark.onclick=()=>select('dark');
+    day.onclick=()=>select('day');night.onclick=()=>select('night');
     check.onchange=()=>void refresh();
-    together.onchange=()=>{companionChoice[theme]=together.checked;void refresh(together.checked);};
+    together.onchange=()=>void refresh(together.checked);
     share.onclick=async()=>{
       if(!photoFile||!valid(token))return;
       try{await navigator.share({files:[photoFile]});}

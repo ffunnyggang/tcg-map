@@ -138,9 +138,11 @@ test('local patrols use smooth, independent, passable routes around their own ex
 test('photo wall, shop permissions, and inactive Garapon are separate surfaces',()=>{
  const events=src('trade-show-events.js');
  assert.match(events,/w=1080,h=1350/);assert(!events.includes('9:16'));
- assert(events.includes('밝은버전')&&events.includes('다크버전'));
- for(const style of ['light','dark']){
-   const asset='show-photo-'+style+'-v1.webp';
+ assert(events.includes('낮 버전')&&events.includes('밤 버전'));
+ assert(events.includes('companion?459:540'));
+ assert(events.includes('together.checked=true'));
+ for(const style of ['day','night']){
+   const asset='show-photo-'+style+'-v2.webp';
    assert(events.includes(asset));
    const bytes=readFileSync(new URL('../../'+asset,import.meta.url));
    assert.equal(bytes.toString('ascii',8,12),'WEBP');

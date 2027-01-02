@@ -1,0 +1,131 @@
+/* FUNY Card Show: entry only. Keep the playfield and existing room sheets separate. */
+.shell:not(.playing) #welcome {
+  width:100%;height:100vh;height:100dvh;max-height:none;min-height:0;
+  display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+  border-radius:0;background:#23125c;
+}
+#welcome,#invite-dialog {font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.045em;-webkit-font-smoothing:antialiased}
+#welcome button,#invite-dialog button,#invite-dialog input{letter-spacing:inherit;font-family:inherit}
+.show-entry-stage{position:relative;flex:1 0 calc(178px + env(safe-area-inset-top));min-height:0;isolation:isolate;overflow:hidden;margin-bottom:-26px}
+#welcome #poster-open,#welcome #poster-open:hover {
+  position:absolute;inset:0;width:100%;height:100%;max-height:none;
+  display:block;border:0;margin:0;padding:0;aspect-ratio:auto;
+  background:linear-gradient(#23125c 38%,#39207d 72%,#442487);
+}
+#welcome #poster-open::after{display:none}
+#welcome #poster-open::before{
+  content:"";position:absolute;inset:env(safe-area-inset-top) 0 0;pointer-events:none;
+  background:url("./show-entry-hall-v1.webp") center/100% 100% no-repeat;
+  filter:blur(16px);opacity:.32;
+}
+#welcome #poster-open>img{
+  inset:env(safe-area-inset-top) 0 22px;margin:auto;width:auto;height:auto;max-width:100%;
+  max-height:calc(100% - 22px - env(safe-area-inset-top));object-fit:contain;
+  mask-image:linear-gradient(transparent,#000 4%,#000 94%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+  mask-composite:intersect;
+}
+#welcome #entry-close,#welcome #entry-share{height:44px;width:44px;border:1px solid #ffffff38;background:#ffffff12;color:white;box-shadow:none;top:calc(15px + env(safe-area-inset-top));backdrop-filter:none}
+.enlarge{position:absolute;bottom:calc(8% + 16px);left:5.5%;font-size:11px;color:white;display:flex;align-items:center;gap:5px;line-height:1;font-weight:500;letter-spacing:-.02em}
+.show-entry-card{color-scheme:light;position:relative;flex:0 0 auto;background:white;color:#211737;border-radius:28px 28px 0 0;padding:26px 21px calc(21px + env(safe-area-inset-bottom));box-shadow:0 -5px 25px #14033922;text-align:left}
+.show-entry-head,.show-entry-date,.show-entry-cap,.show-entry-note,.entry-account-top,.entry-account-name,.entry-customize,.show-entry-auth,#welcome .show-entry-card button{display:flex;align-items:center}
+.show-entry-head{justify-content:space-between}
+#welcome #join-title{font-size:26px;letter-spacing:-.055em;line-height:1.3;margin:0;font-weight:800;color:#221733}
+.show-entry-cap{font-size:12px;letter-spacing:-.04em;font-weight:600;color:#6144b1;background:#f4efff;padding:6px 10px;border-radius:100px;gap:4px;line-height:1.4}
+.show-entry-date{margin:10px 0 0;gap:7px;font-family:Arial,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;font-weight:700;letter-spacing:-.02em;font-size:14px;color:#6439c5}
+.show-entry-date span{width:3px;height:3px;background:#a387e6;border-radius:100px;margin:0 1px}
+#welcome .show-entry-desc{color:#5f596c;margin:8px 0 21px;line-height:1.6;font-size:14px;word-break:keep-all}
+.show-entry-pass,.show-entry-auth{position:relative;border-radius:16px;background:#f7f5fd;border:1px solid #e9e3f5;min-height:97px}
+.show-entry-pass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 0}
+.show-entry-pass:before{content:"";position:absolute;top:15%;height:70%;left:50%;border-left:1px dashed #c8bddc}
+.entry-profile,.entry-customize{min-width:0;padding:0 13px}
+#welcome .entry-profile{display:flex;flex-direction:column;justify-content:center;gap:7px}
+.entry-account-top,.entry-avatar-title{font-size:12px;line-height:18px;font-weight:500;color:#655979}
+.entry-account-top{justify-content:space-between}
+#welcome #entry-logout,#welcome #edit-avatar{position:relative;min-height:0;height:auto;padding:0;border:none;background:none;box-shadow:none;font-size:12px;line-height:18px;font-weight:500;color:#655777;text-decoration:underline;text-underline-offset:3px;letter-spacing:-.025em;border-radius:0}
+#welcome #entry-logout:after,#welcome #edit-avatar:after{content:"";position:absolute;inset:-13px -5px}
+#welcome .entry-customize{position:relative}
+#welcome #edit-avatar{position:static}
+#welcome #edit-avatar:after{inset:-8px 1px}
+#welcome #edit-avatar:focus-visible,#welcome #entry-logout:focus-visible{outline:2px solid #6935df;outline-offset:2px}
+.entry-account-name{gap:7px;color:#2c2340;font-weight:700;font-size:15px;min-width:0}
+.entry-account-name .profile-icon{display:block;width:34px;height:34px;background:#dfd6f6}
+.entry-account-name #profile-fallback:after,.entry-account-name #profile-fallback:before{background:#7657a5}
+.entry-account-name #profile-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:1.5}
+#welcome #profile-name.pending{font-size:12px;white-space:normal;word-break:keep-all;color:#622bcb}
+.entry-customize{justify-content:center;gap:6px;padding-inline:6px}
+.entry-avatar-title{white-space:nowrap}
+#welcome #avatar-compact{display:block;width:63px;height:63px}
+#welcome #edit-avatar{gap:5px;font-size:14px;font-weight:700;line-height:24px;color:#6333c6;text-decoration:none;margin-top:5px}
+.show-entry-note{font-size:13px;justify-content:center;gap:6px;margin:21px 0 12px;color:#665e74;line-height:20px}
+#welcome .show-entry-auth{margin-bottom:20px}
+#welcome #entry-status{font-size:13px;line-height:1.5;word-break:keep-all;text-align:center;margin:15px 0;color:#594b72}
+#welcome #entry-status:empty{display:none}
+#welcome #entry-status.error,#invite-dialog #invite-status.error{color:#a11e45}
+#welcome #entry-status:not(:empty)+.show-entry-note,#welcome #join[hidden]~.show-entry-note{display:none}
+#welcome #retry{justify-content:center;width:100%;min-height:50px}
+#welcome .show-entry-auth:not([hidden])+#entry-status{margin-top:0}
+.show-entry-auth{gap:10px;padding:10px 12px;justify-content:center}
+.show-entry-auth img{width:72px;height:72px;display:block}
+#welcome .show-entry-auth p{font-size:13px;line-height:1.5;color:#645d77;margin:4px 0 0}
+.show-entry-auth strong{font-size:15px}
+#welcome #join-button,#welcome #login,#invite-dialog #invite-submit{border:0;color:white;background:#6935df;justify-content:center;width:100%;min-height:56px;gap:9px;font-size:17px;line-height:1.3;font-weight:750;border-radius:15px;box-shadow:0 5px 14px #4616951a}
+#invite-dialog{color-scheme:light;top:auto;bottom:0;left:0;right:0;width:100%;max-width:500px;max-height:90dvh;border:0;border-radius:26px 26px 0 0;padding:20px 22px calc(22px + env(safe-area-inset-bottom));margin:0 auto;background:white;color:#261b39;box-shadow:0 -12px 32px #14073130}
+#invite-dialog::backdrop{background:#11082e8c}
+#invite-title{font-size:22px;color:#241734;letter-spacing:-.05em}
+#invite-close{color:#50455e;background:transparent;border:0;padding:0;min-height:44px;display:grid;place-items:center}
+#invite-dialog label{font-size:14px;color:#322549;letter-spacing:-.03em;font-weight:700;margin:16px 0 0}
+#invite-dialog input{color:#20132e;background:#fff;border:1px solid #d5cde2;border-radius:12px;padding:12px 14px;min-height:54px;font-size:16px;width:100%}
+#invite-dialog input::placeholder{color:#837891}
+#invite-dialog input:focus{outline:0;border-color:#7233ea;box-shadow:inset 0 0 0 1px #7233ea}
+#invite-dialog .hint{font-size:13px;color:#706580;line-height:1.6;word-break:keep-all}
+#invite-dialog #invite-submit{margin-top:24px}
+#invite-dialog #entry-nickname-help b{color:#6733c2}
+@media(max-width:369px),(max-height:705px){
+.show-entry-card{padding:18px 15px calc(15px + env(safe-area-inset-bottom))}
+#welcome #join-title{font-size:21px}
+.show-entry-cap{font-size:11px}
+.show-entry-date{font-size:13px;margin-top:6px}
+#welcome .show-entry-desc{font-size:12px;margin:5px 0 13px}
+.show-entry-pass{min-height:75px;padding:7px 0}
+.show-entry-note{margin:13px 0 9px;font-size:12px}
+.entry-profile{padding-inline:9px}
+.entry-account-name #profile-name{font-size:13px}
+#welcome #avatar-compact{width:51px;height:51px}#welcome #join-button,#welcome #login{min-height:51px;font-size:16px}
+#welcome #entry-close,#welcome #entry-share{top:8px}
+.enlarge{font-size:10px}
+}
+@media(max-height:610px){.show-entry-desc{display:none}
+.show-entry-date{margin-bottom:13px}}
+
+#invite-dialog .dialog-head {display:flex;align-items:center;justify-content:space-between}
+#invite-dialog #invite-close{box-shadow:none}
+body:has(#invite-dialog[open]) #welcome .enlarge{visibility:hidden}
+
+#invite-dialog{overflow-y:auto;overscroll-behavior:contain}
+#invite-dialog input[aria-invalid="true"]{border-color:#b32d55;box-shadow:inset 0 0 0 1px #b32d55}
+#invite-dialog #invite-submit:disabled,#welcome button:disabled{cursor:wait}
+#invite-dialog .hint:empty{display:none}
+#welcome #entry-share-notice{max-width:calc(100% - 30px)}
+#welcome .show-entry-date{white-space:nowrap}
+#welcome .show-entry-card .entry-profile .profile-icon{flex-shrink:0}
+.show-entry-cap{font-variant-numeric:tabular-nums}
+@media (max-height:705px) {
+  #welcome .show-entry-auth{min-height:75px;padding:6px 9px;margin-bottom:15px}
+  .show-entry-auth img{width:60px;height:60px}
+  #welcome .show-entry-auth p{font-size:12px}
+}
+@media (min-width:720px) and (min-aspect-ratio:6/5), (orientation:landscape) and (min-width:570px) and (max-height:540px) {
+  .shell:not(.playing){width:min(100%,1080px);max-width:1080px}
+  .shell:not(.playing) #welcome{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(318px,1fr);grid-template-rows:minmax(100%,auto);align-items:stretch}
+  .show-entry-stage{margin:0}
+  #welcome #poster-open>img{bottom:0;max-height:calc(100% - env(safe-area-inset-top))}
+  .show-entry-card{align-self:center;display:flex;flex-direction:column;justify-content:center;border-radius:24px 0 0 24px;padding-right:max(18px,env(safe-area-inset-right));padding-top:max(20px,env(safe-area-inset-top))}
+  #welcome #entry-close{left:max(8px,env(safe-area-inset-left))}
+  #welcome #entry-share{right:8px}
+  #welcome .enlarge{bottom:max(16px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left))}
+}
+@media (max-height:500px) {
+  #invite-dialog{padding-top:10px}
+  #invite-dialog #invite-submit{min-height:46px;margin-top:12px}
+  #invite-dialog label{margin-top:7px}
+}

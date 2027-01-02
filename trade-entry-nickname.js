@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const name = $('entry-nickname'), group = $('entry-nickname-fields');
   const code = $('code'), submit = $('invite-submit');
+  const nextLabel = $('entry-next');
   const requireChosenName = group.hasAttribute('data-require-chosen-name');
   let nickname = '', account = '';
   // Mirrors the 4-digit / 6-digit account suffixes used by handle_new_user_profile.
@@ -17,7 +18,12 @@
   function profile(value) {
     nickname = typeof value === 'string' ? value.trim() : '';
     if (isAssigned(nickname)) nickname = '';
-    $('profile-name').textContent = nickname || (account ? '미설정' : '수집가');
+    const display = $('profile-name');
+    display.textContent = nickname || (account ? (nextLabel ? '닉네임 설정 필요' : '미설정') : '수집가');
+    if (nextLabel) {
+      display.classList.toggle('pending', !!account && !nickname);
+      nextLabel.textContent = nickname ? '입장코드 입력하기' : '닉네임과 입장코드 입력';
+    }
   }
   function prepare() {
     const required = !nickname;
@@ -26,10 +32,10 @@
     name.required = required;
     name.autofocus = required;
     code.autofocus = !required;
-    $('invite-title').textContent = required ? '라운지 입장' : '입장코드 입력';
+    $('invite-title').textContent = required ? (nextLabel ? '닉네임과 입장코드' : '라운지 입장') : '입장코드 입력';
     $('invite-help').hidden = required;
     $('invite-close').setAttribute('aria-label','입장 창 닫기');
-    submit.textContent = required ? '닉네임 저장하고 입장' : '입장하기';
+    submit.textContent = required ? (nextLabel ? '닉네임 저장하고 입장하기' : '닉네임 저장하고 입장') : '입장하기';
     return required ? name : code;
   }
   function invalid(message) {

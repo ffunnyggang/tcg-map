@@ -441,7 +441,7 @@
     if(request!==entrySerial||playing||$('invite-dialog').open)return;
     if(!Number.isInteger(data?.count)||!Number.isInteger(data?.capacity)||
        !Number.isInteger(data?.avatar)||data.avatar<STOCK||data.avatar>MAX_AVATAR) throw Error('invalid entry');
-    $('entry-count').textContent=data.count+'/'+data.capacity;
+    $('entry-count').textContent='접속 중 '+data.count+' / '+data.capacity+'명';
     paintOwnProfile(data.profile);
     const avatar=data.avatar<CUSTOM?packStudio(fromPrevious(data.avatar)):data.avatar;
     const colors=cleanColors(data.colors);
@@ -1046,17 +1046,19 @@
     try{return await resumeTask;}finally{resumeTask=null;}
   }
   let entrySignedIn=false,entryLogoutBusy=false,entryAuthSerial=0;
-  function showSignedOut(message='퍼니핀 계정으로 로그인한 뒤 입장할 수 있어요.'){
+  function showSignedOut(message=''){
     entryAuthSerial++;entrySerial++;entrySignedIn=false;lobbyReady=false;
     resetRoom(message);
     dismissInvite();if($('avatar-dialog').open)$('avatar-dialog').close();
     entryName.setAccount(null);paintOwnProfile(null);savedAvatar=null;savedColors={};$('avatar-compact').replaceChildren();
-    $('entry-count').textContent='–/100';$('join').hidden=$('join-button').hidden=true;
+    $('entry-login-help').hidden=false;$('entry-count').textContent='정원 100명';
+    $('join').hidden=$('join-button').hidden=true;
     $('entry-logout').hidden=true;$('entry-logout').disabled=false;$('entry-logout').textContent='로그아웃';
     $('login').hidden=false;$('retry').hidden=true;$('edit-avatar').disabled=true;
   }
   async function authenticate() {
     const authAttempt=++entryAuthSerial;
+    $('entry-login-help').hidden=true;
     entrySignedIn=false;lobbyReady=false; $('retry').hidden=true; $('login').hidden=true; $('join').hidden=$('join-button').hidden=true;$('entry-logout').hidden=true;
     status('로그인 상태를 확인하고 있어요.');
     const auth=window.FUNY_WEB_AUTH;

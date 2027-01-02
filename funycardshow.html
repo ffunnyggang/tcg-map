@@ -14,39 +14,56 @@
 <script defer src="./trade-lounge-vendor.js?v=20270102-boothui2"></script>
 <script defer src="./trade-show-board.js?v=20270102-board1"></script>
 <script defer src="./trade-lounge-chat.js?v=20270102-quick6"></script>
-<script defer src="./trade-entry-nickname.js?v=20270102-nickname2"></script>
+<script defer src="./trade-entry-nickname.js?v=20270102-entryhall1"></script>
 <script defer src="./trade-show-layout.js?v=20270102-neon1"></script>
 <script defer src="./trade-show-events.js?v=20270102-neon1"></script>
-<script defer src="./trade-lounge-realtime-beta.js?v=20270102-goldhood2"></script>
+<script defer src="./trade-lounge-realtime-beta.js?v=20270102-entryhall1"></script>
 <link rel="stylesheet" href="./binder-cover.css?v=20261024-depth4">
 <link rel="stylesheet" href="./trade-lounge-realtime-beta.css?v=20270102-neon1">
 <link rel="stylesheet" href="./trade-show-board.css?v=20270102-board1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="./show-entry.css?v=20270102-entryhall1">
 </head>
 <body>
 <main class="shell" id="shell">
 <header class="header"><div><span class="eyebrow">FUNY PIN · 온라인 카드쇼</span><h1 id="room-title">퍼니카드쇼</h1></div><button type="button" id="board-open" aria-haspopup="dialog" aria-controls="show-board"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M8 3v4m8-4v4M8 11h8m-8 4h5"/></svg>게시판</button><button id="leave" type="button" hidden>나가기</button></header>
 <section id="welcome" class="welcome" aria-labelledby="join-title">
-<a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기">×</a>
-<button id="entry-share" class="entry-share" type="button" aria-label="라운지 링크 공유하기" title="공유하기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4m-9 4H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button>
-<button type="button" class="entry-poster" id="poster-open" aria-label="라운지 포스터 전체 화면으로 보기" aria-haspopup="dialog" aria-controls="poster-dialog"><img src="./trade-realtime-entry.webp?v=20261230-banner1" width="2048" height="1213" alt="" fetchpriority="high"></button>
-<p id="entry-share-notice" class="entry-share-notice" role="status" hidden></p>
-<div class="entry-content"><span class="entry-sheet-handle" aria-hidden="true"></span>
-  <div class="entry-heading">
-    <h1 id="join-title">퍼니카드쇼</h1>
-    <span class="entry-count">참여자 <strong id="entry-count">–/100</strong></span>
+ <div class="show-entry-stage">
+  <a class="entry-close" id="entry-close" href="./" aria-label="입장 화면 닫기"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></a>
+  <button id="entry-share" class="entry-share" type="button" aria-label="라운지 링크 공유하기" title="공유하기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4m-9 4H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button>
+  <button type="button" class="entry-poster" id="poster-open" aria-label="퍼니카드쇼 행사장 크게 보기" aria-haspopup="dialog" aria-controls="poster-dialog">
+   <img src="./show-entry-hall-v1.webp" width="1170" height="1440" alt="" fetchpriority="high">
+   <span class="enlarge"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg> 크게 보기</span>
+  </button>
+  <p id="entry-share-notice" class="entry-share-notice" role="status" hidden></p>
+ </div>
+ <div class="show-entry-card">
+  <div class="show-entry-head">
+   <h1 id="join-title">퍼니카드쇼</h1>
+   <span class="show-entry-cap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19v-1c0-5.8 12-5.8 12 0v1m.2-14a3.2 3.2 0 0 1 0 6m2.4 3q3.4.7 3.4 5"/></svg><span id="entry-count">정원 100명</span></span>
   </div>
-  <div id="join" hidden>
-    <div class="entry-identities">
-      <div class="identity entry-profile"><span class="profile-icon"><span id="profile-fallback" aria-hidden="true"></span><img id="profile-img" alt="" referrerpolicy="no-referrer" hidden></span><div><span class="identity-label">내 프로필</span><strong id="profile-name">수집가</strong></div><button id="entry-logout" type="button" hidden aria-label="퍼니핀 로그아웃">로그아웃</button></div>
-      <div class="identity"><span id="avatar-compact" class="sprite" role="img" aria-label="내 아바타"></span><div><span class="identity-label">내 아바타</span></div><button id="edit-avatar" type="button">꾸미기</button></div>
+  <div class="show-entry-date"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17.5h1m3 0h1"/></svg><time datetime="2027-01-03">2027. 1. 3. (일)</time><span></span><time datetime="2027-01-03T10:00:00+09:00">10:00</time>–<time datetime="2027-01-03T19:00:00+09:00">19:00</time></div>
+  <p class="show-entry-desc">부스 7곳을 둘러보고 내 바인더를 공유해 보세요.</p>
+  <div id="join" class="show-entry-pass" hidden>
+   <div class="entry-profile">
+    <div class="entry-account-top">내 프로필<button id="entry-logout" type="button" hidden aria-label="퍼니핀 로그아웃">로그아웃</button></div>
+    <div class="entry-account-name">
+     <span class="profile-icon"><span id="profile-fallback" aria-hidden="true"></span><img id="profile-img" alt="" referrerpolicy="no-referrer" hidden></span>
+     <strong id="profile-name">수집가</strong>
     </div>
+   </div>
+   <div class="entry-customize"><span id="avatar-compact" class="sprite" aria-hidden="true"></span><div class="entry-avatar-title">내 아바타<button id="edit-avatar" type="button" aria-haspopup="dialog" aria-controls="avatar-dialog" aria-label="내 아바타 꾸미기">꾸미기 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4Zm10-10 4 4"/></svg></button></div></div>
   </div>
-  <p id="entry-status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
-  <div class="entry-dock"><button class="primary" id="join-button" type="button" aria-haspopup="dialog" aria-controls="invite-dialog" hidden>입장하기</button>
-  <button id="login" class="primary" type="button" hidden>퍼니핀 로그인</button>
-  <button id="retry" type="button" hidden>다시 연결</button></div>
-</div>
+  <div class="show-entry-auth" id="entry-login-help" hidden>
+   <img src="./assets/funymon/12-shuffleling.png?v=20261008-fm15" loading="lazy" alt="" width="72" height="72">
+   <div><strong>퍼니핀 계정으로 입장해요</strong><p>로그인 후 아바타를 꾸미고<br>초대받은 코드를 입력해 주세요.</p></div>
+  </div>
+  <p id="entry-status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
+  <div class="show-entry-note"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 1 0 0-4Z"/><path d="M15 5v2m0 4v2m0 4v2"/></svg>초대받은 입장코드를 준비해 주세요.</div>
+  <button class="primary" id="join-button" type="button" aria-haspopup="dialog" aria-controls="invite-dialog" hidden><span id="entry-next">입장코드 입력하기</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  <button id="login" class="primary" type="button" hidden>퍼니핀 로그인<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  <button id="retry" type="button" hidden>다시 연결</button>
+ </div>
 </section>
 <p id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
 <section id="game" aria-label="가상 라운지 게임" hidden>
@@ -258,7 +275,7 @@
 </main>
 <dialog id="poster-dialog" class="poster-dialog" aria-label="라운지 포스터 전체 화면">
 <button id="poster-close" type="button" aria-label="포스터 닫기" autofocus>×</button>
-<img id="poster-full" width="2048" height="1213" alt="퍼니핀 트레이드 라운지">
+<img id="poster-full" width="1170" height="1440" alt="퍼니카드쇼 행사장 전경과 퍼니몬 네온">
 </dialog>
 <dialog id="entry-share-dialog" class="dialog" aria-labelledby="entry-share-title">
 <div class="dialog-head"><h2 id="entry-share-title">라운지 링크 공유</h2><button id="entry-share-close" type="button" aria-label="링크 공유 닫기">×</button></div>
@@ -271,16 +288,16 @@
 <div class="booth-content" id="booth-content"></div>
 </dialog>
 <dialog id="invite-dialog" class="dialog invite-dialog" aria-labelledby="invite-title">
-<div class="dialog-head"><h2 id="invite-title">입장코드 입력</h2><button id="invite-close" type="button" aria-label="입장코드 팝업 닫기">×</button></div>
-<p id="invite-help" class="hint">초대받은 입장코드를 입력해 주세요.</p>
+<div class="dialog-head"><h2 id="invite-title">입장코드 입력</h2><button id="invite-close" type="button" aria-label="입장 창 닫기"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<p id="invite-help" class="hint">초대받은 코드를 입력하거나 붙여넣어 주세요.</p>
 <form id="invite-form" novalidate>
 <div id="entry-nickname-fields" data-require-chosen-name hidden>
 <label for="entry-nickname">퍼니핀 닉네임</label>
 <input id="entry-nickname" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="2" maxlength="12" placeholder="한글·영문·숫자 2~12자" aria-describedby="entry-nickname-help invite-status" enterkeyhint="next" disabled>
-<p id="entry-nickname-help" class="hint">입장에 성공하면 퍼니핀 프로필에 저장돼요. 저장 후 30일간은 변경할 수 없어요.</p>
+<p id="entry-nickname-help" class="hint">입장하면 퍼니핀 프로필에 저장돼요.<br><b>저장 후 30일간 변경할 수 없어요.</b></p>
 <label for="code">입장코드</label>
 </div>
-<input id="code" aria-label="입장코드" aria-describedby="invite-help invite-status" required minlength="6" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="입장코드" enterkeyhint="go" autofocus>
+<input id="code" aria-label="입장코드" aria-describedby="invite-help invite-status" required minlength="6" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="입장코드를 입력해 주세요" enterkeyhint="go" autofocus>
 <p id="invite-status" class="hint" role="status" aria-live="polite"></p>
 <button id="invite-submit" class="primary" type="submit">입장하기</button>
 </form>

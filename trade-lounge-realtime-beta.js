@@ -72,7 +72,7 @@
   const STUDIO=2212, MAX_AVATAR=STUDIO+16000-1;
   const studioNames=[
     ['남자','여자'],
-    ['스파이크','볼캡','사이드 파트','웨이브','헤어밴드'],
+    ['볼캡','스파이크','사이드 파트','웨이브','헤어밴드'],
     ['기본','볼터치','둥근 안경','미소','주근깨'],
     ['티셔츠','스트라이프','재킷','후디','멜빵']
   ];
@@ -332,38 +332,70 @@
       }
     });
   }
-  let parts=[0,0,0,0,0,0,0], pickerTab=0, draftColors={}, savedColors={};
+  // Labels follow the atlas, never re-map the stored part or colour IDs.
+  const femaleHairNames=['단발','포니테일','사이드 파트','웨이브','헤어밴드'];
+  const styleTitles=['성별','헤어스타일','얼굴 스타일','의상 스타일'];
+  const colorTitles=['','머리 색상','피부 톤','의상 색상'];
+  let parts=[0,0,0,0,0,0,0], pickerTab=1, draftColors={}, savedColors={};
+  const preview=$('avatar-preview'),studio=$('avatar-dialog'),walkToggle=$('avatar-walk');
+  let previewDirection=0;
+  function facePreview(turn){
+    previewDirection=(previewDirection+turn+4)%4;
+    preview.style.setProperty('--atlas-y',['0%','33.33333%','66.66667%','100%'][previewDirection]);
+    preview.setAttribute('aria-label','아바타 '+['앞모습','오른쪽 모습','뒷모습','왼쪽 모습'][previewDirection]);
+  }
+  function walkPreview(on){
+    preview.classList.toggle('av-moving',on);
+    walkToggle.setAttribute('aria-pressed',String(on));
+    walkToggle.children[0].hidden=on;walkToggle.children[1].hidden=!on;
+  }
+  $('avatar-prev').addEventListener('click',()=>facePreview(-1));
+  $('avatar-next').addEventListener('click',()=>facePreview(1));
+  walkToggle.addEventListener('click',()=>walkPreview(!preview.classList.contains('av-moving')));
+  studio.addEventListener('close',()=>walkPreview(false));
+  function studioNotice(text,error=false){
+    $('avatar-status').textContent=text;$('avatar-status').classList.toggle('error',error);
+  }
   const selectedAvatar=()=>packStudio(parts);
   const styleSlots=[0,1,3,5];
   const tabButtons=tabs.map((name,index)=>{
     const button=make('button','avatar-tab',name);
     button.type='button';
-    button.addEventListener('click',()=>{pickerTab=index;paintPicker()});
+    button.addEventListener('click',()=>{pickerTab=index;paintPicker();$('avatar-builder').scrollTop=0;});
     $('avatar-tabs').append(button);
     return button;
   });
   function paintPicker(focusType='',focusIndex=0){
     styleSprite($('avatar-preview'),selectedAvatar(),draftColors);
-    $('avatar-preview-label').textContent='내 아바타 미리보기';
+    $('avatar-sheet').dataset.part=String(pickerTab);
+    $('avatar-style-title').textContent=styleTitles[pickerTab];
+    $('avatar-color-title').textContent=colorTitles[pickerTab];
+    $('avatar-colors').hidden=pickerTab===0;
     tabButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===pickerTab)));
     const slot=styleSlots[pickerTab], optionList=$('avatar-options'), palette=$('avatar-palette');
     optionList.dataset.gender=String(pickerTab===0);
-    optionList.setAttribute('aria-label',tabs[pickerTab]+' 스타일');
-    const options=studioNames[pickerTab].map((label,index)=>{
+    const names=pickerTab===1&&parts[0]===1?femaleHairNames:studioNames[pickerTab];
+    const options=names.map((label,index)=>{
       const button=make('button','avatar-part'),sprite=make('span','sprite'),demo=[...parts];
       button.type='button';
       button.setAttribute('aria-pressed',String(parts[slot]===index));
       sprite.setAttribute('aria-hidden','true');demo[slot]=index;styleSprite(sprite,packStudio(demo),draftColors);
-      button.append(sprite,make('span','avatar-name',label));
+      const crop=make('span','av-crop');crop.append(sprite);
+      button.append(crop,make('span','avatar-name',label));
       button.addEventListener('click',()=>{parts[slot]=index;paintPicker('style',index);});
       return button;
     });
     optionList.replaceChildren(...options);
-    palette.hidden=pickerTab===0;palette.setAttribute('aria-label',tabs[pickerTab]+' 컬러');
+    palette.hidden=pickerTab===0;
     const colorKey=colorKeys[pickerTab-1];
     const freeRow=$('custom-color-row');freeRow.hidden=!colorKey;
     freeRow.dataset.active=String(!!draftColors[colorKey]);
-    if(colorKey)$('avatar-custom-color').value=draftColors[colorKey]||palettes[pickerTab][parts[slot+1]][1];
+    if(colorKey){
+      const input=$('avatar-custom-color');
+      input.value=draftColors[colorKey]||palettes[pickerTab][parts[slot+1]][1];
+      input.setAttribute('aria-label',colorTitles[pickerTab]+' 직접 선택');
+      freeRow.style.setProperty('--picked',input.value);
+    }
     const colors=palettes[pickerTab].map(([label,hex],index)=>{
       const b=make('button','avatar-color'),chip=make('span');
       b.type='button';b.setAttribute('aria-pressed',String(!draftColors[colorKey]&&parts[slot+1]===index));
@@ -379,10 +411,15 @@
     if(!key||!validColor(value))return;
     draftColors={...draftColors,[key]:value.toLowerCase()};
     $('custom-color-row').dataset.active='true';
+    $('custom-color-row').style.setProperty('--picked',draftColors[key]);
     for(const button of $('avatar-palette').children)button.setAttribute('aria-pressed','false');
     styleSprite($('avatar-preview'),selectedAvatar(),draftColors);
   });
-  $('avatar-custom-color').addEventListener('change',()=>paintPicker());
+  $('avatar-custom-color').addEventListener('change',event=>{
+    const key=colorKeys[pickerTab-1], value=event.currentTarget.value;
+    if(key&&validColor(value))draftColors[key]=value.toLowerCase();
+    paintPicker();
+  });
   $('entry-close').addEventListener('click',event=>{
     if(!document.referrer||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     try{
@@ -451,25 +488,34 @@
       styleSprite($('avatar-compact'),savedAvatar,savedColors);
     }
   }
+  function resetStudio(){
+    restoreAvatar(savedAvatar);facePreview(-previewDirection);walkPreview(false);
+    studioNotice('');paintPicker();$('avatar-builder').scrollTop=0;
+  }
+  $('avatar-reset').addEventListener('click',()=>{
+    if(savedAvatar!==null&&!$('save-avatar').disabled)resetStudio();
+  });
   $('edit-avatar').addEventListener('click',()=>{
-    if(savedAvatar===null)return;
-    restoreAvatar(savedAvatar);pickerTab=0;paintPicker();
-    $('avatar-status').textContent='';$('avatar-dialog').showModal();
+    if(savedAvatar===null||studio.open)return;
+    pickerTab=1;resetStudio();studio.showModal();
   });
   $('cancel-avatar').addEventListener('click',()=>{if(!$('save-avatar').disabled)$('avatar-dialog').close();});
   $('avatar-dialog').addEventListener('cancel',event=>{if($('save-avatar').disabled)event.preventDefault();});
   $('save-avatar').addEventListener('click',async()=>{
     const button=$('save-avatar'), avatar=selectedAvatar(), colors=cleanColors(draftColors);
     if(button.disabled)return;
-    button.disabled=true;++entrySerial;
-    $('avatar-status').textContent='저장 중이에요.';
+    const accountVersion=entryAuthSerial;
+    const controls=[button,$('avatar-builder'),$('avatar-reset'),$('cancel-avatar')];
+    for(const control of controls)control.disabled=true;
+    ++entrySerial;studioNotice('저장 중이에요.');
     try{
       const result=await rpc('save_avatar',{avatar,colors});
+      if(accountVersion!==entryAuthSerial||!studio.open)return;
       if(result?.avatar!==avatar||appearanceKey(avatar,cleanColors(result.colors))!==appearanceKey(avatar,colors))throw Error('bad avatar receipt');
       savedAvatar=avatar;savedColors=colors;styleSprite($('avatar-compact'),avatar,savedColors);
       $('avatar-dialog').close();status('아바타를 저장했어요.');
-    }catch{ $('avatar-status').textContent='저장하지 못했어요. 다시 시도해 주세요.'; }
-    finally{button.disabled=false;}
+    }catch{if(accountVersion===entryAuthSerial&&studio.open)studioNotice('저장하지 못했어요. 다시 시도해 주세요.',true);}
+    finally{for(const control of controls)control.disabled=false;}
   });
   function updateLobby(){
     if(lobbyReady&&!playing&&!$('invite-dialog').open&&!document.hidden&&!$('save-avatar').disabled)refreshEntry().catch(()=>{});

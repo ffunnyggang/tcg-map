@@ -119,3 +119,9 @@
   #avatar-dialog .av-sheet{padding:22px 24px 24px}
   #avatar-dialog .av-controls h3{margin-top:26px}
 }
+
+/* Smooth the original high-resolution pixel artwork when scaled on the stage. */
+#avatar-dialog #avatar-preview[data-daily="true"],.sprite[data-atlas][data-daily="true"]{image-rendering:auto}
+@media (prefers-reduced-motion:no-preference){
+  .actor.remote-walking .sprite[data-atlas][data-daily="true"]{animation-name:av-step}
+}

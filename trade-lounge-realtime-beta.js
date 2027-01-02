@@ -223,6 +223,7 @@
     const base=tab===1?naturalHair[parts[0]][parts[1]]:casualTops[parts[5]];
     return [['기본',base],...palettes[tab].slice(1)];
   }
+  // Lightweight vector fallback for a missing lookbook asset.
   const studioPaths=new Map();
   function dailyAtlas(kit,colors){
     const [girl,h,hc,face,fc,outfit,oc]=kit;
@@ -569,9 +570,169 @@
     }
     return sheet;
   }
-  function generatedAtlas(code,base,variant,colors,key){
-    if(atlasCache.has(key))return atlasCache.get(key);
-    const pending=code>=STUDIO?Promise.resolve().then(()=>{
+  // The original lookbook heads and outfits share a neck anchor. The atlas has
+  // 6 rows of 220x224 heads (front, profile, rear × 2), then 5 rows
+  // of 220x120 outfits (front, profile, rear, two independent strides).
+  const fittingCache=new Map();
+  let lookbook;
+  function loadLookbook(){
+    if(!lookbook){
+      const img=new Image();
+      lookbook=new Promise((resolve,reject)=>{
+        img.onerror=()=>reject(Error('Wardrobe unavailable'));
+        img.onload=()=>img.naturalWidth===1100&&img.naturalHeight===1944?
+          resolve(img):reject(Error('Unexpected wardrobe dimensions'));
+        img.src='./show-look-parts-v1.webp';
+      }).catch(err=>{lookbook=null;throw err;});
+    }
+    return lookbook;
+  }
+  // Change material value relative to its local midtone. Ink, highlights,
+  // facial details, shoes, jeans and white undershirts retain their own colours.
+  function dye(data,i,rgb,value,mid){
+    const light=value>mid?(value-mid)/(mid<140?210-mid:Math.max(40,255-mid)):0;
+    const dark=Math.min(1,Math.max(0,(value-13)/(mid-13)));
+    for(let j=0;j<3;j++){
+      const c=rgb[j];
+      data[i+j]=light?c+(255-c)*Math.min(.82,light):c*dark+[11,5,25][j]*(1-dark);
+    }
+  }
+  const fabricCache=new Map();
+  function lookLayer(texture,kit,colors,row,head){
+    const [sex,h,hc,face,fc,o,oc]=kit;
+    const idx=head?h:o;
+    const tint=head?(colors.hair||hc&&palettes[1][hc][1]):(colors.outfit||oc&&palettes[3][oc][1]);
+    const skin=colors.face||fc&&palettes[2][fc][1];
+    const key=[head?sex+':'+face:'b',idx,row,tint,skin].join('|');
+    if(fabricCache.has(key))return fabricCache.get(key);
+    const height=head?224:120, top=head?(2*row+sex)*224:1344+row*120;
+    const part=canvasFor(220,height),c=part.getContext('2d',{willReadFrequently:true});
+    c.drawImage(texture,idx*220,top,220,height,0,0,220,height);
+    if(tint||skin){
+      const pixels=c.getImageData(0,0,220,height),data=pixels.data;
+      const chosen=parseColor(tint),complexion=parseColor(skin);
+      const lightHair=sex?h!==1:h===1||h===3;
+      const mid=head?((lightHair?128:68)+(row?9:0)):[250,176,77,157,220][o];
+      const hem=[[44,48,51,54,54],[45,50,53,54,55],[46,52,54,55,55],[45,49,50,50,50],[44,49,50,50,50]][row][o];
+      const skinMask=new Uint8Array(height*220);
+      // Include the one-pixel shaded edge around the skin, but not the
+      // chestnut highlights. This also keeps fringe colour out of the eyes.
+      for(let j=0;j<skinMask.length;j++){
+        const k=j*4;
+        if(data[k+3]&&data[k]>212&&data[k]>data[k+1]+12&&data[k+1]>data[k+2]+7){
+          skinMask[j]=skinMask[j-1]=skinMask[j+1]=skinMask[j-220]=skinMask[j+220]=1;
+        }
+      }
+      for(let y=0;y<height;y++)for(let x=0;x<220;x++){
+        const i=4*(220*y+x);
+        if(!data[i+3])continue;
+        const r=data[i],g=data[i+1],b=data[i+2],v=(r+2*g+b)/4,dx=x-110,dy=y-(head?160:12);
+        if(v<20)continue;
+        const warm=r>186&&r>g+10&&g>b+6;
+        if(head){
+          const cheek=row===0?dy>=-77&&Math.abs(dx)<63:
+            row===1?dy>=-76&&dx>-40:dy>=-36&&Math.abs(dx)>36;
+          if(cheek&&(skinMask[i/4]||warm&&r>215)){
+            if(r<g+6||g<=b+3||r<84)continue;
+            if(complexion&&!(row===0&&Math.abs(dx)<10&&dy>-20&&dy<-8&&g<171))dye(data,i,complexion,v,224);
+            continue;
+          }
+          if(row===2&&dy>=-6&&Math.abs(dx)<35&&!sex)continue;
+          if(row===1&&dy>=-8&&dx>-29&&dx<15)continue;
+          if(!chosen||v>200||(!sex&&h===4&&b>r+26))continue;
+          if(row===0&&dy>-49&&dy<-15&&Math.abs(Math.abs(dx)-22)<9&&v<53)continue;
+          if(row===1&&dy>-50&&dy<-16&&Math.abs(dx-33)<10&&v<53)continue;
+        }else{
+          const reach=row===1?(dx<-12||dx>32):Math.abs(dx)>(row>=3?31:33);
+          const wrist=[31,29,30,20,16][row];
+          const hand=reach&&(o!==4?dy>17:dy>wrist&&(row<3||Math.abs(dx)>38));
+          if((hand||dy<7&&Math.abs(dx)<15&&row!==2)&&warm){
+            if(complexion)dye(data,i,complexion,v,220);
+            continue;
+          }
+          if(!chosen||dy>=hem||v<29)continue;
+          if(o===3&&(v>205||b-r<12))continue;
+          if(o===4&&(b>g||v<84))continue;
+          if(o===1&&r>g+14)continue;
+        }
+        dye(data,i,chosen,v,mid);
+      }
+      c.putImageData(pixels,0,0);
+    }
+    if(head&&row!==2&&face)lookExpression(c,face,row===1,sex,h);
+    if(fabricCache.size>=56)fabricCache.delete(fabricCache.keys().next().value);
+    fabricCache.set(key,part);
+    return part;
+  }
+  function lookExpression(c,face,side,sex,h){
+    const eye=side?[[34,30,33,35,39,33,31,36,35,39][5*sex+h]]:[-22,22];
+    c.save();c.translate(110,side?127:sex?130:129);c.lineCap='round';
+    if(face===2){
+      c.lineWidth=3.8;c.strokeStyle='#301e39';c.fillStyle='#d4eaff2e';
+      for(const x of eye){
+        c.beginPath();c.ellipse(x,1,19,16.5,0,0,2*Math.PI);c.fill();c.stroke();
+        c.beginPath();c.moveTo(x+(side?-18:Math.sign(x)*18),-4);
+        c.lineTo(side?-5:Math.sign(x)*48,-7);c.stroke();
+      }
+      if(!side){c.beginPath();c.moveTo(-4,-1);c.lineTo(4,-1);c.stroke();}
+    }else if(face===3){
+      c.translate(side?43:0,side?20:17);
+      c.fillStyle='#6c333e';c.beginPath();c.moveTo(-8,-2);c.quadraticCurveTo(0,1,8,-2);
+      c.bezierCurveTo(7,11,-7,11,-8,-2);c.fill();c.fillStyle='#f5847d';
+      c.beginPath();c.ellipse(0,4,4.8,2,0,0,Math.PI*2);c.fill();
+    }else for(const x of side?[18]:[-28,28]){
+      if(face===1){
+        c.fillStyle='#ff7c878c';c.beginPath();c.ellipse(x,13,9,4,0,0,2*Math.PI);c.fill();
+      }else{
+        c.fillStyle='#a5604e';for(const [i,j]of [[-5,12],[4,12],[0,16]])c.fillRect(x+i-1,j-1,2.6,2.5);
+      }
+    }
+    c.restore();
+  }
+  function portraitAtlas(texture,kit,colors,large){
+    const size=large?264:tile;
+    const sheet=canvasFor(size*3,size*4),ctx=sheet.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    const heads=[0,1,2].map(i=>lookLayer(texture,kit,colors,i,true));
+    const clothes=[0,1,2,3,4].map(i=>lookLayer(texture,kit,colors,i,false));
+    // The profile steps are separate drawings, not mirrored faces. Only the
+    // feet swap on the return stride in front/rear; the part stays on its side.
+    for(let row=0;row<4;row++)for(let frame=0;frame<3;frame++){
+      const side=row%2,back=row===2,angle=side?1:row;
+      const stride=frame===1?1:frame===2?-1:0;
+      const body=clothes[side&&stride?frame+2:angle],head=heads[angle];
+      const bob=stride?3:0;
+      ctx.save();ctx.translate(size*(frame+.5),size*row);
+      ctx.scale((row===3?-1:1)*size/264,size/264);ctx.translate(0,147-bob);
+      if(side||!stride)ctx.drawImage(body,-110,-12);
+      else{
+        const split=70;
+        ctx.drawImage(body,0,0,220,split,-110,-12,220,split);
+        ctx.save();
+        if(!back&&stride===1)ctx.scale(-1,1);
+        for(const sign of [-1,1]){
+          const lift=back?sign===stride:sign===-1;
+          const x=sign<0?0:110;
+          ctx.drawImage(body,x,split,110,120-split,x-110,split-12,110,120-split+(lift?-4:3));
+        }
+        ctx.restore();
+      }
+      ctx.drawImage(head,-110,-160);
+      ctx.restore();
+    }
+    return sheet;
+  }
+  function generatedAtlas(code,base,variant,colors,key,large=false){
+    const cache=large&&code>=STUDIO?fittingCache:atlasCache;
+    if(cache.has(key))return cache.get(key);
+    const pending=code>=STUDIO?loadLookbook().then(texture=>{
+      const sheet=portraitAtlas(texture,unpackStudio(code),colors,large);
+      const uri='url("'+sheet.toDataURL('image/png')+'")';
+      sheet.width=sheet.height=1;
+      return uri;
+    }).catch(()=>{
+      // Keep the same choices playable on a transient texture download failure.
+      if(cache.get(key)===resolved)cache.delete(key);
       const sheet=dailyAtlas(unpackStudio(code),colors);
       return 'url("'+sheet.toDataURL('image/png')+'")';
     }):loadFrames(base).then(({data,frames})=>{
@@ -585,8 +746,8 @@
       return 'url("'+sheet.toDataURL('image/png')+'")';
     });
     const resolved=pending.catch(()=>null);
-    if(atlasCache.size>=48)atlasCache.delete(atlasCache.keys().next().value);
-    atlasCache.set(key,resolved);
+    if(cache.size>=(large?3:48))cache.delete(cache.keys().next().value);
+    cache.set(key,resolved);
     return resolved;
   }
   function avatarParts(code,colors={}){
@@ -604,7 +765,8 @@
     sprite.dataset.normalized='false';
     if(code<STUDIO)sprite.style.setProperty('--avatar','url("'+atlasURL(base)+'")');
     if(typeof Image==='undefined')return;
-    generatedAtlas(code,base,variant,colors,key).then(uri=>{
+    sprite.dataset.daily=String(code>=STUDIO);
+    generatedAtlas(code,base,variant,colors,key,sprite.id==='avatar-preview').then(uri=>{
       if(sprite.dataset.appearance!==key)return;
       if(uri){sprite.style.setProperty('--avatar',uri);sprite.dataset.normalized='true';}
       else sprite.style.setProperty('--avatar','url("'+atlasURL(base)+'")');
@@ -1006,7 +1168,7 @@
       if(dir!==node.dataset.direction){
         node.dataset.direction=dir;sprite.style.setProperty('--atlas-y',rows[dir]);
       }
-      const frame=w.moving?[0,1,2,1][Math.floor(w.phase*4)]:0;
+      const frame=w.moving?(sprite.dataset.daily==='true'?[0,1,0,2]:[0,1,2,1])[Math.floor(w.phase*4)]:0;
       if(frame!==w.frame){w.frame=frame;sprite.style.setProperty('--atlas-frame',frame*50+'%');}
       node.classList.toggle('host-walk',w.moving);
     }
@@ -1121,7 +1283,7 @@
       const me=members.find(p=>p.id===self);
       specials.photo(me,async()=>{
         const {base,variant,key}=avatarParts(me.avatar,me.colors);
-        const url=await generatedAtlas(me.avatar,base,variant,me.colors,key);
+        const url=await generatedAtlas(me.avatar,base,variant,me.colors,key,true);
         if(!url)throw Error('AVATAR_NOT_READY');
         return url.slice(5,-2);
       });
@@ -1266,7 +1428,7 @@
       actor.node.classList.toggle('face-left',actor.direction==='left');
     }
     if(mine){
-      const frame=moving?[0,1,2,1][Math.floor(stride/14)]:0;
+      const frame=moving?(person.avatar>=STUDIO?[0,1,0,2]:[0,1,2,1])[Math.floor(stride/14)]:0;
       if(frame!==actor.spriteFrame){actor.spriteFrame=frame;actor.sprite.style.setProperty('--atlas-frame',frame*50+'%');}
       actor.node.classList.toggle('walking',moving);
     }else if(moved){

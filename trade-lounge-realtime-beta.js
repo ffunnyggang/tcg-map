@@ -186,20 +186,15 @@
       const skin=r>145&&g>80&&r>g+8&&g>b+9&&r-b>32;
       if(!isBack&&skin&&height>.32&&height<.57){skinXs.push(x);skinYs.push(y);}
       let changed=null;
-      const u=x-tile/2;
       const hairLimit=isBack?.60:(base===1?.42:base===3?.59:.50);
-      if(hair&&height<hairLimit&&!skin&&(hi-lo>21||hi<126)){
+      const isBob=base===2&&(r-b>15&&b>=g-4);
+      if(kit&&hair&&height<.56&&((isBob&&r>g+20)||(base!==2&&(b>r+10||b>g+18)))){
+        // Use the same hair paint for a dark cap, the light pony, and the coral bob.
+        const lum=(.24*r+.56*g+.2*b)/255;
+        const amount=base===2||base===3?1.35:2.15;
+        changed=hair.map((v,k)=>Math.round(v*Math.min(1,lum*amount)+(255-v)*Math.max(0,lum-(base>=2?.61:.28))*.85));
+      }else if(hair&&height<hairLimit&&!skin&&(hi-lo>21||hi<126)){
         changed=spread(hair,r,g,b,.83);
-        if(kit){
-          const h=kit[1];
-          // Local head details follow the atlas in all directions, including walking.
-          const dir=frame.row===3?-1:1;
-          if(h===2&&height>.12&&height<.31&&(u*dir+height*41)>2)
-            changed=changed.map(v=>Math.round(v*.52+15));
-          if(h===3&&height>.18&&height<.39&&Math.abs(u)<23&&Math.abs((y+Math.abs(u*.55))%9)<2.5)
-            changed=changed.map(v=>Math.round(v*.74+34));
-          if(h===4&&height>.26&&height<.36)changed=spread([233,179,113],r,g,b,.94);
-        }
       }else if(skin&&!isBack&&height>.36&&height<.58){
         if(skinMode===1&&x%3<2)changed=[Math.min(255,r+9),Math.max(0,g-11),Math.max(0,b-6)];
         if(kit&&(kit[4]>0||faceTint)){
@@ -207,22 +202,14 @@
           if(skinMode===1&&x%3<2){changed[0]=Math.min(255,changed[0]+9);changed[1]=Math.max(0,changed[1]-11);}
         }
         if(skinMode===3&&!kit)changed=[Math.max(0,r-21),Math.max(0,g-29),Math.max(0,b-38)];
-      }else if(top&&height>=.55&&height<.76&&!skin){
+      }else if(!kit&&top&&height>=.55&&height<.76&&!skin){
         changed=spread(top,r,g,b,.78);
-        if(kit){
-          const o=kit[5];
-          if(o===1&&Math.floor(height*36)%4<2)changed=changed.map(v=>Math.round(v*.34+143));
-          if(o===2){const open=Math.abs(u)<Math.max(2,(.79-height)*34);changed=open?spread([240,230,216],r,g,b,.90):changed.map(v=>Math.round(v*.64));}
-          if(o===3&&height<.665&&Math.abs(u)<13)changed=changed.map(v=>Math.round(v*.51));
-          if(o===4&&((Math.abs(u)>4&&Math.abs(u)<9)||height>.68))changed=spread([79,99,157],r,g,b,.92);
-        }
-      }else if(bottom&&height>=.74&&height<.89&&!skin){
+      }else if(!kit&&bottom&&height>=.74&&height<.89&&!skin){
         changed=spread(bottom,r,g,b,.79);
       }
       if(changed)[p[i],p[i+1],p[i+2]]=changed;
     }
     ctx.putImageData(px,frame.left,frame.y);
-    if(kit)drawStudioLayers(ctx,frame,kit,hair,top,range);
     if(isBack||skinXs.length<20||!(skinMode===2||kit&&(skinMode===1||skinMode===3||skinMode===4)))return;
     skinXs.sort((a,b)=>a-b);skinYs.sort((a,b)=>a-b);
     const min=skinXs[Math.floor(skinXs.length*.09)],max=skinXs[Math.floor(skinXs.length*.91)];
@@ -253,42 +240,267 @@
     if(isFront){ctx.beginPath();ctx.moveTo(cx-offset+radius,y);ctx.lineTo(cx+offset-radius,y);ctx.stroke();}
     ctx.restore();
   }
-  // Shape accents use the current frame's head and foot anchors, rather than page coordinates.
-  function drawStudioLayers(ctx,frame,kit,hair,top,range){
-    const [, h,,,,o]=kit;
-    const front=frame.row===0,back=frame.row===2,dir=front||back?1:frame.row===1?1:-1;
-    const ax=frame.left+44,ay=frame.y+frame.top;
-    const ink='#302342',shade='rgb('+hair.map(v=>Math.round(v*.78)).join(',')+')';
-    const lit='rgb('+hair.map(v=>Math.round(v*.69+73)).join(',')+')';
-    const path=(points,fill)=>{
-      ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-      ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.stroke();
-    };
-    ctx.save();ctx.beginPath();ctx.rect(frame.left,frame.y,tile,tile);ctx.clip();
-    ctx.translate(ax,ay);ctx.scale(dir,1);ctx.lineJoin='round';ctx.lineWidth=1.25;ctx.strokeStyle=ink;
-    if(h===2){
-      // Side part: diagonal swept fringe extending down one side of the head.
-      path([[-15,range*.25],[-8,range*.13],[2,range*.12],[13,range*.17],[17,range*.32],[8,range*.28],[3,range*.21],[-4,range*.26]],shade);
-      ctx.fillStyle=lit;ctx.fillRect(-7,Math.round(range*.17),8,2);
-    }else if(h===3){
-      // Wave: broad, scalloped silhouette rather than a recolored spike.
-      const y=range*.17;
-      ctx.beginPath();ctx.moveTo(-19,y+8);ctx.quadraticCurveTo(-22,y-7,-12,y-5);ctx.quadraticCurveTo(-9,y-13,0,y-8);
-      ctx.quadraticCurveTo(10,y-14,14,y-5);ctx.quadraticCurveTo(22,y-5,19,y+8);
-      ctx.quadraticCurveTo(16,y+14,11,y+7);ctx.quadraticCurveTo(5,y+12,0,y+6);ctx.quadraticCurveTo(-6,y+11,-12,y+7);ctx.closePath();
-      ctx.fillStyle=shade;ctx.fill();ctx.stroke();ctx.fillStyle=lit;ctx.fillRect(-8,Math.round(y-5),8,2);
-    }else if(h===4){
-      const y=range*.30;
-      path([[-17,y-1],[-8,y+1],[10,y],[17,y-4],[18,y],[11,y+4],[-9,y+5],[-17,y+3]],'#ffd379');
-      if(!back)path([[9,y-2],[11,y-8],[15,y-5],[18,y-9],[20,y-3],[16,y]],'#f794b8');
+  // The studio keeps its original 3-column × 4-direction atlas and numeric IDs.
+  // Compose garments independently of the head. All points are local to a tile,
+  // with the neck at y=49 and the soles at y=82. Side views face right, mirrored on the left.
+  function dressStudio(sheet,frames,kit,hair,shirt,skin){
+    const [sex,h,,,,look]=kit;
+    const original=canvasFor(sheet.width,sheet.height);
+    original.getContext('2d').drawImage(sheet,0,0);
+    const c=sheet.getContext('2d');
+    c.clearRect(0,0,sheet.width,sheet.height);
+    const ink='#1c142f',white='#fff9ed',ice='#c3c8ed',gold='#ffd057',pink='#ff658e';
+    const shade=(rgb,other,a)=>'rgb('+rgb.map((v,i)=>Math.round(v*(1-a)+a*other[i])).join(',')+')';
+    const tones=rgb=>[shade(rgb,[24,16,49],.65),shade(rgb,[38,24,73],.32),
+      shade(rgb,[189,159,187],.06),shade(rgb,[255,230,227],.38),shade(rgb,[255,251,236],.72)];
+    const [deep,shadeH,mainH,shine,glint]=tones(hair);
+    const [edge,fold,cloth,lit,trim]=tones(shirt);
+    const flesh='rgb('+skin.join(',')+')',tan=shade(skin,[134,50,58],.33);
+    const pants=look===4?shade(shirt,[32,47,92],.47):look===1?'#967054':look===3?'#383453':'#332c46';
+    const pathCache=dressStudio.paths||(dressStudio.paths=new Map());
+    function path(s){
+      if(!pathCache.has(s))pathCache.set(s,new Path2D(s));
+      return pathCache.get(s);
     }
-    if(!back){
-      const y=range*.63;
-      if(o===2){path([[-10,y-4],[-3,y-1],[-1,y+8],[-9,y+3]],'#cfcae0');path([[10,y-4],[3,y-1],[1,y+8],[9,y+3]],'#cfcae0');}
-      if(o===3){path([[-12,y-5],[-6,y+6],[0,y+8],[6,y+6],[12,y-5],[7,y-2],[0,y+1],[-7,y-2]],'#656180');ctx.fillStyle='#fcebc5';ctx.fillRect(-4,y+4,2,6);ctx.fillRect(3,y+4,2,6);}
-      if(o===4){ctx.fillStyle='#ffe9a3';ctx.fillRect(-7,y+4,3,3);ctx.fillRect(5,y+4,3,3);}
+    function shape(s,color,line=ink,width=2){
+      const p=path(s);c.fillStyle=color;c.fill(p);
+      if(line){c.strokeStyle=line;c.lineWidth=width;c.stroke(p);}
     }
-    ctx.restore();
+    const fill=(s,color)=>shape(s,color,null);
+    const stroke=(s,color,width=1.6)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(path(s));};
+    const block=(x,y,w,z,color)=>{c.fillStyle=color;c.fillRect(x,y,w,z)};
+    const at=(x,y,flip,draw)=>{c.save();c.translate(x,y);c.scale(flip,1);draw();c.restore()};
+    const gleam=(x,y,r,col)=>at(x,y,1,()=>{c.scale(r,r);fill('M0 -1L.27 -.26 1 0 .27 .26 0 1 -.27 .26 -1 0 -.27 -.26Z',col)});
+    function leg(x,y,dir,far,profile){
+      at(x,y,dir,()=>{
+        // Ankle boots for overalls, trainers and contrasting socks for the other outfits.
+        const shorts=look===0||look===1;
+        c.save();
+        // Swing each leg from its hip. Never translate a detached shin sideways.
+        if(profile){
+          c.translate(0,-5);c.rotate(-Math.atan2(x,y-66));c.scale(1,Math.hypot(x,y-66)/11);c.translate(0,5);
+        }
+        shape('M-4 -16L4 -16 4 -5 3 -3 -4 -3Z',shorts?flesh:pants);
+        if(shorts){block(-3,-7,6,3,white);block(-3,-7,6,1,cloth)}
+        else block(-3,-14,2,8,look===4?'#798cc7':'#625777');
+        c.restore();
+        if(profile)c.rotate(x>5?-.30:x<-5?.42:0);
+        const shoe=look===4?'#bd7543':look===2?white:cloth;
+        if(!profile){
+          shape('M-5 -5Q-5 -8 0 -8Q5 -8 6 -4L6 -1 4 0H-4L-5 -2Z',far?fold:shoe);
+          fill('M-4 -3Q0 -5 5 -3L5 -1H-4Z',far?ice:white);
+          block(-2,-6,5,1.5,look===2?cloth:white);
+          if(!far)stroke('M-3 -2H3',ice,1);
+          return;
+        }
+        c.scale(1.08,1);
+        shape('M-5 -6L-3 -8H1L4 -6Q9 -5 8 -1L6 0H-4L-5 -1Z',far?fold:shoe);
+        block(-3,-7,5,2,far?edge:lit);
+        block(-4,-2,11,1.5,far?ice:white);block(0,-5,4,1.5,look===2?cloth:white);
+        block(-4,-6,2,3,look===4?'#884026':edge);
+      });
+    }
+    function arm(x,y,dir,swing){
+      at(x,y,dir,()=>{
+        c.rotate(swing);
+        const short=look===0||look===4;
+        const sleeve=look===2||look===4?white:cloth;
+        shape('M-3 5L3 4 4 11 2 14H-2L-4 12Z',flesh);
+        fill('M-3 8L-1 9 -1 12 1 13 -2 13 -3 11Z',tan);
+        shape(short?'M-5 1L-4 -2H1L4 0 5 6 -5 8Z':'M-5 1L-4 -2H2L4 1 5 7 4 11H-4L-5 7Z',sleeve);
+        stroke(short?'M-3 6L4 4':'M-3 9H4',look===2||look===4?cloth:fold,2.5);
+        if(look===1)stroke('M-3 2H3M-4 6H4',white,2);
+        if(look===2)block(-3,6,7,1,cloth);
+        if(look===3)stroke('M-3 6L-1 3',lit,2);
+        block(1,0,2,2,look===4?ice:trim);
+      });
+    }
+    function torso(side,back){
+      c.save();if(side)c.scale(.76,1);
+      shape('M-10 60H10L11 69 5 72 0 69 -6 72 -11 69Z',pants);
+      stroke('M-9 68L-5 69M5 69L9 68',look===1?'#dfb881':'#685d84',1.6);
+      if(look===0){
+        // Relaxed graphic tee, star patch and coloured sleeve binding.
+        shape('M-6 48L-12 51 -11 59 -12 65 0 67 12 65 11 59 12 51 6 48Z',cloth);
+        fill('M-10 52L-7 55 -6 62 9 62 10 59 11 64 0 66 -11 64Z',fold);
+        stroke('M-8 63L7 63',trim,1.2);
+        if(!side){
+          stroke('M-5 50Q0 56 5 50',edge,2.1);
+          gleam(0,58,5,white);gleam(5,55,2,gold);
+        }else block(8,55,2,6,white);
+      }else if(look===1){
+        // Marine rugby stripes with a dark V scarf and contrasting collar.
+        shape('M-10 50H10L12 65Q0 68 -12 65Z',white);
+        block(-10,53,20,3,cloth);block(-10,59,21,3,cloth);
+        block(-10,64,20,1.8,fold);
+        shape(back?'M-9 50H9L7 57H-7Z':'M-9 49H9L0 57Z',edge,ink,1.2);
+        if(!back)shape('M-2 55L1 55 3 60 0 62 -1 58 -4 60Z',pink,ink,1);
+        else stroke('M-5 55H5',trim);
+      }else if(look===2){
+        // Varsity: cream sleeves, ribbed waistband and a chenille F.
+        shape('M-7 47L-12 50 -12 64 -9 68H9L12 64V50L7 47Z',cloth);
+        fill('M-11 55L-8 60 0 63 8 60 11 55V65H-11Z',fold);
+        block(-10,64,20,3,edge);block(-10,65,20,1,white);
+        if(!back){
+          shape('M-5 50L0 52 5 50 2 57V66H-2V57Z',white,ink,1.3);
+          block(4,54,5,2,white);block(4,54,2,7,white);block(4,57,4,1.8,white);
+          stroke('M-9 61L-6 63',trim,1.5);
+        }else{
+          block(-4,53,8,2,white);block(-4,55,3,7,white);block(-3,57,6,2,white);
+        }
+      }else if(look===3){
+        // Oversized hoodie with separate hood, cords, ribbing and pouch.
+        shape('M-10 48H10L13 64 11 69H-11L-13 64Z',cloth);
+        block(-10,66,20,2,fold);
+        shape(back?'M-14 48Q-15 57 0 63Q15 57 14 48Z':'M-15 47Q-18 54 -4 57L0 55 5 57Q17 54 15 47Z',fold);
+        if(!back){
+          stroke('M-10 53L-3 56M3 56L10 53',lit,2);
+          stroke('M-4 54V59M4 54V60',white,1.7);
+          fill('M-5 60H5L9 65H-9Z',fold);stroke('M-5 60H5',lit);
+          block(-5,58,2,2,gold);block(3,59,2,2,gold);
+        }else stroke('M-8 54L0 59 8 54',lit,1.6);
+      }else{
+        // Denim dungarees over a coloured top, brass fasteners, crossed back.
+        shape('M-11 50H11V63H-11Z',trim);
+        stroke(back?'M-8 50L6 62M8 50L-6 62':'M-8 49L-6 59M8 49L6 59','#35446c',4);
+        shape('M-8 56H8L9 61H11V67H-11V61H-9Z',pants,ink,1.5);
+        block(-7,56,3,3,gold);block(4,56,3,3,gold);
+        shape('M-4 59H4V63L0 65 -4 63Z',cloth,edge,1);
+        block(-3,60,6,1,white);
+      }
+      if(side&&look===3){
+        shape('M-11 46Q-20 48 -15 56L-8 58 1 51Z',cloth);
+        stroke('M-13 52L-10 54',trim,2);
+      }
+      if(side&&look===0){
+        shape('M-14 49H-9V65H-17Q-21 60 -18 52Z',fold);
+        block(-17,54,6,6,trim);gleam(-14,57,3,white);
+      }
+      c.restore();
+    }
+    function body(side,back,beat,bob){
+      const f=back?-1:1;
+      if(side){
+        leg(-beat*11-1,79,1,true,true);
+        leg(beat*11+1,beat===0?82:79,1,false,true);
+        arm(4,50+bob,1,-beat*.93);
+      }else{
+        for(const dir of [-1,1]){
+          const near=dir*beat*f;
+          leg(dir*(near===0?6:5),near<0?78:82,dir,near<0,false);
+        }
+      }
+      at(0,bob,1,()=>{
+        torso(side,back);
+        if(side)arm(-1,51,1,beat*.96);
+        else for(const dir of [-1,1])arm(dir*13,52+dir*beat*f*2,dir,-.16+dir*beat*f*.19);
+      });
+    }
+    function hairBase(back,beat){
+      // Layers behind the shoulders. The bandanna tails swing with the stride.
+      if(h===3){
+        shape('M-19 25Q-29 33 -24 42Q-31 47 -23 53Q-20 57 -11 51L-8 36 9 38 12 52Q22 57 25 50L22 48Q30 42 21 28Z',shadeH);
+        stroke('M-21 37Q-26 42 -21 45L-24 49M21 36Q26 39 20 46',mainH,2);
+      }
+      if(h===4&&sex){
+        at(-12+beat,0,1,()=>{
+          shape('M5 21Q-10 21 -13 10Q-12 2 -2 4Q8 5 7 15Z',mainH);
+          stroke('M-10 11Q-10 6 -4 7',shine,2.3);
+        });
+      }
+      if(h===4){
+        at(-20,31+beat,1,()=>{
+          shape('M4 -1Q-1 7 -9 11L-4 11 -5 17Q4 10 6 3Z',pink,ink,1.65);
+          shape('M0 3Q-4 1 -12 4L-9 0 -13 -3Q-4 -5 2 0Z',gold,ink,1.5);
+        });
+      }
+    }
+    function haircut(side,back){
+      if(h===2){
+        // Clean swept part, short sides, defined parting and two light streaks.
+        shape('M-21 39L-25 30 -21 20 -13 16 -16 12 -6 13Q3 5 11 13L18 11 17 16Q26 18 23 33L19 40 14 34 10 30 -8 30Z',mainH);
+        fill('M-23 30Q-8 28 9 15L15 20Q20 25 23 24L22 34 18 41 10 32 -4 31 -20 39Z',shadeH);
+        shape('M-22 28Q-25 36 -17 44L-14 36 -6 34Q8 33 11 20Q12 34 20 39L22 30 18 21 11 16Z',mainH,deep,1.4);
+        fill('M-22 26Q-19 20 -8 16L5 13 0 17 8 15Q-6 26 -22 26Z',shine);
+        stroke('M-14 21L-7 18M-4 17L0 16',glint,1.8);
+        stroke('M10 14L12 19 17 22M-16 34Q-3 30 4 24',deep,1.5);
+        if(!back){
+          fill('M-17 34Q-1 36 10 22Q3 37 -14 40L-11 36Z',shadeH);
+          shape('M-11 36Q3 31 10 22L10 33 5 31 -5 39 -4 35Z',mainH,deep,1.3);
+        }
+        if(sex&&!back){
+          stroke('M15 28L20 32M14 31L19 35',gold,2);
+          block(19,32,2,2,white);
+        }
+      }
+      if(h===3){
+        // Wide scalloped curls frame, rather than cover, the eyes.
+        shape('M-22 40Q-30 37 -24 29Q-29 21 -19 18Q-18 11 -10 13Q-3 5 3 12Q15 7 17 17Q26 15 24 26Q32 30 24 37L20 44 15 37 9 32 0 29 -10 34 -15 44Z',mainH);
+        fill('M-23 24Q-19 15 -11 17Q-7 11 0 15Q11 11 14 18Q22 18 20 24Q15 19 10 23Q6 18 -2 21Q-6 18 -13 23Q-17 20 -23 24Z',shine);
+        shape('M-22 29Q-23 40 -15 40L-14 34Q-9 38 -5 32Q-3 40 3 38Q0 36 5 31Q11 39 17 35L20 44Q29 36 23 27Q19 33 16 26Q13 34 7 26Q0 32 -4 26Q-10 34 -13 27Q-17 34 -22 29Z',shadeH,deep,1.2);
+        stroke('M-18 20L-15 19M-8 17L-5 16M7 16L10 17',glint,2);
+        stroke('M-19 27Q-15 21 -12 25M-3 25Q2 19 5 24M10 25L15 22',shine,1.7);
+      }
+      if(h===4){
+        shape('M-22 41L-24 34 -22 29 -27 27 -21 23 -24 18 -13 19 -15 12 -5 15 1 9 5 14 16 11 14 16 24 19 21 23 27 28 22 32 20 41 10 34 5 38 0 34 -10 36 -15 43Z',mainH);
+        fill('M-19 24L-13 22 -11 17 -5 20 1 14 1 19 9 16 6 21 15 19 17 22 -4 29Z',shine);
+        stroke('M-9 23L-6 21M3 21L7 19',glint,2);
+        shape('M-23 28Q0 22 23 27L23 34Q0 30 -23 35Z',gold,ink,1.6);
+        stroke('M-21 31Q0 26 20 30',white,2);
+        const badge=back?-14:side?1:14;
+        at(badge,30,1,()=>{shape('M0 -5L5 0 0 5 -5 0Z',pink,ink,1.4);gleam(0,0,3,white)});
+      }
+      if(back){
+        // No facial pixels on the rear row.
+        if(h===2)stroke('M-16 36L-12 41M-6 35L-2 43M13 32L16 39',deep,2);
+        if(h===3)stroke('M-17 42Q-13 48 -9 41Q-4 47 0 42Q7 48 12 41Q17 46 20 39',deep,2);
+      }else if(!side){
+        stroke('M-19 35L-16 42 -14 36M14 35L17 41 18 36',deep,2);
+      }else fill('M-19 33Q-18 42 -10 46L-4 41 2 44 4 35Z',shadeH);
+    }
+    for(const f of frames){
+      const col=f.left/tile,beat=1-col,bob=col===0?0:1;
+      const side=f.row===1||f.row===3,back=f.row===2,flip=f.row===3?-1:1;
+      c.save();c.beginPath();c.rect(f.left,f.y,tile,tile);c.clip();c.translate(f.left+44,f.y);
+      c.lineJoin='round';c.lineCap='round';
+      // Hair behind the neck, then the independent walking outfit.
+      if(h>=2)at(0,bob,flip,()=>hairBase(back,beat));
+      at(0,0,flip,()=>body(side,back,beat,bob));
+      c.translate(0,bob);
+      if(h<2){
+        // Keep the original map cap, spike, bob and ponytail, including expressions.
+        const outline=back?'M-40 0H40V44L19 47 12 48 0 49 -14 48 -40 46Z':
+          side&&h===1&&!sex?(flip>0?'M-40 0H40V50L6 51 -4 46 -40 43Z':'M-40 0H40V43L4 46 -6 51 -40 50Z'):
+          'M-40 0H40V44L22 49 14 49 7 52 -7 52 -15 49 -25 49 -40 45Z';
+        c.save();c.clip(path(outline));
+        c.drawImage(original,f.left,f.y,tile,tile,-44,0,tile,tile);c.restore();
+        if(sex&&h===1){
+          // Reconnect the free end of the ponytail outside the neckline.
+          const dir=f.row===1||back?-1:1;
+          at(0,0,dir,()=>{
+            shape('M19 42Q18 50 24 51L23 48Q30 50 28 42L23 37Z',mainH,deep,1.5);
+            stroke('M23 42L25 45',shine);
+          });
+        }
+      }else{
+        c.save();c.scale(flip,1);
+        shape('M-20 35Q-23 48 -13 49L-5 50 0 48 6 51 15 48Q23 45 21 29L13 20 -15 20Z',shadeH);
+        if(!back){
+          // Keep the source face and saved eye, expression and skin settings.
+          const offset=side?(sex?13:9):0;
+          c.save();c.translate(offset,0);
+          shape('M-14 32L-15 42 -11 48 -5 51H6L12 48 14 42 13 32Z',flesh);
+          c.clip(path('M-14 37L-14 43 -10 48 -5 50H5L11 47 14 42 14 37Z'));
+          c.scale(flip,1);
+          c.drawImage(original,f.left,f.y,tile,tile,-44-flip*offset,0,tile,tile);
+          c.restore();
+        }
+        c.translate(side?2:0,0);
+        haircut(side,back);c.restore();
+      }
+      c.restore();
+    }
+    original.width=original.height=1;
   }
   function generatedAtlas(code,base,variant,colors,key){
     if(atlasCache.has(key))return atlasCache.get(key);
@@ -296,10 +508,11 @@
       const sheet=canvasFor(tile*3,tile*4),ctx=sheet.getContext('2d',{willReadFrequently:!!variant});
       ctx.putImageData(data,0,0);
       if(code>=STUDIO){
-        const kit=unpackStudio(code), [, ,hc,f,,o,oc]=kit;
+        const kit=unpackStudio(code), [,,hc,f,,,oc]=kit;
         const hair=parseColor(colors.hair||palettes[1][hc][1]),top=parseColor(colors.outfit||palettes[3][oc][1]);
-        const bottom=o===4?top.map(v=>Math.round(v*.77)):top.map(v=>Math.round(v*.45+20));
-        for(const frame of frames)renderFrame(ctx,frame,f,hair,top,bottom,base,kit,parseColor(colors.face));
+        const face=parseColor(colors.face);
+        for(const frame of frames)renderFrame(ctx,frame,f,hair,null,null,base,kit,face);
+        dressStudio(sheet,frames,kit,hair,top,face||parseColor(palettes[2][kit[4]][1]));
       }else if(variant){
         const [sex,h,f,t,b]=variant;
         const hair=parseColor(hairSets[sex][h][1]),top=parseColor(tops[t][1]),bottom=parseColor(bottoms[b][1]);

@@ -157,7 +157,7 @@ const client={from(table){
   e('edit-avatar').click();
   const hero=e('avatar-preview'),pick=(id,index)=>e(id).children[index].click();
   assert(e('avatar-dialog').open&&e('avatar-sheet').dataset.part==='1'&&hero.dataset.avatar===saved,'hair opens with saved look');
-  assert(e('avatar-options').children[0].textContent==='볼캡','atlas hair label');
+  assert(e('avatar-options').children[0].textContent==='크롭컷'&&e('avatar-options').children[1].textContent==='리젠트컷','two short haircuts');
   e('avatar-next').click();e('avatar-walk').click();
   assert(hero.style.getPropertyValue('--atlas-y')==='33.33333%'&&hero.classList.contains('av-moving'),'turn and walk preview');
   // Five independent hair styles × five garments, without changing saved IDs.

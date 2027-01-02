@@ -619,6 +619,7 @@
     self=data.self;
     sharedBinder=uuid.test(data.shared_binder||'')?data.shared_binder:null;
     shareIds=Array.isArray(data.share_ids)?validShareIds(data.share_ids):(sharedBinder?[sharedBinder]:[]);
+    hosts.update(data.booth_hosts);
     const previousMembers=members;
     members=list(data.people).filter(p=>uuid.test(p?.id||'')&&Number.isFinite(p.x)&&Number.isFinite(p.y)).slice(0,100).map(p=>({
       id:p.id,name:cleanText(p.name,40,'참가자'),avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=MAX_AVATAR?p.avatar:0,
@@ -668,6 +669,65 @@
     const [x,y,w,h]=node.dataset.bounds.split(',').map(Number);
     return {id:node.dataset.boothId,name:node.dataset.booth||node.dataset.board,defaultName:node.dataset.booth||node.dataset.board,sign:node.querySelector('[data-booth-sign]'),side:node.dataset.side,x,y,w,h};
   });
+  // Local presentation only: server sends just the offline booth numbers and
+  // their looks. These walkers never become people, targets or chat actors.
+  const hosts=(()=>{
+    const byBooth=new Map(),motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const rows={down:'0%',right:'33.3333%',up:'66.6667%',left:'100%'};
+    let depthTime=0;
+    function draw(w){
+      const {node,sprite,point}=w;
+      node.style.transform='translate3d('+point.x.toFixed(2)+'px,'+point.y.toFixed(2)+'px,0) translate(-50%,-100%)';
+      const dir=w.moving?screenDirection(w.from,w.to):w.face;
+      if(dir!==node.dataset.direction){
+        node.dataset.direction=dir;sprite.style.setProperty('--atlas-y',rows[dir]);
+      }
+      const frame=w.moving?[0,1,2,1][Math.floor(w.phase*4)]:0;
+      if(frame!==w.frame){w.frame=frame;sprite.style.setProperty('--atlas-frame',frame*50+'%');}
+      node.classList.toggle('host-walk',w.moving);
+    }
+    function create(booth){
+      const node=make('div','booth-host'),sprite=make('span','sprite');
+      node.dataset.host=booth.id;node.dataset.side=booth.side;node.style.pointerEvents='none';
+      node.setAttribute('aria-hidden','true');
+      node.append(sprite,make('span','host-tag','NPC'));
+      const w=Object.assign(layout.boothRoute(booth),{node,sprite,face:booth.side==='east'?'right':'down'});
+      byBooth.set(booth.id,w);draw(w);world.append(node);return w;
+    }
+    function update(offline){
+      if(!layout.boothRoute)return;
+      for(const booth of booths){
+        if(!/^0[1-6]$/.test(booth.id))continue;
+        const look=offline?.[booth.id];
+        let w=byBooth.get(booth.id);
+        if(!Number.isInteger(look?.avatar)||look.avatar<0||look.avatar>MAX_AVATAR){
+          if(w){w.node.remove();byBooth.delete(booth.id);}
+          continue;
+        }
+        if(!w)w=create(booth);
+        const colors=cleanColors(look.colors),key=appearanceKey(look.avatar,colors);
+        if(w.sprite.dataset.appearance!==key)styleSprite(w.sprite,look.avatar,colors);
+      }
+    }
+    function tick(dt){
+      if(!dt||!byBooth.size||document.hidden)return false;
+      let moved=false;
+      for(const w of byBooth.values()){
+        const was=w.moving;
+        if(motion.matches){
+          if(!w.quiet){w.quiet=true;w.reset();draw(w);moved=true;}
+          continue;
+        }
+        w.quiet=false;
+        w.advance(dt);
+        if(was||w.moving){draw(w);moved=true;}
+      }
+      depthTime+=dt;
+      if(moved&&depthTime>=.12){depthTime=0;return true;}
+      return false;
+    }
+    return {update,tick,walkers:()=>byBooth.values()};
+  })();
   function applyVendorNames(names={}) {
     for(const b of booths){if(!Object.prototype.hasOwnProperty.call(names,b.id))continue;
       const name=(typeof names[b.id]==='string'?Array.from(names[b.id]).slice(0,10).join(''):'')||b.id;b.name=name===b.id?b.defaultName:name;
@@ -738,7 +798,7 @@
       const at=displayAt(person), point=project(at);
       return {node:actors.get(person.id)?.node,at,point,depth:point.y};
     }).filter(person=>person.node);
-    people.push(...cast.walkers);
+    people.push(...cast.walkers,...hosts.walkers());
     const layers=[...scenery,...people].sort((a,b)=>a.depth-b.depth);
     const incoming=new Map(layers.map(layer=>[layer,0])), outgoing=new Map(layers.map(layer=>[layer,[]]));
     for(const person of people)for(const prop of scenery){
@@ -929,7 +989,7 @@
     $('game').hidden=true; $('leave').hidden=true; $('welcome').hidden=false; $('room-title').textContent=DEFAULT_TITLE;
     $('join-button').disabled=false; $('leave').disabled=false;
     closeViewer();
-    cast.stop();board?.reset();if(boothDialog.open)boothDialog.close();vendor?.reset();vendor?.clearWalls();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
+    hosts.update(null);cast.stop();board?.reset();if(boothDialog.open)boothDialog.close();vendor?.reset();vendor?.clearWalls();applyVendorNames(Object.fromEntries(booths.map(b=>[b.id,b.id])));paintBooths();
     if(frame) cancelAnimationFrame(frame); frame=0;
     status(message,error);updateLobby();
   }
@@ -1123,10 +1183,11 @@
       }
     }
     if(!moving&&wasMoving)stride=0;
-    const castMoved=cast.tick(dt,pos);
+    const castMoved=cast.tick(dt,pos),hostsMoved=hosts.tick(dt);
     if(moving||wasMoving)render();
     else{
-      if(castMoved){orderWorld();paintBooths();}
+      if(castMoved||hostsMoved)orderWorld();
+      if(castMoved)paintBooths();
       if(zoomUntil){positionWorld();if(now>=zoomUntil)zoomUntil=0;}
     }
     sync(now);

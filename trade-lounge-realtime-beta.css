@@ -904,3 +904,29 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
  #picker .cast-feedback{display:none}
  #picker #binders,#picker .tz-actions{margin-top:7px}
 }
+
+/* Offline booth hosts have the guide's scale and are non-interactive. */
+.world .booth-host{
+ position:absolute;left:0;top:0;width:60px;height:60px;pointer-events:none;
+ will-change:transform;user-select:none;
+}
+.booth-host::before{
+ content:"";position:absolute;width:33px;height:9px;bottom:-2px;left:50%;
+ transform:translateX(-50%);background:#26173744;border-radius:50%;filter:blur(1px)
+}
+.world .booth-host .sprite{
+ display:block;position:absolute;inset:0;width:60px;height:60px;margin:0;
+ transform-origin:50% 94%;image-rendering:pixelated
+}
+.host-tag{
+ position:absolute;left:50%;bottom:59px;transform:translateX(-50%);
+ font:800 10px/14px system-ui,sans-serif;letter-spacing:.4px;
+ padding:0 5px;background:#3b285a;color:#c3fbe9;border:1px solid #f7efff;
+ border-radius:7px;box-shadow:0 1px 3px #24153540;white-space:nowrap
+}
+@media(prefers-reduced-motion:no-preference){
+ .booth-host:not(.host-walk) .sprite{animation:cast-rest 3.8s ease-in-out infinite}
+ .booth-host.host-walk .sprite{animation:cast-stride .42s ease-in-out infinite}
+}
+
+.booth-host[data-side="south"] .host-tag{left:0;bottom:43px}

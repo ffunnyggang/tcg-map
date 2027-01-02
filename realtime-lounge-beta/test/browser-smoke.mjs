@@ -128,11 +128,22 @@ const client={from(table){
  window.addEventListener('error',event=>{document.body.dataset.smokeError=String(event.message);});
  window.addEventListener('DOMContentLoaded',async()=>{
  try{
+ const reviewGuide=()=>{
+  e('join-button').click();
+  const dialog=e('show-entry-guide'),check=e('show-entry-guide-check'),next=e('show-entry-guide-continue');
+  assert(dialog.open&&!check.checked&&next.disabled&&!e('invite-dialog').open,'fresh guide without preselection');
+  next.dispatchEvent(new MouseEvent('click'));
+  assert(dialog.open&&!e('invite-dialog').open&&!joinCalls,'unchecked guide cannot continue');
+  check.click();assert(!next.disabled,'enable continue');
+  check.click();assert(next.disabled,'uncheck blocks continue');
+  check.click();next.click();
+  assert(!dialog.open&&e('invite-dialog').open&&!joinCalls,'acknowledgement alone cannot join');
+ };
  if(needsName){
   await wait(()=>!e('join-button').hidden,'lobby');
   assert(!resumeCalls&&e('game').hidden,'no auto-resume for missing or assigned name');
   assert(e('profile-name').textContent==='닉네임 설정 필요'&&e('entry-next').textContent==='닉네임과 입장코드 입력','prompt for a chosen name');
-  e('join-button').click();
+  reviewGuide();
   const field=e('entry-nickname'),code=e('code'),submit=e('invite-submit');
   assert(e('invite-dialog').open&&!field.disabled&&document.activeElement===field,'inline nickname field');
   code.value='111111';field.value='!';submit.click();await sleep(25);
@@ -193,8 +204,11 @@ const client={from(table){
   e('cancel-avatar').click();assert(e('avatar-compact').dataset.avatar===saved,'cancel does not write');
   assert(e('entry-next').textContent==='입장코드 입력하기'&&e('entry-login-help').hidden,'existing profile CTA');
   assert(e('entry-count').textContent==='접속 중 2 / 100명','current occupancy');
-  e('poster-open').click();assert(e('poster-dialog').open&&e('poster-full').src.endsWith('/show-entry-hall-v2.webp'),'full event poster');e('poster-close').click();
-  e('join-button').click();assert(e('entry-nickname-fields').hidden&&e('entry-nickname').disabled,'named account code only');e('invite-close').click();
+  e('poster-open').click();assert(e('poster-dialog').open&&e('poster-full').src.endsWith('/show-entry-hall-v3.webp'),'full event poster');e('poster-close').click();
+  e('join-button').click();e('show-entry-guide-check').click();e('show-entry-guide-close').click();
+  assert(!e('show-entry-guide').open&&!e('invite-dialog').open&&!joinCalls,'dismiss checked guide without joining');
+  reviewGuide();assert(e('entry-nickname-fields').hidden&&e('entry-nickname').disabled,'named account code only');e('invite-close').click();
+  reviewGuide();e('invite-close').click();
   e('entry-logout').click();await wait(()=>!e('login').hidden&&e('join').hidden&&e('entry-logout').hidden,'signed out entry');
   assert(!e('entry-login-help').hidden&&e('entry-count').textContent==='정원 100명','clear occupancy after logout');
   assert(signOutCalls===1&&e('profile-name').textContent==='수집가'&&e('game').hidden,'single logout and clean state');

@@ -937,3 +937,15 @@ html.keyboard-navigation :focus-visible{outline:2px solid #8064aa!important;outl
 .booth-host[data-host="07"] .host-tag{
  background:#45280f;color:#fff0ae;border-color:#fce295;
 }
+
+/* Reserve the same preview footprint while the 4:5 export is redrawn. */
+#booth-dialog .show-wall .cast-preview{
+  width:min(100%,33.6vh,376px);width:min(100%,33.6dvh,376px);
+  aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:#ede8f6
+}
+#booth-dialog .show-wall .cast-preview img.show-picture{
+  width:100%;height:100%;max-height:none;object-fit:contain;aspect-ratio:4/5
+}
+@media(max-height:680px){
+  #booth-dialog .show-wall .cast-preview{width:min(100%,28.8vh);width:min(100%,28.8dvh)}
+}

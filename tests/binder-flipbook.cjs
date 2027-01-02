@@ -12,6 +12,11 @@ async function fixture(page,pockets=9){
  // Only TALK requests a listed publication; shelf and editor fixtures keep their draft state.
  if(location.pathname==='/talk.html')Object.assign(binder,{is_public:true,is_listed:true,hidden:false});
  const db={rpc:async()=>({data:[binder],error:null}),from(table){let single=false;const q=new Proxy({}, {get(_,key){if(key==='then')return resolve=>Promise.resolve({data:table==='binder_publications'||table==='binders'?(single?binder:[binder]):[],count:0,error:null}).then(resolve);return()=>{if(key==='single'||key==='maybeSingle')single=true;return q;};}});return q;},storage:{from(){return {download:async()=>({data:new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#cbb8e0"/><path d="M0 0H300V8H0Z" fill="#e03030"/><path d="M0 392H300V400H0Z" fill="#3050e0"/><path d="M0 0H8V400H0Z" fill="#30b060"/><path d="M292 0H300V400H292Z" fill="#e0b030"/><text x="35" y="180" font-size="28">CARD COLLECTION</text></svg>'],{type:'image/svg+xml'})})}}}};
+ // Editor queries the authenticated page cap; other RPCs keep the shared fixture.
+ const rpc=db.rpc, testLimit=Number(new URLSearchParams(location.search).get('testLimit')||30);
+ db.rpc=async(name,args)=>name==='my_binder_page_limit'
+   ? {data:args?.p_binder_id===binder.id?testLimit:30,error:null}
+   : rpc(name,args);
  window.FUNY_WEB_AUTH={init:async()=>{},session:{user:{id:'owner'}},client:db};
  },{pockets});
 }

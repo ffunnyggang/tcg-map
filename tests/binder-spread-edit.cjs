@@ -17,6 +17,7 @@ assert.equal(await p.locator('.page-photo').first().evaluate(el=>getComputedStyl
 // Page insertion and deletion must affect exactly one side, not a paired spread.
 assert.equal(await p.locator('#pages .spread .binder-trade-edit').count(),0,'trade controls stay outside the binder frame');
 assert.equal(await p.locator('#pages .binder-spread-controls [data-act=trade-edit-page]').count(),3);
+assert.match(await p.locator('[data-act=add-page]').textContent(),/3 \/ 30/);
 const previous=await p.locator('.page-photo').count();
 await p.locator('[data-act=add-page]').click();
 assert.equal(await p.locator('.page-photo').count(),previous+1);
@@ -37,5 +38,14 @@ await p.waitForFunction(()=>document.querySelector('#saveState').textContent==='
 assert.deepEqual(await p.evaluate(()=>window.__binderFixture.pages.filter(x=>x.path).map(x=>x.id)),['p1','p3']);
 await p.locator('#pages .spread').first().scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.TEMP||'/tmp','binder-spread-edit-'+engine+'-qa.png')});
 await p.locator('[data-act=preview]').click();await p.locator('[data-act=back-edit]').click();assert.equal(await p.locator('.page-photo').count(),3);await bottom();
+// An existing book may have a private exception; the current draft id is required.
+for(const limit of [32,60]){
+ await p.goto(base+'/binder.html?view=edit&id=fixture&testLimit='+limit);
+ const add=p.locator('[data-act=add-page]');
+ assert.ok((await add.textContent()).includes('3 / '+limit));
+ await add.click();
+ assert.ok((await add.textContent()).includes('4 / '+limit));
+ await p.waitForFunction(()=>document.querySelector('#saveState').textContent==='자동저장됨');
+}
 await p.close();console.log('PASS '+engine+': inline layout, check-only swatch, matching endpaper, borderless photo, append one page, cancel/delete individual page, preserved other photo, fixed dock and explicit colors');
 }finally{await b.close();}}}finally{server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});

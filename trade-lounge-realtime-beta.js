@@ -703,7 +703,7 @@
       if(playing&&shop&&!byBooth.has(shop.id)){
         const w=create(shop);
         w.sprite.dataset.atlas='true';
-        w.sprite.style.setProperty('--avatar','url("./assets/location/gold-host.png")');
+        w.sprite.style.setProperty('--avatar','url("./assets/location/gold-host.png?v=20270102-goldhood2")');
         w.tag.textContent='용산골드카드';
       }else if(!playing&&byBooth.has('07')){
         byBooth.get('07').node.remove();byBooth.delete('07');
